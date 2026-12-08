@@ -1,0 +1,51 @@
+# Secrets and credentials
+
+## Where to add credentials
+
+In this repository:
+
+**Settings → Secrets and variables → Actions → Repository secrets → New repository secret**
+
+Enter values directly in GitHub. Do not send them through chat or a GitHub issue.
+
+## Initial secret names
+
+| Secret | Provider | Used for |
+|---|---|---|
+| OPENAI_API_KEY | OpenAI | OpenAI API calls |
+| GEEKFLARE_API_KEY | Geekflare | Google SERP / AI Overview data |
+| PERPLEXITY_API_KEY | Perplexity | Perplexity API calls |
+| SERPER_API_KEY | Serper | Classic Google SERP data; not assumed to provide AI Overview data |
+
+Secrets are optional until the corresponding provider is approved and connected.
+
+## Status meanings
+
+- **ABSENT** — no non-empty GitHub secret value was made available to the job.
+- **CONFIGURED** — a non-empty value was made available to the job.
+- **AUTHENTICATED** — a provider accepted a credential in a live, intentionally triggered health check.
+- **BILLING VERIFIED** — billing / free quota / remaining credit / expiration conditions have been checked.
+- **OFFERABLE** — authentication, billing, output suitability, geographic/language coverage, and operational handling have all been verified.
+
+The preflight can only report ABSENT or CONFIGURED. It does not reveal the value or validate the key.
+
+## Rotation
+
+1. Create or rotate the key at the provider.
+2. Replace the GitHub secret value under the same name.
+3. Run a live provider authentication check only when its potential charge is understood.
+4. Revoke the old key at the provider.
+5. Record the rotation date and scope in the non-secret provider inventory.
+
+## Access and least privilege
+
+- Keep this repository private.
+- Limit write access to trusted maintainers.
+- Use repository secrets for the current single-repository setup.
+- Prefer separate provider keys for test and production, where providers support it.
+- Restrict provider-side keys by scope, project, IP, and budget when supported.
+- Do not use a provider key for multiple unrelated applications if a narrower key is available.
+
+## Important limitation
+
+Repository secrets are available to workflows running in this repository; they are not a general-purpose runtime vault and are not directly readable by an assistant or by another repository. Centralized execution is the intended way to use them across projects.
