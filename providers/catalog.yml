@@ -1,0 +1,42 @@
+version: 1
+
+providers:
+  openai:
+    secret: OPENAI_API_KEY
+    status: awaiting_credentials
+    role: llm_search
+    live_auth_check: not_implemented
+    billing_review: required
+    notes:
+      - OpenAI API billing is separate from ChatGPT subscriptions.
+      - Do not describe API output as identical to the consumer ChatGPT UI.
+
+  geekflare:
+    secret: GEEKFLARE_API_KEY
+    status: awaiting_credentials
+    role: google_serp_ai_overviews
+    live_auth_check: not_implemented
+    billing_review: required
+    notes:
+      - Validate Czech language and Czech market output before offerability.
+      - Confirm current free-tier quotas and commercial-use terms at onboarding.
+
+  perplexity:
+    secret: PERPLEXITY_API_KEY
+    status: awaiting_credentials
+    role: llm_search
+    live_auth_check: not_implemented
+    billing_review: required
+    notes:
+      - Verify minimum top-up, credit expiration, and billing model before purchase.
+      - Do not include in a commercial offer until all constraints are documented.
+
+  serper:
+    secret: SERPER_API_KEY
+    status: optional
+    role: classic_google_serp
+    live_auth_check: not_implemented
+    billing_review: required
+    notes:
+      - Treat as classic SERP data unless a live test proves a required AI Overview feature.
+      - Existing credentials in other repositories are not automatically available here.
