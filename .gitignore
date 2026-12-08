@@ -1,0 +1,21 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Local run data
+outputs/
+artifacts/
+tmp/
+*.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
