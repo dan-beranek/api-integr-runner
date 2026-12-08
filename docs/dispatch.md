@@ -1,0 +1,67 @@
+# Dispatching the central runner
+
+This repository can be triggered from GitHub Actions or an external service through GitHub's workflow-dispatch API. Provider API keys remain in this repository and are never included in the dispatch request.
+
+## Current safe entry point
+
+The only implemented workflow is a no-network secret-presence preflight:
+
+- Workflow: `.github/workflows/preflight.yml`
+- Allowed input: `provider` = `all`, `openai`, `geekflare`, `perplexity`, or `serper`
+- Side effects: reads whether selected GitHub secrets are non-empty
+- Provider API calls: none
+- Provider charges: none
+
+## Dispatch API
+
+Endpoint:
+
+`POST https://api.github.com/repos/dan-beranek/api-integr-runner/actions/workflows/preflight.yml/dispatches`
+
+Required token:
+- Fine-grained personal access token or GitHub App installation token
+- Repository access restricted to `dan-beranek/api-integr-runner`
+- Repository permission: **Actions: write**
+
+Example (the token is read from the caller's environment; never put the literal value in source code):
+
+```bash
+curl --fail-with-body --silent --show-error \
+  -X POST \
+  -H "Accept: application/vnd.github+json" \
+  -H "Authorization: Bearer ${GITHUB_DISPATCH_TOKEN}" \
+  -H "X-GitHub-Api-Version: 2022-11-28" \
+  https://api.github.com/repos/dan-beranek/api-integr-runner/actions/workflows/preflight.yml/dispatches \
+  -d '{"ref":"main","inputs":{"provider":"openai"}}'
+```
+
+A successful workflow dispatch returns HTTP 204 No Content. The workflow run can then be inspected through the Actions API or the repository Actions page.
+
+## From another GitHub repository
+
+A source repository can call the same endpoint from its own workflow. Its `GITHUB_TOKEN` is normally scoped to the source repository and does not automatically grant Actions write access to this central repository.
+
+For an initial test, store a narrowly scoped `API_INTEGR_RUNNER_DISPATCH_TOKEN` in the source repository (or use a GitHub App installation token). This token is only a dispatcher credential. Do not copy any provider keys into the source repository.
+
+For many repositories, prefer a GitHub App installed only on the central runner repository, or route requests through a central gateway instead of creating many PAT copies.
+
+## From outside GitHub
+
+Any external service that can make HTTPS requests can dispatch a workflow using the same API and a restricted dispatcher token. Store that token in the external system's secret store, not in source code, task payloads, or logs.
+
+For a production integration, put a small authenticated gateway in front of this endpoint. A Cloudflare Worker is a possible option. The gateway should validate the caller and request schema, apply rate limits, and expose only explicit operations. It must not be a public unauthenticated proxy to GitHub's Actions API.
+
+## Production constraints
+
+Before enabling client-facing operations:
+- replace the temporary PAT with a least-privilege GitHub App if multiple callers are expected;
+- authenticate callers and map them to authorized projects;
+- add idempotency/request IDs and duplicate-run protection;
+- validate and cap prompt count, locale, payload size, concurrency, and cost;
+- keep provider secrets inside this repository's job environment;
+- separate preflight from any live or billable provider test;
+- never accept provider credentials, shell commands, arbitrary workflows, or arbitrary callback URLs in dispatch inputs.
+
+## Why not use a private reusable workflow as the secret vault?
+
+A private reusable workflow can be made available to other repositories owned by the same account, but secrets are not automatically transferred from the reusable workflow's repository into the caller. That feature is useful for sharing workflow logic, not for granting callers access to this repository's provider secrets. The central-dispatch pattern keeps execution and provider secrets in this repository.
