@@ -1,0 +1,76 @@
+# API Integration Runner
+
+Private, reusable infrastructure for API integrations shared across Daniel Beranek's projects.
+
+The repository is the **execution and integration layer**, not a public API-key directory or a general-purpose secrets vault.
+
+## Initial scope
+
+- Keep provider API credentials in this repository's GitHub Actions repository secrets.
+- Run provider integrations from this repository's GitHub Actions workflows.
+- Keep provider adapters independent, with normalized outputs.
+- Let project repositories and external systems submit small, non-secret task requests.
+- Keep credentials out of source files, workflow inputs, artifacts, logs, issues, and pull requests.
+
+## Current implementation status
+
+| Capability | Status |
+|---|---|
+| Private repository | Set |
+| Central secret naming convention | Documented |
+| Secret-presence preflight | Implemented |
+| Live provider authentication checks | Not implemented yet |
+| OpenAI adapter | Not implemented yet |
+| Geekflare adapter (Google AI Overviews) | Not implemented yet |
+| Perplexity adapter | Not implemented yet |
+| Central task dispatch from other repositories | Design documented; not enabled |
+| Dispatch from systems outside GitHub | Design documented; gateway not implemented |
+
+**Important:** a secret marked CONFIGURED by the preflight only means a non-empty value exists. It does not prove that the key is valid, funded, unexpired, or authorized. The preflight makes no external API calls and incurs no provider charges.
+
+## Repository secrets
+
+Add secrets under **Settings → Secrets and variables → Actions → Repository secrets**.
+
+| Secret name | Provider / purpose | Initial status |
+|---|---|---|
+| OPENAI_API_KEY | OpenAI API | Awaiting setup |
+| GEEKFLARE_API_KEY | Geekflare SERP / AI Overview API | Awaiting setup |
+| PERPLEXITY_API_KEY | Perplexity API | Awaiting setup |
+| SERPER_API_KEY | Serper classic SERP API (not a confirmed AI Overview source) | Optional / migration decision |
+
+Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
+
+## First operation
+
+1. Add whichever provider keys have been obtained.
+2. Open **Actions → API integration preflight**.
+3. Select a provider or all.
+4. Run the workflow.
+5. Read the result: CONFIGURED means only that the secret is present.
+
+The workflow is intentionally manual-only. It does not call billable APIs.
+
+## Architecture principles
+
+1. **Central execution:** provider keys stay in this repository; consumers send task parameters, not provider credentials.
+2. **Least privilege:** workflows receive only the permissions they need.
+3. **No secret echo:** logs must never contain credential values or headers.
+4. **No arbitrary code execution:** task inputs are validated against a strict schema; never use eval, shell interpolation, or user-supplied scripts.
+5. **Explicit spend:** live smoke tests and production runs must be deliberate, metered, and separately identifiable.
+6. **Provider truthfulness:** distinguish API access, API authentication, product/UI equivalence, and actual user-facing availability.
+7. **Raw-data retention:** define retention and access before storing client prompts or full provider responses.
+
+## Cross-repository and external callers
+
+GitHub Actions secrets are scoped; a secret in this repository is not automatically exposed to other repositories. A caller in another repository cannot read this repository's secrets merely because it can read a reusable workflow.
+
+The preferred design is for this repository to execute the job itself. Same-owner GitHub repositories and external services will eventually submit a narrowly scoped request to a central dispatcher. The dispatcher will authenticate the caller, validate the request, and start an allow-listed workflow here. Provider credentials will never be passed back to callers.
+
+Do not enable private reusable-workflow sharing as a substitute for central secret access. It has different semantics and can expose workflow logs to collaborators of calling repositories.
+
+See:
+- [Architecture and dispatch model](docs/architecture.md)
+- [Secrets and credential operations](docs/secrets.md)
+- [Provider catalog](providers/catalog.yml)
+- [Security policy](SECURITY.md)
