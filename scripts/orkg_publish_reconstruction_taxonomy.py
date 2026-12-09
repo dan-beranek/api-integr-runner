@@ -16,7 +16,6 @@ PAPER_CLASS_ID = "Paper"
 RESEARCH_FIELDS = [("R278", "Information Science"), ("R141823", "Semantic Web")]
 DOI_PREDICATE, URL_PREDICATE = "P26", "url"
 AUTHOR_PREDICATE, FIELD_PREDICATE = "wikidata:P50", "P30"
-MVDIO_ID = "R2000MVDIO"  # Resolved by exact title at runtime.
 MVDIO_TITLE = "Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity"
 CRISIS_ID = "R2000463"
 CRISIS_TITLE = "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions"
