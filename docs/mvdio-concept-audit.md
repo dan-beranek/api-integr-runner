@@ -73,12 +73,13 @@ The vocabulary expresses these as parts of K6. They are not a sequential pipelin
 The MVDIO source and the current vocabulary distinguish these concepts:
 
 - **MVDIO-source failure concepts:** Merge Failure (`#MergeFailure`), Split Failure (`#SplitFailure`), Semantic Fragmentation (`#SemanticFragmentation`), Temporal Discontinuity (`#TemporalDiscontinuity`), Temporal Misalignment (`#TemporalMisalignment`), Contextual Displacement (`#ContextualDisplacement`).
+- **Historical grouping label:** Entity Resolution Anomaly (`#EntityResolutionAnomaly`). It is retained for historical traceability, not as the current parent category of the former anomaly concepts. Do not encode it as a `has subcategory` parent of Identity Collapse, Semantic Fragmentation, Temporal Discontinuity and Semantic Vulnerability.
 - **Phenomenon-level concept:** Identity Collapse (`#IdentityCollapse`). It is not a parent or synonym of any individual failure mode. No causal, constitutive, exhaustive or necessary relationship is asserted.
 - **Robustness/risk property:** Semantic Vulnerability (`#SemanticVulnerability`), not a realized failure mode.
 - **Related mechanism/concept:** Reconstruction Capture (`#ReconstructionCapture`), where a small subset of representations has disproportionate influence over reconstruction. Its exact relation to Semantic Vulnerability remains deliberately under-specified.
 - **Semantic Robustness** (`#SemanticRobustness`) is present in the current vocabulary with the Taxonomic Note as its source. Before asserting that MVDIO itself introduces or defines it, verify the exact occurrence and role in the MVDIO primary text. Do not infer source attribution from a later keyword profile alone.
 
-The later Taxonomic Note adds the formal four-branch Reconstruction Failure Modes hierarchy and the Entity Substitution / Entity Omission concepts. Those later taxonomic resources must not be retroactively represented as MVDIO's own hierarchy or bibliography.
+The later Taxonomic Note adds the formal four-branch Reconstruction Failure Modes hierarchy and the Entity Substitution / Entity Omission concepts. Its canonical vocabulary labels are singular: Reconstruction Failure Mode, Referential Reconstruction Failure, Semantic Coherence Failure, Temporal Reconstruction Failure and Contextual Adequacy Failure. Those later taxonomic resources must not be retroactively represented as MVDIO's own hierarchy or bibliography.
 
 ## 3. MVDIO dynamics: concepts versus analytical vocabulary
 
@@ -97,7 +98,7 @@ The exact phrases **Semantic Connector** and **Latent Semantic Space** do not oc
 3. Represent K6's six dimensions with a part relation only if the corresponding ORKG predicate is verified and its direction is clear. Preserve the vocabulary's existing part semantics.
 4. Preserve explicit relatedness separately from hierarchy. In particular, Trust ↔ Relationship are distinct but coupled; Semantic Vulnerability is outside the failure hierarchy; Reconstruction Capture is related but not formally subsumed by Semantic Vulnerability.
 5. Keep MVDIO's bibliographic `cites` edges strictly to its 12 References entries. Keep the explicit `based on` edge to Manifest as a separate relation.
-6. Keep the later Taxonomic Note's hierarchy in its own publisher/workflow. Reuse the same concept URIs for shared concepts; do not create duplicate concept nodes or retroactive citations.
+6. Keep the later Taxonomic Note's hierarchy in its own publisher/workflow. Do not turn the historical Entity Resolution Anomaly grouping into a current parent hierarchy. Reuse the same concept URIs for shared concepts; do not create duplicate concept nodes or retroactive citations.
 7. Preflight every predicate by exact label and expected direction; abort on missing or ambiguous matches. Verify every written statement by production read-back.
 8. Preserve provenance at concept level. Where the vocabulary identifies a concept as originating in the Manifest, Crisis, MVDIO or Taxonomic Note, do not overwrite that source history with the current paper's mention.
 
