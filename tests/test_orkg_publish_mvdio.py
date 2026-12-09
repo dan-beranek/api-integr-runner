@@ -55,14 +55,18 @@ class MVDIOPublicationTests(unittest.TestCase):
             "uri": uri,
             "classes": [common.CONCEPT_CLASS_ID],
         }
-        with patch.object(common, "find_resources_by_uri", return_value=[canonical]) as by_uri, \\
-             patch.object(common, "find_resources_by_exact_label", side_effect=AssertionError(
-                 "A matching canonical URI must take precedence over duplicate labels."
-             )):
-            self.assertEqual(
-                common.ensure_uri_resource("token", "Entity", uri),
-                ("R_CANONICAL", False),
-            )
+        with patch.object(common, "find_resources_by_uri", return_value=[canonical]) as by_uri:
+            with patch.object(
+                common,
+                "find_resources_by_exact_label",
+                side_effect=AssertionError(
+                    "A matching canonical URI must take precedence over duplicate labels."
+                ),
+            ):
+                self.assertEqual(
+                    common.ensure_uri_resource("token", "Entity", uri),
+                    ("R_CANONICAL", False),
+                )
         by_uri.assert_called_once_with("token", uri)
 
     def test_label_duplicates_without_canonical_uri_fail_closed(self):
