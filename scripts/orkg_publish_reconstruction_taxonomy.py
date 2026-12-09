@@ -99,15 +99,7 @@ def ensure_concept(token, label):
     return common.ensure_uri_resource(token, label, CONCEPT_URIS[label])
 
 def preflight_concept(token, label):
-    item = exact_resource(token, label)
-    if item and (
-        item.get("uri") != CONCEPT_URIS[label]
-        or common.CONCEPT_CLASS_ID not in (item.get("classes") or [])
-    ):
-        raise common.SafeFailure(
-            f"Existing resource {label!r} does not match its canonical Vocabulary URI "
-            "and ORKG concept class."
-        )
+    return common.resolve_uri_resource(token, label, CONCEPT_URIS[label])
 
 def ensure_paper(token, title):
     existing = exact_resource(token, title)
