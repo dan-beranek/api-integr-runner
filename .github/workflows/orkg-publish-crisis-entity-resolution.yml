@@ -19,6 +19,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Validate publisher syntax
+        run: python3 -m py_compile scripts/orkg_publish_crisis_entity_resolution.py scripts/orkg_publish_manifest_dataset.py
+        shell: bash
+
       - name: Publish Crisis Paper and verify graph statements
         env:
           ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
