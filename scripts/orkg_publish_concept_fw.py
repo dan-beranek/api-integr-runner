@@ -321,6 +321,21 @@ def extract_id_from_location(location: str) -> str:
     return entity_id
 
 
+
+def parse_created_paper_response(location: str, body: bytes) -> tuple[str, dict]:
+    """Use Location as authoritative when ORKG returns an empty 201 body."""
+    paper_url = urljoin(ORKG_BASE, location)
+    paper_id = extract_id_from_location(paper_url)
+    if body.strip():
+        try:
+            paper = parse_json(body, "ORKG create-paper endpoint")
+        except SafeFailure:
+            paper = {}
+    else:
+        paper = {}
+    paper_id = paper.get("id") or paper_id
+    return paper_id, paper
+
 def publish_paper(token: str, payload: dict) -> tuple[str, dict]:
     encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     status, response_headers, body = request_bytes(
@@ -356,11 +371,10 @@ def publish_paper(token: str, payload: dict) -> tuple[str, dict]:
             "ORKG returned 201 Created but omitted Location. "
             "The paper may exist; do not retry before checking by DOI."
         )
-    paper_url = urljoin(ORKG_BASE, location)
-    paper_id = extract_id_from_location(paper_url)
-    paper = parse_json(body, "ORKG create-paper endpoint")
-    paper_id = paper.get("id") or paper_id
-    return paper_id, paper
+    # Production ORKG may return 201 Created with a valid Location header
+    # but an empty or non-JSON response body. Location is authoritative;
+    # always fetch the Paper back through GET for the actual verification.
+    return parse_created_paper_response(location, body)
 
 
 def verify_created_record(
@@ -502,17 +516,33 @@ def main() -> int:
         verify_entity(token, "predicates", INTRODUCES_PREDICATE_ID, INTRODUCES_PREDICATE_LABEL)
 
         print("DUPLICATE_CHECK: checking exact title and all six DOIs")
+        existing_locations: set[str] = set()
         for doi in ALL_DOIS:
             exists, location = paper_exists(token, "doi", doi)
-            if exists:
+            if exists and location:
                 print(f"EXISTING_PAPER_FOUND: doi={doi}; location={location}")
-                print("NO_WRITE: ORKG already contains a paper for one of the identifiers.")
-                return 0
+                existing_locations.add(location)
 
-        exists, location = paper_exists(token, "title", EXPECTED_TITLE)
-        if exists:
-            print(f"EXISTING_PAPER_FOUND: exact_title; location={location}")
-            print("NO_WRITE: ORKG already contains a paper with the exact title.")
+        title_exists, title_location = paper_exists(token, "title", EXPECTED_TITLE)
+        if title_exists and title_location:
+            print(f"EXISTING_PAPER_FOUND: exact_title; location={title_location}")
+            existing_locations.add(title_location)
+
+        if len(existing_locations) > 1:
+            raise SafeFailure(
+                "Duplicate lookup found more than one ORKG Paper for this DOI/title family. "
+                "No write was attempted."
+            )
+
+        if existing_locations:
+            existing_location = next(iter(existing_locations))
+            paper_id = extract_id_from_location(existing_location)
+            print(f"EXISTING_PAPER: {paper_id}; verifying graph instead of creating a duplicate.")
+            verified = verify_created_record(token, paper_id, None)
+            print("PUBLICATION_RESULT: ALREADY_PRESENT_AND_VERIFIED")
+            print(json.dumps(verified, ensure_ascii=False, indent=2))
+            print("NO_WRITE: The existing Paper, Contribution and framework resource were verified.")
+            print("TOKEN_HANDLING: Access token remained in memory and was not logged or persisted.")
             return 0
 
         existing_framework = find_existing_framework_resource(token)
