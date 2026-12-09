@@ -45,19 +45,31 @@ RESEARCH_FIELD_PREDICATE_ID = "P30"
 BASED_ON_PREDICATE_ID = "wikidata:P144"
 DISTRIBUTION_CLASS_ID = "C124009"
 DISTRIBUTION_PREDICATE_ID = "P188081"
+DESCRIPTION_PREDICATE_ID = "description"
 
 DISTRIBUTIONS = [
     {
         "label": "Manifest DIO/ODI — Hugging Face distribution layer",
         "url": "https://huggingface.co/datasets/danielberanek/manifest-digital-identity-optimization",
+        "description": (
+            "Machine-learning distribution layer with dataset card, metadata, "
+            "Dataset Viewer, and programmatic access. Distribution version 1.0.3."
+        ),
     },
     {
         "label": "Manifest DIO/ODI — Kaggle interactive data layer",
         "url": "https://kaggle.com/datasets/seocopydanielberanek/digital-identity-optimization-dio-manifest",
+        "description": (
+            "Interactive data layer for browsing, searching, and basic structural "
+            "comparison of 16 language versions and one hub document."
+        ),
     },
     {
         "label": "Manifest DIO/ODI — ResearchGate scholarly distribution layer",
         "url": "https://www.researchgate.net/publication/410907212_Manifest_of_Digital_Identity_Optimization_DIO_and_Ontology_of_Digital_Identity_ODI_Canonical_Multilingual_Edition",
+        "description": (
+            "Secondary scholarly distribution layer for the academic community."
+        ),
     },
 ]
 
@@ -462,6 +474,25 @@ def preflight_distribution(token: str, distribution: dict) -> None:
                     f"Existing distribution resource {resource_id} points to a different URL."
                 )
 
+        description_statements = get_statements(
+            token,
+            subject_id=resource_id,
+            predicate_id=DESCRIPTION_PREDICATE_ID,
+        )
+        if len(description_statements) > 1:
+            raise SafeFailure(
+                f"Distribution resource {resource_id} has multiple description statements."
+            )
+        if description_statements:
+            obj = description_statements[0].get("object") or {}
+            if (
+                obj.get("label") != distribution["description"]
+                or obj.get("datatype") != "xsd:string"
+            ):
+                raise SafeFailure(
+                    f"Existing distribution resource {resource_id} has a different description."
+                )
+
 
 def ensure_literal(
     token: str,
@@ -586,6 +617,7 @@ def main() -> int:
             "Distribution",
         )
         verify_entity(token, "predicates", DISTRIBUTION_PREDICATE_ID, "distribution")
+        verify_entity(token, "predicates", DESCRIPTION_PREDICATE_ID, "description")
         verify_entity(token, "predicates", DOI_PREDICATE_ID, "doi")
         verify_entity(token, "predicates", URL_PREDICATE_ID, "url")
         verify_entity(token, "predicates", AUTHOR_PREDICATE_ID, "author")
@@ -732,11 +764,22 @@ def main() -> int:
                 distribution["url"],
                 "xsd:anyURI",
             )
+            description_id, _ = ensure_literal(
+                token,
+                distribution["description"],
+                "xsd:string",
+            )
             url_statement_id, _ = ensure_statement(
                 token,
                 distribution_id,
                 URL_PREDICATE_ID,
                 url_id,
+            )
+            description_statement_id, _ = ensure_statement(
+                token,
+                distribution_id,
+                DESCRIPTION_PREDICATE_ID,
+                description_id,
             )
             dataset_distribution_statement_id, _ = ensure_statement(
                 token,
@@ -750,6 +793,12 @@ def main() -> int:
                     distribution_id,
                     URL_PREDICATE_ID,
                     url_id,
+                ),
+                (
+                    description_statement_id,
+                    distribution_id,
+                    DESCRIPTION_PREDICATE_ID,
+                    description_id,
                 ),
                 (
                     dataset_distribution_statement_id,
@@ -832,12 +881,6 @@ def main() -> int:
                     "object_id": dataset_id,
                 }
             ],
-            "graph_edge": {
-                "subject_id": PAPER_ID,
-                "predicate_id": BASED_ON_PREDICATE_ID,
-                "predicate_label": "based on",
-                "object_id": dataset_id,
-            },
             "resource_created_in_this_run": dataset_created,
             "verification": "VERIFIED",
         }, ensure_ascii=False, indent=2))
