@@ -1,4 +1,4 @@
-"""Static tests for the Manifest Dataset ORKG graph publisher."""
+"""Static tests for the Manifest Dataset and DCAT Distribution graph."""
 from __future__ import annotations
 
 import runpy
@@ -15,22 +15,100 @@ MANIFEST_DOI = MODULE["MANIFEST_DOI"]
 PAPER_ID = MODULE["PAPER_ID"]
 BASED_ON_PREDICATE_ID = MODULE["BASED_ON_PREDICATE_ID"]
 DATASET_CLASS_ID = MODULE["DATASET_CLASS_ID"]
+DISTRIBUTION_CLASS_ID = MODULE["DISTRIBUTION_CLASS_ID"]
+DISTRIBUTION_PREDICATE_ID = MODULE["DISTRIBUTION_PREDICATE_ID"]
+DESCRIPTION_PREDICATE_ID = MODULE["DESCRIPTION_PREDICATE_ID"]
+DISTRIBUTIONS = MODULE["DISTRIBUTIONS"]
 
 
 class ManifestDatasetPayloadTests(unittest.TestCase):
     def test_manifest_is_a_dataset_resource_not_a_paper(self) -> None:
-        payload = resource_payload()
+        payload = resource_payload(MANIFEST_TITLE, DATASET_CLASS_ID)
         self.assertEqual(payload, {
             "label": MANIFEST_TITLE,
             "classes": [DATASET_CLASS_ID],
         })
         self.assertNotIn("Paper", payload["classes"])
 
-    def test_doi_is_a_string_literal(self) -> None:
+    def test_exactly_three_distribution_nodes_are_defined(self) -> None:
+        self.assertEqual(len(DISTRIBUTIONS), 3)
+        self.assertEqual(len({item["url"] for item in DISTRIBUTIONS}), 3)
+        self.assertEqual(len({item["label"] for item in DISTRIBUTIONS}), 3)
+
+    def test_distribution_resources_use_the_dcat_distribution_class(self) -> None:
+        for distribution in DISTRIBUTIONS:
+            payload = resource_payload(
+                distribution["label"],
+                DISTRIBUTION_CLASS_ID,
+            )
+            self.assertEqual(payload["classes"], ["C124009"])
+            self.assertNotIn("Paper", payload["classes"])
+
+    def test_archival_doi_remains_a_string_literal(self) -> None:
         self.assertEqual(
             literal_payload(MANIFEST_DOI, "xsd:string"),
             {"label": MANIFEST_DOI, "datatype": "xsd:string"},
         )
+
+    def test_distribution_landing_pages_are_any_uri_literals(self) -> None:
+        for distribution in DISTRIBUTIONS:
+            self.assertEqual(
+                literal_payload(distribution["url"], "xsd:anyURI"),
+                {"label": distribution["url"], "datatype": "xsd:anyURI"},
+            )
+
+    def test_distribution_descriptions_are_string_literals(self) -> None:
+        for distribution in DISTRIBUTIONS:
+            self.assertTrue(distribution["description"].strip())
+            self.assertEqual(
+                literal_payload(distribution["description"], "xsd:string")["datatype"],
+                "xsd:string",
+            )
+
+    def test_dataset_distribution_edges_point_to_distribution_resources(self) -> None:
+        distribution_id = "R12345"
+        payload = statement_payload(
+            "R_MANIFEST",
+            DISTRIBUTION_PREDICATE_ID,
+            distribution_id,
+        )
+        self.assertEqual(payload, {
+            "subject_id": "R_MANIFEST",
+            "predicate_id": "P188081",
+            "object_id": distribution_id,
+        })
+
+    def test_distribution_page_is_attached_to_its_distribution_node(self) -> None:
+        payload = statement_payload("R_HUGGINGFACE", "url", "L_URL")
+        self.assertEqual(payload, {
+            "subject_id": "R_HUGGINGFACE",
+            "predicate_id": "url",
+            "object_id": "L_URL",
+        })
+
+    def test_distribution_description_is_attached_to_its_node(self) -> None:
+        payload = statement_payload(
+            "R_KAGGLE",
+            DESCRIPTION_PREDICATE_ID,
+            "L_DESCRIPTION",
+        )
+        self.assertEqual(payload["predicate_id"], "description")
+        self.assertEqual(payload["subject_id"], "R_KAGGLE")
+
+    def test_graph_edge_direction_is_concept_fw_to_manifest(self) -> None:
+        manifest_id = "R_MANIFEST"
+        payload = statement_payload(PAPER_ID, BASED_ON_PREDICATE_ID, manifest_id)
+        self.assertEqual(payload, {
+            "subject_id": PAPER_ID,
+            "predicate_id": "wikidata:P144",
+            "object_id": manifest_id,
+        })
+
+    def test_statement_payload_supports_resource_or_literal_objects(self) -> None:
+        resource_edge = statement_payload("R1", "wikidata:P50", "R2000438")
+        literal_edge = statement_payload("R1", "P26", "L123")
+        self.assertEqual(resource_edge["object_id"], "R2000438")
+        self.assertEqual(literal_edge["object_id"], "L123")
 
     def test_resolver_url_uses_any_uri_datatype(self) -> None:
         uri = f"https://doi.org/{MANIFEST_DOI}"
@@ -45,31 +123,9 @@ class ManifestDatasetPayloadTests(unittest.TestCase):
             {"label": "2026-07-27", "datatype": "xsd:date"},
         )
 
-    def test_graph_edge_direction_is_concept_fw_to_manifest(self) -> None:
-        manifest_id = "R12345"
-        payload = statement_payload(
-            PAPER_ID,
-            BASED_ON_PREDICATE_ID,
-            manifest_id,
-        )
-        self.assertEqual(payload, {
-            "subject_id": PAPER_ID,
-            "predicate_id": "wikidata:P144",
-            "object_id": manifest_id,
-        })
-
-    def test_statement_payload_supports_resource_or_literal_objects(self) -> None:
-        resource_edge = statement_payload("R1", "wikidata:P50", "R2000438")
-        literal_edge = statement_payload("R1", "P26", "L123")
-        self.assertEqual(resource_edge["object_id"], "R2000438")
-        self.assertEqual(literal_edge["object_id"], "L123")
-
     def test_create_response_location_extracts_resource_id(self) -> None:
         self.assertEqual(
-            extract_id_from_location(
-                "https://orkg.org/api/resources/R12345",
-                "R",
-            ),
+            extract_id_from_location("https://orkg.org/api/resources/R12345", "R"),
             "R12345",
         )
         self.assertEqual(
@@ -82,10 +138,7 @@ class ManifestDatasetPayloadTests(unittest.TestCase):
 
     def test_invalid_location_prefix_is_rejected(self) -> None:
         with self.assertRaises(RuntimeError):
-            extract_id_from_location(
-                "https://orkg.org/api/resources/L12345",
-                "R",
-            )
+            extract_id_from_location("https://orkg.org/api/resources/L12345", "R")
 
 
 if __name__ == "__main__":
