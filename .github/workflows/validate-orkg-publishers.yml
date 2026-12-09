@@ -1,0 +1,38 @@
+name: Validate ORKG publishers
+
+on:
+  pull_request:
+    paths:
+      - scripts/orkg_publish_*.py
+      - tests/test_*.py
+      - .github/workflows/validate-orkg-publishers.yml
+  push:
+    branches:
+      - main
+    paths:
+      - scripts/orkg_publish_*.py
+      - tests/test_*.py
+      - .github/workflows/validate-orkg-publishers.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Python syntax and publisher tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile ORKG publishers
+        run: python -m py_compile scripts/orkg_publish_concept_fw.py scripts/orkg_publish_manifest_dataset.py
+
+      - name: Run publisher unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
