@@ -69,17 +69,27 @@ class MVDIOPublicationTests(unittest.TestCase):
                 )
         by_uri.assert_called_once_with("token", uri)
 
-    def test_label_duplicates_without_canonical_uri_fail_closed(self):
+    def test_label_duplicates_do_not_block_creation_of_uri_identified_concept(self):
         common = MODULE["common"]
         uri = MODULE["CONCEPT_URIS"]["Entity"]
-        duplicates = [
-            {"id": "R_OLD_1", "label": "Entity", "uri": None, "classes": []},
-            {"id": "R_OLD_2", "label": "Entity", "uri": None, "classes": []},
-        ]
+        created = {
+            "id": "R_NEW",
+            "label": "Entity",
+            "uri": uri,
+            "classes": [common.CONCEPT_CLASS_ID],
+        }
         with patch.object(common, "find_resources_by_uri", return_value=[]), \\
-             patch.object(common, "find_resources_by_exact_label", return_value=duplicates):
-            with self.assertRaises(common.SafeFailure):
-                common.ensure_uri_resource("token", "Entity", uri)
+             patch.object(
+                 common,
+                 "find_resources_by_exact_label",
+                 side_effect=AssertionError("Label-only resources must not be used for identity resolution."),
+             ), \\
+             patch.object(common, "post_entity", return_value="R_NEW"), \\
+             patch.object(common, "get_json", return_value=created):
+            self.assertEqual(
+                common.ensure_uri_resource("token", "Entity", uri),
+                ("R_NEW", True),
+            )
 
     def test_uri_match_with_wrong_label_is_rejected(self):
         common = MODULE["common"]
