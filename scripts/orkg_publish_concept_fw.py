@@ -285,6 +285,12 @@ def build_paper_payload(existing_framework: dict | None) -> dict:
     return {
         "title": EXPECTED_TITLE,
         "research_fields": [RESEARCH_FIELD_ID],
+        # The production API currently requires these collection fields explicitly,
+        # even when this Paper does not belong to an organization or observatory.
+        "sdgs": [],
+        "mentionings": [],
+        "observatories": [],
+        "organizations": [],
         "identifiers": {
             "doi": ALL_DOIS,
         },
