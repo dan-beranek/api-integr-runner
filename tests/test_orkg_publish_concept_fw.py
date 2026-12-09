@@ -1,0 +1,57 @@
+"""Static tests for the first ORKG Concept FW publication payload."""
+from __future__ import annotations
+
+import runpy
+import unittest
+
+MODULE = runpy.run_path("scripts/orkg_publish_concept_fw.py")
+build_payload = MODULE["build_paper_payload"]
+
+
+class ConceptFWPayloadTests(unittest.TestCase):
+    def test_paper_contains_one_field_and_one_contribution(self) -> None:
+        payload = build_payload(None)
+        self.assertEqual(payload["research_fields"], ["R278"])
+        self.assertEqual(payload["identifiers"]["doi"][0], "10.5281/zenodo.21839422")
+        self.assertEqual(len(payload["identifiers"]["doi"]), 6)
+        self.assertEqual(len(payload["contents"]["contributions"]), 1)
+
+    def test_contribution_reuses_existing_vocabulary(self) -> None:
+        payload = build_payload(None)
+        contribution = payload["contents"]["contributions"][0]
+        self.assertEqual(contribution["classes"], ["Contribution"])
+        self.assertEqual(list(contribution["statements"]), ["P20115"])
+        self.assertEqual(
+            contribution["statements"]["P20115"][0]["id"],
+            "#dio_framework",
+        )
+        self.assertEqual(
+            payload["contents"]["resources"]["#dio_framework"]["classes"],
+            ["C123080"],
+        )
+
+    def test_existing_framework_resource_is_reused(self) -> None:
+        existing = {
+            "id": "R12345",
+            "label": "Digital Identity Optimization (DIO)",
+            "classes": ["C123080"],
+            "uri": "https://doi.org/10.5281/zenodo.21839422",
+        }
+        payload = build_payload(existing)
+        self.assertNotIn("resources", payload["contents"])
+        self.assertEqual(
+            payload["contents"]["contributions"][0]["statements"]["P20115"][0]["id"],
+            "R12345",
+        )
+
+    def test_extraction_provenance_is_not_marked_as_human_reviewed(self) -> None:
+        payload = build_payload(None)
+        self.assertEqual(payload["extraction_method"], "AI_GENERATED")
+        self.assertNotEqual(
+            payload["extraction_method"],
+            "AI_GENERATED_WITH_MANUAL_REVIEW",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

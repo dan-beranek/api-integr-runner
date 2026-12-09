@@ -1,0 +1,38 @@
+name: Validate ORKG publisher
+
+on:
+  pull_request:
+    paths:
+      - scripts/orkg_publish_concept_fw.py
+      - tests/test_orkg_publish_concept_fw.py
+      - .github/workflows/validate-orkg-publisher.yml
+  push:
+    branches:
+      - main
+    paths:
+      - scripts/orkg_publish_concept_fw.py
+      - tests/test_orkg_publish_concept_fw.py
+      - .github/workflows/validate-orkg-publisher.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Python syntax and payload tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile publisher
+        run: python -m py_compile scripts/orkg_publish_concept_fw.py
+
+      - name: Test minimal payload structure
+        run: python -m unittest discover -s tests -p "test_*.py" -v
