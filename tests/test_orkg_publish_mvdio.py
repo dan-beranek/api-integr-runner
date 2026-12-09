@@ -78,18 +78,20 @@ class MVDIOPublicationTests(unittest.TestCase):
             "uri": uri,
             "classes": [common.CONCEPT_CLASS_ID],
         }
-        with patch.object(common, "find_resources_by_uri", return_value=[]), \\
-             patch.object(
-                 common,
-                 "find_resources_by_exact_label",
-                 side_effect=AssertionError("Label-only resources must not be used for identity resolution."),
-             ), \\
-             patch.object(common, "post_entity", return_value="R_NEW"), \\
-             patch.object(common, "get_json", return_value=created):
-            self.assertEqual(
-                common.ensure_uri_resource("token", "Entity", uri),
-                ("R_NEW", True),
-            )
+        with patch.object(common, "find_resources_by_uri", return_value=[]):
+            with patch.object(
+                common,
+                "find_resources_by_exact_label",
+                side_effect=AssertionError(
+                    "Label-only resources must not be used for identity resolution."
+                ),
+            ):
+                with patch.object(common, "post_entity", return_value="R_NEW"):
+                    with patch.object(common, "get_json", return_value=created):
+                        self.assertEqual(
+                            common.ensure_uri_resource("token", "Entity", uri),
+                            ("R_NEW", True),
+                        )
 
     def test_uri_match_with_wrong_label_is_rejected(self):
         common = MODULE["common"]
