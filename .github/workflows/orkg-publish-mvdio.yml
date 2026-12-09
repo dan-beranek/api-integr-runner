@@ -1,0 +1,31 @@
+name: ORKG Publish MVDIO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-publish-mvdio
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Create and verify MVDIO Paper reference graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate publisher syntax
+        run: python3 -m py_compile scripts/orkg_publish_mvdio.py scripts/orkg_publish_manifest_dataset.py
+        shell: bash
+
+      - name: Publish MVDIO Paper and verify graph statements
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_publish_mvdio.py
+        shell: bash
