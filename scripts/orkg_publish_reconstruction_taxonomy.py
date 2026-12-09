@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish the Entity Resolution Anomalies lineage and Reconstruction Failure Modes taxonomy."""
+"""Publish the historical anomaly concept and Reconstruction Failure Mode taxonomy."""
 from __future__ import annotations
 import json, sys
 from urllib.parse import urlencode
@@ -120,7 +120,7 @@ def ensure_paper(token, title):
 def main():
     write_started, note_id = False, None
     try:
-        print("ORKG Reconstruction Failure Modes taxonomy — PRODUCTION")
+        print("ORKG Reconstruction Failure Mode taxonomy — PRODUCTION")
         verify_zenodo()
         token = common.obtain_token()
         user = common.get_json(f"{common.ORKG_BASE}/api/user", headers=common.api_headers(token))
@@ -136,10 +136,6 @@ def main():
             common.verify_entity(token, "predicates", pid, label)
         addresses_id = predicate_by_label(token, "addresses")
         subcategory_id = predicate_by_label(token, "has subcategory")
-        mvdio_matches = common.find_resources_by_exact_label(token, MVDIO_TITLE)
-        if len(mvdio_matches) != 1 or PAPER_CLASS_ID not in (mvdio_matches[0].get("classes") or []):
-            raise common.SafeFailure("The already-published MVDIO Paper could not be resolved unambiguously.")
-        mvdio_id = mvdio_matches[0]["id"]
         labels = [HISTORICAL_ANOMALY, TAXONOMY, *BRANCHES.keys(),
                   *(leaf for leaves in BRANCHES.values() for leaf in leaves),
                   "Identity Collapse", *ROBUSTNESS_CONCEPTS]
@@ -242,7 +238,6 @@ def main():
             "robustness_properties_outside_taxonomy": {
                 label: concepts[label] for label in ROBUSTNESS_CONCEPTS
             },
-            "identity_collapse": "retained as an original anomaly and phenomenon-level concept; no failure-taxonomy edge asserted",
             "mvdio_citations_to_later_note": 0,
             "verified_statement_count": len(statements),
             "paper_created_in_this_run": note_created,
