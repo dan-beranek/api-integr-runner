@@ -176,6 +176,36 @@ def research_field_candidates(token: str) -> list[dict]:
     return sorted(candidates, key=score)[:20]
 
 
+def vocabulary_candidates(token: str, endpoint: str, terms: list[str]) -> list[dict]:
+    headers = {
+        "Accept": "application/json",
+        "Authorization": f"Bearer {token}",
+    }
+    found: dict[str, dict] = {}
+    for term in terms:
+        query = urlencode({"q": term, "page": 0, "size": 50})
+        result = get_json(f"{ORKG_BASE}/api/{endpoint}?{query}", headers=headers)
+        for item in result.get("content") or []:
+            entity_id = item.get("id")
+            label = item.get("label") or ""
+            if entity_id:
+                found[entity_id] = {"id": entity_id, "label": label}
+    return sorted(found.values(), key=lambda item: (item["label"].casefold(), item["id"]))
+
+
+def contribution_vocabulary(token: str) -> dict:
+    return {
+        "classes": vocabulary_candidates(
+            token, "classes",
+            ["Contribution", "Research contribution", "Concept", "Framework", "Theory"],
+        ),
+        "predicates": vocabulary_candidates(
+            token, "predicates",
+            ["proposes", "introduces", "describes", "has result", "research contribution", "contribution"],
+        ),
+    }
+
+
 def main() -> int:
     try:
         print("ORKG Concept FW DOI-family audit — READ ONLY")
@@ -209,6 +239,8 @@ def main() -> int:
         print(f"UNIQUE_ORKG_PAPER_IDS: {json.dumps(found_ids)}")
         print("ORKG_RESEARCH_FIELD_CANDIDATES")
         print(json.dumps(research_field_candidates(token), ensure_ascii=False, indent=2))
+        print("ORKG_CONTRIBUTION_VOCABULARY_CANDIDATES")
+        print(json.dumps(contribution_vocabulary(token), ensure_ascii=False, indent=2))
         print("SAFETY: No ORKG POST, PUT, PATCH, or DELETE request was sent.")
         print("IDENTIFIER_POLICY: Concept DOI is the primary ORKG paper identifier; version and repository DOIs identify related copies/versions.")
         print("SAFETY: No ORKG POST, PUT, PATCH, or DELETE request was sent.")
