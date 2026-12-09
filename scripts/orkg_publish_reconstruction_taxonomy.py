@@ -19,24 +19,46 @@ AUTHOR_PREDICATE, FIELD_PREDICATE = "wikidata:P50", "P30"
 MVDIO_TITLE = "Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity"
 CRISIS_ID = "R2000463"
 CRISIS_TITLE = "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions"
-ANOMALIES = "Entity Resolution Anomalies"
-ORIGINAL_ANOMALIES = ["Identity Collapse", "Semantic Fragmentation", "Temporal Discontinuity", "Semantic Vulnerability"]
-IDENTITY_COLLAPSE_URI = "https://danielberanek.cz/manifest-dio/"
-TAXONOMY = "Reconstruction Failure Modes"
+VOCAB_NAMESPACE = "https://vocab.danielberanek.cz/dio-odi/#"
+HISTORICAL_ANOMALY = "Entity Resolution Anomaly"
+TAXONOMY = "Reconstruction Failure Mode"
 
 # The taxonomy is deliberately non-exclusive and multi-level. Semantic Vulnerability
 # and Semantic Robustness are related robustness properties, not failure-mode nodes.
 BRANCHES = {
-    "Referential Reconstruction Failures": [
+    "Referential Reconstruction Failure": [
         "Entity Substitution", "Merge Failure", "Split Failure", "Entity Omission"
     ],
-    "Semantic Coherence Failures": ["Semantic Fragmentation"],
-    "Temporal Reconstruction Failures": [
+    "Semantic Coherence Failure": ["Semantic Fragmentation"],
+    "Temporal Reconstruction Failure": [
         "Temporal Discontinuity", "Temporal Misalignment"
     ],
-    "Contextual Adequacy Failures": ["Contextual Displacement"],
+    "Contextual Adequacy Failure": ["Contextual Displacement"],
 }
 ROBUSTNESS_CONCEPTS = ["Semantic Vulnerability", "Semantic Robustness"]
+CONCEPT_LOCAL_IDS = {
+    "Entity Resolution Anomaly": "EntityResolutionAnomaly",
+    "Reconstruction Failure Mode": "ReconstructionFailureMode",
+    "Referential Reconstruction Failure": "ReferentialReconstructionFailure",
+    "Semantic Coherence Failure": "SemanticCoherenceFailure",
+    "Temporal Reconstruction Failure": "TemporalReconstructionFailure",
+    "Contextual Adequacy Failure": "ContextualAdequacyFailure",
+    "Entity Substitution": "EntitySubstitution",
+    "Merge Failure": "MergeFailure",
+    "Split Failure": "SplitFailure",
+    "Entity Omission": "EntityOmission",
+    "Semantic Fragmentation": "SemanticFragmentation",
+    "Temporal Discontinuity": "TemporalDiscontinuity",
+    "Temporal Misalignment": "TemporalMisalignment",
+    "Contextual Displacement": "ContextualDisplacement",
+    "Identity Collapse": "IdentityCollapse",
+    "Semantic Vulnerability": "SemanticVulnerability",
+    "Semantic Robustness": "SemanticRobustness",
+}
+CONCEPT_URIS = {
+    label: f"{VOCAB_NAMESPACE}{local_id}"
+    for label, local_id in CONCEPT_LOCAL_IDS.items()
+}
 IDENTIFIERS = [NOTE_DOI, SSRN_DOI, RESEARCHGATE_DOI, FIGSHARE_DOI]
 
 def get(url, headers=None):
@@ -72,19 +94,16 @@ def exact_resource(token, label):
     return matches[0] if matches else None
 
 def ensure_concept(token, label):
-    item = exact_resource(token, label)
-    if item:
-        return item["id"], False
-    rid = common.post_entity(token, "resources", {"label": label}, "R", "ORKG taxonomy concept creation")
-    entity = common.get_json(f"{common.ORKG_BASE}/api/resources/{rid}", headers=common.api_headers(token))
-    if entity.get("id") != rid or entity.get("label") != label:
-        raise common.SafeFailure(f"Concept {label!r} failed identity read-back.")
-    return rid, True
+    if label not in CONCEPT_URIS:
+        raise common.SafeFailure(f"No canonical Reference Vocabulary URI is configured for {label!r}.")
+    return common.ensure_uri_resource(token, label, CONCEPT_URIS[label])
 
 def preflight_concept(token, label):
     item = exact_resource(token, label)
-    if label == "Identity Collapse" and item and item.get("uri") not in (None, IDENTITY_COLLAPSE_URI):
-        raise common.SafeFailure("Existing Identity Collapse resource has a conflicting URI.")
+    if item and item.get("uri") != CONCEPT_URIS[label]:
+        raise common.SafeFailure(
+            f"Existing resource {label!r} does not carry its canonical Vocabulary URI."
+        )
 
 def ensure_paper(token, title):
     existing = exact_resource(token, title)
@@ -121,9 +140,10 @@ def main():
         if len(mvdio_matches) != 1 or PAPER_CLASS_ID not in (mvdio_matches[0].get("classes") or []):
             raise common.SafeFailure("The already-published MVDIO Paper could not be resolved unambiguously.")
         mvdio_id = mvdio_matches[0]["id"]
-        for label in [ANOMALIES, *ORIGINAL_ANOMALIES, TAXONOMY, *BRANCHES.keys(),
-                      *(leaf for leaves in BRANCHES.values() for leaf in leaves),
-                      *ROBUSTNESS_CONCEPTS]:
+        labels = [HISTORICAL_ANOMALY, TAXONOMY, *BRANCHES.keys(),
+                  *(leaf for leaves in BRANCHES.values() for leaf in leaves),
+                  "Identity Collapse", *ROBUSTNESS_CONCEPTS]
+        for label in labels:
             preflight_concept(token, label)
         note_matches = common.find_resources_by_exact_label(token, NOTE_TITLE)
         if len(note_matches) > 1 or (note_matches and PAPER_CLASS_ID not in (note_matches[0].get("classes") or [])):
@@ -143,9 +163,9 @@ def main():
         note_id, note_created = ensure_paper(token, NOTE_TITLE)
         concepts = {}
         created = []
-        labels = [ANOMALIES, *ORIGINAL_ANOMALIES, TAXONOMY, *BRANCHES.keys(),
+        labels = [HISTORICAL_ANOMALY, TAXONOMY, *BRANCHES.keys(),
                   *(leaf for leaves in BRANCHES.values() for leaf in leaves),
-                  *ROBUSTNESS_CONCEPTS]
+                  "Identity Collapse", *ROBUSTNESS_CONCEPTS]
         for label in labels:
             rid, made = ensure_concept(token, label)
             concepts[label] = rid
@@ -166,19 +186,22 @@ def main():
             sid, _ = common.ensure_statement(token, note_id, FIELD_PREDICATE, fid)
             statements.append((sid, note_id, FIELD_PREDICATE, fid))
 
-        # Historical lineage: both earlier papers address the original anomaly group.
-        # The later Taxonomic Note explicitly reclassifies that group into a new taxonomy.
-        for subject in [CRISIS_ID, mvdio_id, note_id]:
-            sid, _ = common.ensure_statement(token, subject, addresses_id, concepts[ANOMALIES])
-            statements.append((sid, subject, addresses_id, concepts[ANOMALIES]))
+        # Historical Entity Resolution Anomaly is retained as a distinct concept,
+        # not used as a parent category. Crisis and the Taxonomic Note address it.
+        for subject in [CRISIS_ID, note_id]:
+            sid, _ = common.ensure_statement(token, subject, addresses_id, concepts[HISTORICAL_ANOMALY])
+            statements.append((sid, subject, addresses_id, concepts[HISTORICAL_ANOMALY]))
+
+        # Identity Collapse remains a phenomenon-level concept outside the failure hierarchy.
+        for subject in [CRISIS_ID, note_id]:
+            sid, _ = common.ensure_statement(token, subject, addresses_id, concepts["Identity Collapse"])
+            statements.append((sid, subject, addresses_id, concepts["Identity Collapse"]))
+
+        # The Taxonomic Note explicitly addresses the later formal taxonomy.
         sid, _ = common.ensure_statement(token, note_id, addresses_id, concepts[TAXONOMY])
         statements.append((sid, note_id, addresses_id, concepts[TAXONOMY]))
 
-        # Preserve the original four anomalies as members of their historical group.
-        # Identity Collapse and Semantic Vulnerability are NOT failure-mode descendants.
-        for child in ORIGINAL_ANOMALIES:
-            sid, _ = common.ensure_statement(token, concepts[ANOMALIES], subcategory_id, concepts[child])
-            statements.append((sid, concepts[ANOMALIES], subcategory_id, concepts[child]))
+        # Robustness properties are addressed, but are not descendants of the failure taxonomy.
 
         # Parent -> child direction follows the ORKG predicate label "has subcategory".
         for parent, children in [(TAXONOMY, list(BRANCHES.keys())), *BRANCHES.items()]:
@@ -199,10 +222,15 @@ def main():
             "taxonomic_note_id": note_id,
             "taxonomic_note_url": f"{common.ORKG_BASE}/resource/{note_id}",
             "created_concepts": created,
-            "entity_resolution_anomalies": {
-                "resource_id": concepts[ANOMALIES],
-                "original_members": {label: concepts[label] for label in ORIGINAL_ANOMALIES},
-                "addressed_by": [CRISIS_ID, mvdio_id, note_id]
+            "historical_entity_resolution_anomaly": {
+                "resource_id": concepts[HISTORICAL_ANOMALY],
+                "addressed_by": [CRISIS_ID, note_id],
+                "used_as_taxonomic_parent": False
+            },
+            "identity_collapse": {
+                "resource_id": concepts["Identity Collapse"],
+                "addressed_by": [CRISIS_ID, note_id],
+                "outside_failure_hierarchy": True
             },
             "taxonomy": {
                 "resource_id": concepts[TAXONOMY],
