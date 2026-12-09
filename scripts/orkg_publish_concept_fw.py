@@ -332,12 +332,15 @@ def publish_paper(token: str, payload: dict) -> tuple[str, dict]:
                 problem = {
                     "type": candidate.get("type"),
                     "title": candidate.get("title"),
+                    "pointer": candidate.get("pointer"),
+                    "detail": candidate.get("detail"),
+                    "instance": candidate.get("instance"),
                 }
         except (UnicodeDecodeError, json.JSONDecodeError):
             pass
         raise SafeFailure(
             f"ORKG paper creation returned HTTP {status}. "
-            f"Problem type/title: {json.dumps(problem, ensure_ascii=False)}. "
+            f"Structured validation detail: {json.dumps(problem, ensure_ascii=False)}. "
             "No automatic retry was attempted."
         )
 
