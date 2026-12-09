@@ -1,0 +1,27 @@
+name: ORKG Publish Manifest Dataset
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-publish-manifest-dataset
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Create and verify Manifest Dataset graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Publish Manifest Dataset and verify graph statements
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_publish_manifest_dataset.py
+        shell: bash
