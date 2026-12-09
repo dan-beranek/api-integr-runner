@@ -132,18 +132,35 @@ def main():
             common.verify_entity(token, "predicates", pid, label)
         cites_id = predicate_by_label(token, "cites")
         doi_literals = [CONCEPT_DOI, *VERSION_DOIS, SSRN_DOI, FIGSHARE_DOI]
-        for doi in doi_literals:
-            linked = common.find_literals_by_exact_label(token, doi, "xsd:string")
-            if len(linked) > 1:
-                raise common.SafeFailure(f"Multiple exact DOI literals already exist for {doi}.")
         existing = common.find_resources_by_exact_label(token, TITLE)
         if len(existing) > 1:
             raise common.SafeFailure("Multiple exact Crisis paper resources already exist.")
         if existing and PAPER_CLASS_ID not in (existing[0].get("classes") or []):
             raise common.SafeFailure("An exact Crisis title exists but is not classified as Paper.")
+        expected_subjects = {item.get("id") for item in existing}
+        for doi in doi_literals:
+            linked = common.find_literals_by_exact_label(token, doi, "xsd:string")
+            if len(linked) > 1:
+                raise common.SafeFailure(f"Multiple exact DOI literals already exist for {doi}.")
+            if linked:
+                doi_edges = common.get_statements(token, predicate_id=DOI_PREDICATE, object_id=linked[0]["id"])
+                foreign = {(edge.get("subject") or {}).get("id") for edge in doi_edges} - expected_subjects
+                if foreign:
+                    raise common.SafeFailure(f"DOI {doi} is already linked to another ORKG resource.")
         for ref in REFERENCES:
-            if len(common.find_resources_by_exact_label(token, ref["label"])) > 1:
+            if ref.get("existing_id"):
+                entity = common.verify_entity(token, "resources", ref["existing_id"], ref["label"])
+                if entity.get("uri") not in (None, ref["uri"]):
+                    raise common.SafeFailure(f"Existing corpus resource URI mismatch for {ref['label']!r}.")
+                continue
+            matches = common.find_resources_by_exact_label(token, ref["label"])
+            if len(matches) > 1:
                 raise common.SafeFailure(f"Ambiguous reference identity: {ref['label']!r}.")
+            if matches and matches[0].get("uri") != ref["uri"]:
+                raise common.SafeFailure(
+                    f"Existing reference resource has a missing or different URI: {ref['label']!r}. "
+                    "Manual identity resolution is required."
+                )
         write_started = True
         paper_id, created = common.ensure_resource(token, TITLE, PAPER_CLASS_ID, "Paper")
         resource = common.get_json(f"{common.ORKG_BASE}/api/resources/{paper_id}", headers=common.api_headers(token))
