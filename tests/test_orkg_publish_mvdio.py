@@ -3,6 +3,7 @@ from __future__ import annotations
 import runpy
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +44,51 @@ class MVDIOPublicationTests(unittest.TestCase):
         self.assertEqual(MODULE["IDENTITY_COLLAPSE"], "Identity Collapse")
         self.assertEqual(MODULE["CRISIS_ID"], "R2000463")
         self.assertEqual(MODULE["CRISIS_TITLE"], "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions")
+
+
+    def test_canonical_uri_disambiguates_duplicate_concept_labels(self):
+        common = MODULE["common"]
+        uri = MODULE["CONCEPT_URIS"]["Entity"]
+        canonical = {
+            "id": "R_CANONICAL",
+            "label": "Entity",
+            "uri": uri,
+            "classes": [common.CONCEPT_CLASS_ID],
+        }
+        with patch.object(common, "find_resources_by_uri", return_value=[canonical]) as by_uri, \\
+             patch.object(common, "find_resources_by_exact_label", side_effect=AssertionError(
+                 "A matching canonical URI must take precedence over duplicate labels."
+             )):
+            self.assertEqual(
+                common.ensure_uri_resource("token", "Entity", uri),
+                ("R_CANONICAL", False),
+            )
+        by_uri.assert_called_once_with("token", uri)
+
+    def test_label_duplicates_without_canonical_uri_fail_closed(self):
+        common = MODULE["common"]
+        uri = MODULE["CONCEPT_URIS"]["Entity"]
+        duplicates = [
+            {"id": "R_OLD_1", "label": "Entity", "uri": None, "classes": []},
+            {"id": "R_OLD_2", "label": "Entity", "uri": None, "classes": []},
+        ]
+        with patch.object(common, "find_resources_by_uri", return_value=[]), \\
+             patch.object(common, "find_resources_by_exact_label", return_value=duplicates):
+            with self.assertRaises(common.SafeFailure):
+                common.ensure_uri_resource("token", "Entity", uri)
+
+    def test_uri_match_with_wrong_label_is_rejected(self):
+        common = MODULE["common"]
+        uri = MODULE["CONCEPT_URIS"]["Entity"]
+        conflicting = {
+            "id": "R_CONFLICT",
+            "label": "Different concept",
+            "uri": uri,
+            "classes": [common.CONCEPT_CLASS_ID],
+        }
+        with patch.object(common, "find_resources_by_uri", return_value=[conflicting]):
+            with self.assertRaises(common.SafeFailure):
+                common.ensure_uri_resource("token", "Entity", uri)
 
     def test_secondary_identifiers_are_preserved(self):
         self.assertEqual(MODULE["SSRN_DOI"], "10.2139/ssrn.7582778")
