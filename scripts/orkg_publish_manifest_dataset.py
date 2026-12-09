@@ -459,6 +459,11 @@ def ensure_uri_resource(
                 f"ORKG resource {item.get('id')} for {label!r} does not carry "
                 f"the canonical URI {uri!r}; refusing label-only reuse."
             )
+        if "C139003" not in (item.get("classes") or []):
+            raise SafeFailure(
+                "Existing URI-mapped ORKG resource is not typed as the verified "
+                "concept class C139003."
+            )
         resource_id = item.get("id")
         if not isinstance(resource_id, str) or not resource_id.startswith("R"):
             raise SafeFailure(f"Existing ORKG resource for {label!r} has no valid ID.")
@@ -469,7 +474,7 @@ def ensure_uri_resource(
     resource_id = post_entity(
         token,
         "resources",
-        {"label": label, "uri": uri},
+        resource_payload(label, "C139003", uri),
         "R",
         f"ORKG URI-identified concept creation for {label!r}",
     )
@@ -481,6 +486,7 @@ def ensure_uri_resource(
         entity.get("id") != resource_id
         or entity.get("label") != label
         or entity.get("uri") != uri
+        or "C139003" not in (entity.get("classes") or [])
     ):
         raise SafeFailure(
             f"New URI-identified concept {label!r} failed identity read-back."
