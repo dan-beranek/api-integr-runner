@@ -174,7 +174,10 @@ def verify_entity(token: str, endpoint: str, entity_id: str, expected_label: str
 
 
 def paper_exists(token: str, parameter: str, value: str) -> tuple[bool, str | None]:
-    query = urlencode({parameter: value})
+    params = {parameter: value}
+    if parameter == "title":
+        params["exact"] = "true"
+    query = urlencode(params)
     url = f"{ORKG_BASE}/api/papers?{query}"
     status, response_headers, _ = request_bytes(
         url,
@@ -345,8 +348,9 @@ def publish_paper(token: str, payload: dict) -> tuple[str, dict]:
             "The paper may exist; do not retry before checking by DOI."
         )
     paper_url = urljoin(ORKG_BASE, location)
+    paper_id = extract_id_from_location(paper_url)
     paper = parse_json(body, "ORKG create-paper endpoint")
-    paper_id = paper.get("id") or extract_id_from_location(paper_url)
+    paper_id = paper.get("id") or paper_id
     return paper_id, paper
 
 
@@ -532,6 +536,19 @@ def main() -> int:
             print(
                 f"IMPORTANT: The create POST was attempted. Paper ID if recovered: {paper_id or 'unknown'}. "
                 "Do not rerun this job until the ORKG DOI/title lookup has been checked.",
+                file=sys.stderr,
+            )
+        return 1
+    except Exception as error:
+        print(
+            f"PUBLICATION_RESULT: FAILED — unexpected {type(error).__name__}; "
+            "no sensitive details were logged.",
+            file=sys.stderr,
+        )
+        if post_started:
+            print(
+                f"IMPORTANT: The create POST was attempted. Paper ID if recovered: {paper_id or 'unknown'}. "
+                "Check ORKG by all DOI identifiers and exact title before any retry.",
                 file=sys.stderr,
             )
         return 1
