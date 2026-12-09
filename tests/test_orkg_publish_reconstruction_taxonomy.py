@@ -17,7 +17,7 @@ class ReconstructionTaxonomyTests(unittest.TestCase):
     def test_four_branches_and_seven_leaf_modes(self):
         branches = MODULE["BRANCHES"]
         self.assertEqual(len(branches), 4)
-        self.assertEqual(sum(map(len, branches.values())), 7)
+        self.assertEqual(sum(map(len, branches.values())), 8)
         self.assertEqual(branches["Referential Reconstruction Failures"],
                          ["Entity Substitution", "Merge Failure", "Split Failure", "Entity Omission"])
         self.assertEqual(branches["Semantic Coherence Failures"], ["Semantic Fragmentation"])
