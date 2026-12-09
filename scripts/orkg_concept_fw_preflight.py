@@ -14,15 +14,16 @@ EXPECTED_TITLE = (
     "Entity-Based Visibility in the Age of AI-Mediated Search"
 )
 
-# These DOI identifiers point to repository copies / versions of the same paper.
-# The Zenodo 1.1 record is included as the latest canonical version identified so far.
-DOIS = [
-    "10.5281/zenodo.21839423",
-    "10.2139/ssrn.7247578",
-    "10.13140/RG.2.2.17127.41120",
-    "10.6084/m9.figshare.33260481",
-    "10.5281/zenodo.23305929",
+# ORKG's primary identifier represents the intellectual work across its versions.
+CONCEPT_DOI = "10.5281/zenodo.21839422"
+VERSION_AND_REPOSITORY_DOIS = [
+    "10.5281/zenodo.21839423",  # Zenodo version record
+    "10.2139/ssrn.7247578",     # SSRN copy
+    "10.13140/RG.2.2.17127.41120",  # ResearchGate copy
+    "10.6084/m9.figshare.33260481",  # Figshare copy
+    "10.5281/zenodo.23305929",  # Zenodo version 1.1.0
 ]
+DOIS = [CONCEPT_DOI, *VERSION_AND_REPOSITORY_DOIS]
 ZENODO_RECORDS = ["21839423", "23305929"]
 
 TOKEN_URL = "https://accounts.orkg.org/realms/orkg/protocol/openid-connect/token"
@@ -101,9 +102,11 @@ def zenodo_metadata(record_id: str) -> dict:
         raise RuntimeError(f"Zenodo record {record_id} did not match the expected DIO paper.")
     creators = metadata.get("creators") or []
     authors = [item.get("name", "") for item in creators if item.get("name")]
+    links = record.get("links") or {}
     return {
         "title": title,
-        "doi": doi,
+        "version_doi": doi,
+        "concept_doi": record.get("conceptdoi") or links.get("parent_doi"),
         "publication_date": metadata.get("publication_date"),
         "version": metadata.get("version"),
         "authors": authors,
@@ -176,6 +179,8 @@ def research_field_candidates(token: str) -> list[dict]:
 def main() -> int:
     try:
         print("ORKG Concept FW DOI-family audit — READ ONLY")
+        print(f"PRIMARY_CONCEPT_DOI: {CONCEPT_DOI}")
+        print("VERSION_AND_REPOSITORY_DOIS: " + json.dumps(VERSION_AND_REPOSITORY_DOIS))
         print("ZENODO_RECORD_METADATA")
         for record_id in ZENODO_RECORDS:
             print(json.dumps(zenodo_metadata(record_id), ensure_ascii=False))
@@ -205,7 +210,8 @@ def main() -> int:
         print("ORKG_RESEARCH_FIELD_CANDIDATES")
         print(json.dumps(research_field_candidates(token), ensure_ascii=False, indent=2))
         print("SAFETY: No ORKG POST, PUT, PATCH, or DELETE request was sent.")
-        print("NOTE: These DOI identifiers are repository copies/versions of one paper, not separate works.")
+        print("IDENTIFIER_POLICY: Concept DOI is the primary ORKG paper identifier; version and repository DOIs identify related copies/versions.")
+        print("SAFETY: No ORKG POST, PUT, PATCH, or DELETE request was sent.")
         return 0
     except RuntimeError as error:
         print(f"ORKG Concept FW DOI audit failed: {error}", file=sys.stderr)
