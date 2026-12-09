@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Compile ORKG publishers
-        run: python -m py_compile scripts/orkg_publish_concept_fw.py scripts/orkg_publish_manifest_dataset.py scripts/orkg_publish_reconstruction_taxonomy.py
+        run: python -m py_compile scripts/orkg_publish_concept_fw.py scripts/orkg_publish_manifest_dataset.py scripts/orkg_publish_mvdio.py scripts/orkg_publish_reconstruction_taxonomy.py
 
       - name: Test publisher payloads
         run: python -m unittest discover -s tests -p "test_*.py" -v
