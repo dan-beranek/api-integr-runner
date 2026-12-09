@@ -188,10 +188,13 @@ def main():
             matches = common.find_resources_by_exact_label(token, label)
             if len(matches) > 1:
                 raise common.SafeFailure(f"Multiple exact ORKG concept resources exist for {label!r}.")
-            if matches and matches[0].get("uri") != canonical_uri:
+            if matches and (
+                matches[0].get("uri") != canonical_uri
+                or common.CONCEPT_CLASS_ID not in (matches[0].get("classes") or [])
+            ):
                 raise common.SafeFailure(
-                    f"Existing ORKG resource for {label!r} does not carry its canonical "
-                    f"Vocabulary URI {canonical_uri!r}; manual identity resolution is required."
+                    f"Existing ORKG resource for {label!r} does not match its canonical "
+                    "Vocabulary URI and ORKG concept class; manual identity resolution is required."
                 )
             concept_matches[label] = matches[0] if matches else None
         write_started = True
