@@ -182,6 +182,41 @@ def api_headers(token: str) -> dict[str, str]:
     }
 
 
+def normalize_person_name(value: str) -> tuple[str, ...]:
+    """Normalize a personal name while ignoring order and punctuation."""
+    import unicodedata
+
+    normalized = unicodedata.normalize("NFKD", value).casefold()
+    tokens = []
+    current = []
+    for character in normalized:
+        if unicodedata.category(character).startswith("M"):
+            continue
+        if character.isalnum():
+            current.append(character)
+        elif current:
+            tokens.append("".join(current))
+            current = []
+    if current:
+        tokens.append("".join(current))
+    return tuple(sorted(tokens))
+
+
+def creator_matches_author(creator: dict) -> bool:
+    """Match the expected author by exact normalized name or ORCID."""
+    expected_orcid = "0009-0004-0050-0264"
+    creator_orcid = (creator.get("orcid") or "").rstrip("/").rsplit("/", 1)[-1]
+    if creator_orcid == expected_orcid:
+        return True
+
+    creator_name = creator.get("name") or ""
+    return (
+        isinstance(creator_name, str)
+        and normalize_person_name(creator_name)
+        == normalize_person_name(AUTHOR_LABEL)
+    )
+
+
 def verify_zenodo_metadata() -> dict:
     record = get_json(ZENODO_RECORD_URL, headers={"Accept": "application/json"})
     metadata = record.get("metadata") or {}
@@ -202,11 +237,14 @@ def verify_zenodo_metadata() -> dict:
     if resource_type.get("type") != "dataset":
         raise SafeFailure("Zenodo no longer identifies the Manifest as a Dataset.")
     if not any(
-        AUTHOR_LABEL in (creator.get("name") or "")
+        creator_matches_author(creator)
         for creator in creators
         if isinstance(creator, dict)
     ):
-        raise SafeFailure("Expected author was not found in Zenodo creator metadata.")
+        raise SafeFailure(
+            "Expected author was not found in Zenodo creator metadata "
+            "(checked exact normalized name and ORCID)."
+        )
 
     return {
         "title": title,
