@@ -127,6 +127,7 @@ def main():
         if not user.get("id"):
             raise common.SafeFailure("Authenticated ORKG profile could not be verified.")
         common.verify_entity(token, "classes", PAPER_CLASS_ID, "Paper")
+        common.verify_entity(token, "classes", "C139003", "concept")
         common.verify_entity(token, "resources", AUTHOR_ID, AUTHOR_LABEL, expected_class="Author")
         common.verify_entity(token, "resources", CRISIS_ID, CRISIS_TITLE, expected_class="Paper")
         for fid, label in RESEARCH_FIELDS:
