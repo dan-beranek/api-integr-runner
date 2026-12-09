@@ -30,11 +30,13 @@ class ReconstructionTaxonomyTests(unittest.TestCase):
         self.assertNotIn("Semantic Vulnerability",
                          [x for values in MODULE["BRANCHES"].values() for x in values])
 
-    def test_identity_collapse_is_not_a_taxonomy_node(self):
-        labels = [MODULE["ANOMALIES"], MODULE["TAXONOMY"], *MODULE["BRANCHES"].keys(),
-                  *(x for xs in MODULE["BRANCHES"].values() for x in xs),
-                  *MODULE["ROBUSTNESS_CONCEPTS"]]
-        self.assertNotIn("Identity Collapse", labels)
+    def test_original_four_anomalies_are_separate_from_failure_taxonomy(self):
+        self.assertEqual(MODULE["ORIGINAL_ANOMALIES"], [
+            "Identity Collapse", "Semantic Fragmentation", "Temporal Discontinuity", "Semantic Vulnerability"
+        ])
+        failure_modes = [x for xs in MODULE["BRANCHES"].values() for x in xs]
+        self.assertNotIn("Identity Collapse", failure_modes)
+        self.assertNotIn("Semantic Vulnerability", failure_modes)
 
     def test_no_retroactive_mvdio_citation(self):
         self.assertEqual(MODULE["MVDIO_TITLE"],
