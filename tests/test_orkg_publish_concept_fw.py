@@ -12,6 +12,10 @@ class ConceptFWPayloadTests(unittest.TestCase):
     def test_paper_contains_one_field_and_one_contribution(self) -> None:
         payload = build_payload(None)
         self.assertEqual(payload["research_fields"], ["R278"])
+        self.assertEqual(payload["observatories"], [])
+        self.assertEqual(payload["organizations"], [])
+        self.assertEqual(payload["sdgs"], [])
+        self.assertEqual(payload["mentionings"], [])
         self.assertEqual(payload["identifiers"]["doi"][0], "10.5281/zenodo.21839422")
         self.assertEqual(len(payload["identifiers"]["doi"]), 6)
         self.assertEqual(len(payload["contents"]["contributions"]), 1)
