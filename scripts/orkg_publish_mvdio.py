@@ -69,12 +69,13 @@ def verify_zenodo():
         raise common.SafeFailure("Expected author was not found in Zenodo creator metadata.")
     related = md.get("related_identifiers") or []
     expected = {
-        ("10.5281/zenodo.21610934", "is derived from"),
-        ("10.2139/ssrn.7582778", "is identical to"),
-        ("10.13140/RG.2.2.10967.43682", "is identical to"),
-        ("10.6084/m9.figshare.34231965", "is identical to"),
+        ("10.5281/zenodo.21610934", "isderivedfrom"),
+        ("10.2139/ssrn.7582778", "isidenticalto"),
+        ("10.13140/RG.2.2.10967.43682", "isidenticalto"),
+        ("10.6084/m9.figshare.34231965", "isidenticalto"),
     }
-    observed = {(x.get("identifier"), x.get("relation")) for x in related if isinstance(x, dict)}
+    normalize_relation = lambda value: "".join(ch for ch in str(value).casefold() if ch.isalnum())
+    observed = {(x.get("identifier"), normalize_relation(x.get("relation"))) for x in related if isinstance(x, dict)}
     if not expected.issubset(observed):
         raise common.SafeFailure("Zenodo related-identifier metadata no longer matches the approved Manifest derivation and three identical copies.")
     return record
@@ -154,7 +155,14 @@ def main():
         paper = common.get_json(f"{common.ORKG_BASE}/api/resources/{paper_id}", headers=common.api_headers(token))
         if paper.get("id") != paper_id or paper.get("label") != TITLE or PAPER_CLASS_ID not in (paper.get("classes") or []):
             raise common.SafeFailure("MVDIO Paper failed read-back verification.")
-        concept_id, concept_created = common.ensure_resource(token, IDENTITY_COLLAPSE, "Concept", "Concept", uri="https://danielberanek.cz/manifest-dio/")
+        if concept_matches:
+            concept_id, concept_created = concept_matches[0]["id"], False
+        else:
+            concept_id = common.post_entity(token, "resources", {"label": IDENTITY_COLLAPSE, "uri": "https://danielberanek.cz/manifest-dio/"}, "R", "ORKG Identity Collapse concept creation")
+            concept_created = True
+        concept_readback = common.get_json(f"{common.ORKG_BASE}/api/resources/{concept_id}", headers=common.api_headers(token))
+        if concept_readback.get("id") != concept_id or concept_readback.get("label") != IDENTITY_COLLAPSE:
+            raise common.SafeFailure("Identity Collapse concept failed read-back verification.")
         statements = []
         for pred, value, dtype in [(DOI_PREDICATE, CONCEPT_DOI, "xsd:string"), (URL_PREDICATE, f"https://doi.org/{CONCEPT_DOI}", "xsd:anyURI"), (DATE_PREDICATE, PUBLICATION_DATE, "xsd:date")]:
             lid, _ = common.ensure_literal(token, value, dtype)
