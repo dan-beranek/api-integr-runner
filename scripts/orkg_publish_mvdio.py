@@ -23,6 +23,43 @@ DOI_PREDICATE, URL_PREDICATE = "P26", "url"
 AUTHOR_PREDICATE, DATE_PREDICATE = "wikidata:P50", "wikidata:P577"
 FIELD_PREDICATE, BASED_ON_PREDICATE = "P30", "wikidata:P144"
 IDENTITY_COLLAPSE = "Identity Collapse"
+VOCAB_NAMESPACE = "https://vocab.danielberanek.cz/dio-odi/#"
+
+# Concepts substantively addressed by MVDIO and already defined in Reference Vocabulary v0.2.2.
+# Vocabulary URI, not label, is the concept identity.
+MVDIO_CONCEPTS = [
+    ("Digital Identity Optimization", "DIO"),
+    ("Minimum Viable Digital Identity Optimization", "MVDIO"),
+    ("Semantic Field", "SemanticField"),
+    ("K6 Semantic Connectome", "K6"),
+    ("Entity", "EntityDimension"),
+    ("Representation", "RepresentationDimension"),
+    ("Interpretation", "InterpretationDimension"),
+    ("Trust", "TrustDimension"),
+    ("Relationship", "RelationshipDimension"),
+    ("Reconstruction", "ReconstructionDimension"),
+    ("Referential Continuity", "ReferentialContinuity"),
+    ("Distributed Digital Representational State", "DistributedRepresentationalState"),
+    ("Observer", "Observer"),
+    ("Observation Domain", "ObservationDomain"),
+    ("Reconstruction Mechanism", "ReconstructionMechanism"),
+    ("DIO Problem", "DIOProblem"),
+    ("DIO Intervention", "DIOIntervention"),
+    ("Identity-Preserving Constraint", "IdentityPreservingConstraint"),
+    ("Identity-Preserving Constraints", "IdentityPreservingConstraints"),
+    ("Essential Vector", "EssentialVector"),
+    ("Identity-Preserving Variation", "IdentityPreservingVariation"),
+    ("Merge Failure", "MergeFailure"),
+    ("Split Failure", "SplitFailure"),
+    ("Semantic Fragmentation", "SemanticFragmentation"),
+    ("Temporal Discontinuity", "TemporalDiscontinuity"),
+    ("Temporal Misalignment", "TemporalMisalignment"),
+    ("Contextual Displacement", "ContextualDisplacement"),
+    ("Identity Collapse", "IdentityCollapse"),
+    ("Semantic Vulnerability", "SemanticVulnerability"),
+    ("Reconstruction Capture", "ReconstructionCapture"),
+]
+CONCEPT_URIS = {label: VOCAB_NAMESPACE + local_id for label, local_id in MVDIO_CONCEPTS}
 
 # Exactly the twelve entries in the published References section.
 REFERENCES = [
@@ -145,24 +182,28 @@ def main():
                     raise common.SafeFailure(f"DOI {doi} is already linked to another ORKG resource.")
         for ref in REFERENCES:
             preflight_reference(token, ref)
-        concept_matches = common.find_resources_by_exact_label(token, IDENTITY_COLLAPSE)
-        if len(concept_matches) > 1:
-            raise common.SafeFailure("Multiple exact Identity Collapse concept resources exist.")
-        if concept_matches and concept_matches[0].get("uri") not in (None, "https://danielberanek.cz/manifest-dio/"):
-            raise common.SafeFailure("Existing Identity Collapse resource has a conflicting URI.")
+        concept_matches = {}
+        for label, canonical_uri in CONCEPT_URIS.items():
+            matches = common.find_resources_by_exact_label(token, label)
+            if len(matches) > 1:
+                raise common.SafeFailure(f"Multiple exact ORKG concept resources exist for {label!r}.")
+            if matches and matches[0].get("uri") != canonical_uri:
+                raise common.SafeFailure(
+                    f"Existing ORKG resource for {label!r} does not carry its canonical "
+                    f"Vocabulary URI {canonical_uri!r}; manual identity resolution is required."
+                )
+            concept_matches[label] = matches[0] if matches else None
         write_started = True
         paper_id, paper_created = common.ensure_resource(token, TITLE, PAPER_CLASS_ID, "Paper")
         paper = common.get_json(f"{common.ORKG_BASE}/api/resources/{paper_id}", headers=common.api_headers(token))
         if paper.get("id") != paper_id or paper.get("label") != TITLE or PAPER_CLASS_ID not in (paper.get("classes") or []):
             raise common.SafeFailure("MVDIO Paper failed read-back verification.")
-        if concept_matches:
-            concept_id, concept_created = concept_matches[0]["id"], False
-        else:
-            concept_id = common.post_entity(token, "resources", {"label": IDENTITY_COLLAPSE, "uri": "https://danielberanek.cz/manifest-dio/"}, "R", "ORKG Identity Collapse concept creation")
-            concept_created = True
-        concept_readback = common.get_json(f"{common.ORKG_BASE}/api/resources/{concept_id}", headers=common.api_headers(token))
-        if concept_readback.get("id") != concept_id or concept_readback.get("label") != IDENTITY_COLLAPSE:
-            raise common.SafeFailure("Identity Collapse concept failed read-back verification.")
+        concept_ids, concept_created = {}, []
+        for label, canonical_uri in CONCEPT_URIS.items():
+            concept_id, made = common.ensure_uri_resource(token, label, canonical_uri)
+            concept_ids[label] = concept_id
+            if made:
+                concept_created.append(label)
         statements = []
         for pred, value, dtype in [(DOI_PREDICATE, CONCEPT_DOI, "xsd:string"), (URL_PREDICATE, f"https://doi.org/{CONCEPT_DOI}", "xsd:anyURI"), (DATE_PREDICATE, PUBLICATION_DATE, "xsd:date")]:
             lid, _ = common.ensure_literal(token, value, dtype)
@@ -181,15 +222,18 @@ def main():
             sid, _ = common.ensure_statement(token, paper_id, cites_id, rid)
             statements.append((sid, paper_id, cites_id, rid))
             citation_nodes.append({"id": rid, "label": ref["label"], "uri": ref["uri"], "created_in_this_run": made})
-        # Both papers address the same named concept. This is a conceptual link,
-        # not a bibliographic citation or a claim that one paper derives from the other.
-        for subject in [paper_id, CRISIS_ID]:
-            sid, _ = common.ensure_statement(token, subject, addresses_id, concept_id)
-            statements.append((sid, subject, addresses_id, concept_id))
+        # MVDIO addresses its full set of substantively analyzed vocabulary concepts.
+        for label, concept_id in concept_ids.items():
+            sid, _ = common.ensure_statement(token, paper_id, addresses_id, concept_id)
+            statements.append((sid, paper_id, addresses_id, concept_id))
+        # Crisis shares Identity Collapse as a phenomenon-level concept.
+        identity_collapse_id = concept_ids[IDENTITY_COLLAPSE]
+        sid, _ = common.ensure_statement(token, CRISIS_ID, addresses_id, identity_collapse_id)
+        statements.append((sid, CRISIS_ID, addresses_id, identity_collapse_id))
         for sid, subject, pred, obj in statements:
             common.verify_statement(token, sid, subject, pred, obj)
         print("PUBLICATION_RESULT: SUCCESS")
-        print(json.dumps({"paper_id": paper_id, "paper_url": f"{common.ORKG_BASE}/resource/{paper_id}", "title": TITLE, "concept_doi": CONCEPT_DOI, "additional_identifiers": [SSRN_DOI, RESEARCHGATE_DOI, FIGSHARE_DOI], "author_id": AUTHOR_ID, "research_fields": [x[1] for x in RESEARCH_FIELDS], "based_on": MANIFEST_ID, "cites_predicate": cites_id, "reference_count": len(citation_nodes), "identity_collapse": {"resource_id": concept_id, "predicate": "addresses", "linked_papers": [paper_id, CRISIS_ID], "created_in_this_run": concept_created}, "verified_statement_count": len(statements), "paper_created_in_this_run": paper_created, "verification": "VERIFIED"}, ensure_ascii=False, indent=2))
+        print(json.dumps({"paper_id": paper_id, "paper_url": f"{common.ORKG_BASE}/resource/{paper_id}", "title": TITLE, "concept_doi": CONCEPT_DOI, "additional_identifiers": [SSRN_DOI, RESEARCHGATE_DOI, FIGSHARE_DOI], "author_id": AUTHOR_ID, "research_fields": [x[1] for x in RESEARCH_FIELDS], "based_on": MANIFEST_ID, "cites_predicate": cites_id, "reference_count": len(citation_nodes), "concepts": {"count": len(concept_ids), "resource_ids": concept_ids, "created_in_this_run": concept_created}, "identity_collapse": {"resource_id": identity_collapse_id, "predicate": "addresses", "linked_papers": [paper_id, CRISIS_ID]}, "verified_statement_count": len(statements), "paper_created_in_this_run": paper_created, "verification": "VERIFIED"}, ensure_ascii=False, indent=2))
         return 0
     except common.SafeFailure as exc:
         print(f"PUBLICATION_RESULT: FAILED — {exc}", file=sys.stderr)
