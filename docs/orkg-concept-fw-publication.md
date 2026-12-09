@@ -26,7 +26,9 @@ The publisher:
 6. creates the Paper, Contribution and (when needed) framework resource in a single `POST /api/papers` request;
 7. fetches the Paper, Contribution and framework resource back and checks the DOI list, research field, class, and `introduces` relation.
 
-The script never retries the create request automatically. If a POST succeeds but read-back verification fails, the workflow reports the Paper ID (when available) and instructs the operator to check the DOI/title before any retry.
+The script never retries the create request automatically. If any DOI or the exact title already exists, it resolves the existing Paper and verifies its graph instead of creating another record. This makes later runs safe and idempotent.
+
+The production API may return `201 Created` with a valid `Location` header but an empty or non-JSON response body. The publisher therefore treats `Location` as authoritative, extracts the Paper ID, and performs a separate GET read-back. If a POST succeeds but read-back verification fails, the workflow reports the Paper ID and instructs the operator to verify the DOI/title before any retry.
 
 ## DOI set
 
