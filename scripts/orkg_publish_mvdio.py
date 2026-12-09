@@ -123,13 +123,10 @@ def ensure_uri_resource(token, ref):
         if entity.get("uri") not in (None, ref["uri"]):
             raise common.SafeFailure(f"Existing corpus resource URI mismatch for {ref['label']!r}.")
         return ref["existing_id"], False
-    matches = common.find_resources_by_exact_label(token, ref["label"])
-    if len(matches) > 1:
-        raise common.SafeFailure(f"Multiple exact ORKG resources match reference {ref['label']!r}.")
-    if matches:
-        item = matches[0]
-        if item.get("uri") != ref["uri"]:
-            raise common.SafeFailure(f"Existing reference resource URI mismatch for {ref['label']!r}.")
+    item = common.resolve_uri_resource(
+        token, ref["label"], ref["uri"], expected_class=None
+    )
+    if item is not None:
         return item["id"], False
     rid = common.post_entity(token, "resources", {"label": ref["label"], "uri": ref["uri"]}, "R", "ORKG reference resource creation")
     entity = common.get_json(f"{common.ORKG_BASE}/api/resources/{rid}", headers=common.api_headers(token))
@@ -143,9 +140,9 @@ def preflight_reference(token, ref):
         if entity.get("uri") not in (None, ref["uri"]):
             raise common.SafeFailure(f"Existing corpus resource URI mismatch for {ref['label']!r}.")
         return
-    matches = common.find_resources_by_exact_label(token, ref["label"])
-    if len(matches) > 1 or (matches and matches[0].get("uri") != ref["uri"]):
-        raise common.SafeFailure(f"Ambiguous or conflicting reference identity: {ref['label']!r}.")
+    common.resolve_uri_resource(
+        token, ref["label"], ref["uri"], expected_class=None
+    )
 
 def main():
     write_started, paper_id = False, None
@@ -185,18 +182,9 @@ def main():
             preflight_reference(token, ref)
         concept_matches = {}
         for label, canonical_uri in CONCEPT_URIS.items():
-            matches = common.find_resources_by_exact_label(token, label)
-            if len(matches) > 1:
-                raise common.SafeFailure(f"Multiple exact ORKG concept resources exist for {label!r}.")
-            if matches and (
-                matches[0].get("uri") != canonical_uri
-                or common.CONCEPT_CLASS_ID not in (matches[0].get("classes") or [])
-            ):
-                raise common.SafeFailure(
-                    f"Existing ORKG resource for {label!r} does not match its canonical "
-                    "Vocabulary URI and ORKG concept class; manual identity resolution is required."
-                )
-            concept_matches[label] = matches[0] if matches else None
+            concept_matches[label] = common.resolve_uri_resource(
+                token, label, canonical_uri
+            )
         write_started = True
         paper_id, paper_created = common.ensure_resource(token, TITLE, PAPER_CLASS_ID, "Paper")
         paper = common.get_json(f"{common.ORKG_BASE}/api/resources/{paper_id}", headers=common.api_headers(token))
