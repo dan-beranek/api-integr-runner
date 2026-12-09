@@ -6,6 +6,7 @@ import unittest
 
 MODULE = runpy.run_path("scripts/orkg_publish_concept_fw.py")
 build_payload = MODULE["build_paper_payload"]
+parse_created_paper_response = MODULE["parse_created_paper_response"]
 
 
 class ConceptFWPayloadTests(unittest.TestCase):
@@ -47,6 +48,30 @@ class ConceptFWPayloadTests(unittest.TestCase):
             payload["contents"]["contributions"][0]["statements"]["P20115"][0]["id"],
             "R12345",
         )
+
+    def test_empty_201_response_uses_location_as_paper_id(self) -> None:
+        paper_id, response = parse_created_paper_response(
+            "https://orkg.org/api/papers/R2000437",
+            b"",
+        )
+        self.assertEqual(paper_id, "R2000437")
+        self.assertEqual(response, {})
+
+    def test_non_json_201_response_uses_location_as_paper_id(self) -> None:
+        paper_id, response = parse_created_paper_response(
+            "https://orkg.org/api/papers/R2000437",
+            b"Created",
+        )
+        self.assertEqual(paper_id, "R2000437")
+        self.assertEqual(response, {})
+
+    def test_json_201_response_can_supply_paper_id(self) -> None:
+        paper_id, response = parse_created_paper_response(
+            "https://orkg.org/api/papers/R2000437",
+            b'{"id":"R2000437","title":"Paper"}',
+        )
+        self.assertEqual(paper_id, "R2000437")
+        self.assertEqual(response["title"], "Paper")
 
     def test_extraction_provenance_is_not_marked_as_human_reviewed(self) -> None:
         payload = build_payload(None)
