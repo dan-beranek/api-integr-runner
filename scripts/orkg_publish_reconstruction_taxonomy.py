@@ -20,6 +20,8 @@ MVDIO_TITLE = "Minimum Viable Digital Identity Optimization (DIO): From Adversar
 CRISIS_ID = "R2000463"
 CRISIS_TITLE = "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions"
 ANOMALIES = "Entity Resolution Anomalies"
+ORIGINAL_ANOMALIES = ["Identity Collapse", "Semantic Fragmentation", "Temporal Discontinuity", "Semantic Vulnerability"]
+IDENTITY_COLLAPSE_URI = "https://danielberanek.cz/manifest-dio/"
 TAXONOMY = "Reconstruction Failure Modes"
 
 # The taxonomy is deliberately non-exclusive and multi-level. Semantic Vulnerability
@@ -80,7 +82,9 @@ def ensure_concept(token, label):
     return rid, True
 
 def preflight_concept(token, label):
-    exact_resource(token, label)
+    item = exact_resource(token, label)
+    if label == "Identity Collapse" and item and item.get("uri") not in (None, IDENTITY_COLLAPSE_URI):
+        raise common.SafeFailure("Existing Identity Collapse resource has a conflicting URI.")
 
 def ensure_paper(token, title):
     existing = exact_resource(token, title)
@@ -117,7 +121,7 @@ def main():
         if len(mvdio_matches) != 1 or PAPER_CLASS_ID not in (mvdio_matches[0].get("classes") or []):
             raise common.SafeFailure("The already-published MVDIO Paper could not be resolved unambiguously.")
         mvdio_id = mvdio_matches[0]["id"]
-        for label in [ANOMALIES, TAXONOMY, *BRANCHES.keys(),
+        for label in [ANOMALIES, *ORIGINAL_ANOMALIES, TAXONOMY, *BRANCHES.keys(),
                       *(leaf for leaves in BRANCHES.values() for leaf in leaves),
                       *ROBUSTNESS_CONCEPTS]:
             preflight_concept(token, label)
@@ -139,7 +143,7 @@ def main():
         note_id, note_created = ensure_paper(token, NOTE_TITLE)
         concepts = {}
         created = []
-        labels = [ANOMALIES, TAXONOMY, *BRANCHES.keys(),
+        labels = [ANOMALIES, *ORIGINAL_ANOMALIES, TAXONOMY, *BRANCHES.keys(),
                   *(leaf for leaves in BRANCHES.values() for leaf in leaves),
                   *ROBUSTNESS_CONCEPTS]
         for label in labels:
@@ -170,6 +174,12 @@ def main():
         sid, _ = common.ensure_statement(token, note_id, addresses_id, concepts[TAXONOMY])
         statements.append((sid, note_id, addresses_id, concepts[TAXONOMY]))
 
+        # Preserve the original four anomalies as members of their historical group.
+        # Identity Collapse and Semantic Vulnerability are NOT failure-mode descendants.
+        for child in ORIGINAL_ANOMALIES:
+            sid, _ = common.ensure_statement(token, concepts[ANOMALIES], subcategory_id, concepts[child])
+            statements.append((sid, concepts[ANOMALIES], subcategory_id, concepts[child]))
+
         # Parent -> child direction follows the ORKG predicate label "has subcategory".
         for parent, children in [(TAXONOMY, list(BRANCHES.keys())), *BRANCHES.items()]:
             for child in children:
@@ -191,6 +201,7 @@ def main():
             "created_concepts": created,
             "entity_resolution_anomalies": {
                 "resource_id": concepts[ANOMALIES],
+                "original_members": {label: concepts[label] for label in ORIGINAL_ANOMALIES},
                 "addressed_by": [CRISIS_ID, mvdio_id, note_id]
             },
             "taxonomy": {
@@ -203,7 +214,7 @@ def main():
             "robustness_properties_outside_taxonomy": {
                 label: concepts[label] for label in ROBUSTNESS_CONCEPTS
             },
-            "identity_collapse": "kept separate; no taxonomy edge asserted",
+            "identity_collapse": "retained as an original anomaly and phenomenon-level concept; no failure-taxonomy edge asserted",
             "mvdio_citations_to_later_note": 0,
             "verified_statement_count": len(statements),
             "paper_created_in_this_run": note_created,
