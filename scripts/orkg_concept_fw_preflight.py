@@ -207,7 +207,7 @@ def contribution_vocabulary(token: str) -> dict:
 
 
 def lookup_paper_by_title(token: str) -> dict:
-    query = urlencode({"title": EXPECTED_TITLE})
+    query = urlencode({"title": EXPECTED_TITLE, "exact": "true"})
     url = f"{ORKG_BASE}/api/papers?{query}"
     headers = {
         "Accept": PAPER_MEDIA,
@@ -280,6 +280,10 @@ def main() -> int:
                 "paper_id": paper.get("id"),
                 "title": paper.get("title"),
                 "paper_url": title_match["location"],
+                "identifiers": (paper.get("identifiers") or {}).get("doi") or [],
+                "research_fields": paper.get("research_fields") or [],
+                "contributions": paper.get("contributions") or [],
+                "extraction_method": paper.get("extraction_method"),
             }, ensure_ascii=False))
         else:
             print("NOT_FOUND")
@@ -294,6 +298,10 @@ def main() -> int:
                     "paper_id": paper.get("id"),
                     "title": paper.get("title"),
                     "paper_url": result["location"],
+                    "identifiers": (paper.get("identifiers") or {}).get("doi") or [],
+                    "research_fields": paper.get("research_fields") or [],
+                    "contributions": paper.get("contributions") or [],
+                    "extraction_method": paper.get("extraction_method"),
                 }, ensure_ascii=False))
             else:
                 print(json.dumps({"doi": result["doi"], "status": "NOT_FOUND"}, ensure_ascii=False))
