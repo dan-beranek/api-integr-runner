@@ -259,6 +259,26 @@ def dio_resource_candidates(token: str) -> list[dict]:
     return list(results.values())
 
 
+def fetch_contribution(token: str, contribution_id: str) -> dict:
+    return get_json(
+        f"{ORKG_BASE}/api/contributions/{contribution_id}",
+        headers={
+            "Accept": "application/vnd.orkg.contribution.v2+json",
+            "Authorization": f"Bearer {token}",
+        },
+    )
+
+
+def fetch_resource(token: str, resource_id: str) -> dict:
+    return get_json(
+        f"{ORKG_BASE}/api/resources/{resource_id}",
+        headers={
+            "Accept": "application/json",
+            "Authorization": f"Bearer {token}",
+        },
+    )
+
+
 def main() -> int:
     try:
         print("ORKG Concept FW DOI-family audit — READ ONLY")
@@ -287,6 +307,31 @@ def main() -> int:
             }, ensure_ascii=False))
         else:
             print("NOT_FOUND")
+
+        if title_match["exists"]:
+            paper = title_match["paper"] or {}
+            for contribution_ref in paper.get("contributions") or []:
+                contribution_id = contribution_ref.get("id")
+                if not contribution_id:
+                    continue
+                contribution = fetch_contribution(token, contribution_id)
+                print("ORKG_CONTRIBUTION_READBACK")
+                print(json.dumps({
+                    "id": contribution.get("id"),
+                    "label": contribution.get("label"),
+                    "classes": contribution.get("classes"),
+                    "properties": contribution.get("properties"),
+                }, ensure_ascii=False, indent=2))
+
+            for resource in dio_resource_candidates(token):
+                resource_detail = fetch_resource(token, resource["id"])
+                print("ORKG_DIO_RESOURCE_READBACK")
+                print(json.dumps({
+                    "id": resource_detail.get("id"),
+                    "label": resource_detail.get("label"),
+                    "uri": resource_detail.get("uri"),
+                    "classes": resource_detail.get("classes"),
+                }, ensure_ascii=False, indent=2))
 
         print("ORKG_DOI_LOOKUP_RESULTS")
         for result in results:
