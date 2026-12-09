@@ -36,6 +36,14 @@ PAPER_TITLE = (
 )
 RESEARCH_FIELD_ID = "R278"
 RESEARCH_FIELD_LABEL = "Information Science"
+SEMANTIC_WEB_FIELD_ID = "R141823"
+SEMANTIC_WEB_FIELD_LABEL = "Semantic Web"
+RESEARCH_FIELDS = [
+    {"id": RESEARCH_FIELD_ID, "label": RESEARCH_FIELD_LABEL},
+    {"id": SEMANTIC_WEB_FIELD_ID, "label": SEMANTIC_WEB_FIELD_LABEL},
+]
+PERSON_CLASS_ID = "C11003"  # FOAF Person
+INFLUENCED_BY_PREDICATE_ID = "P174296"
 
 DOI_PREDICATE_ID = "P26"
 URL_PREDICATE_ID = "url"
@@ -46,6 +54,29 @@ BASED_ON_PREDICATE_ID = "wikidata:P144"
 DISTRIBUTION_CLASS_ID = "C124009"
 DISTRIBUTION_PREDICATE_ID = "P188081"
 DESCRIPTION_PREDICATE_ID = "description"
+
+# Named people explicitly acknowledged in the Manifest's Intellectual Legacy.
+# The section is preserved as provenance; these are influences, not bibliography
+# entries or claims that the Manifest cites specific works by these people.
+INFLUENCES = [
+    {"label": "Ernesto Laclau", "section": "Discursive and Post-Structuralist Frameworks", "uri": "http://www.wikidata.org/entity/Q454802"},
+    {"label": "Chantal Mouffe", "section": "Discursive and Post-Structuralist Frameworks", "uri": "http://www.wikidata.org/entity/Q236173"},
+    {"label": "Antonio Gramsci", "section": "Discursive and Post-Structuralist Frameworks", "uri": "http://www.wikidata.org/entity/Q83003"},
+    {"label": "Louis Althusser", "section": "Discursive and Post-Structuralist Frameworks", "uri": "http://www.wikidata.org/entity/Q184169"},
+    {"label": "Stuart Hall", "section": "Discursive and Post-Structuralist Frameworks", "uri": "http://www.wikidata.org/entity/Q450741"},
+    {"label": "Michel Foucault", "section": "Discursive and Post-Structuralist Frameworks", "uri": "http://www.wikidata.org/entity/Q44272"},
+    {"label": "Jacques Derrida", "section": "Discursive and Post-Structuralist Frameworks", "uri": "http://www.wikidata.org/entity/Q130631"},
+    {"label": "Jean Baudrillard", "section": "Discursive and Post-Structuralist Frameworks", "uri": "http://www.wikidata.org/entity/Q182847"},
+    {"label": "Ferdinand de Saussure", "section": "Semiotics and Sign Theory", "uri": "http://www.wikidata.org/entity/Q13230"},
+    {"label": "Roland Barthes", "section": "Semiotics and Sign Theory", "uri": "http://www.wikidata.org/entity/Q179109"},
+    {"label": "Claude Shannon", "section": "Cybernetic Communication Theory and Media", "uri": "http://www.wikidata.org/entity/Q92760"},
+    {"label": "Warren Weaver", "section": "Cybernetic Communication Theory and Media", "uri": "http://www.wikidata.org/entity/Q510591"},
+    {"label": "Marshall McLuhan", "section": "Cybernetic Communication Theory and Media", "uri": "http://www.wikidata.org/entity/Q193871"},
+    {"label": "Jaromír Volek", "section": "Cybernetic Communication Theory and Media", "uri": "http://www.wikidata.org/entity/Q95139881"},
+    {"label": "Tim Berners-Lee", "section": "Web Technologies, the Semantic Web, and LLMs", "uri": "http://www.wikidata.org/entity/Q80"},
+    {"label": "James Hendler", "section": "Web Technologies, the Semantic Web, and LLMs", "uri": "http://www.wikidata.org/entity/Q6135847"},
+    {"label": "Ora Lassila", "section": "Web Technologies, the Semantic Web, and LLMs", "uri": "http://www.wikidata.org/entity/Q7099202"},
+]
 
 DISTRIBUTIONS = [
     {
@@ -360,8 +391,15 @@ def post_entity(
     return extract_created_id(response_headers, body, expected_prefix, context)
 
 
-def resource_payload(label: str, class_id: str) -> dict:
-    return {"label": label, "classes": [class_id]}
+def resource_payload(
+    label: str,
+    class_id: str,
+    uri: str | None = None,
+) -> dict:
+    payload = {"label": label, "classes": [class_id]}
+    if uri:
+        payload["uri"] = uri
+    return payload
 
 
 def literal_payload(label: str, datatype: str) -> dict:
@@ -381,6 +419,8 @@ def ensure_resource(
     label: str,
     class_id: str,
     entity_type: str,
+    *,
+    uri: str | None = None,
 ) -> tuple[str, bool]:
     matches = find_resources_by_exact_label(token, label)
     if len(matches) > 1:
@@ -395,6 +435,11 @@ def ensure_resource(
                 f"An ORKG resource with the exact label {label!r} exists but is not "
                 f"classified as {entity_type}."
             )
+        if uri and item.get("uri") != uri:
+            raise SafeFailure(
+                f"An ORKG resource with the exact label {label!r} has a missing or "
+                "different URI; manual identity resolution is required."
+            )
         resource_id = item.get("id")
         if not isinstance(resource_id, str) or not resource_id.startswith("R"):
             raise SafeFailure(f"Existing {entity_type} resource has no valid ORKG ID.")
@@ -405,7 +450,7 @@ def ensure_resource(
     resource_id = post_entity(
         token,
         "resources",
-        resource_payload(label, class_id),
+        resource_payload(label, class_id, uri),
         "R",
         f"ORKG {entity_type} resource creation",
     )
@@ -492,6 +537,47 @@ def preflight_distribution(token: str, distribution: dict) -> None:
                 raise SafeFailure(
                     f"Existing distribution resource {resource_id} has a different description."
                 )
+
+
+def preflight_influence(token: str, influence: dict) -> None:
+    label = influence["label"]
+    uri = influence["uri"]
+    matches = find_resources_by_exact_label(token, label)
+    if len(matches) > 1:
+        raise SafeFailure(
+            f"Multiple ORKG resources already use intellectual-influence label {label!r}."
+        )
+    if matches:
+        resource = matches[0]
+        if PERSON_CLASS_ID not in (resource.get("classes") or []):
+            raise SafeFailure(
+                f"Existing ORKG resource {label!r} is not typed as a Person."
+            )
+        if resource.get("uri") != uri:
+            raise SafeFailure(
+                f"Existing ORKG Person {label!r} has a missing or different URI; "
+                "manual identity resolution is required."
+            )
+        resource_id = resource.get("id")
+        if not isinstance(resource_id, str) or not resource_id.startswith("R"):
+            raise SafeFailure(
+                f"Existing ORKG Person {label!r} has no valid resource ID."
+            )
+
+
+def preflight_influences(token: str) -> None:
+    labels = [item["label"] for item in INFLUENCES]
+    uris = [item["uri"] for item in INFLUENCES]
+    if len(labels) != len(set(labels)) or len(uris) != len(set(uris)):
+        raise SafeFailure("The configured intellectual-influence identities are not unique.")
+    for influence in INFLUENCES:
+        if not influence.get("label") or not influence.get("section"):
+            raise SafeFailure("An intellectual-influence entry is missing its label or section.")
+        if not influence.get("uri", "").startswith("http://www.wikidata.org/entity/Q"):
+            raise SafeFailure(
+                f"Intellectual influence {influence.get('label')!r} has no canonical Wikidata URI."
+            )
+        preflight_influence(token, influence)
 
 
 def ensure_literal(
@@ -616,6 +702,7 @@ def main() -> int:
             DISTRIBUTION_CLASS_ID,
             "Distribution",
         )
+        verify_entity(token, "classes", PERSON_CLASS_ID, "Person")
         verify_entity(token, "predicates", DISTRIBUTION_PREDICATE_ID, "distribution")
         verify_entity(token, "predicates", DESCRIPTION_PREDICATE_ID, "description")
         verify_entity(token, "predicates", DOI_PREDICATE_ID, "doi")
@@ -636,18 +723,25 @@ def main() -> int:
         verify_entity(token, "predicates", BASED_ON_PREDICATE_ID, "based on")
         verify_entity(
             token,
+            "predicates",
+            INFLUENCED_BY_PREDICATE_ID,
+            "influenced by",
+        )
+        verify_entity(
+            token,
             "resources",
             AUTHOR_RESOURCE_ID,
             AUTHOR_LABEL,
             expected_class="Author",
         )
-        verify_entity(
-            token,
-            "resources",
-            RESEARCH_FIELD_ID,
-            RESEARCH_FIELD_LABEL,
-            expected_class="ResearchField",
-        )
+        for research_field in RESEARCH_FIELDS:
+            verify_entity(
+                token,
+                "resources",
+                research_field["id"],
+                research_field["label"],
+                expected_class="ResearchField",
+            )
         paper = get_json(
             f"{ORKG_BASE}/api/papers/{PAPER_ID}",
             headers=api_headers(token),
@@ -691,9 +785,11 @@ def main() -> int:
                     "resource. Manual identity resolution is required."
                 )
 
-        # Preflight all distribution identities before the first production write.
+        # Preflight all distribution and intellectual-influence identities before
+        # the first production write; ambiguous person nodes stop the whole run.
         for distribution in DISTRIBUTIONS:
             preflight_distribution(token, distribution)
+        preflight_influences(token)
 
         # Create/reuse the canonical Dataset resource. Later writes are individually
         # idempotent, so an interrupted run can be safely resumed after read-back.
@@ -740,16 +836,61 @@ def main() -> int:
                 (statement_id, dataset_id, predicate_id, literal_id)
             )
 
-        for predicate_id, object_id in [
-            (AUTHOR_PREDICATE_ID, AUTHOR_RESOURCE_ID),
-            (RESEARCH_FIELD_PREDICATE_ID, RESEARCH_FIELD_ID),
-        ]:
+        field_relationships = [(AUTHOR_PREDICATE_ID, AUTHOR_RESOURCE_ID)] + [
+            (RESEARCH_FIELD_PREDICATE_ID, field["id"])
+            for field in RESEARCH_FIELDS
+        ]
+        for predicate_id, object_id in field_relationships:
             statement_id, _ = ensure_statement(
                 token, dataset_id, predicate_id, object_id
             )
             statement_results.append(
                 (statement_id, dataset_id, predicate_id, object_id)
             )
+
+        influence_results: list[dict] = []
+        for influence in INFLUENCES:
+            person_id, person_created = ensure_resource(
+                token,
+                influence["label"],
+                PERSON_CLASS_ID,
+                "Person",
+                uri=influence["uri"],
+            )
+            person_resource = get_json(
+                f"{ORKG_BASE}/api/resources/{person_id}",
+                headers=api_headers(token),
+            )
+            if (
+                person_resource.get("id") != person_id
+                or person_resource.get("label") != influence["label"]
+                or PERSON_CLASS_ID not in (person_resource.get("classes") or [])
+                or person_resource.get("uri") != influence["uri"]
+            ):
+                raise SafeFailure(
+                    f"ORKG Person resource {person_id} failed read-back identity verification."
+                )
+            influence_statement_id, _ = ensure_statement(
+                token,
+                dataset_id,
+                INFLUENCED_BY_PREDICATE_ID,
+                person_id,
+            )
+            statement_results.append(
+                (
+                    influence_statement_id,
+                    dataset_id,
+                    INFLUENCED_BY_PREDICATE_ID,
+                    person_id,
+                )
+            )
+            influence_results.append({
+                "id": person_id,
+                "label": influence["label"],
+                "section": influence["section"],
+                "uri": influence["uri"],
+                "created_in_this_run": person_created,
+            })
 
         distribution_results: list[dict] = []
         for distribution in DISTRIBUTIONS:
@@ -860,9 +1001,11 @@ def main() -> int:
             "dataset_class": DATASET_CLASS_ID,
             "doi": MANIFEST_DOI,
             "author_resource_id": AUTHOR_RESOURCE_ID,
-            "research_field": RESEARCH_FIELD_LABEL,
+            "research_fields": [field["label"] for field in RESEARCH_FIELDS],
             "publication_date": MANIFEST_PUBLICATION_DATE,
             "statement_count_verified": len(statement_results),
+            "influence_count": len(influence_results),
+            "influences": influence_results,
             "distribution_count": len(distribution_results),
             "distributions": distribution_results,
             "graph_edges": [
@@ -873,6 +1016,15 @@ def main() -> int:
                     "object_id": item["id"],
                 }
                 for item in distribution_results
+            ] + [
+                {
+                    "subject_id": dataset_id,
+                    "predicate_id": INFLUENCED_BY_PREDICATE_ID,
+                    "predicate_label": "influenced by",
+                    "object_id": item["id"],
+                    "section": item["section"],
+                }
+                for item in influence_results
             ] + [
                 {
                     "subject_id": PAPER_ID,
