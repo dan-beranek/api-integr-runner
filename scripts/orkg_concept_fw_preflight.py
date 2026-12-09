@@ -206,6 +206,59 @@ def contribution_vocabulary(token: str) -> dict:
     }
 
 
+def lookup_paper_by_title(token: str) -> dict:
+    query = urlencode({"title": EXPECTED_TITLE})
+    url = f"{ORKG_BASE}/api/papers?{query}"
+    headers = {
+        "Accept": PAPER_MEDIA,
+        "Content-Type": f"{PAPER_MEDIA};charset=UTF-8",
+        "Authorization": f"Bearer {token}",
+    }
+    status, response_headers, _ = request_bytes(url, method="HEAD", headers=headers)
+    if status == 404:
+        return {"exists": False, "location": None, "paper": None}
+    if status != 200:
+        raise RuntimeError(f"ORKG exact-title lookup failed (HTTP {status}).")
+    location = response_headers.get("Location")
+    if not location:
+        raise RuntimeError("ORKG found an exact-title match but returned no Location header.")
+    paper_url = urljoin(ORKG_BASE, location)
+    paper = get_json(paper_url, headers=headers)
+    return {"exists": True, "location": paper_url, "paper": paper}
+
+
+def dio_resource_candidates(token: str) -> list[dict]:
+    headers = {
+        "Accept": "application/json",
+        "Authorization": f"Bearer {token}",
+    }
+    results: dict[str, dict] = {}
+    queries = [
+        {"q": "Digital Identity Optimization", "page": 0, "size": 50},
+        {"uri": "https://doi.org/10.5281/zenodo.21839422", "page": 0, "size": 50},
+    ]
+    for params in queries:
+        result = get_json(
+            f"{ORKG_BASE}/api/resources?{urlencode(params)}",
+            headers=headers,
+        )
+        for item in result.get("content") or []:
+            label = item.get("label") or ""
+            uri = item.get("uri")
+            if (
+                label.casefold() == "digital identity optimization"
+                or label.casefold() == "digital identity optimization (dio)"
+                or uri == "https://doi.org/10.5281/zenodo.21839422"
+            ):
+                results[item["id"]] = {
+                    "id": item.get("id"),
+                    "label": label,
+                    "classes": item.get("classes") or [],
+                    "uri": uri,
+                }
+    return list(results.values())
+
+
 def main() -> int:
     try:
         print("ORKG Concept FW DOI-family audit — READ ONLY")
@@ -217,6 +270,19 @@ def main() -> int:
 
         token = obtain_token()
         results = [lookup_paper(token, doi) for doi in DOIS]
+        title_match = lookup_paper_by_title(token)
+
+        print("ORKG_EXACT_TITLE_LOOKUP")
+        if title_match["exists"]:
+            paper = title_match["paper"] or {}
+            print(json.dumps({
+                "status": "EXISTS",
+                "paper_id": paper.get("id"),
+                "title": paper.get("title"),
+                "paper_url": title_match["location"],
+            }, ensure_ascii=False))
+        else:
+            print("NOT_FOUND")
 
         print("ORKG_DOI_LOOKUP_RESULTS")
         for result in results:
@@ -241,6 +307,8 @@ def main() -> int:
         print(json.dumps(research_field_candidates(token), ensure_ascii=False, indent=2))
         print("ORKG_CONTRIBUTION_VOCABULARY_CANDIDATES")
         print(json.dumps(contribution_vocabulary(token), ensure_ascii=False, indent=2))
+        print("ORKG_EXISTING_DIO_RESOURCES")
+        print(json.dumps(dio_resource_candidates(token), ensure_ascii=False, indent=2))
         print("SAFETY: No ORKG POST, PUT, PATCH, or DELETE request was sent.")
         print("IDENTIFIER_POLICY: Concept DOI is the primary ORKG paper identifier; version and repository DOIs identify related copies/versions.")
         print("SAFETY: No ORKG POST, PUT, PATCH, or DELETE request was sent.")
