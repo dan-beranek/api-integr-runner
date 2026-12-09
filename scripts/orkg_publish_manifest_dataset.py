@@ -440,6 +440,54 @@ def resource_payload(
     return payload
 
 
+def ensure_uri_resource(
+    token: str,
+    label: str,
+    uri: str,
+) -> tuple[str, bool]:
+    """Resolve or create an untyped ORKG resource by exact label and canonical URI."""
+    matches = find_resources_by_exact_label(token, label)
+    if len(matches) > 1:
+        raise SafeFailure(
+            f"Multiple exact ORKG resources use concept label {label!r}; "
+            "manual identity resolution is required."
+        )
+    if matches:
+        item = matches[0]
+        if item.get("uri") != uri:
+            raise SafeFailure(
+                f"ORKG resource {item.get('id')} for {label!r} does not carry "
+                f"the canonical URI {uri!r}; refusing label-only reuse."
+            )
+        resource_id = item.get("id")
+        if not isinstance(resource_id, str) or not resource_id.startswith("R"):
+            raise SafeFailure(f"Existing ORKG resource for {label!r} has no valid ID.")
+        print(f"EXISTING_URI_RESOURCE: {resource_id} — {label}")
+        return resource_id, False
+
+    print(f"CREATE_URI_RESOURCE: {label} — {uri}")
+    resource_id = post_entity(
+        token,
+        "resources",
+        resource_payload(label, "Concept", uri),
+        "R",
+        f"ORKG URI-identified concept creation for {label!r}",
+    )
+    entity = get_json(
+        f"{ORKG_BASE}/api/resources/{resource_id}",
+        headers=api_headers(token),
+    )
+    if (
+        entity.get("id") != resource_id
+        or entity.get("label") != label
+        or entity.get("uri") != uri
+    ):
+        raise SafeFailure(
+            f"New URI-identified concept {label!r} failed identity read-back."
+        )
+    return resource_id, True
+
+
 def literal_payload(label: str, datatype: str) -> dict:
     return {"label": label, "datatype": datatype}
 
