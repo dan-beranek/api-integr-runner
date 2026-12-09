@@ -51,6 +51,7 @@ AUTHOR_PREDICATE_ID = "wikidata:P50"
 PUBLICATION_DATE_PREDICATE_ID = "wikidata:P577"
 RESEARCH_FIELD_PREDICATE_ID = "P30"
 BASED_ON_PREDICATE_ID = "wikidata:P144"
+CONCEPT_CLASS_ID = "C139003"  # ORKG concept
 DISTRIBUTION_CLASS_ID = "C124009"
 DISTRIBUTION_PREDICATE_ID = "P188081"
 DESCRIPTION_PREDICATE_ID = "description"
@@ -459,7 +460,7 @@ def ensure_uri_resource(
                 f"ORKG resource {item.get('id')} for {label!r} does not carry "
                 f"the canonical URI {uri!r}; refusing label-only reuse."
             )
-        if "C139003" not in (item.get("classes") or []):
+        if CONCEPT_CLASS_ID not in (item.get("classes") or []):
             raise SafeFailure(
                 "Existing URI-mapped ORKG resource is not typed as the verified "
                 "concept class C139003."
@@ -474,7 +475,7 @@ def ensure_uri_resource(
     resource_id = post_entity(
         token,
         "resources",
-        resource_payload(label, "C139003", uri),
+        resource_payload(label, CONCEPT_CLASS_ID, uri),
         "R",
         f"ORKG URI-identified concept creation for {label!r}",
     )
@@ -486,7 +487,7 @@ def ensure_uri_resource(
         entity.get("id") != resource_id
         or entity.get("label") != label
         or entity.get("uri") != uri
-        or "C139003" not in (entity.get("classes") or [])
+        or CONCEPT_CLASS_ID not in (entity.get("classes") or [])
     ):
         raise SafeFailure(
             f"New URI-identified concept {label!r} failed identity read-back."
