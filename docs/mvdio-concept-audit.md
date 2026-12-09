@@ -95,7 +95,7 @@ The exact phrases **Semantic Connector** and **Latent Semantic Space** do not oc
 
 1. Reuse concept resources by canonical URI, not label-only matching. The canonical namespace is `https://vocab.danielberanek.cz/dio-odi/#`.
 2. Link the MVDIO Paper to concepts it substantively discusses using an ORKG predicate whose exact semantics are verified before writes (for example, the existing `addresses` relation where appropriate). Do not use a generic relation to imply definition, authorship, causation or taxonomic membership.
-3. Represent K6's six dimensions with a part relation only if the corresponding ORKG predicate is verified and its direction is clear. Preserve the vocabulary's existing part semantics.
+3. The Reference Vocabulary asserts K6 `dcterms:hasPart` to its six dimensions, with reciprocal `dcterms:isPartOf` statements. The current ORKG publisher maps each dimension to its canonical URI and links the MVDIO Paper to each addressed concept; it does not yet assert an ORKG K6-to-dimension edge. Add that edge only after verifying the exact ORKG predicate and direction.
 4. Preserve explicit relatedness separately from hierarchy. In particular, Trust ↔ Relationship are distinct but coupled; Semantic Vulnerability is outside the failure hierarchy; Reconstruction Capture is related but not formally subsumed by Semantic Vulnerability.
 5. Keep MVDIO's bibliographic `cites` edges strictly to its 12 References entries. Keep the explicit `based on` edge to Manifest as a separate relation.
 6. Keep the later Taxonomic Note's hierarchy in its own publisher/workflow. Do not turn the historical Entity Resolution Anomaly grouping into a current parent hierarchy. Reuse the same concept URIs for shared concepts; do not create duplicate concept nodes or retroactive citations.
@@ -104,7 +104,7 @@ The exact phrases **Semantic Connector** and **Latent Semantic Space** do not oc
 
 ## 6. Implementation consequences
 
-- The existing MVDIO publisher's bare-label Identity Collapse resource with the Manifest hub URL is not the canonical concept identity. The correct concept URI is `https://vocab.danielberanek.cz/dio-odi/#IdentityCollapse`. The current publisher has not been run; correct this before any production workflow.
+- The earlier MVDIO publisher draft used the Manifest hub URL for Identity Collapse. The current Draft PR implementation corrects this and maps the 30 MVDIO concepts to their canonical Vocabulary URIs. The workflow has not been run.
 - The Taxonomic Note publisher currently creates label-only concept resources. It must be revised to reuse the same canonical concept URIs before it is eligible for production.
-- The MVDIO and Taxonomic Note publishers should share a URI-aware concept-resolution helper and a single canonical concept URI mapping, so the two workflows cannot fork concept identity.
+- The MVDIO and Taxonomic Note publishers now share a URI-aware concept-resolution helper. Their concept URI maps must remain synchronized with the canonical SKOS IDs and the cross-repository mapping registry.
 - No production workflow is to be run until the complete model, predicate mapping, tests and read-back expectations have been reviewed.
