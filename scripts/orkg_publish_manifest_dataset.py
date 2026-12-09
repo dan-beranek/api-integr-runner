@@ -465,7 +465,7 @@ def resolve_uri_resource(
     *,
     expected_class: str | None = CONCEPT_CLASS_ID,
 ) -> dict | None:
-    """Resolve by canonical URI first; use label only as a fail-closed conflict check."""
+    """Resolve solely by canonical URI; never adopt a label-only ORKG resource."""
     uri_matches = find_resources_by_uri(token, uri)
     if len(uri_matches) > 1:
         raise SafeFailure(
@@ -489,18 +489,9 @@ def resolve_uri_resource(
             raise SafeFailure(f"Existing ORKG resource for {label!r} has no valid ID.")
         return item
 
-    label_matches = find_resources_by_exact_label(token, label)
-    if len(label_matches) > 1:
-        raise SafeFailure(
-            f"Multiple ORKG resources use label {label!r}, but none carries "
-            f"the canonical URI {uri!r}; manual identity resolution is required."
-        )
-    if label_matches:
-        item = label_matches[0]
-        raise SafeFailure(
-            f"ORKG resource {item.get('id')} uses label {label!r} but does not "
-            f"carry the canonical URI {uri!r}; refusing label-only reuse."
-        )
+    # A label is not an identity key in ORKG: unrelated legacy resources may
+    # legitimately share it. If the URI is absent, create a separately
+    # identified resource rather than reusing or rejecting label-only matches.
     return None
 
 
