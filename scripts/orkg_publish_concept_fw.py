@@ -321,6 +321,21 @@ def extract_id_from_location(location: str) -> str:
     return entity_id
 
 
+
+def parse_created_paper_response(location: str, body: bytes) -> tuple[str, dict]:
+    """Use Location as authoritative when ORKG returns an empty 201 body."""
+    paper_url = urljoin(ORKG_BASE, location)
+    paper_id = extract_id_from_location(paper_url)
+    if body.strip():
+        try:
+            paper = parse_json(body, "ORKG create-paper endpoint")
+        except SafeFailure:
+            paper = {}
+    else:
+        paper = {}
+    paper_id = paper.get("id") or paper_id
+    return paper_id, paper
+
 def publish_paper(token: str, payload: dict) -> tuple[str, dict]:
     encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     status, response_headers, body = request_bytes(
@@ -356,22 +371,10 @@ def publish_paper(token: str, payload: dict) -> tuple[str, dict]:
             "ORKG returned 201 Created but omitted Location. "
             "The paper may exist; do not retry before checking by DOI."
         )
-    paper_url = urljoin(ORKG_BASE, location)
-    paper_id = extract_id_from_location(paper_url)
-
     # Production ORKG may return 201 Created with a valid Location header
     # but an empty or non-JSON response body. Location is authoritative;
     # always fetch the Paper back through GET for the actual verification.
-    if body.strip():
-        try:
-            paper = parse_json(body, "ORKG create-paper endpoint")
-        except SafeFailure:
-            paper = {}
-    else:
-        paper = {}
-
-    paper_id = paper.get("id") or paper_id
-    return paper_id, paper
+    return parse_created_paper_response(location, body)
 
 
 def verify_created_record(
