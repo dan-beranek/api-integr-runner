@@ -469,7 +469,7 @@ def ensure_uri_resource(
     resource_id = post_entity(
         token,
         "resources",
-        resource_payload(label, "Concept", uri),
+        {"label": label, "uri": uri},
         "R",
         f"ORKG URI-identified concept creation for {label!r}",
     )
