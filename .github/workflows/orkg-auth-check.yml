@@ -2,6 +2,12 @@ name: ORKG authentication check
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/orkg-auth-check.yml
+      - scripts/orkg_auth_check.py
 
 permissions:
   contents: read
