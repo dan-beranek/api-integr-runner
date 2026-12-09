@@ -9,6 +9,8 @@ resource_payload = MODULE["resource_payload"]
 literal_payload = MODULE["literal_payload"]
 statement_payload = MODULE["statement_payload"]
 extract_id_from_location = MODULE["extract_id_from_location"]
+normalize_person_name = MODULE["normalize_person_name"]
+creator_matches_author = MODULE["creator_matches_author"]
 
 MANIFEST_TITLE = MODULE["MANIFEST_TITLE"]
 MANIFEST_DOI = MODULE["MANIFEST_DOI"]
@@ -24,6 +26,33 @@ SEMANTIC_WEB_FIELD_ID = MODULE["SEMANTIC_WEB_FIELD_ID"]
 PERSON_CLASS_ID = MODULE["PERSON_CLASS_ID"]
 INFLUENCED_BY_PREDICATE_ID = MODULE["INFLUENCED_BY_PREDICATE_ID"]
 INFLUENCES = MODULE["INFLUENCES"]
+
+
+class ZenodoCreatorMatchingTests(unittest.TestCase):
+    def test_author_name_matches_normal_order(self) -> None:
+        self.assertTrue(creator_matches_author({"name": "Daniel Beránek"}))
+
+    def test_author_name_matches_surname_first_order(self) -> None:
+        self.assertTrue(creator_matches_author({"name": "Beránek, Daniel"}))
+
+    def test_author_name_matching_ignores_diacritics_and_case(self) -> None:
+        self.assertTrue(creator_matches_author({"name": "BERANEK, DANIEL"}))
+
+    def test_author_name_matching_requires_exact_tokens(self) -> None:
+        self.assertFalse(creator_matches_author({"name": "Daniel Beránek Jr."}))
+        self.assertFalse(creator_matches_author({"name": "Daniel Beran"}))
+
+    def test_author_matches_exact_orcid(self) -> None:
+        self.assertTrue(creator_matches_author({
+            "name": "Different display form",
+            "orcid": "https://orcid.org/0009-0004-0050-0264",
+        }))
+
+    def test_unrelated_orcid_does_not_match(self) -> None:
+        self.assertFalse(creator_matches_author({
+            "name": "Different Person",
+            "orcid": "0000-0000-0000-0000",
+        }))
 
 
 class ManifestDatasetPayloadTests(unittest.TestCase):
