@@ -100,8 +100,11 @@ def ensure_uri_resource(token, ref):
         raise common.SafeFailure(f"Multiple exact ORKG resources match reference {ref['label']!r}.")
     if matches:
         item = matches[0]
-        if item.get("uri") not in (None, ref["uri"]):
-            raise common.SafeFailure(f"Existing reference resource has a different URI: {ref['label']!r}.")
+        if item.get("uri") != ref["uri"]:
+            raise common.SafeFailure(
+                f"Existing reference resource has a missing or different URI: {ref['label']!r}. "
+                "Manual identity resolution is required."
+            )
         return item["id"], False
     rid = common.post_entity(token, "resources", {"label": ref["label"], "uri": ref["uri"]}, "R", "ORKG reference resource creation")
     entity = common.get_json(f"{common.ORKG_BASE}/api/resources/{rid}", headers=common.api_headers(token))
