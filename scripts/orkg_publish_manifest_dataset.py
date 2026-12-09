@@ -43,6 +43,23 @@ AUTHOR_PREDICATE_ID = "wikidata:P50"
 PUBLICATION_DATE_PREDICATE_ID = "wikidata:P577"
 RESEARCH_FIELD_PREDICATE_ID = "P30"
 BASED_ON_PREDICATE_ID = "wikidata:P144"
+DISTRIBUTION_CLASS_ID = "C124009"
+DISTRIBUTION_PREDICATE_ID = "P188081"
+
+DISTRIBUTIONS = [
+    {
+        "label": "Manifest DIO/ODI — Hugging Face distribution layer",
+        "url": "https://huggingface.co/datasets/danielberanek/manifest-digital-identity-optimization",
+    },
+    {
+        "label": "Manifest DIO/ODI — Kaggle interactive data layer",
+        "url": "https://kaggle.com/datasets/seocopydanielberanek/digital-identity-optimization-dio-manifest",
+    },
+    {
+        "label": "Manifest DIO/ODI — ResearchGate scholarly distribution layer",
+        "url": "https://www.researchgate.net/publication/410907212_Manifest_of_Digital_Identity_Optimization_DIO_and_Ontology_of_Digital_Identity_ODI_Canonical_Multilingual_Edition",
+    },
+]
 
 
 class SafeFailure(RuntimeError):
@@ -331,8 +348,8 @@ def post_entity(
     return extract_created_id(response_headers, body, expected_prefix, context)
 
 
-def resource_payload() -> dict:
-    return {"label": MANIFEST_TITLE, "classes": [DATASET_CLASS_ID]}
+def resource_payload(label: str, class_id: str) -> dict:
+    return {"label": label, "classes": [class_id]}
 
 
 def literal_payload(label: str, datatype: str) -> dict:
@@ -347,35 +364,103 @@ def statement_payload(subject_id: str, predicate_id: str, object_id: str) -> dic
     }
 
 
-def ensure_resource(token: str) -> tuple[str, bool]:
-    matches = find_resources_by_exact_label(token, MANIFEST_TITLE)
+def ensure_resource(
+    token: str,
+    label: str,
+    class_id: str,
+    entity_type: str,
+) -> tuple[str, bool]:
+    matches = find_resources_by_exact_label(token, label)
     if len(matches) > 1:
         raise SafeFailure(
-            "Multiple ORKG resources already use the exact Manifest title. "
+            f"Multiple ORKG resources already use the exact label {label!r}. "
             "Manual identity resolution is required."
         )
     if matches:
         item = matches[0]
-        if DATASET_CLASS_ID not in (item.get("classes") or []):
+        if class_id not in (item.get("classes") or []):
             raise SafeFailure(
-                "An ORKG resource with the exact Manifest title exists but is not "
-                "classified as Dataset."
+                f"An ORKG resource with the exact label {label!r} exists but is not "
+                f"classified as {entity_type}."
             )
         resource_id = item.get("id")
         if not isinstance(resource_id, str) or not resource_id.startswith("R"):
-            raise SafeFailure("Existing Manifest resource has no valid ORKG ID.")
-        print(f"EXISTING_DATASET_RESOURCE: {resource_id}")
+            raise SafeFailure(f"Existing {entity_type} resource has no valid ORKG ID.")
+        print(f"EXISTING_{entity_type.upper().replace(' ', '_')}: {resource_id}")
         return resource_id, False
 
-    print("CREATE_DATASET_RESOURCE: one canonical Manifest Dataset")
+    print(f"CREATE_{entity_type.upper().replace(' ', '_')}: {label}")
     resource_id = post_entity(
         token,
         "resources",
-        resource_payload(),
+        resource_payload(label, class_id),
         "R",
-        "ORKG Dataset resource creation",
+        f"ORKG {entity_type} resource creation",
     )
     return resource_id, True
+
+
+def preflight_distribution(token: str, distribution: dict) -> None:
+    label = distribution["label"]
+    url = distribution["url"]
+    resource_matches = find_resources_by_exact_label(token, label)
+    if len(resource_matches) > 1:
+        raise SafeFailure(
+            f"Multiple ORKG resources already use distribution label {label!r}."
+        )
+
+    resource_id = None
+    if resource_matches:
+        resource = resource_matches[0]
+        if DISTRIBUTION_CLASS_ID not in (resource.get("classes") or []):
+            raise SafeFailure(
+                f"Existing resource {label!r} is not typed as DCAT Distribution."
+            )
+        resource_id = resource.get("id")
+
+    url_literals = find_literals_by_exact_label(token, url, "xsd:anyURI")
+    if len(url_literals) > 1:
+        raise SafeFailure(
+            f"Multiple ORKG anyURI literals already exist for distribution URL {url!r}."
+        )
+
+    if url_literals:
+        url_id = url_literals[0].get("id")
+        url_links = get_statements(
+            token,
+            predicate_id=URL_PREDICATE_ID,
+            object_id=url_id,
+        )
+        linked_subjects = {
+            (statement.get("subject") or {}).get("id")
+            for statement in url_links
+        }
+        foreign_subjects = linked_subjects - ({resource_id} if resource_id else set())
+        if foreign_subjects:
+            raise SafeFailure(
+                f"Distribution URL {url!r} is already attached to another ORKG resource. "
+                "Manual identity resolution is required."
+            )
+
+    if resource_id:
+        url_statements = get_statements(
+            token,
+            subject_id=resource_id,
+            predicate_id=URL_PREDICATE_ID,
+        )
+        if len(url_statements) > 1:
+            raise SafeFailure(
+                f"Distribution resource {resource_id} has multiple url statements."
+            )
+        if url_statements:
+            obj = url_statements[0].get("object") or {}
+            if (
+                obj.get("label") != url
+                or obj.get("datatype") != "xsd:anyURI"
+            ):
+                raise SafeFailure(
+                    f"Existing distribution resource {resource_id} points to a different URL."
+                )
 
 
 def ensure_literal(
@@ -494,6 +579,13 @@ def main() -> int:
             raise SafeFailure("Authenticated ORKG profile could not be verified.")
 
         verify_entity(token, "classes", DATASET_CLASS_ID, "Dataset")
+        verify_entity(
+            token,
+            "classes",
+            DISTRIBUTION_CLASS_ID,
+            "Distribution",
+        )
+        verify_entity(token, "predicates", DISTRIBUTION_PREDICATE_ID, "distribution")
         verify_entity(token, "predicates", DOI_PREDICATE_ID, "doi")
         verify_entity(token, "predicates", URL_PREDICATE_ID, "url")
         verify_entity(token, "predicates", AUTHOR_PREDICATE_ID, "author")
@@ -567,10 +659,19 @@ def main() -> int:
                     "resource. Manual identity resolution is required."
                 )
 
+        # Preflight all distribution identities before the first production write.
+        for distribution in DISTRIBUTIONS:
+            preflight_distribution(token, distribution)
+
         # Create/reuse the canonical Dataset resource. Later writes are individually
         # idempotent, so an interrupted run can be safely resumed after read-back.
         write_started = True
-        dataset_id, dataset_created = ensure_resource(token)
+        dataset_id, dataset_created = ensure_resource(
+            token,
+            MANIFEST_TITLE,
+            DATASET_CLASS_ID,
+            "Dataset",
+        )
         created_resource_id = dataset_id
 
         resource = get_json(
@@ -618,6 +719,67 @@ def main() -> int:
                 (statement_id, dataset_id, predicate_id, object_id)
             )
 
+        distribution_results: list[dict] = []
+        for distribution in DISTRIBUTIONS:
+            distribution_id, distribution_created = ensure_resource(
+                token,
+                distribution["label"],
+                DISTRIBUTION_CLASS_ID,
+                "Distribution",
+            )
+            url_id, _ = ensure_literal(
+                token,
+                distribution["url"],
+                "xsd:anyURI",
+            )
+            url_statement_id, _ = ensure_statement(
+                token,
+                distribution_id,
+                URL_PREDICATE_ID,
+                url_id,
+            )
+            dataset_distribution_statement_id, _ = ensure_statement(
+                token,
+                dataset_id,
+                DISTRIBUTION_PREDICATE_ID,
+                distribution_id,
+            )
+            statement_results.extend([
+                (
+                    url_statement_id,
+                    distribution_id,
+                    URL_PREDICATE_ID,
+                    url_id,
+                ),
+                (
+                    dataset_distribution_statement_id,
+                    dataset_id,
+                    DISTRIBUTION_PREDICATE_ID,
+                    distribution_id,
+                ),
+            ])
+
+            distribution_resource = get_json(
+                f"{ORKG_BASE}/api/resources/{distribution_id}",
+                headers=api_headers(token),
+            )
+            if (
+                distribution_resource.get("id") != distribution_id
+                or distribution_resource.get("label") != distribution["label"]
+                or DISTRIBUTION_CLASS_ID
+                not in (distribution_resource.get("classes") or [])
+            ):
+                raise SafeFailure(
+                    f"Distribution resource {distribution_id} failed read-back verification."
+                )
+
+            distribution_results.append({
+                "id": distribution_id,
+                "label": distribution["label"],
+                "url": distribution["url"],
+                "created_in_this_run": distribution_created,
+            })
+
         # The Zenodo Concept FW record explicitly says "Is derived from" the
         # Manifest, represented in ORKG as Concept FW --based on--> Manifest.
         statement_id, _ = ensure_statement(
@@ -652,6 +814,24 @@ def main() -> int:
             "research_field": RESEARCH_FIELD_LABEL,
             "publication_date": MANIFEST_PUBLICATION_DATE,
             "statement_count_verified": len(statement_results),
+            "distribution_count": len(distribution_results),
+            "distributions": distribution_results,
+            "graph_edges": [
+                {
+                    "subject_id": dataset_id,
+                    "predicate_id": DISTRIBUTION_PREDICATE_ID,
+                    "predicate_label": "distribution",
+                    "object_id": item["id"],
+                }
+                for item in distribution_results
+            ] + [
+                {
+                    "subject_id": PAPER_ID,
+                    "predicate_id": BASED_ON_PREDICATE_ID,
+                    "predicate_label": "based on",
+                    "object_id": dataset_id,
+                }
+            ],
             "graph_edge": {
                 "subject_id": PAPER_ID,
                 "predicate_id": BASED_ON_PREDICATE_ID,
