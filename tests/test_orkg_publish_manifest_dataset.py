@@ -19,6 +19,11 @@ DISTRIBUTION_CLASS_ID = MODULE["DISTRIBUTION_CLASS_ID"]
 DISTRIBUTION_PREDICATE_ID = MODULE["DISTRIBUTION_PREDICATE_ID"]
 DESCRIPTION_PREDICATE_ID = MODULE["DESCRIPTION_PREDICATE_ID"]
 DISTRIBUTIONS = MODULE["DISTRIBUTIONS"]
+RESEARCH_FIELDS = MODULE["RESEARCH_FIELDS"]
+SEMANTIC_WEB_FIELD_ID = MODULE["SEMANTIC_WEB_FIELD_ID"]
+PERSON_CLASS_ID = MODULE["PERSON_CLASS_ID"]
+INFLUENCED_BY_PREDICATE_ID = MODULE["INFLUENCED_BY_PREDICATE_ID"]
+INFLUENCES = MODULE["INFLUENCES"]
 
 
 class ManifestDatasetPayloadTests(unittest.TestCase):
@@ -122,6 +127,65 @@ class ManifestDatasetPayloadTests(unittest.TestCase):
             literal_payload("2026-07-27", "xsd:date"),
             {"label": "2026-07-27", "datatype": "xsd:date"},
         )
+
+    def test_manifest_has_information_science_and_semantic_web_fields(self) -> None:
+        self.assertEqual(
+            RESEARCH_FIELDS,
+            [
+                {"id": "R278", "label": "Information Science"},
+                {"id": SEMANTIC_WEB_FIELD_ID, "label": "Semantic Web"},
+            ],
+        )
+        self.assertEqual(SEMANTIC_WEB_FIELD_ID, "R141823")
+
+    def test_intellectual_legacy_contains_seventeen_unique_person_entities(self) -> None:
+        self.assertEqual(len(INFLUENCES), 17)
+        self.assertEqual(
+            len({item["label"] for item in INFLUENCES}),
+            17,
+        )
+        self.assertEqual(
+            len({item["uri"] for item in INFLUENCES}),
+            17,
+        )
+        for item in INFLUENCES:
+            self.assertTrue(item["uri"].startswith("http://www.wikidata.org/entity/Q"))
+            self.assertTrue(item["section"])
+
+    def test_intellectual_legacy_preserves_manifest_section_groups(self) -> None:
+        expected = {
+            "Discursive and Post-Structuralist Frameworks": 8,
+            "Semiotics and Sign Theory": 2,
+            "Cybernetic Communication Theory and Media": 4,
+            "Web Technologies, the Semantic Web, and LLMs": 3,
+        }
+        actual = {
+            section: sum(item["section"] == section for item in INFLUENCES)
+            for section in expected
+        }
+        self.assertEqual(actual, expected)
+
+    def test_influence_entities_are_foaf_person_resources(self) -> None:
+        self.assertEqual(PERSON_CLASS_ID, "C11003")
+        for item in INFLUENCES:
+            payload = resource_payload(item["label"], PERSON_CLASS_ID, item["uri"])
+            self.assertEqual(payload["classes"], [PERSON_CLASS_ID])
+            self.assertEqual(payload["uri"], item["uri"])
+            self.assertNotIn("Paper", payload["classes"])
+
+    def test_manifest_influence_edge_points_to_person(self) -> None:
+        person_id = "R_PERSON"
+        payload = statement_payload(
+            "R_MANIFEST",
+            INFLUENCED_BY_PREDICATE_ID,
+            person_id,
+        )
+        self.assertEqual(INFLUENCED_BY_PREDICATE_ID, "P174296")
+        self.assertEqual(payload, {
+            "subject_id": "R_MANIFEST",
+            "predicate_id": "P174296",
+            "object_id": person_id,
+        })
 
     def test_create_response_location_extracts_resource_id(self) -> None:
         self.assertEqual(
