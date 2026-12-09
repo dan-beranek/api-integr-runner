@@ -780,14 +780,16 @@ def main() -> int:
                 research_field["label"],
                 expected_class="ResearchField",
             )
-        paper = get_json(
-            f"{ORKG_BASE}/api/papers/{PAPER_ID}",
-            headers=api_headers(token),
+        # Papers are also ORKG resources. Verify the existing paper through the
+        # stable resource endpoint; the dedicated /api/papers/{id} read returned
+        # HTTP 406 in production during the 2026-12-09 preflight.
+        verify_entity(
+            token,
+            "resources",
+            PAPER_ID,
+            PAPER_TITLE,
+            expected_class="Paper",
         )
-        if paper.get("id") != PAPER_ID or paper.get("title") != PAPER_TITLE:
-            raise SafeFailure(
-                "The existing Concept FW Paper did not match the expected title and ID."
-            )
 
         print("DUPLICATE_CHECK: exact Dataset title and DOI literal")
         resource_matches = find_resources_by_exact_label(token, MANIFEST_TITLE)
