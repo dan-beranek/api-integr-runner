@@ -31,6 +31,7 @@ class ReconstructionTaxonomyTests(unittest.TestCase):
                          [x for values in MODULE["BRANCHES"].values() for x in values])
 
     def test_original_four_anomalies_are_separate_from_failure_taxonomy(self):
+        self.assertEqual(len(MODULE["ORIGINAL_ANOMALIES"]), 4)
         self.assertEqual(MODULE["ORIGINAL_ANOMALIES"], [
             "Identity Collapse", "Semantic Fragmentation", "Temporal Discontinuity", "Semantic Vulnerability"
         ])
