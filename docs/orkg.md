@@ -41,6 +41,19 @@ The API documentation examples often use the incubating instance. This integrati
 
 The check keeps the access token in memory only. It does not write it to a file, cache, artifact, or workflow output. It does not print the account email, password, token, or response body.
 
+## DOI policy for ORKG paper records
+
+For a work with Zenodo versioning, use the Zenodo **Concept DOI** as the primary DOI in the ORKG Paper record when the ORKG record represents the intellectual work across versions. Keep version-specific DOIs as related identifiers or version references where the ORKG model supports them.
+
+For the DIO Conceptual Framework paper:
+
+- Primary Concept DOI: `10.5281/zenodo.21839422`
+- Zenodo version DOI (earlier record): `10.5281/zenodo.21839423`
+- Zenodo version DOI (v1.1.0): `10.5281/zenodo.23305929`
+- Other repository identifiers: SSRN `10.2139/ssrn.7247578`, ResearchGate `10.13140/RG.2.2.17127.41120`, Figshare `10.6084/m9.figshare.33260481`
+
+Zenodo's Concept DOI resolves to the latest version and represents all versions; version DOIs identify fixed snapshots. The selected ORKG primary DOI should therefore be the Concept DOI, while we preserve version/repository identifiers as relationships if supported by the ORKG paper model.
+
 ## Next stage
 
 After the authentication check succeeds, implement the write path separately:
