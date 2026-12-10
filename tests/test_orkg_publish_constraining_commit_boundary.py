@@ -474,6 +474,158 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
                         "token", "R2001008", "cites", set(), set(), "R2001010"
                     )
 
+    def test_native_contribution_identity_and_scope_are_explicit(self):
+        self.assertEqual(MODULE["PAPER_CONTRIBUTION_PREDICATE"], "P31")
+        self.assertEqual(MODULE["CONTRIBUTION_DESCRIPTION_PREDICATE"], "P14")
+        self.assertEqual(MODULE["CONTRIBUTION_PROBLEM_PREDICATE"], "P32")
+        self.assertEqual(MODULE["CONTRIBUTION_CLASS_ID"], "Contribution")
+        self.assertEqual(MODULE["PROBLEM_CLASS_ID"], "Problem")
+        self.assertEqual(
+            MODULE["CONTRIBUTION_LABEL"],
+            "Commit-Boundary Authorization Guardrail",
+        )
+        self.assertIn("conceptual architecture", MODULE["CONTRIBUTION_DESCRIPTION"])
+        self.assertIn("does not report an implemented", MODULE["CONTRIBUTION_DESCRIPTION"])
+
+    def test_preflight_problem_resource_requires_one_exact_classed_resource(self):
+        common = MODULE["common"]
+        match = {"id": "R9911001", "label": MODULE["CONTRIBUTION_PROBLEM_LABEL"]}
+        with patch.object(common, "find_resources_by_exact_label", return_value=[match]):
+            with patch.object(
+                common, "verify_entity",
+                return_value={"id": "R9911001", "label": MODULE["CONTRIBUTION_PROBLEM_LABEL"],
+                              "classes": ["Problem"]},
+            ) as verify:
+                self.assertEqual(MODULE["preflight_problem_resource"]("token"), "R9911001")
+                verify.assert_called_once_with(
+                    "token", "resources", "R9911001",
+                    MODULE["CONTRIBUTION_PROBLEM_LABEL"], expected_class="Problem",
+                )
+
+    def test_preflight_problem_resource_rejects_ambiguous_identity(self):
+        common = MODULE["common"]
+        duplicate = [
+            {"id": "R9911001", "label": MODULE["CONTRIBUTION_PROBLEM_LABEL"]},
+            {"id": "R9911002", "label": MODULE["CONTRIBUTION_PROBLEM_LABEL"]},
+        ]
+        with patch.object(common, "find_resources_by_exact_label", return_value=duplicate):
+            with self.assertRaises(common.SafeFailure):
+                MODULE["preflight_problem_resource"]("token")
+
+    def test_preflight_contribution_resource_rejects_non_contribution_class(self):
+        common = MODULE["common"]
+        match = {"id": "R9911003", "label": MODULE["CONTRIBUTION_LABEL"]}
+        with patch.object(common, "find_resources_by_exact_label", return_value=[match]):
+            with patch.object(
+                common, "verify_entity", side_effect=common.SafeFailure("wrong class")
+            ):
+                with self.assertRaises(common.SafeFailure):
+                    MODULE["preflight_contribution_resource"]("token")
+
+    def test_existing_contribution_graph_accepts_only_approved_description_and_problem(self):
+        common = MODULE["common"]
+        rows = [
+            {
+                "subject": {"id": "R9911003"},
+                "predicate": {"id": "P14", "label": "description"},
+                "object": {"id": "L9911001", "label": MODULE["CONTRIBUTION_DESCRIPTION"]},
+            },
+            {
+                "subject": {"id": "R9911003"},
+                "predicate": {"id": "P32", "label": "research problem"},
+                "object": {"id": "R9911001", "label": MODULE["CONTRIBUTION_PROBLEM_LABEL"]},
+            },
+        ]
+        with patch.object(common, "get_statements", return_value=rows):
+            MODULE["inspect_existing_contribution_graph"](
+                "token", "R9911003", "R9911001"
+            )
+
+    def test_existing_contribution_graph_rejects_unexpected_or_duplicate_edges(self):
+        common = MODULE["common"]
+        extra = [
+            {
+                "subject": {"id": "R9911003"},
+                "predicate": {"id": "P14"},
+                "object": {"id": "L9911001", "label": MODULE["CONTRIBUTION_DESCRIPTION"]},
+            },
+            {
+                "subject": {"id": "R9911003"},
+                "predicate": {"id": "P32"},
+                "object": {"id": "R9911001"},
+            },
+            {
+                "subject": {"id": "R9911003"},
+                "predicate": {"id": "P15001"},
+                "object": {"id": "R2001010"},
+            },
+        ]
+        with patch.object(common, "get_statements", return_value=extra):
+            with self.assertRaises(common.SafeFailure):
+                MODULE["inspect_existing_contribution_graph"](
+                    "token", "R9911003", "R9911001"
+                )
+        duplicate = [extra[0], extra[0]]
+        with patch.object(common, "get_statements", return_value=duplicate):
+            with self.assertRaises(common.SafeFailure):
+                MODULE["inspect_existing_contribution_graph"](
+                    "token", "R9911003", "R9911001"
+                )
+
+    def test_existing_paper_graph_accepts_the_exact_native_contribution_edge(self):
+        common = MODULE["common"]
+        rows = [
+            {
+                "subject": {"id": "R2001008"},
+                "predicate": {"id": "P31", "label": "contribution"},
+                "object": {"id": "R9911003", "label": MODULE["CONTRIBUTION_LABEL"]},
+            }
+        ]
+        with patch.object(common, "get_statements", return_value=rows):
+            MODULE["inspect_existing_paper_graph"](
+                "token", "R2001008", "cites", set(), set(), "R2001010",
+                "R9911003",
+            )
+
+    def test_existing_paper_graph_rejects_a_foreign_native_contribution_edge(self):
+        common = MODULE["common"]
+        rows = [
+            {
+                "subject": {"id": "R2001008"},
+                "predicate": {"id": "P31", "label": "contribution"},
+                "object": {"id": "R9911004", "label": "Unapproved contribution"},
+            }
+        ]
+        with patch.object(common, "get_statements", return_value=rows):
+            with self.assertRaises(common.SafeFailure):
+                MODULE["inspect_existing_paper_graph"](
+                    "token", "R2001008", "cites", set(), set(), "R2001010",
+                    "R9911003",
+                )
+
+    def test_paper_api_must_expose_the_native_contribution(self):
+        common = MODULE["common"]
+        paper = {
+            "id": "R2001008",
+            "contributions": [{
+                "id": "R9911003",
+                "label": MODULE["CONTRIBUTION_LABEL"],
+            }],
+        }
+        with patch.object(common, "get_json", return_value=paper):
+            result = MODULE["verify_native_paper_contribution"](
+                "token", "R2001008", "R9911003"
+            )
+        self.assertEqual(result["id"], "R2001008")
+        with patch.object(
+            common, "get_json",
+            return_value={"id": "R2001008", "contributions": []},
+        ):
+            with self.assertRaises(common.SafeFailure):
+                MODULE["verify_native_paper_contribution"](
+                    "token", "R2001008", "R9911003"
+                )
+
     def test_companion_mapping_is_a_separate_versioned_creative_work(self):
         self.assertEqual(MODULE["MAPPING_CLASS_ID"], "CreativeWork")
         self.assertEqual(MODULE["MAPPING_VERSION"], "0.3.1")
