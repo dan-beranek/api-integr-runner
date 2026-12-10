@@ -34,7 +34,7 @@ jobs:
 
       - name: Publish and verify Paper and coordinated mapping
         env:
-          ORKG_EMAIL: ${emailSecret}
-          ORKG_PASSWORD: ${passwordSecret}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
         run: python scripts/orkg_publish_constraining_commit_boundary.py
         shell: bash
