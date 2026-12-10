@@ -4,6 +4,7 @@ from __future__ import annotations
 import runpy
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -222,6 +223,20 @@ class CorpusRelationPublisherTests(unittest.TestCase):
             ("R-version-090", "P121000", "R-hub"),
             edge_set,
         )
+
+
+    def test_statement_deletion_uses_the_current_id_path_endpoint(self):
+        token = "test-token"
+        with patch.object(MODULE["common"], "request_bytes", return_value=(204, {}, b"")) as request:
+            status = MODULE["delete_statement"](token, "S6839162")
+
+        self.assertEqual(status, 204)
+        request.assert_called_once_with(
+            f'{MODULE["ORKG_BASE"]}/api/statements/S6839162',
+            method="DELETE",
+            headers=MODULE["common"].api_headers(token),
+        )
+
 
 
 if __name__ == "__main__":
