@@ -91,7 +91,7 @@ class GoogleKGPresenceProbeTests(unittest.TestCase):
         self.assertEqual(assessment["assessment"], "VERIFIED_ATTRIBUTE_MATCH")
         self.assertTrue(assessment["signals"]["exact_title_match"])
         self.assertTrue(assessment["signals"]["canonical_link_match"])
-        self.assertNotIn("mid", json.dumps(assessment).casefold())
+        self.assertEqual(assessment["entity_id"], "kg:/m/not-the-search-url-mid")
 
     def test_title_and_type_without_reference_need_review(self):
         item = entity(url="https://example.org/unrelated", types=["CreativeWork"])
