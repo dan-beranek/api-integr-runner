@@ -605,16 +605,19 @@ def preflight_edges(
     edges: list[tuple[str, str, str]],
     resolved_ids: set[str],
 ) -> None:
+    known_targets = {
+        AUTHOR_ID,
+        REFERENCE_MODEL_ID,
+        TAXONOMY_NOTE_ID,
+        COMMIT_BOUNDARY_PAPER_ID,
+    }
     for subject_id, predicate_id, object_id in edges:
+        # Only query an edge if both endpoints already exist. A missing
+        # project/release will be created after the complete preflight.
         if subject_id not in resolved_ids:
             continue
-        if object_id.startswith("R") and object_id not in resolved_ids and object_id not in {
-            AUTHOR_ID,
-            REFERENCE_MODEL_ID,
-            TAXONOMY_NOTE_ID,
-            COMMIT_BOUNDARY_PAPER_ID,
-        }:
-            fail(f"Graph edge has an unverified ORKG target: {object_id}.")
+        if object_id not in resolved_ids and object_id not in known_targets:
+            continue
         rows = fetch_exact_edge(token, subject_id, predicate_id, object_id)
         if len(rows) > 1:
             fail(
