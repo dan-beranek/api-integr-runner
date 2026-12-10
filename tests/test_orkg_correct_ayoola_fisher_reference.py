@@ -32,7 +32,7 @@ class AyoolaFisherReferenceCorrectionTests(unittest.TestCase):
         args = put.call_args.kwargs
         self.assertEqual(args["method"], "PUT")
         self.assertEqual(json.loads(args["data"]), {"label": NEW_LABEL})
-        self.assertEqual(args["url"], f"https://orkg.org/api/resources/{RESOURCE_ID}")
+        self.assertEqual(put.call_args.args[0], f"https://orkg.org/api/resources/{RESOURCE_ID}")
 
     def test_already_correct_label_is_idempotent(self):
         with (
