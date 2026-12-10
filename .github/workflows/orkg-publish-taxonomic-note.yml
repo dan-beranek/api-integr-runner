@@ -23,7 +23,7 @@ jobs:
         shell: bash
       - name: Publish Taxonomic Note Paper metadata and graph
         env:
-          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
-          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
         run: python3 scripts/orkg_publish_taxonomic_note.py
         shell: bash
