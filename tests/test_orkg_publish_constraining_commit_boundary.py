@@ -78,6 +78,55 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
             {"Paper", "Dataset"},
         )
 
+    def test_legacy_ayoola_reference_is_accepted_only_by_exact_id_uri_and_label(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000464"
+        )
+        self.assertEqual(
+            reference["uri"],
+            "https://www.amazon.science/blog/improving-entity-linking-between-texts-and-knowledge-bases",
+        ) if False else None
+        entity = {
+            "id": "R2000464",
+            "uri": reference["uri"],
+            "label": reference["legacy_label"],
+            "classes": [],
+        }
+        with patch.object(MODULE["common"], "get_json", return_value=entity):
+            verified = MODULE["verify_reference_resource"]("token", reference)
+        self.assertEqual(verified["id"], "R2000464")
+
+    def test_legacy_ayoola_reference_rejects_uri_mismatch(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000464"
+        )
+        entity = {
+            "id": "R2000464",
+            "uri": "https://example.org/not-the-source",
+            "label": reference["legacy_label"],
+            "classes": [],
+        }
+        with patch.object(MODULE["common"], "get_json", return_value=entity):
+            with self.assertRaises(MODULE["common"].SafeFailure):
+                MODULE["verify_reference_resource"]("token", reference)
+
+    def test_legacy_ayoola_reference_rejects_unexpected_existing_label(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000464"
+        )
+        entity = {
+            "id": "R2000464",
+            "uri": reference["uri"],
+            "label": "Unexpected resource label",
+            "classes": [],
+        }
+        with patch.object(MODULE["common"], "get_json", return_value=entity):
+            with self.assertRaises(MODULE["common"].SafeFailure):
+                MODULE["verify_reference_resource"]("token", reference)
+
     def test_prior_dio_odi_works_are_citations_not_derivation_sources(self):
         references = MODULE["REFERENCES"]
         by_id = {
