@@ -159,6 +159,45 @@ def get_json(url: str, *, headers: dict[str, str] | None = None) -> dict:
     return payload
 
 
+def oauth_error_summary(
+    body: bytes,
+    *,
+    username: str = "",
+    password: str = "",
+) -> str:
+    """Return bounded OAuth error details without exposing submitted credentials."""
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return ""
+
+    if not isinstance(payload, dict):
+        return ""
+
+    code = payload.get("error")
+    if not isinstance(code, str) or not code or len(code) > 80:
+        code = "unknown"
+    else:
+        import re
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", code):
+            code = "unknown"
+
+    description = payload.get("error_description")
+    if not isinstance(description, str):
+        description = ""
+    for secret in (username, password):
+        if secret:
+            description = description.replace(secret, "[redacted]")
+    description = " ".join(
+        character if character.isprintable() else " "
+        for character in description
+    )
+    description = " ".join(description.split())[:240]
+    if description:
+        return f"OAuth error={code}; description={description}"
+    return f"OAuth error={code}"
+
+
 def obtain_token() -> str:
     username = os.environ.get("ORKG_EMAIL", "").strip()
     password = os.environ.get("ORKG_PASSWORD", "")
@@ -178,8 +217,14 @@ def obtain_token() -> str:
         data=payload,
     )
     if status != 200:
+        details = oauth_error_summary(
+            body,
+            username=username,
+            password=password,
+        )
+        suffix = f"; {details}" if details else ""
         raise SafeFailure(
-            f"ORKG identity provider rejected authentication (HTTP {status})."
+            f"ORKG identity provider rejected authentication (HTTP {status}{suffix})."
         )
     token_response = parse_json(body, "ORKG identity provider")
     if not isinstance(token_response, dict):
