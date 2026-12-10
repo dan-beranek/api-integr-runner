@@ -1,0 +1,40 @@
+name: ORKG Publish Constraining the Commit Boundary (arXiv v2)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-publish-constraining-commit-boundary
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish and verify the arXiv v2 Paper and mapping
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate publisher syntax
+        run: python -m py_compile scripts/orkg_publish_constraining_commit_boundary.py scripts/orkg_publish_manifest_dataset.py
+        shell: bash
+
+      - name: Run publisher tests
+        run: python -m unittest discover -s tests -p "test_orkg_publish_constraining_commit_boundary.py" -v
+        shell: bash
+
+      - name: Publish and verify Paper and coordinated mapping
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_publish_constraining_commit_boundary.py
+        shell: bash

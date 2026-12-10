@@ -1,0 +1,148 @@
+# ORKG publication plan: Constraining the Commit Boundary (arXiv v2)
+
+## Publication identity
+
+- **Title:** Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution
+- **Author:** Daniel Beránek
+- **Primary DOI:** 10.48550/arXiv.2610.37407
+- **Selected version:** v2
+- **Version-specific URL:** https://arxiv.org/abs/2610.37407v2
+- **Initial submission:** 2026-10-27
+- **v2 date:** 2026-11-05
+- **Selected ORKG publication date:** 2026-11-05
+- **arXiv record:** https://arxiv.org/abs/2610.37407
+
+The DOI identifies the arXiv work record, not a version-specific snapshot. The ORKG Paper must therefore carry the explicit version value **v2** and link to the immutable version URL ending in **2610.37407v2**. The publication date stored in this version-specific Paper record is the v2 date (2026-11-05); the initial arXiv submission date (2026-10-27) is preserved separately in the publisher verification output and this documentation.
+
+The arXiv API preflight verifies the title, versioned identifier, first-submission date, and latest version date before any ORKG write. If the returned record is no longer v2, the publisher fails closed.
+
+External catalogues and mirrors which still display v1 are not treated as distributions of v2. The publisher does not add v1 as a parallel copy or silently substitute another version.
+
+## Independent research contribution
+
+This Paper is not modeled as a sequential continuation or a derivative of the previously published DIO/ODI Papers. Its own research problem is the authorization of persistent identity-changing mutations in Agentic Entity Resolution.
+
+The central risk is a possible feedback-path effect: an erroneous identity hypothesis conditions evidence retrieval, and the resulting observations may then appear to confirm the hypothesis without independently establishing the intended referent. The paper calls this analytical construct **Apparent Verification**.
+
+The paper's contribution is not a new entity-matching algorithm, generic authorization gate, provenance mechanism, transaction-versioning primitive, or end-to-end agent controller. Its principal contribution is a **DIO/ODI diagnostic-to-constraint mapping**: selected reconstruction-failure distinctions are translated into explicit, domain-configured constraints and mutation-specific propositions. An abstract two-phase Supervisor then separates evidence available for Planner reasoning from evidence eligible to authorize a protected persistent mutation.
+
+The two phases are:
+
+1. **Pre-execution authorization:** derive required propositions from the proposed mutation and versioned policy, bind operation scope and relevant state versions, and authorize only the permitted action class.
+2. **Post-execution validation and commit:** assess the candidate against the bound propositions, evidence roles, conflicts, scope, and versions; commit only if the protected invariant passes at the commit point.
+
+The paper distinguishes READ, STAGE_LOCAL, REVERSIBLE_WRITE, and IRREVERSIBLE_WRITE. Reversible writes may only stage into a positively isolated shadow graph; they do not authorize production publication.
+
+## Version-specific change from v1 to v2
+
+The paper retains the same ten-section structure, but v2 makes substantive changes:
+
+- Section 5 tightens the formal contract around claim-specific evidence eligibility, proposition derivation, temporal and policy scope, evidence validation records, and the seven assumptions supporting the conditional guarantee.
+- Section 6 expands operation-specific version binding, snapshot consistency, action classification, shadow isolation, and the abstract pre-/post-execution algorithms.
+- Section 8 is the largest change. The evaluation protocol adds independent author-team replication, blinding and prior-exposure controls, a taxonomy-neutral evaluation stratum, independent outcome adjudication, fixed counting rules, undefined-metric handling, and a prespecified two-route decision rule with uncertainty calibration.
+
+The expansion of the evaluation protocol is material. v2 should not be treated as a cosmetic revision of v1.
+
+## Terminology and subject selection
+
+### Canonical DIO/ODI concepts
+
+The Paper publisher reuses canonical URIs in the DIO/ODI Reference Vocabulary. The selected set has 19 concepts:
+
+- Digital Identity Optimization; Ontology of Digital Identity; Minimum Viable Digital Identity Optimization.
+- Observation Domain; Identity-Preserving Constraints; Referential Continuity.
+- Reconstruction Failure Mode and its four branches: Referential Reconstruction Failure, Semantic Coherence Failure, Temporal Reconstruction Failure, and Contextual Adequacy Failure.
+- Entity Substitution, Merge Failure, Split Failure, Semantic Fragmentation, Temporal Discontinuity, Temporal Misalignment, Contextual Displacement, and Entity Omission.
+
+The 18 concepts reused by the companion architecture mapping are retained. Entity Omission is added as a Paper subject because the v2 diagnostic analysis discusses it, although the mapping does not use it as an input to its selected constraint-binding relations.
+
+### Selected local architecture concepts
+
+The Paper also exposes seven central constructs from the mapping's own namespace:
+
+| Local term | Role in the paper |
+| --- | --- |
+| Apparent verification | Analytical construct describing a possible hypothesis-conditioned feedback-path effect |
+| Domain-governed constraint-binding function μΩ | Partial design-time mapping from selected diagnostics to domain-configured constraints |
+| Domain-configured identity-preserving constraints V_E | Conditions evaluated for a declared entity class, observation context, temporal scope, and mutation class |
+| Required proposition set q_m | Mutation-specific identity or continuity propositions derived by the Supervisor |
+| Claim-specific evidence promotion | Auditable assessment of evidence eligibility for a particular proposition and context |
+| Claim-specific authorization-eligible evidence P_auth(q_m, ω) | Proposition- and context-specific evidence eligibility, not a separate physical repository |
+| Protected commit boundary | Enforcement point for the mutation-specific authorization invariant |
+
+These local terms use the namespace https://vocab.danielberanek.cz/mappings/agentic-er-architecture/#. They must not be added to the canonical DIO/ODI Reference Vocabulary merely because they occur in this Paper.
+
+### Why the 120 mapping nodes are not all Paper subjects
+
+The coordinated JSON-LD mapping contains 120 local architecture nodes and 206 qualified relation assertions. The 120 nodes are heterogeneous. They include architecture and context nodes, processes, policy and constraint objects, operations, evidence sets and roles, graph states, variables, assumptions, guarantees, evaluation designs, controls, resources, outcomes, and decision rules. Many are operational state or interface elements, not general research concepts.
+
+The ORKG graph therefore gives subject status only to the 7 selected local constructs above. The full machine-readable model remains the authoritative source for the remaining nodes and relations. Each of its 206 qualified relation assertions carries a source section, interpretation note, epistemic status, and source reference. The map distinguishes specified, assumed, illustrative, canonical-reference, proposed-evaluation, and future-research assertions.
+
+## Coordinated architecture mapping
+
+The paper and mapping form a coordinated research artefact, not one merged ontology:
+
+- The Paper specifies the architecture.
+- The mapping formalizes selected internal concepts and qualified functional relations.
+- Mapping version: **0.3.1**.
+- Landing page: https://vocab.danielberanek.cz/mappings/agentic-er-architecture/
+- JSON-LD: https://vocab.danielberanek.cz/mappings/agentic-er-commit-boundary-architecture-mapping.jsonld
+- Turtle/RDF: https://vocab.danielberanek.cz/mappings/agentic-er-commit-boundary-architecture-mapping.ttl
+
+The mapping is represented as a separate ORKG **CreativeWork** resource identified by its landing-page URI. The Paper links to it using the neutral ORKG predicate **related to** (P15001). This does not claim that the mapping is derived from, contained in, or identical to the Paper.
+
+The mapping's v0.3.1 metadata aligns public-source provenance to arXiv v2. Its 120 local nodes and 206 qualified relation assertions are unchanged; it reuses the canonical DIO/ODI namespace and explicitly does not modify the Reference Vocabulary.
+
+## ORKG graph policy
+
+The publisher creates or reuses one Paper resource and one separate mapping **CreativeWork** resource.
+
+Paper metadata:
+- DOI: 10.48550/arXiv.2610.37407
+- URL: https://arxiv.org/abs/2610.37407v2
+- Version: **v2**
+- Publication/version date: **2026-11-05**
+- Native Paper author metadata: existing Author resource **R2000438**
+- Research fields: Artificial Intelligence (R133), Information Science (R278), Semantic Web (R141823).
+- Bibliographic citations: exactly the 37 entries in the v2 References section.
+- Subjects: 19 canonical DIO/ODI concepts plus 7 selected mapping-local concepts.
+- Coordinated mapping: one **related to** edge to the mapping **CreativeWork**.
+
+The four existing DIO/ODI works appearing in the bibliography are cited using existing ORKG resources:
+- Crisis of Entity Resolution: **R2000463**
+- Manifest Dataset: **R2000442**
+- MVDIO: **R2000482**
+- Taxonomic Note: **R2000524**
+
+They are citations, not automatically derivation sources. In particular, the publisher must not create **based on** (wikidata:P144) or **is part of** (P49028) relations from the Paper to those works or to the mapping. The relationship to prior DIO/ODI work is represented by the actual bibliography and the explicit mapping's reuse of canonical concepts, not by an unsupported derivation claim.
+
+## Claims, assumptions, and limitations to preserve
+
+The architecture is conceptual, not implemented or empirically validated. Its conditional commit property depends on seven stated assumptions:
+
+1. Domain-policy adequacy.
+2. Correctness of claim-specific evidence promotion.
+3. Fail-closed authorization.
+4. Enforced and conservative mutation classification.
+5. Supervisor-derived authorization propositions.
+6. Scope and version integrity.
+7. Integrity of recorded evidence basis and eligibility.
+
+A successful PASS means that the configured contract was satisfied; it does not prove that the underlying evidence is semantically true or that the policy is universally adequate.
+
+The architecture does not prevent an erroneous Planner hypothesis or hypothesis-conditioned retrieval. Dependency-aware evidence lineage and broader feedback-flow control are future research, not delivered capabilities.
+
+The proposed evaluation compares unconstrained Agentic ER, conventional identifier/default-deny rules, a generic authorization boundary, and the DIO/ODI-informed Challenger. Its outcome measures include Policy-Enforcement Violation Rate (PEVR), Referentially False Commit Rate (RFCR), Safe Resolution Coverage (SRC), Unwarranted Abstention Rate (UAR), False Positive Intervention Rate (FPIR), Precision/Recall/F1, commit-integrity measures, and Cost per Correct Resolution (CCR). These are proposed measures, not reported empirical results.
+
+## Publisher behavior
+
+The publisher is manual (workflow_dispatch) and production-writing only when explicitly run by the repository owner.
+
+Before the first write it:
+1. Verifies the arXiv Atom record still identifies the expected v2 and dates.
+2. Authenticates to ORKG and verifies Paper, CreativeWork, concept, author, research-field and predicate identities.
+3. Checks title and DOI collisions.
+4. Resolves all 37 citations and all 26 subject concepts by stable resource ID or canonical URI.
+5. Checks that an existing Paper or mapping resource contains only the approved partial graph and no conflicting based-on or is-part-of edge.
+
+The publisher then writes idempotently and verifies every statement by read-back. It preserves the native ORKG Paper author metadata through the shared author helper. If execution fails after the first write, inspect the Paper and mapping resources before any retry; the publisher does not perform destructive cleanup or automatic retries.
