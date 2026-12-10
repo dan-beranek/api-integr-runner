@@ -217,6 +217,17 @@ class GoogleKGPresenceProbeTests(unittest.TestCase):
         self.assertTrue(assessment["verified"])
         self.assertFalse(assessment["signals"]["observed_search_mid_match"])
 
+    def test_manifest_mid_returned_in_entity_id_can_corroborate_without_url(self):
+        item = api_entity(
+            MODULE.MANIFEST["expected_names"][0],
+            entity_id="kg:/g/11nvyf2y1y",
+            types=["CreativeWork"],
+        )
+        assessment = MODULE.assess_entity(item, target="manifest")
+        self.assertTrue(assessment["verified"])
+        self.assertTrue(assessment["signals"]["observed_search_mid_match"])
+        self.assertTrue(assessment["signals"]["entity_id_matches_observed_search_mid"])
+
     def test_relationship_extraction_records_manifest_link_if_google_returns_one(self):
         manifest_ref = {
             "@type": "CreativeWork",
