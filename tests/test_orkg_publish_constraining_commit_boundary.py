@@ -86,7 +86,7 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
         self.assertEqual(
             reference["uri"],
             "https://www.amazon.science/blog/improving-entity-linking-between-texts-and-knowledge-bases",
-        ) if False else None
+        )
         entity = {
             "id": "R2000464",
             "uri": reference["uri"],
