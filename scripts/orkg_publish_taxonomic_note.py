@@ -51,6 +51,18 @@ HAS_SUBJECT_PREDICATE = "hasSubject"
 LEGACY_ADDRESSES_PREDICATE = "P0"
 IS_PART_OF_PREDICATE = "P49028"
 
+REQUIRED_PREDICATES = [
+    (DOI_PREDICATE, "doi"),
+    (URL_PREDICATE, "url"),
+    (AUTHOR_PREDICATE, "author"),
+    (DATE_PREDICATE, "publication date"),
+    (FIELD_PREDICATE, "research field"),
+    (CITES_PREDICATE, "Cites"),
+    (BASED_ON_PREDICATE, "based on"),
+    (HAS_SUBJECT_PREDICATE, "has subject"),
+    (LEGACY_ADDRESSES_PREDICATE, "addresses"),
+]
+
 RESEARCH_FIELDS = [
     ("R278", "Information Science"),
     ("R141823", "Semantic Web"),
@@ -442,18 +454,7 @@ def main() -> int:
                 token, "resources", field_id, field_label, expected_class="ResearchField"
             )
 
-        required_predicates = [
-            (DOI_PREDICATE, "doi"),
-            (URL_PREDICATE, "url"),
-            (AUTHOR_PREDICATE, "author"),
-            (DATE_PREDICATE, "publication date"),
-            (FIELD_PREDICATE, "research field"),
-            (CITES_PREDICATE, "cites"),
-            (BASED_ON_PREDICATE, "based on"),
-            (HAS_SUBJECT_PREDICATE, "has subject"),
-            (LEGACY_ADDRESSES_PREDICATE, "addresses"),
-        ]
-        for predicate_id, predicate_label in required_predicates:
+        for predicate_id, predicate_label in REQUIRED_PREDICATES:
             common.verify_entity(token, "predicates", predicate_id, predicate_label)
 
         for concept in SUBJECT_CONCEPTS:
