@@ -740,12 +740,39 @@ def main() -> int:
     ):
         raise CorpusRelationError("R2001014 no longer identifies Reference Model v0.5.0.")
 
-    # Resolve or create the separately identified vocabulary and release records.
-    vocabulary_id, vocabulary_created = ensure_uri_resource(
+    vocabulary_uri = model.get("reference_vocabulary_uri")
+    if vocabulary_uri != REFERENCE_VOCABULARY_URI:
+        raise CorpusRelationError("The canonical Reference Vocabulary URI changed.")
+    vocabulary_scheme_id, vocabulary_scheme_created = ensure_uri_resource(
         token,
-        label=REFERENCE_VOCABULARY_LABEL,
+        label=REFERENCE_VOCABULARY_SCHEME_LABEL,
         uri=REFERENCE_VOCABULARY_URI,
     )
+
+    # R2001013 is the concept DOI node. Relabel it before using the old label
+    # for the separate version-specific Vocabulary v0.2.0 citation target.
+    concept_relabelled = relabel_reference_model_concept(token)
+
+    vocabulary_version_ids = {}
+    created_vocabulary_version_resources = []
+    for version, label in REFERENCE_VOCABULARY_VERSION_LABELS.items():
+        resource_id, created = ensure_label_resource(token, label)
+        vocabulary_version_ids[version] = resource_id
+        if created:
+            created_vocabulary_version_resources.append(resource_id)
+        ensure_vocabulary_version_metadata(token, resource_id, version)
+
+    expected_release_vocabulary_versions = {
+        "0.5.0": "0.2.0",
+        "0.8.0": "0.2.1",
+        "0.9.0": "0.2.2",
+    }
+    for release_version, vocabulary_version in expected_release_vocabulary_versions.items():
+        if release_records[release_version].get("reference_vocabulary_version") != vocabulary_version:
+            raise CorpusRelationError(
+                f"Reference Model v{release_version} does not declare Vocabulary v{vocabulary_version}."
+            )
+
     author_name = metadata["works"].get("author", {}).get("name") or "Daniel Beránek"
     release_ids = {"0.5.0": REFERENCE_MODEL_V050_RESOURCE_ID}
     created_release_resources = []
@@ -797,7 +824,9 @@ def main() -> int:
 
     resource_ids = {
         "concept": REFERENCE_MODEL_CONCEPT_RESOURCE_ID,
-        "vocabulary": vocabulary_id,
+        "vocabulary_scheme": vocabulary_scheme_id,
+        "vocabulary_versions": vocabulary_version_ids,
+        "release_vocabulary_versions": expected_release_vocabulary_versions,
         "hub": hub_id,
         "internal": WORK_RESOURCE_IDS,
         "external": {
@@ -805,10 +834,6 @@ def main() -> int:
             for key, value in external_ids.items()
         },
     }
-
-    # Correct the legacy label only after the replacement vocabulary resource
-    # exists and all identity checks have passed.
-    concept_relabelled = relabel_reference_model_concept(token)
 
     # Add version metadata and the resource-resource graph.
     release_metadata_results = []
@@ -838,7 +863,7 @@ def main() -> int:
 
     vocabulary_citation = remove_legacy_vocabulary_citation(
         token,
-        vocabulary_id,
+        vocabulary_version_ids["0.2.0"],
     )
 
     # Final integrity read-back: no DOI identity collapse, all typed edges,
@@ -873,11 +898,15 @@ def main() -> int:
     print(f"REFERENCE_MODEL_V050_ID: {release_ids['0.5.0']}")
     print(f"REFERENCE_MODEL_V080_ID: {release_ids['0.8.0']}")
     print(f"REFERENCE_MODEL_V090_ID: {release_ids['0.9.0']}")
-    print(f"REFERENCE_VOCABULARY_ID: {vocabulary_id}")
+    print(f"REFERENCE_VOCABULARY_SCHEME_ID: {vocabulary_scheme_id}")
+    print(f"REFERENCE_VOCABULARY_V020_ID: {vocabulary_version_ids['0.2.0']}")
+    print(f"REFERENCE_VOCABULARY_V021_ID: {vocabulary_version_ids['0.2.1']}")
+    print(f"REFERENCE_VOCABULARY_V022_ID: {vocabulary_version_ids['0.2.2']}")
     print(f"CREATED_VERSION_RESOURCES: {len(created_release_resources)}")
     print(f"CREATED_EXTERNAL_SOURCE_RESOURCES: {len(created_external_resources)}")
     print(f"CREATED_HUB_RESOURCE: {int(hub_created)}")
-    print(f"CREATED_VOCABULARY_RESOURCE: {int(vocabulary_created)}")
+    print(f"CREATED_VOCABULARY_SCHEME_RESOURCE: {int(vocabulary_scheme_created)}")
+    print(f"CREATED_VOCABULARY_VERSION_RESOURCES: {len(created_vocabulary_version_resources)}")
     print(f"CONCEPT_RESOURCE_RELABELLED: {int(concept_relabelled)}")
     print(f"CREATED_RELATION_STATEMENTS: {len(created_edges)}")
     print(f"REUSED_RELATION_STATEMENTS: {len(reused_edges)}")
