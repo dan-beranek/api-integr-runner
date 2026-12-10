@@ -96,6 +96,7 @@ REFERENCES = [
         "uri": "https://doi.org/10.5281/zenodo.22257504",
         "existing_id": "R2000463",
         "legacy_label": "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions",
+        "legacy_resource_uri": None,
         "expected_class": "Paper",
     },
     {
@@ -368,7 +369,7 @@ def verify_reference_resource(token: str, reference: dict) -> dict:
         )
         if (
             entity.get("id") != reference["existing_id"]
-            or entity.get("uri") != reference["uri"]
+            or entity.get("uri") != reference.get("legacy_resource_uri", reference["uri"])
             or entity.get("label") != reference["legacy_label"]
         ):
             raise common.SafeFailure(
