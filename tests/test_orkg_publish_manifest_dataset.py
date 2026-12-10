@@ -1,8 +1,10 @@
 """Static tests for the Manifest Dataset and DCAT Distribution graph."""
 from __future__ import annotations
 
+import json
 import runpy
 import unittest
+from unittest.mock import patch
 
 MODULE = runpy.run_path("scripts/orkg_publish_manifest_dataset.py")
 resource_payload = MODULE["resource_payload"]
@@ -232,6 +234,33 @@ class ManifestDatasetPayloadTests(unittest.TestCase):
     def test_invalid_location_prefix_is_rejected(self) -> None:
         with self.assertRaises(RuntimeError):
             extract_id_from_location("https://orkg.org/api/resources/L12345", "R")
+
+
+
+class OAuthErrorDiagnosticsTests(unittest.TestCase):
+    def test_reports_oauth_error_code_and_redacts_credentials(self) -> None:
+        summary = MODULE["oauth_error_summary"](
+            json.dumps({
+                "error": "invalid_grant",
+                "error_description": "Account dan@example.test rejected password hunter2",
+            }).encode("utf-8"),
+            username="dan@example.test",
+            password="hunter2",
+        )
+        self.assertIn("error=invalid_grant", summary)
+        self.assertIn("[redacted]", summary)
+        self.assertNotIn("dan@example.test", summary)
+        self.assertNotIn("hunter2", summary)
+
+    def test_ignores_non_json_error_body(self) -> None:
+        self.assertEqual(MODULE["oauth_error_summary"](b"<html>failure</html>"), "")
+
+    def test_rejects_unexpected_error_code_characters(self) -> None:
+        summary = MODULE["oauth_error_summary"](
+            b'{"error":"bad code","error_description":"denied"}'
+        )
+        self.assertIn("error=unknown", summary)
+        self.assertIn("description=denied", summary)
 
 
 if __name__ == "__main__":
