@@ -41,6 +41,8 @@ FIELD_PREDICATE = "P30"
 VERSION_PREDICATE = "SCHEMAORG:version"
 HAS_SUBJECT_PREDICATE = "hasSubject"
 RELATED_TO_PREDICATE = "P15001"
+NATIVE_PAPER_AUTHORS_PREDICATE = "hasAuthors"
+AUTHOR_LIST_ELEMENT_PREDICATE = "hasListElement"
 CITES_LABEL = "cites"
 FORBIDDEN_PAPER_PREDICATES = {
     "wikidata:P144",  # based on: this paper cites, but is not derived from, prior DIO/ODI papers
@@ -569,6 +571,50 @@ def ensure_subject(token: str, item: tuple[str, str], namespace: str) -> tuple[s
     )
 
 
+def inspect_existing_native_author_list(token: str, list_id: str) -> None:
+    """Verify the native Paper authors list before resuming a partial publication."""
+    if not isinstance(list_id, str) or not list_id.startswith("R"):
+        raise common.SafeFailure("Existing Paper native authors edge has no valid list resource ID.")
+
+    entity = common.get_json(
+        f"{common.ORKG_BASE}/api/resources/{list_id}",
+        headers=common.api_headers(token),
+    )
+    if entity.get("id") != list_id or "List" not in (entity.get("classes") or []):
+        raise common.SafeFailure(
+            "Existing Paper native authors target is not the expected ORKG List resource."
+        )
+
+    rows = common.get_statements(token, subject_id=list_id)
+    triples = [
+        (
+            (row.get("subject") or {}).get("id"),
+            (row.get("predicate") or {}).get("id"),
+            (row.get("object") or {}).get("id"),
+        )
+        for row in rows
+    ]
+    if len(triples) != len(set(triples)):
+        raise common.SafeFailure("Existing Paper native authors list contains duplicate statements.")
+
+    author_ids = []
+    for row in rows:
+        predicate_id = (row.get("predicate") or {}).get("id")
+        if predicate_id != AUTHOR_LIST_ELEMENT_PREDICATE:
+            raise common.SafeFailure(
+                f"Existing Paper native authors list contains an unapproved predicate {predicate_id!r}."
+            )
+        object_id = (row.get("object") or {}).get("id")
+        if not isinstance(object_id, str):
+            raise common.SafeFailure("Existing Paper native authors list contains an invalid author target.")
+        author_ids.append(object_id)
+
+    if author_ids != [AUTHOR_ID]:
+        raise common.SafeFailure(
+            "Existing Paper native authors list does not contain exactly the configured author."
+        )
+
+
 def inspect_existing_paper_graph(
     token: str,
     paper_id: str,
@@ -590,6 +636,7 @@ def inspect_existing_paper_graph(
     if len(triples) != len(set(triples)):
         raise common.SafeFailure("Existing Paper graph contains duplicate statements.")
 
+    native_author_list_ids = []
     allowed = {
         DOI_PREDICATE: {ARXIV_DOI},
         URL_PREDICATE: {ARXIV_VERSION_URL},
@@ -606,6 +653,11 @@ def inspect_existing_paper_graph(
         object_data = row.get("object") or {}
         object_id = object_data.get("id")
         object_label = object_data.get("label")
+        if predicate_id == NATIVE_PAPER_AUTHORS_PREDICATE:
+            if not isinstance(object_id, str):
+                raise common.SafeFailure("Existing Paper native authors edge has an invalid list target.")
+            native_author_list_ids.append(object_id)
+            continue
         if predicate_id in FORBIDDEN_PAPER_PREDICATES:
             raise common.SafeFailure(
                 "Existing Paper has an unexpected based-on or is-part-of edge; manual review is required."
@@ -626,6 +678,11 @@ def inspect_existing_paper_graph(
             raise common.SafeFailure(
                 f"Existing Paper has an unexpected resource target for predicate {predicate_id!r}."
             )
+
+    if len(native_author_list_ids) > 1:
+        raise common.SafeFailure("Existing Paper has multiple native authors lists; manual reconciliation is required.")
+    if native_author_list_ids:
+        inspect_existing_native_author_list(token, native_author_list_ids[0])
 
 
 def inspect_existing_mapping_graph(token: str, mapping_id: str) -> None:
@@ -669,6 +726,64 @@ def ensure_literal_statement(
     statements.append((statement_id, subject_id, predicate_id, literal_id))
 
 
+def ensure_paper_version_literal_statement(
+    token: str,
+    subject_id: str,
+    statements: list[tuple[str, str, str, str]],
+) -> None:
+    """Reuse a verified equivalent ORKG literal when the exact v2 value is duplicated."""
+    matches = common.find_literals_by_exact_label(
+        token, ARXIV_VERSION, "xsd:string"
+    )
+    if len(matches) <= 1:
+        literal_id, _ = common.ensure_literal(
+            token, ARXIV_VERSION, "xsd:string"
+        )
+    else:
+        verified_literals = []
+        for item in matches:
+            literal_id = item.get("id")
+            if not isinstance(literal_id, str) or not literal_id.startswith("L"):
+                raise common.SafeFailure(
+                    "An exact v2 ORKG literal has no valid literal ID."
+                )
+            literal = common.get_json(
+                f"{common.ORKG_BASE}/api/literals/{literal_id}",
+                headers=common.api_headers(token),
+            )
+            if (
+                literal.get("id") != literal_id
+                or literal.get("label") != ARXIV_VERSION
+                or literal.get("datatype") != "xsd:string"
+            ):
+                raise common.SafeFailure(
+                    f"Existing ORKG literal {literal_id} failed exact v2 value verification."
+                )
+            verified_literals.append(literal)
+
+        # ORKG stores literal nodes by ID, but identical lexical forms with the
+        # same datatype have the same RDF literal value. Reuse the earliest
+        # verified node deterministically; do not create another duplicate.
+        selected = min(
+            verified_literals,
+            key=lambda item: (
+                item.get("created_at") or "",
+                item["id"],
+            ),
+        )
+        literal_id = selected["id"]
+        print(
+            "EQUIVALENT_LITERAL_REUSE: "
+            f"{len(verified_literals)} exact 'v2' xsd:string literals verified; "
+            f"reusing {literal_id} (created_at={selected.get('created_at') or 'not supplied'})."
+        )
+
+    statement_id, _ = common.ensure_statement(
+        token, subject_id, VERSION_PREDICATE, literal_id
+    )
+    statements.append((statement_id, subject_id, VERSION_PREDICATE, literal_id))
+
+
 def exact_objects(rows: list[dict], predicate_id: str) -> set[str]:
     return {
         (row.get("object") or {}).get("id")
@@ -705,6 +820,7 @@ def main() -> int:
         for endpoint, entity_id, label in [
             ("classes", PAPER_CLASS_ID, "Paper"),
             ("classes", MAPPING_CLASS_ID, "CreativeWork"),
+            ("classes", "List", "List"),
             ("classes", common.CONCEPT_CLASS_ID, "concept"),
             ("resources", AUTHOR_ID, AUTHOR_LABEL),
             *[
@@ -735,6 +851,8 @@ def main() -> int:
             ("SCHEMAORG:description", "description"),
             (HAS_SUBJECT_PREDICATE, "has subject"),
             (RELATED_TO_PREDICATE, "related to"),
+            (NATIVE_PAPER_AUTHORS_PREDICATE, "authors"),
+            (AUTHOR_LIST_ELEMENT_PREDICATE, "has list element"),
         ]:
             common.verify_entity(token, "predicates", predicate_id, label)
         cites_predicate = predicate_by_label(token, CITES_LABEL)
@@ -874,9 +992,8 @@ def main() -> int:
             token, paper_id, URL_PREDICATE, ARXIV_VERSION_URL, "xsd:anyURI",
             paper_statements,
         )
-        ensure_literal_statement(
-            token, paper_id, VERSION_PREDICATE, ARXIV_VERSION, "xsd:string",
-            paper_statements,
+        ensure_paper_version_literal_statement(
+            token, paper_id, paper_statements
         )
         ensure_literal_statement(
             token, paper_id, DATE_PREDICATE, PUBLICATION_DATE, "xsd:date",
