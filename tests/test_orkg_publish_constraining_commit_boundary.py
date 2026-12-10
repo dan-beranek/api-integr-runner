@@ -123,10 +123,10 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
 
     def test_existing_resource_verification_uses_orkg_label_uri_and_classes(self):
         verify = MODULE["verify_reference_resource"]
-        for resource_id in ("R2000464", "R2000518", "R2000465", "R2000521",
-                            "R2000463", "R2000442", "R2000482", "R2000524"):
-            reference = next(item for item in MODULE["REFERENCES"]
-                             if item.get("existing_id") == resource_id)
+        for reference in MODULE["REFERENCES"]:
+            resource_id = reference.get("existing_id")
+            if not resource_id:
+                continue
             entity = {
                 "id": resource_id,
                 "label": reference["resource_label"],
@@ -273,6 +273,12 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
                 "R2000465", "R2000521", "R2000467", "R2000522", "R2000468",
                 "R2000463", "R2000442", "R2000482", "R2000524",
             },
+        )
+        self.assertEqual(
+            {resource_id for resource_id in by_id if resource_id in {
+                "R2000463", "R2000442", "R2000482", "R2000524"
+            }},
+            {"R2000463", "R2000442", "R2000482", "R2000524"},
         )
         self.assertEqual(
             MODULE["FORBIDDEN_PAPER_PREDICATES"],
