@@ -75,7 +75,8 @@ MAPPING_DESCRIPTION = (
 )
 
 # Each reference is taken from the References section of arXiv v2.
-# Existing DIO/ODI ORKG records are reused by stable resource ID.
+# Audited ORKG resources are reused by stable resource ID; other references
+# are resolved by exact URI, never by citation-label similarity.
 REFERENCES = [
     {
         "label": "Altman (1999) — Constrained Markov Decision Processes",
