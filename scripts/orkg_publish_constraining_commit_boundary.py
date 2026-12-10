@@ -84,6 +84,8 @@ REFERENCES = [
     {
         "label": "Ayoola & Fisher (2022) — Improving entity linking between texts and knowledge bases",
         "uri": "https://www.amazon.science/blog/improving-entity-linking-between-texts-and-knowledge-bases",
+        "existing_id": "R2000464",
+        "legacy_label": 'Ayoala & Fisher (2022) — Improving "entity linking" between texts and knowledge bases',
     },
     {
         "label": "Barlaug (2023) — LEMON: Explainable Entity Matching",
@@ -356,16 +358,43 @@ def predicate_by_label(token: str, label: str) -> str:
     return matches[0]["id"]
 
 
+def verify_reference_resource(token: str, reference: dict) -> dict:
+    """Verify an existing bibliography resource, including an explicit legacy-label exception."""
+    if reference.get("legacy_label"):
+        entity = common.get_json(
+            f"{common.ORKG_BASE}/api/resources/{reference['existing_id']}",
+            headers=common.api_headers(token),
+        )
+        if (
+            entity.get("id") != reference["existing_id"]
+            or entity.get("uri") != reference["uri"]
+            or entity.get("label") != reference["legacy_label"]
+        ):
+            raise common.SafeFailure(
+                f"Legacy bibliography resource {reference['existing_id']} "
+                "did not match its explicitly approved ID, URI, and legacy label."
+            )
+        expected_class = reference.get("expected_class")
+        if expected_class and expected_class not in (entity.get("classes") or []):
+            raise common.SafeFailure(
+                f"Legacy bibliography resource {reference['existing_id']} "
+                f"did not have the expected class {expected_class}."
+            )
+        return entity
+
+    return common.verify_entity(
+        token,
+        "resources",
+        reference["existing_id"],
+        reference["label"],
+        expected_class=reference.get("expected_class"),
+    )
+
+
 def ensure_reference_resource(token: str, reference: dict) -> tuple[str, bool]:
     """Resolve a bibliography item by URI or create a neutral reference resource."""
     if reference.get("existing_id"):
-        entity = common.verify_entity(
-            token,
-            "resources",
-            reference["existing_id"],
-            reference["label"],
-            expected_class=reference.get("expected_class"),
-        )
+        entity = verify_reference_resource(token, reference)
         return entity["id"], False
 
     existing = common.resolve_uri_resource(
@@ -401,13 +430,7 @@ def ensure_reference_resource(token: str, reference: dict) -> tuple[str, bool]:
 
 def preflight_reference(token: str, reference: dict) -> str | None:
     if reference.get("existing_id"):
-        entity = common.verify_entity(
-            token,
-            "resources",
-            reference["existing_id"],
-            reference["label"],
-            expected_class=reference.get("expected_class"),
-        )
+        entity = verify_reference_resource(token, reference)
         return entity["id"]
     existing = common.resolve_uri_resource(
         token,
