@@ -304,6 +304,23 @@ def find_resources_by_exact_label(token: str, label: str) -> list[dict]:
         if item.get("label") == label
     ]
 
+def find_resources_by_uri(token: str, uri: str) -> list[dict]:
+    """Find resources by an exact canonical URI, independent of their labels."""
+    query = urlencode({
+        "uri": uri,
+        "page": 0,
+        "size": 100,
+    })
+    result = get_json(
+        f"{ORKG_BASE}/api/resources?{query}",
+        headers=api_headers(token),
+    )
+    return [
+        item for item in page_content(result, "ORKG resource URI lookup")
+        if item.get("uri") == uri
+    ]
+
+
 
 def find_literals_by_exact_label(
     token: str,
@@ -441,33 +458,52 @@ def resource_payload(
     return payload
 
 
+def resolve_uri_resource(
+    token: str,
+    label: str,
+    uri: str,
+    *,
+    expected_class: str | None = CONCEPT_CLASS_ID,
+) -> dict | None:
+    """Resolve solely by canonical URI; never adopt a label-only ORKG resource."""
+    uri_matches = find_resources_by_uri(token, uri)
+    if len(uri_matches) > 1:
+        raise SafeFailure(
+            f"Multiple ORKG resources carry canonical URI {uri!r}; "
+            "manual identity resolution is required."
+        )
+    if uri_matches:
+        item = uri_matches[0]
+        if item.get("label") != label:
+            raise SafeFailure(
+                f"ORKG resource {item.get('id')} has the canonical URI for {label!r} "
+                f"but carries the conflicting label {item.get('label')!r}."
+            )
+        if expected_class and expected_class not in (item.get("classes") or []):
+            raise SafeFailure(
+                f"ORKG resource {item.get('id')} for {label!r} is not typed as "
+                f"the expected class {expected_class}."
+            )
+        resource_id = item.get("id")
+        if not isinstance(resource_id, str) or not resource_id.startswith("R"):
+            raise SafeFailure(f"Existing ORKG resource for {label!r} has no valid ID.")
+        return item
+
+    # A label is not an identity key in ORKG: unrelated legacy resources may
+    # legitimately share it. If the URI is absent, create a separately
+    # identified resource rather than reusing or rejecting label-only matches.
+    return None
+
+
 def ensure_uri_resource(
     token: str,
     label: str,
     uri: str,
 ) -> tuple[str, bool]:
-    """Resolve or create an untyped ORKG resource by exact label and canonical URI."""
-    matches = find_resources_by_exact_label(token, label)
-    if len(matches) > 1:
-        raise SafeFailure(
-            f"Multiple exact ORKG resources use concept label {label!r}; "
-            "manual identity resolution is required."
-        )
-    if matches:
-        item = matches[0]
-        if item.get("uri") != uri:
-            raise SafeFailure(
-                f"ORKG resource {item.get('id')} for {label!r} does not carry "
-                f"the canonical URI {uri!r}; refusing label-only reuse."
-            )
-        if CONCEPT_CLASS_ID not in (item.get("classes") or []):
-            raise SafeFailure(
-                "Existing URI-mapped ORKG resource is not typed as the verified "
-                "concept class C139003."
-            )
-        resource_id = item.get("id")
-        if not isinstance(resource_id, str) or not resource_id.startswith("R"):
-            raise SafeFailure(f"Existing ORKG resource for {label!r} has no valid ID.")
+    """Resolve or create an ORKG concept using its canonical URI as identity."""
+    item = resolve_uri_resource(token, label, uri)
+    if item is not None:
+        resource_id = item["id"]
         print(f"EXISTING_URI_RESOURCE: {resource_id} — {label}")
         return resource_id, False
 
