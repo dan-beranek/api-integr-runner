@@ -8,6 +8,7 @@ on:
       - tests/test_google_kg_presence_probe.py
       - tests/test_preflight.py
       - .github/workflows/google-kg-manifest-presence-snapshot.yml
+      - .github/workflows/preflight.yml
       - .github/workflows/validate-google-kg-probe.yml
   push:
     branches:
@@ -18,6 +19,7 @@ on:
       - tests/test_google_kg_presence_probe.py
       - tests/test_preflight.py
       - .github/workflows/google-kg-manifest-presence-snapshot.yml
+      - .github/workflows/preflight.yml
       - .github/workflows/validate-google-kg-probe.yml
 
 permissions:
