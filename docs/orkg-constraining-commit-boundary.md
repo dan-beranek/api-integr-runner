@@ -108,6 +108,8 @@ Paper metadata:
 - Subjects: 19 canonical DIO/ODI concepts plus 7 selected mapping-local concepts.
 - Coordinated mapping: one **related to** edge to the mapping **CreativeWork**.
 
+The Ayoola & Fisher (2022) bibliography item reuses existing ORKG resource **R2000464** by its exact canonical Amazon Science URI. Its existing ORKG label contains a historical author-name typo ("Ayoala") and quotation-mark variation. The publisher accepts that one exact legacy label only when the resource ID, URI, and legacy label all match; it does not rename the resource or weaken label checks for other references. The citation remains attached to the correct existing resource.
+
 The four existing DIO/ODI works appearing in the bibliography are cited using existing ORKG resources:
 - Crisis of Entity Resolution: **R2000463**
 - Manifest Dataset: **R2000442**
