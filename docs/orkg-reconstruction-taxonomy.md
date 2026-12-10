@@ -9,7 +9,7 @@ This manual production workflow publishes the **Reconstruction Failure Modes tax
 - The publisher verifies the source record's title, DOI and author as a provenance check. It does not create a Paper resource, DOI literals, author/research-field statements or citation edges for that note.
 - The workflow's ORKG target is the concept hierarchy itself, not the Taxonomic Note.
 
-An earlier production run created an additional Paper resource `R2000524` while building the taxonomy graph. That Paper is not the taxonomy target and is not included in the taxonomy mapping. It is retained as an existing ORKG record; this workflow does not mutate or delete it.
+An earlier production run created an additional Paper resource `R2000524` while building the taxonomy graph. That Paper is distinct from the taxonomy hierarchy target and is managed by the separate ORKG Publish Taxonomic Note workflow. This taxonomy-only workflow does not mutate or delete the Paper.
 
 ## Taxonomy structure
 
