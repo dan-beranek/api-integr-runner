@@ -1,20 +1,29 @@
-name: Google Knowledge Graph — Manifest Presence Snapshot
+name: Google Knowledge Graph — Entity Verification (Author Control / Manifest)
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Run the Daniel Beránek positive control first; run Manifest only after control verification.
+        required: true
+        type: choice
+        default: author-control
+        options:
+          - author-control
+          - manifest
 
 permissions:
   contents: read
 
 concurrency:
-  group: google-kg-manifest-presence-snapshot
+  group: google-kg-entity-verification-${{ inputs.target }}
   cancel-in-progress: false
 
 jobs:
   probe:
-    name: Verify the Manifest MID and capture the API response
+    name: Verify the selected entity through independent attributes
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,17 +41,20 @@ jobs:
         run: python -m unittest discover -s tests -p "test_google_kg_presence_probe.py" -v
         shell: bash
 
-      - name: Search independently by Manifest identity attributes
+      - name: Search independently by selected entity attributes
         env:
           GOOGLE_KG_API_KEY: ${{ secrets.GOOGLE_KG_API_KEY }}
-        run: python scripts/google_kg_presence_probe.py
+        run: >-
+          python scripts/google_kg_presence_probe.py
+          --target "${{ inputs.target }}"
+          --output "artifacts/gkg/${{ inputs.target }}-presence-snapshot.json"
         shell: bash
 
       - name: Upload raw JSON-LD evidence snapshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: google-kg-manifest-presence-snapshot
-          path: artifacts/gkg/manifest-presence-snapshot.json
+          name: google-kg-${{ inputs.target }}-presence-snapshot
+          path: artifacts/gkg/${{ inputs.target }}-presence-snapshot.json
           if-no-files-found: ignore
           retention-days: 90
