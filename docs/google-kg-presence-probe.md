@@ -1,48 +1,54 @@
-# Google Knowledge Graph — Manifest presence probe
+# Google Knowledge Graph — Manifest attribute verification
 
 ## Purpose
 
-This is a manual, read-only evidence capture for the Google Knowledge Graph entity already observed by the project in Google Search.
+This is a manual, read-only evidence capture for the Manifest entity observed in Google Search. The probe deliberately does **not** rely on the MID found in the Google Search URL and does not send any MID to the API.
 
-- **Google Knowledge Graph MID:** `/g/11nvyf2y1y`
-- **Expected entity name:** Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition
-- **Zenodo record:** https://zenodo.org/records/21610934
-- **API:** Google Knowledge Graph Search API
-- **Endpoint:** `https://kgsearch.googleapis.com/v1/entities:search`
-- **Lookup mode:** exact MID via the `ids` query parameter
+The probe performs six independent Google Knowledge Graph Search API requests, one identifying element per request:
 
-The API is read-only and returns individual matching entities in JSON-LD. It does not expose a complete graph of all connected entities.
+1. Complete canonical title: Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition
+2. Zenodo Concept DOI: 10.5281/zenodo.21610934
+3. Zenodo record URL: https://zenodo.org/records/21610934
+4. Distinctive title phrase: Canonical Multilingual Edition
+5. DIO concept name: Digital Identity Optimization
+6. ODI concept name: Ontology of Digital Identity
+
+The returned candidates are deduplicated by the identifier actually returned by Google. Their attributes are assessed independently:
+
+- exact normalized title;
+- canonical Zenodo, DOI or ORKG reference;
+- DOI visible in identifiers, links or description;
+- Schema.org work types such as CreativeWork or Dataset;
+- description text mentioning DIO and ODI.
+
+The candidate's returned Google identifier is captured as an observed attribute, not used as a lookup key or a prerequisite for a match.
 
 ## Credential
 
-The workflow reads the repository secret `GOOGLE_KG_API_KEY`. The value is not accepted as a workflow input, printed, committed, or written into the snapshot. Do not send the key in chat.
+The workflow reads the repository secret GOOGLE_KG_API_KEY. The value is not accepted as a workflow input, printed, committed, or written into the snapshot. Do not send the key in chat.
 
 ## Run
 
-Open **Actions → Google Knowledge Graph — Manifest Presence Snapshot → Run workflow**.
+Open Actions → Google Knowledge Graph — Manifest Presence Snapshot → Run workflow.
 
-The workflow:
-1. Compiles the probe and runs isolated unit tests.
-2. Sends a GET request for the exact MID `/g/11nvyf2y1y`.
-3. Confirms the returned entity identifier and compares its name with the complete Zenodo title.
-4. Stores the full API response and a small observation envelope in `artifacts/gkg/manifest-presence-snapshot.json`.
-5. Uploads the file as the `google-kg-manifest-presence-snapshot` workflow artifact.
+The workflow compiles the probe, runs isolated unit tests, performs six separate GET requests, stores every unmodified JSON response, and uploads the evidence file as a 90-day GitHub Actions artifact.
 
-No write operations are performed against Google or any other service. The workflow does not modify the Knowledge Graph entity.
+No write operations are performed against Google or any other service.
 
 ## Interpretation
 
-| Probe status | Meaning |
+| Status | Meaning |
 | --- | --- |
-| `EXACT_ID_AND_NAME_MATCH` | Exact requested MID is returned and its name equals the expected complete title. |
-| `ID_FOUND_NAME_VARIANCE` | MID is returned, but the name differs; retain the raw response and review. |
-| `NOT_FOUND` | The requested MID was not returned by the lookup. |
-| `MULTIPLE_ID_MATCHES` | More than one result claims the same MID; manual review is required. |
+| VERIFIED_ATTRIBUTE_MATCH | One candidate has the exact canonical title and a matching Zenodo, DOI or ORKG reference. |
+| MULTIPLE_VERIFIED_CANDIDATES | Multiple candidate identifiers independently satisfy the title/reference test; review them. |
+| TITLE_MATCH_NEEDS_MANUAL_REVIEW | Exact title returned, but reference evidence is insufficient or ambiguous. |
+| RELATED_CANDIDATES_NEED_REVIEW | Related results returned, but no candidate satisfies the identity threshold. |
+| NO_CANDIDATE_RETURNED_BY_INDEPENDENT_QUERIES | These six queries returned no candidate. This is not proof of absence from Google Knowledge Graph. |
 
-The snapshot records observation time, request parameters (excluding credentials), selected matched entity, result score when present, and the complete unmodified JSON response.
+The full response bodies are retained per query, together with each query's result count, candidate provenance, matching signals, observed timestamp, and candidate attributes.
 
-A successful lookup proves that the API returned the entity for this MID at the observation time. It does **not** prove when Google first created or ingested the entity, which signals caused its inclusion, or that a DIO intervention caused the result. Those are separate causal and longitudinal questions.
+A successful attribute match confirms that the API returned a candidate with the specified identity signals at the observation time. It does not establish when Google first created or ingested the entity, which signals caused its inclusion, or that a DIO intervention caused the result. Those are separate causal and longitudinal questions.
 
 ## API lifecycle note
 
-Google currently documents this endpoint as a read-only Knowledge Graph Search API and notes that it is not intended as a production-critical dependency. Google recommends Cloud Enterprise Knowledge Graph for new production integrations. This probe uses the legacy endpoint because the observed identifier is a Google KG MID and this is a bounded one-off verification, not a production dependency.
+Google documents this as a read-only Knowledge Graph Search API and notes that it is not intended as a production-critical dependency. Google recommends Cloud Enterprise Knowledge Graph for new production integrations. This bounded probe uses the legacy endpoint to inspect the entity represented in Google Search; it does not depend on a pre-supplied MID.
