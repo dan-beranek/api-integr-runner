@@ -166,6 +166,7 @@ def main():
         resource = common.get_json(f"{common.ORKG_BASE}/api/resources/{paper_id}", headers=common.api_headers(token))
         if resource.get("id") != paper_id or resource.get("label") != TITLE or PAPER_CLASS_ID not in (resource.get("classes") or []):
             raise common.SafeFailure("Crisis Paper resource failed read-back verification.")
+        paper_author_sync = common.update_paper_authors(token, paper_id, TITLE)
         statements = []
         for pred, value, dtype in [(DOI_PREDICATE, CONCEPT_DOI, "xsd:string"), (URL_PREDICATE, f"https://doi.org/{CONCEPT_DOI}", "xsd:anyURI"), (DATE_PREDICATE, PUBLICATION_DATE, "xsd:date")]:
             lid, _ = common.ensure_literal(token, value, dtype)
@@ -187,7 +188,7 @@ def main():
         for sid, subject, pred, obj in statements:
             common.verify_statement(token, sid, subject, pred, obj)
         print("PUBLICATION_RESULT: SUCCESS")
-        print(json.dumps({"paper_id": paper_id, "paper_url": f"{common.ORKG_BASE}/resource/{paper_id}", "title": TITLE, "concept_doi": CONCEPT_DOI, "version_dois": VERSION_DOIS, "ssrn_doi": SSRN_DOI, "figshare_doi": FIGSHARE_DOI, "author_id": AUTHOR_ID, "research_fields": [x[1] for x in RESEARCH_FIELDS], "based_on": MANIFEST_ID, "cites_predicate": cites_id, "reference_count": len(citation_nodes), "references": citation_nodes, "verified_statement_count": len(statements), "resource_created_in_this_run": created, "verification": "VERIFIED"}, ensure_ascii=False, indent=2))
+        print(json.dumps({"paper_id": paper_id, "paper_url": f"{common.ORKG_BASE}/resource/{paper_id}", "title": TITLE, "concept_doi": CONCEPT_DOI, "version_dois": VERSION_DOIS, "ssrn_doi": SSRN_DOI, "figshare_doi": FIGSHARE_DOI, "author_id": AUTHOR_ID, "native_author_metadata": paper_author_sync, "research_fields": [x[1] for x in RESEARCH_FIELDS], "based_on": MANIFEST_ID, "cites_predicate": cites_id, "reference_count": len(citation_nodes), "references": citation_nodes, "verified_statement_count": len(statements), "resource_created_in_this_run": created, "verification": "VERIFIED"}, ensure_ascii=False, indent=2))
         return 0
     except common.SafeFailure as exc:
         print(f"PUBLICATION_RESULT: FAILED — {exc}", file=sys.stderr)

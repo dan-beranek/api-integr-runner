@@ -473,6 +473,9 @@ def main() -> int:
         legacy_rows = verify_existing_paper_state(token)
 
         write_started = True
+        paper_author_sync = common.update_paper_authors(
+            token, PAPER_ID, PAPER_TITLE
+        )
 
         # Preserve the five original statement IDs. Partial conversion is
         # accepted by preflight, so an interrupted PUT batch can be resumed.
@@ -578,6 +581,7 @@ def main() -> int:
             "title": PAPER_TITLE,
             "doi": PAPER_DOI,
             "publication_date": PUBLICATION_DATE,
+            "native_author_metadata": paper_author_sync,
             "resource_created": False,
             "datacite": datacite,
             "tib_preflight": tib,

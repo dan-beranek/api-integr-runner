@@ -190,6 +190,7 @@ def main():
         paper = common.get_json(f"{common.ORKG_BASE}/api/resources/{paper_id}", headers=common.api_headers(token))
         if paper.get("id") != paper_id or paper.get("label") != TITLE or PAPER_CLASS_ID not in (paper.get("classes") or []):
             raise common.SafeFailure("MVDIO Paper failed read-back verification.")
+        paper_author_sync = common.update_paper_authors(token, paper_id, TITLE)
         concept_ids, concept_created = {}, []
         for label, canonical_uri in CONCEPT_URIS.items():
             concept_id, made = common.ensure_uri_resource(token, label, canonical_uri)
@@ -225,7 +226,7 @@ def main():
         for sid, subject, pred, obj in statements:
             common.verify_statement(token, sid, subject, pred, obj)
         print("PUBLICATION_RESULT: SUCCESS")
-        print(json.dumps({"paper_id": paper_id, "paper_url": f"{common.ORKG_BASE}/resource/{paper_id}", "title": TITLE, "concept_doi": CONCEPT_DOI, "additional_identifiers": [SSRN_DOI, RESEARCHGATE_DOI, FIGSHARE_DOI], "author_id": AUTHOR_ID, "research_fields": [x[1] for x in RESEARCH_FIELDS], "based_on": MANIFEST_ID, "cites_predicate": cites_id, "reference_count": len(citation_nodes), "concepts": {"count": len(concept_ids), "resource_ids": concept_ids, "created_in_this_run": concept_created}, "identity_collapse": {"resource_id": identity_collapse_id, "predicate": "addresses", "linked_papers": [paper_id, CRISIS_ID]}, "verified_statement_count": len(statements), "paper_created_in_this_run": paper_created, "verification": "VERIFIED"}, ensure_ascii=False, indent=2))
+        print(json.dumps({"paper_id": paper_id, "paper_url": f"{common.ORKG_BASE}/resource/{paper_id}", "title": TITLE, "concept_doi": CONCEPT_DOI, "additional_identifiers": [SSRN_DOI, RESEARCHGATE_DOI, FIGSHARE_DOI], "author_id": AUTHOR_ID, "native_author_metadata": paper_author_sync, "research_fields": [x[1] for x in RESEARCH_FIELDS], "based_on": MANIFEST_ID, "cites_predicate": cites_id, "reference_count": len(citation_nodes), "concepts": {"count": len(concept_ids), "resource_ids": concept_ids, "created_in_this_run": concept_created}, "identity_collapse": {"resource_id": identity_collapse_id, "predicate": "addresses", "linked_papers": [paper_id, CRISIS_ID]}, "verified_statement_count": len(statements), "paper_created_in_this_run": paper_created, "verification": "VERIFIED"}, ensure_ascii=False, indent=2))
         return 0
     except common.SafeFailure as exc:
         print(f"PUBLICATION_RESULT: FAILED — {exc}", file=sys.stderr)

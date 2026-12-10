@@ -1,0 +1,29 @@
+name: ORKG Sync Native Paper Authors
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-sync-native-paper-authors
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Backfill and verify DIO/ODI Paper authors
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate publisher syntax
+        run: python3 -m py_compile scripts/orkg_publish_paper_authors.py scripts/orkg_publish_manifest_dataset.py
+        shell: bash
+      - name: Sync native ORKG Paper author metadata
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_publish_paper_authors.py
+        shell: bash
