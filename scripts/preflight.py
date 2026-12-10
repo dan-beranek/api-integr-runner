@@ -22,6 +22,7 @@ PROVIDERS: dict[str, Provider] = {
     "geekflare": Provider("Geekflare API", "GEEKFLARE_API_KEY"),
     "perplexity": Provider("Perplexity API", "PERPLEXITY_API_KEY"),
     "serper": Provider("Serper classic SERP API", "SERPER_API_KEY"),
+    "google_kg": Provider("Google Knowledge Graph Search API", "GOOGLE_KG_API_KEY"),
 }
 
 

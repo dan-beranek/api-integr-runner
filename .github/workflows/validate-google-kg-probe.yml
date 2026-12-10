@@ -1,0 +1,52 @@
+name: Validate Google Knowledge Graph probe
+
+on:
+  pull_request:
+    paths:
+      - scripts/google_kg_presence_probe.py
+      - scripts/preflight.py
+      - tests/test_google_kg_presence_probe.py
+      - tests/test_preflight.py
+      - .github/workflows/google-kg-manifest-presence-snapshot.yml
+      - .github/workflows/preflight.yml
+      - .github/workflows/validate-google-kg-probe.yml
+  push:
+    branches:
+      - main
+    paths:
+      - scripts/google_kg_presence_probe.py
+      - scripts/preflight.py
+      - tests/test_google_kg_presence_probe.py
+      - tests/test_preflight.py
+      - .github/workflows/google-kg-manifest-presence-snapshot.yml
+      - .github/workflows/preflight.yml
+      - .github/workflows/validate-google-kg-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Python syntax and probe tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile probe and secret preflight
+        run: python -m py_compile scripts/google_kg_presence_probe.py scripts/preflight.py
+        shell: bash
+
+      - name: Run Google Knowledge Graph probe tests
+        run: python -m unittest discover -s tests -p "test_google_kg_presence_probe.py" -v
+        shell: bash
+
+      - name: Run secret preflight tests
+        run: python -m unittest discover -s tests -p "test_preflight.py" -v
+        shell: bash

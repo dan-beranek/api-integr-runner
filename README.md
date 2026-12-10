@@ -19,10 +19,11 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Private repository | Set |
 | Central secret naming convention | Documented |
 | Secret-presence preflight | Implemented |
-| Live provider authentication checks | Not implemented yet |
+| Live provider authentication checks | Google Knowledge Graph read-only MID probe implemented; live run pending |
 | OpenAI adapter | Not implemented yet |
 | Geekflare adapter (Google AI Overviews) | Not implemented yet |
 | Perplexity adapter | Not implemented yet |
+| Google Knowledge Graph Manifest probe | Manual read-only MID lookup and JSON-LD snapshot implemented |
 | Central task dispatch from other repositories | Design documented; not enabled |
 | Dispatch from systems outside GitHub | Design documented; gateway not implemented |
 
@@ -38,6 +39,7 @@ Add secrets under **Settings → Secrets and variables → Actions → Repositor
 | GEEKFLARE_API_KEY | Geekflare SERP / AI Overview API | Awaiting setup |
 | PERPLEXITY_API_KEY | Perplexity API | Awaiting setup |
 | SERPER_API_KEY | Serper classic SERP API (not a confirmed AI Overview source) | Optional / migration decision |
+| GOOGLE_KG_API_KEY | Google Knowledge Graph Search API (exact MID lookup) | Configured per repository owner; live authentication pending |
 
 Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
 
@@ -49,7 +51,7 @@ Do not paste key values into chat, issues, pull requests, commits, workflow inpu
 4. Run the workflow.
 5. Read the result: CONFIGURED means only that the secret is present.
 
-The workflow is intentionally manual-only. It does not call billable APIs.
+The secret-presence workflow is intentionally manual-only and makes no provider calls. The separate Google Knowledge Graph probe is also manual-only; it performs one read-only entity lookup and saves a JSON-LD evidence snapshot.
 
 ## Architecture principles
 
@@ -74,4 +76,5 @@ See:
 - [Dispatching from GitHub and external systems](docs/dispatch.md)
 - [Secrets and credential operations](docs/secrets.md)
 - [Provider catalog](providers/catalog.yml)
+- [Google Knowledge Graph presence probe](docs/google-kg-presence-probe.md)
 - [Security policy](SECURITY.md)
