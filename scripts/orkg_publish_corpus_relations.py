@@ -573,9 +573,41 @@ def ensure_literal(token: str, label: str, datatype: str) -> tuple[str, bool]:
     return literal_id, True
 
 
+def fetch_statements(
+    token: str,
+    *,
+    context: str,
+    subject_id: str | None = None,
+    predicate_id: str | None = None,
+    object_id: str | None = None,
+) -> list[dict]:
+    """Read statements and retain safe graph coordinates in API failure diagnostics."""
+    try:
+        return common.get_statements(
+            token,
+            subject_id=subject_id,
+            predicate_id=predicate_id,
+            object_id=object_id,
+        )
+    except common.SafeFailure as exc:
+        coordinates = ", ".join(
+            f"{name}={value!r}"
+            for name, value in (
+                ("subject_id", subject_id),
+                ("predicate_id", predicate_id),
+                ("object_id", object_id),
+            )
+            if value is not None
+        )
+        raise CorpusRelationError(
+            f"{context}: ORKG statement lookup failed ({coordinates}): {exc}"
+        ) from None
+
+
 def ensure_statement(token: str, subject_id: str, predicate_id: str, object_id: str) -> tuple[str, bool]:
-    rows = common.get_statements(
+    rows = fetch_statements(
         token,
+        context="Checking whether a graph edge already exists",
         subject_id=subject_id,
         predicate_id=predicate_id,
         object_id=object_id,
@@ -662,8 +694,9 @@ def remove_legacy_vocabulary_citation(
     new_statement_id, created = ensure_statement(
         token, PAPER_ID, CITES_PREDICATE[0], vocabulary_resource_id
     )
-    old_rows = common.get_statements(
+    old_rows = fetch_statements(
         token,
+        context="Locating the legacy misdirected Vocabulary citation",
         subject_id=PAPER_ID,
         predicate_id=CITES_PREDICATE[0],
         object_id=REFERENCE_MODEL_CONCEPT_RESOURCE_ID,
@@ -690,8 +723,9 @@ def remove_legacy_vocabulary_citation(
             f"Could not remove the misdirected vocabulary citation (HTTP {status}); "
             "the correct citation has been added and verified."
         )
-    remaining = common.get_statements(
+    remaining = fetch_statements(
         token,
+        context="Verifying removal of the legacy misdirected Vocabulary citation",
         subject_id=PAPER_ID,
         predicate_id=CITES_PREDICATE[0],
         object_id=REFERENCE_MODEL_CONCEPT_RESOURCE_ID,
@@ -908,8 +942,9 @@ def main() -> int:
         raise CorpusRelationError("Final Reference Model v0.9.0 version identity did not verify.")
 
     for edge in edge_specs:
-        rows = common.get_statements(
+        rows = fetch_statements(
             token,
+            context="Final integrity verification",
             subject_id=edge[0],
             predicate_id=edge[1],
             object_id=edge[2],
