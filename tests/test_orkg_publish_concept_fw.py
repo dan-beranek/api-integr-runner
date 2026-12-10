@@ -19,6 +19,9 @@ class ConceptFWPayloadTests(unittest.TestCase):
         self.assertEqual(payload["mentionings"], [])
         self.assertEqual(payload["identifiers"]["doi"][0], "10.5281/zenodo.21839422")
         self.assertEqual(len(payload["identifiers"]["doi"]), 6)
+        self.assertEqual(payload["authors"], [MODULE["AUTHOR_METADATA"]])
+        self.assertEqual(payload["authors"][0]["id"], "R2000438")
+        self.assertEqual(payload["authors"][0]["identifiers"]["orcid"], ["0009-0004-0050-0264"])
         self.assertEqual(len(payload["contents"]["contributions"]), 1)
 
     def test_contribution_reuses_existing_vocabulary(self) -> None:
