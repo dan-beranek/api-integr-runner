@@ -130,7 +130,7 @@ class MCPSoftwarePublisherTests(unittest.TestCase):
             [{"resource_id": MODULE["AUTHOR_ID"]}],
         )
 
-    def test_graph_projection_has_the_expected_17_typed_edges(self):
+    def test_graph_projection_has_the_expected_19_typed_edges(self):
         ids = {
             "project": "R-project",
             "releases": {
@@ -140,7 +140,7 @@ class MCPSoftwarePublisherTests(unittest.TestCase):
             },
         }
         edges = set(MODULE["graph_edges"](ids))
-        self.assertEqual(len(edges), 17)
+        self.assertEqual(len(edges), 19)
         for release_id in ("R-011", "R-015", "R-016"):
             self.assertIn(
                 ("R-project", "hasPublishedVersion", release_id),
@@ -158,6 +158,18 @@ class MCPSoftwarePublisherTests(unittest.TestCase):
                 self.assertIn((release_id, "P121000", target), edges)
         self.assertIn(("R-015", "P184097", "R-011"), edges)
         self.assertIn(("R-016", "P184097", "R-015"), edges)
+        self.assertIn(
+            ("R-016", MODULE["RELATED_TO_PREDICATE"][0], MODULE["REFERENCE_VOCABULARY_ID"]),
+            edges,
+        )
+        self.assertIn(
+            ("R-016", MODULE["RELATED_TO_PREDICATE"][0], MODULE["AGENTIC_ER_MAPPING_ID"]),
+            edges,
+        )
+        self.assertNotIn(
+            ("R-011", MODULE["RELATED_TO_PREDICATE"][0], MODULE["REFERENCE_VOCABULARY_ID"]),
+            edges,
+        )
         self.assertNotIn(("R-project", "P184097", "R-016"), edges)
 
     def test_zenodo_release_preflight_accepts_matching_published_software(self):
