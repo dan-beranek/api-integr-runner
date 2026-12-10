@@ -78,6 +78,37 @@ The coordinated JSON-LD mapping contains 120 local architecture nodes and 206 qu
 
 The ORKG graph therefore gives subject status only to the 7 selected local constructs above. The full machine-readable model remains the authoritative source for the remaining nodes and relations. Each of its 206 qualified relation assertions carries a source section, interpretation note, epistemic status, and source reference. The map distinguishes specified, assumed, illustrative, canonical-reference, proposed-evaluation, and future-research assertions.
 
+## Native ORKG Contribution for the Paper frontend
+
+The Paper resource's 73 existing direct statements do not by themselves populate the
+native `contributions` collection returned by the ORKG Paper API. ORKG's Paper
+structure uses the `P31` (`contribution`) edge to attach a resource typed as
+`Contribution`. This publisher therefore adds one explicit native Contribution:
+
+- Contribution label: **Commit-Boundary Authorization Guardrail**
+- Contribution class: `Contribution`
+- Paper edge: `R2001008 --P31--> Contribution`
+- Description predicate: `P14`
+- Research-problem predicate: `P32`
+- Research-problem resource: **Authorization of Persistent Identity-Changing Mutations in Agentic Entity Resolution**, class `Problem`.
+
+The Contribution description summarizes the paper's DIO/ODI-informed diagnostic-to-constraint
+mapping and the abstract two-phase Supervisor, while preserving the paper's stated
+epistemic limit: this is a conceptual architecture and conditional commit guarantee,
+not an implemented runtime system or empirical validation.
+
+This is an additive frontend-structure repair. It does **not** copy or move the 37
+citation edges, 26 `hasSubject` edges, author metadata, research fields, or other
+existing Paper statements. The only new Paper-level edge is the single `P31`
+Contribution link; the summary and research-problem statements live on the separate
+Contribution resource. The publisher verifies both the contribution graph and the
+`contributions` collection returned by `/api/papers/{paper_id}` before reporting
+success.
+
+The native Contribution publication is pending a manual production workflow run
+after this publisher change is merged. Until that run succeeds, the public Paper
+frontend should not be assumed to have been repaired.
+
 ## Coordinated architecture mapping
 
 The paper and mapping form a coordinated research artefact, not one merged ontology:
