@@ -85,7 +85,9 @@ REFERENCES = [
         "label": "Ayoola & Fisher (2022) — Improving entity linking between texts and knowledge bases",
         "uri": "https://www.amazon.science/blog/improving-entity-linking-between-texts-and-knowledge-bases",
         "existing_id": "R2000464",
-        "legacy_label": 'Ayoala & Fisher (2022) — Improving "entity linking" between texts and knowledge bases',
+        "resource_label": "Ayoala & Fisher (2022) — Improving \"entity linking\" between texts and knowledge bases",
+        "resource_uri": "https://www.amazon.science/blog/improving-entity-linking-between-texts-and-knowledge-bases",
+        "resource_classes": [],
     },
     {
         "label": "Barlaug (2023) — LEMON: Explainable Entity Matching",
@@ -95,29 +97,33 @@ REFERENCES = [
         "label": "Beránek (2026a) — The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions (Version 1.0.0)",
         "uri": "https://doi.org/10.5281/zenodo.22257504",
         "existing_id": "R2000463",
-        "legacy_label": "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions",
-        "legacy_resource_uri": None,
-        "expected_class": "Paper",
+        "resource_label": "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions",
+        "resource_uri": None,
+        "resource_classes": ["Paper"],
     },
     {
         "label": "Beránek (2026b) — Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition (Version 1.0.0)",
         "uri": "https://doi.org/10.5281/zenodo.21610934",
         "existing_id": "R2000442",
-        "legacy_label": "Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition",
-        "legacy_resource_uri": None,
-        "expected_class": "Dataset",
+        "resource_label": "Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition",
+        "resource_uri": None,
+        "resource_classes": ["Dataset"],
     },
     {
         "label": "Beránek (2026c) — Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity (Version 1.0.0)",
         "uri": "https://doi.org/10.5281/zenodo.23226205",
         "existing_id": "R2000482",
-        "expected_class": "Paper",
+        "resource_label": "Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity",
+        "resource_uri": None,
+        "resource_classes": ["Paper"],
     },
     {
         "label": "Beránek (2026d) — From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)",
         "uri": "https://doi.org/10.5281/zenodo.23269323",
         "existing_id": "R2000524",
-        "expected_class": "Paper",
+        "resource_label": "From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)",
+        "resource_uri": None,
+        "resource_classes": ["Paper"],
     },
     {
         "label": "Beránek (2026) — DIO/ODI Reference Vocabulary and Serialization (Version 0.2.0)",
@@ -134,18 +140,34 @@ REFERENCES = [
     {
         "label": "Cemri et al. (2025) — Why Do Multi-Agent LLM Systems Fail?",
         "uri": "https://neurips.cc/virtual/2025/poster/121528",
+        "existing_id": "R2000472",
+        "resource_label": "Cemri et al. (2025) — Why Do Multi-Agent LLM Systems Fail?",
+        "resource_uri": "https://neurips.cc/virtual/2025/poster/121528",
+        "resource_classes": [],
     },
     {
         "label": "Christophides et al. (2020) — An Overview of End-to-End Entity Resolution for Big Data",
         "uri": "https://doi.org/10.1145/3418896",
+        "existing_id": "R2000514",
+        "resource_label": "Christophides et al. (2020) — An Overview of End-to-End Entity Resolution for Big Data",
+        "resource_uri": "https://doi.org/10.1145/3418896",
+        "resource_classes": [],
     },
     {
         "label": "ISO/IEC (2025) — ISO/IEC 24760-1:2025: A Framework for Identity Management, Part 1: Core Concepts and Terminology",
         "uri": "https://www.iso.org/standard/24760-1",
+        "existing_id": "R2000518",
+        "resource_label": "ISO/IEC (2025) — ISO/IEC 24760-1:2025: Information security, cybersecurity and privacy protection — A framework for identity management — Part 1: Core concepts and terminology",
+        "resource_uri": "https://www.iso.org/standard/24760-1",
+        "resource_classes": [],
     },
     {
         "label": "Lee & See (2004) — Trust in Automation: Designing for Appropriate Reliance",
         "uri": "https://doi.org/10.1518/hfes.46.1.50_30392",
+        "existing_id": "R2000520",
+        "resource_label": "Lee & See (2004) — Trust in Automation: Designing for Appropriate Reliance",
+        "resource_uri": "https://doi.org/10.1518/hfes.46.1.50_30392",
+        "resource_classes": [],
     },
     {
         "label": "Li et al. (2024) — BoostER: Leveraging Large Language Models for Enhancing Entity Resolution",
@@ -162,18 +184,34 @@ REFERENCES = [
     {
         "label": "Provatorova et al. (2021) — Robustness Evaluation of Entity Disambiguation Using Prior Probes: The Case of Entity Overshadowing",
         "uri": "https://doi.org/10.18653/v1/2021.emnlp-main.820",
+        "existing_id": "R2000465",
+        "resource_label": "Provatorova et al. (2021) — Robustness Evaluation of Entity Disambiguation Using Prior Probes: the Case of Entity Overshadowing",
+        "resource_uri": "https://doi.org/10.18653/v1/2021.emnlp-main.820",
+        "resource_classes": [],
     },
     {
         "label": "Talburt & Zhou (2015) — Entity Information Life Cycle for Big Data: Master Data Management and Information Integration",
         "uri": "https://doi.org/10.1016/C2013-0-18748-X",
+        "existing_id": "R2000521",
+        "resource_label": "Talburt & Zhou (2015) — Entity Information Life Cycle for Big Data",
+        "resource_uri": "https://doi.org/10.1016/C2013-0-18748-X",
+        "resource_classes": [],
     },
     {
         "label": "Wang et al. (2025) — Match, Compare, or Select? An Investigation of Large Language Models for Entity Matching",
         "uri": "https://aclanthology.org/2025.coling-main.8/",
+        "existing_id": "R2000467",
+        "resource_label": "Wang et al. (2025) — Match, Compare, or Select? An Investigation of Large Language Models for Entity Matching",
+        "resource_uri": "https://aclanthology.org/2025.coling-main.8/",
+        "resource_classes": [],
     },
     {
         "label": "Weick, Sutcliffe & Obstfeld (2005) — Organizing and the Process of Sensemaking",
         "uri": "https://doi.org/10.1287/orsc.1050.0133",
+        "existing_id": "R2000522",
+        "resource_label": "Weick, Sutcliffe & Obstfeld (2005) — Organizing and the Process of Sensemaking",
+        "resource_uri": "https://doi.org/10.1287/orsc.1050.0133",
+        "resource_classes": [],
     },
     {
         "label": "Weng et al. (2026) — ARGUS: Defending LLM Agents Against Context-Aware Prompt Injection",
@@ -186,6 +224,10 @@ REFERENCES = [
     {
         "label": "Zaporojets et al. (2022) — TempEL: Linking Dynamically Evolving and Newly Emerging Entities",
         "uri": "https://doi.org/10.52202/068431-0135",
+        "existing_id": "R2000468",
+        "resource_label": "Zaporojets et al. (2022) — TempEL: Linking Dynamically Evolving and Newly Emerging Entities",
+        "resource_uri": "https://doi.org/10.52202/068431-0135",
+        "resource_classes": [],
     },
     {
         "label": "Zeakis et al. (2023) — Pre-trained Embeddings for Entity Resolution: An Experimental Analysis",
@@ -363,50 +405,72 @@ def predicate_by_label(token: str, label: str) -> str:
 
 
 def verify_reference_resource(token: str, reference: dict) -> dict:
-    """Verify an existing bibliography resource, including an explicit legacy-label exception."""
-    if reference.get("legacy_label"):
-        entity = common.get_json(
-            f"{common.ORKG_BASE}/api/resources/{reference['existing_id']}",
-            headers=common.api_headers(token),
-        )
-        if (
-            entity.get("id") != reference["existing_id"]
-            or entity.get("uri") != reference.get("legacy_resource_uri", reference["uri"])
-            or entity.get("label") != reference["legacy_label"]
-        ):
-            raise common.SafeFailure(
-                f"Legacy bibliography resource {reference['existing_id']} "
-                "did not match its explicitly approved ID, URI, and legacy label."
-            )
-        expected_class = reference.get("expected_class")
-        if expected_class and expected_class not in (entity.get("classes") or []):
-            raise common.SafeFailure(
-                f"Legacy bibliography resource {reference['existing_id']} "
-                f"did not have the expected class {expected_class}."
-            )
-        return entity
+    """Verify an existing bibliography resource against its recorded ORKG identity."""
+    resource_id = reference.get("existing_id")
+    if not resource_id:
+        raise common.SafeFailure("An ORKG reference verification requires an existing resource ID.")
 
-    return common.verify_entity(
-        token,
-        "resources",
-        reference["existing_id"],
-        reference["label"],
-        expected_class=reference.get("expected_class"),
+    entity = common.get_json(
+        f"{common.ORKG_BASE}/api/resources/{resource_id}",
+        headers=common.api_headers(token),
     )
+    expected_label = reference.get("resource_label", reference["label"])
+    expected_uri = reference.get("resource_uri", reference["uri"])
+    expected_classes = reference.get("resource_classes")
+
+    if (
+        entity.get("id") != resource_id
+        or entity.get("label") != expected_label
+        or entity.get("uri") != expected_uri
+    ):
+        raise common.SafeFailure(
+            f"ORKG bibliography resource {resource_id} differs from its audited ID, label, or URI."
+        )
+    if expected_classes is not None and set(entity.get("classes") or []) != set(expected_classes):
+        raise common.SafeFailure(
+            f"ORKG bibliography resource {resource_id} differs from its audited class set."
+        )
+    return entity
+
+
+def resolve_reference_by_uri(token: str, reference: dict) -> dict | None:
+    """Resolve a bibliography item by exact URI, preserving the existing ORKG label."""
+    matches = common.find_resources_by_uri(token, reference["uri"])
+    if len(matches) > 1:
+        raise common.SafeFailure(
+            f"Multiple ORKG bibliography resources carry URI {reference['uri']!r}; "
+            "manual identity resolution is required."
+        )
+    if not matches:
+        return None
+
+    entity = matches[0]
+    resource_id = entity.get("id")
+    if not isinstance(resource_id, str) or not resource_id.startswith("R"):
+        raise common.SafeFailure(
+            f"ORKG resource for bibliography URI {reference['uri']!r} has no valid ID."
+        )
+    if entity.get("uri") != reference["uri"]:
+        raise common.SafeFailure(
+            f"ORKG resource {resource_id} did not retain the exact bibliography URI."
+        )
+
+    if entity.get("label") != reference["label"]:
+        print(
+            "EXISTING_URI_REFERENCE_LABEL_VARIANCE: "
+            f"{resource_id} — retaining ORKG label {entity.get('label')!r}; "
+            f"source citation label is {reference['label']!r}."
+        )
+    return entity
 
 
 def ensure_reference_resource(token: str, reference: dict) -> tuple[str, bool]:
-    """Resolve a bibliography item by URI or create a neutral reference resource."""
+    """Reuse an audited ID or exact-URI resource; create only when no URI match exists."""
     if reference.get("existing_id"):
         entity = verify_reference_resource(token, reference)
         return entity["id"], False
 
-    existing = common.resolve_uri_resource(
-        token,
-        reference["label"],
-        reference["uri"],
-        expected_class=None,
-    )
+    existing = resolve_reference_by_uri(token, reference)
     if existing is not None:
         return existing["id"], False
 
@@ -436,12 +500,7 @@ def preflight_reference(token: str, reference: dict) -> str | None:
     if reference.get("existing_id"):
         entity = verify_reference_resource(token, reference)
         return entity["id"]
-    existing = common.resolve_uri_resource(
-        token,
-        reference["label"],
-        reference["uri"],
-        expected_class=None,
-    )
+    existing = resolve_reference_by_uri(token, reference)
     return existing["id"] if existing else None
 
 
@@ -767,11 +826,18 @@ def main() -> int:
         reference_ids = set()
         for reference in REFERENCES:
             resource_id, created = ensure_reference_resource(token, reference)
+            entity = common.get_json(
+                f"{common.ORKG_BASE}/api/resources/{resource_id}",
+                headers=common.api_headers(token),
+            )
             reference_ids.add(resource_id)
             reference_nodes.append({
                 "id": resource_id,
-                "label": reference["label"],
+                "label": entity.get("label"),
+                "citation_label": reference["label"],
                 "uri": reference["uri"],
+                "resource_uri": entity.get("uri"),
+                "classes": entity.get("classes") or [],
                 "created_in_this_run": created,
             })
 
@@ -840,7 +906,10 @@ def main() -> int:
             citation_edges.append({
                 "target_id": node["id"],
                 "label": node["label"],
+                "citation_label": node["citation_label"],
                 "uri": node["uri"],
+                "resource_uri": node["resource_uri"],
+                "classes": node["classes"],
                 "predicate": "cites",
             })
 
