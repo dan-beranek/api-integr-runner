@@ -73,10 +73,21 @@ HUB_RESOURCE_URI = "https://danielberanek.cz/manifest-dio/"
 REFERENCE_VOCABULARY_URI = (
     "https://vocab.danielberanek.cz/dio-odi/#ReferenceVocabulary"
 )
-REFERENCE_VOCABULARY_LABEL = (
-    "Beránek (2026) — DIO/ODI Reference Vocabulary and Serialization "
-    "(Version 0.2.0)"
-)
+REFERENCE_VOCABULARY_SCHEME_LABEL = "DIO/ODI Reference Vocabulary (SKOS ConceptScheme)"
+REFERENCE_VOCABULARY_VERSION_LABELS = {
+    "0.2.0": (
+        "Beránek (2026) — DIO/ODI Reference Vocabulary and Serialization "
+        "(Version 0.2.0)"
+    ),
+    "0.2.1": (
+        "Beránek (2026) — DIO/ODI Reference Vocabulary and Serialization "
+        "(Version 0.2.1)"
+    ),
+    "0.2.2": (
+        "Beránek (2026) — DIO/ODI Reference Vocabulary and Serialization "
+        "(Version 0.2.2)"
+    ),
+}
 
 # Existing ORKG predicates. Each was resolved by ID and label before this
 # publisher was authored; unknown or changed predicates stop the run.
@@ -281,7 +292,9 @@ def build_edge_specs(metadata: dict, release_ids: dict[str, str], resource_ids: 
     """Build exact ORKG resource-resource triples from approved typed metadata."""
     relations = reference_model_relations(metadata["relations"])
     concept_id = resource_ids["concept"]
-    vocab_id = resource_ids["vocabulary"]
+    vocabulary_scheme_id = resource_ids["vocabulary_scheme"]
+    vocabulary_versions = resource_ids["vocabulary_versions"]
+    release_vocabulary_versions = resource_ids["release_vocabulary_versions"]
     v050_id = release_ids["0.5.0"]
     v080_id = release_ids["0.8.0"]
     v090_id = release_ids["0.9.0"]
@@ -289,11 +302,20 @@ def build_edge_specs(metadata: dict, release_ids: dict[str, str], resource_ids: 
     external = resource_ids["external"]
 
     edges: set[tuple[str, str, str]] = set()
-    edges.add((concept_id, HAS_PART_PREDICATE[0], vocab_id))
+    edges.add((concept_id, HAS_PART_PREDICATE[0], vocabulary_scheme_id))
+
+    # The stable ConceptScheme and its versioned snapshots are separate nodes.
+    for version_id in vocabulary_versions.values():
+        edges.add((vocabulary_scheme_id, HAS_PUBLISHED_VERSION_PREDICATE[0], version_id))
+
     for release_id in (v050_id, v080_id, v090_id):
         edges.add((concept_id, HAS_PUBLISHED_VERSION_PREDICATE[0], release_id))
-    for release_id in (v050_id, v080_id, v090_id):
-        edges.add((release_id, HAS_PART_PREDICATE[0], vocab_id))
+        release_version = next(
+            version for version, rid in release_ids.items() if rid == release_id
+        )
+        vocabulary_version = release_vocabulary_versions[release_version]
+        edges.add((release_id, HAS_PART_PREDICATE[0], vocabulary_versions[vocabulary_version]))
+
     edges.add((v090_id, IS_NEW_VERSION_OF_PREDICATE[0], v080_id))
 
     for item in relations:
@@ -332,9 +354,8 @@ def build_edge_specs(metadata: dict, release_ids: dict[str, str], resource_ids: 
         target_id = external[reference_id]["resource_id"]
         edges.add((v090_id, CITES_PREDICATE[0], target_id))
 
-    # The paper's existing "Reference Vocabulary v0.2.0" citation is corrected
-    # from the Reference Model concept DOI to the canonical ConceptScheme URI.
-    edges.add((PAPER_ID, CITES_PREDICATE[0], vocab_id))
+    # The Commit-Boundary paper cites the specific Vocabulary v0.2.0 snapshot.
+    edges.add((PAPER_ID, CITES_PREDICATE[0], vocabulary_versions["0.2.0"]))
 
     return sorted(edges)
 
@@ -397,6 +418,52 @@ def ensure_uri_resource(
             f"New ORKG resource {resource_id} failed exact URI/label read-back."
         )
     return resource_id, True
+
+
+
+def ensure_label_resource(token: str, label: str) -> tuple[str, bool]:
+    """Resolve or create a versioned work node that has no independent URI/DOI."""
+    matches = common.find_resources_by_exact_label(token, label)
+    if len(matches) > 1:
+        raise CorpusRelationError(
+            f"Multiple ORKG resources use version label {label!r}; manual identity review required."
+        )
+    if matches:
+        item = matches[0]
+        if item.get("uri"):
+            raise CorpusRelationError(
+                f"Version label {label!r} is already attached to a different persistent URI."
+            )
+        resource_id = item.get("id")
+        if not isinstance(resource_id, str) or not resource_id.startswith("R"):
+            raise CorpusRelationError("An existing version resource has no valid ORKG ID.")
+        return resource_id, False
+
+    resource_id = common.post_entity(
+        token,
+        "resources",
+        {"label": label, "classes": []},
+        "R",
+        f"ORKG version resource creation for {label!r}",
+    )
+    entity = fetch_resource_by_id(token, resource_id)
+    if (
+        entity.get("id") != resource_id
+        or entity.get("label") != label
+        or entity.get("uri")
+    ):
+        raise CorpusRelationError(
+            f"New version resource {resource_id} failed label/URI read-back."
+        )
+    return resource_id, True
+
+
+def ensure_vocabulary_version_metadata(token: str, resource_id: str, version: str) -> bool:
+    literal_id, _ = ensure_literal(token, version, "xsd:string")
+    _, created = ensure_statement(
+        token, resource_id, VERSION_PREDICATE[0], literal_id
+    )
+    return created
 
 
 def relabel_reference_model_concept(token: str) -> bool:
