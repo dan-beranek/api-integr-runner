@@ -4,7 +4,9 @@ on:
   pull_request:
     paths:
       - scripts/google_kg_presence_probe.py
-      - tests/test_google_kg_presence_probe.py\n      - tests/test_preflight.py\n      - scripts/preflight.py
+      - scripts/preflight.py
+      - tests/test_google_kg_presence_probe.py
+      - tests/test_preflight.py
       - .github/workflows/google-kg-manifest-presence-snapshot.yml
       - .github/workflows/validate-google-kg-probe.yml
   push:
@@ -12,7 +14,9 @@ on:
       - main
     paths:
       - scripts/google_kg_presence_probe.py
+      - scripts/preflight.py
       - tests/test_google_kg_presence_probe.py
+      - tests/test_preflight.py
       - .github/workflows/google-kg-manifest-presence-snapshot.yml
       - .github/workflows/validate-google-kg-probe.yml
 
@@ -33,10 +37,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Compile probe
+      - name: Compile probe and secret preflight
         run: python -m py_compile scripts/google_kg_presence_probe.py scripts/preflight.py
         shell: bash
 
-      - name: Run probe tests
+      - name: Run Google Knowledge Graph probe tests
         run: python -m unittest discover -s tests -p "test_google_kg_presence_probe.py" -v
+        shell: bash
+
+      - name: Run secret preflight tests
+        run: python -m unittest discover -s tests -p "test_preflight.py" -v
         shell: bash
