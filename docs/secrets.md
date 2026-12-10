@@ -15,7 +15,8 @@ Enter values directly in GitHub. Do not send them through chat or a GitHub issue
 | OPENAI_API_KEY | OpenAI | OpenAI API calls |
 | GEEKFLARE_API_KEY | Geekflare | Google SERP / AI Overview data |
 | PERPLEXITY_API_KEY | Perplexity | Perplexity API calls |
-| SERPER_API_KEY | Serper | Classic Google SERP data; not assumed to provide AI Overview data |\n| GOOGLE_KG_API_KEY | Google Knowledge Graph Search API | Read-only lookup by Google Knowledge Graph MID |
+| SERPER_API_KEY | Serper | Classic Google SERP data; not assumed to provide AI Overview data |
+| GOOGLE_KG_API_KEY | Google Knowledge Graph Search API | Read-only lookup by Google Knowledge Graph MID |
 
 Secrets are optional until the corresponding provider is approved and connected. The repository owner has reported that `GOOGLE_KG_API_KEY` is already configured; the read-only Manifest probe will verify whether Google accepts it.
 
