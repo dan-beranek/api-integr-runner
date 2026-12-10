@@ -32,6 +32,6 @@ jobs:
 
       - name: Publish and verify DIO/ODI MCP software graph
         env:
-          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
-          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
         run: python scripts/orkg_publish_mcp_software.py
