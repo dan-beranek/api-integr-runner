@@ -71,149 +71,193 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
         self.assertEqual(len({item["uri"] for item in references}), 37)
         self.assertEqual(
             {item["existing_id"] for item in references if item.get("existing_id")},
-            {"R2000464", "R2000463", "R2000442", "R2000482", "R2000524"},
-        )
-        self.assertEqual(
-            {item["expected_class"] for item in references if item.get("expected_class")},
-            {"Paper", "Dataset"},
+            {
+                "R2000464", "R2000472", "R2000514", "R2000518", "R2000520",
+                "R2000465", "R2000521", "R2000467", "R2000522", "R2000468",
+                "R2000463", "R2000442", "R2000482", "R2000524",
+            },
         )
 
-    def test_legacy_ayoola_reference_is_accepted_only_by_exact_id_uri_and_label(self):
-        reference = next(
-            item for item in MODULE["REFERENCES"]
-            if item.get("existing_id") == "R2000464"
-        )
-        self.assertEqual(
-            reference["uri"],
-            "https://www.amazon.science/blog/improving-entity-linking-between-texts-and-knowledge-bases",
-        )
-        entity = {
-            "id": "R2000464",
-            "uri": reference["uri"],
-            "label": reference["legacy_label"],
-            "classes": [],
+    def test_all_fourteen_existing_references_have_complete_orkg_snapshots(self):
+        expected = {
+            "R2000464": ('Ayoala & Fisher (2022) — Improving "entity linking" between texts and knowledge bases',
+                         "https://www.amazon.science/blog/improving-entity-linking-between-texts-and-knowledge-bases", []),
+            "R2000472": ("Cemri et al. (2025) — Why Do Multi-Agent LLM Systems Fail?",
+                         "https://neurips.cc/virtual/2025/poster/121528", []),
+            "R2000514": ("Christophides et al. (2020) — An Overview of End-to-End Entity Resolution for Big Data",
+                         "https://doi.org/10.1145/3418896", []),
+            "R2000518": ("ISO/IEC (2025) — ISO/IEC 24760-1:2025: Information security, cybersecurity and privacy protection — A framework for identity management — Part 1: Core concepts and terminology",
+                         "https://www.iso.org/standard/24760-1", []),
+            "R2000520": ("Lee & See (2004) — Trust in Automation: Designing for Appropriate Reliance",
+                         "https://doi.org/10.1518/hfes.46.1.50_30392", []),
+            "R2000465": ("Provatorova et al. (2021) — Robustness Evaluation of Entity Disambiguation Using Prior Probes: the Case of Entity Overshadowing",
+                         "https://doi.org/10.18653/v1/2021.emnlp-main.820", []),
+            "R2000521": ("Talburt & Zhou (2015) — Entity Information Life Cycle for Big Data",
+                         "https://doi.org/10.1016/C2013-0-18748-X", []),
+            "R2000467": ("Wang et al. (2025) — Match, Compare, or Select? An Investigation of Large Language Models for Entity Matching",
+                         "https://aclanthology.org/2025.coling-main.8/", []),
+            "R2000522": ("Weick, Sutcliffe & Obstfeld (2005) — Organizing and the Process of Sensemaking",
+                         "https://doi.org/10.1287/orsc.1050.0133", []),
+            "R2000468": ("Zaporojets et al. (2022) — TempEL: Linking Dynamically Evolving and Newly Emerging Entities",
+                         "https://doi.org/10.52202/068431-0135", []),
+            "R2000463": ("The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions",
+                         None, ["Paper"]),
+            "R2000442": ("Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition",
+                         None, ["Dataset"]),
+            "R2000482": ("Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity",
+                         None, ["Paper"]),
+            "R2000524": ("From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)",
+                         None, ["Paper"]),
         }
-        with patch.object(MODULE["common"], "get_json", return_value=entity):
-            verified = MODULE["verify_reference_resource"]("token", reference)
-        self.assertEqual(verified["id"], "R2000464")
-
-    def test_legacy_manifest_dataset_is_accepted_only_by_exact_id_label_and_class(self):
-        reference = next(
-            item for item in MODULE["REFERENCES"]
-            if item.get("existing_id") == "R2000442"
-        )
-        self.assertEqual(reference["uri"], "https://doi.org/10.5281/zenodo.21610934")
-        self.assertIsNone(reference["legacy_resource_uri"])
-        entity = {
-            "id": "R2000442",
-            "uri": None,
-            "label": reference["legacy_label"],
-            "classes": ["Dataset"],
+        references = {
+            item["existing_id"]: item for item in MODULE["REFERENCES"]
+            if item.get("existing_id")
         }
-        with patch.object(MODULE["common"], "get_json", return_value=entity):
-            verified = MODULE["verify_reference_resource"]("token", reference)
-        self.assertEqual(verified["id"], "R2000442")
+        self.assertEqual(set(references), set(expected))
+        for resource_id, (label, uri, classes) in expected.items():
+            with self.subTest(resource_id=resource_id):
+                item = references[resource_id]
+                self.assertEqual(item["resource_label"], label)
+                self.assertEqual(item["resource_uri"], uri)
+                self.assertEqual(item["resource_classes"], classes)
 
-    def test_legacy_manifest_dataset_rejects_unexpected_label_or_class(self):
-        reference = next(
-            item for item in MODULE["REFERENCES"]
-            if item.get("existing_id") == "R2000442"
-        )
-        for entity in (
-            {
-                "id": "R2000442",
-                "uri": None,
-                "label": "Unexpected Manifest label",
-                "classes": ["Dataset"],
-            },
-            {
-                "id": "R2000442",
-                "uri": None,
-                "label": reference["legacy_label"],
-                "classes": [],
-            },
-            {
-                "id": "R2000442",
-                "uri": "https://doi.org/10.5281/zenodo.21610934",
-                "label": reference["legacy_label"],
-                "classes": ["Dataset"],
-            },
-        ):
-            with self.subTest(entity=entity):
+    def test_existing_resource_verification_uses_orkg_label_uri_and_classes(self):
+        verify = MODULE["verify_reference_resource"]
+        for reference in MODULE["REFERENCES"]:
+            resource_id = reference.get("existing_id")
+            if not resource_id:
+                continue
+            entity = {
+                "id": resource_id,
+                "label": reference["resource_label"],
+                "uri": reference["resource_uri"],
+                "classes": reference["resource_classes"],
+            }
+            with self.subTest(resource_id=resource_id):
                 with patch.object(MODULE["common"], "get_json", return_value=entity):
+                    self.assertEqual(verify("token", reference)["id"], resource_id)
+
+    def test_existing_resource_verification_rejects_identity_drift(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000482"
+        )
+        base = {
+            "id": "R2000482",
+            "label": reference["resource_label"],
+            "uri": reference["resource_uri"],
+            "classes": reference["resource_classes"],
+        }
+        for changed in (
+            {**base, "label": "Unexpected MVDIO label"},
+            {**base, "uri": "https://doi.org/10.5281/zenodo.23226205"},
+            {**base, "classes": []},
+            {**base, "id": "R9999999"},
+        ):
+            with self.subTest(changed=changed):
+                with patch.object(MODULE["common"], "get_json", return_value=changed):
                     with self.assertRaises(MODULE["common"].SafeFailure):
                         MODULE["verify_reference_resource"]("token", reference)
 
-    def test_legacy_crisis_reference_is_accepted_only_by_exact_id_label_and_class(self):
+    def test_uri_resolution_reuses_existing_resource_even_when_orkg_label_differs(self):
         reference = next(
             item for item in MODULE["REFERENCES"]
-            if item.get("existing_id") == "R2000463"
+            if item["label"].startswith("Altman (1999)")
         )
-        self.assertEqual(reference["uri"], "https://doi.org/10.5281/zenodo.22257504")
-        self.assertIsNone(reference["legacy_resource_uri"])
-        entity = {
-            "id": "R2000463",
-            "uri": None,
-            "label": reference["legacy_label"],
-            "classes": ["Paper"],
-        }
-        with patch.object(MODULE["common"], "get_json", return_value=entity):
-            verified = MODULE["verify_reference_resource"]("token", reference)
-        self.assertEqual(verified["id"], "R2000463")
-
-    def test_legacy_crisis_reference_rejects_unexpected_label_or_class(self):
-        reference = next(
-            item for item in MODULE["REFERENCES"]
-            if item.get("existing_id") == "R2000463"
-        )
-        for entity in (
-            {
-                "id": "R2000463",
-                "uri": None,
-                "label": "Unexpected title",
-                "classes": ["Paper"],
-            },
-            {
-                "id": "R2000463",
-                "uri": None,
-                "label": reference["legacy_label"],
-                "classes": [],
-            },
-        ):
-            with self.subTest(entity=entity):
-                with patch.object(MODULE["common"], "get_json", return_value=entity):
-                    with self.assertRaises(MODULE["common"].SafeFailure):
-                        MODULE["verify_reference_resource"]("token", reference)
-
-    def test_legacy_ayoola_reference_rejects_uri_mismatch(self):
-        reference = next(
-            item for item in MODULE["REFERENCES"]
-            if item.get("existing_id") == "R2000464"
-        )
-        entity = {
-            "id": "R2000464",
-            "uri": "https://example.org/not-the-source",
-            "label": reference["legacy_label"],
-            "classes": [],
-        }
-        with patch.object(MODULE["common"], "get_json", return_value=entity):
-            with self.assertRaises(MODULE["common"].SafeFailure):
-                MODULE["verify_reference_resource"]("token", reference)
-
-    def test_legacy_ayoola_reference_rejects_unexpected_existing_label(self):
-        reference = next(
-            item for item in MODULE["REFERENCES"]
-            if item.get("existing_id") == "R2000464"
-        )
-        entity = {
-            "id": "R2000464",
+        resource = {
+            "id": "R9912345",
+            "label": "Legacy ORKG label retained verbatim",
             "uri": reference["uri"],
-            "label": "Unexpected resource label",
             "classes": [],
         }
-        with patch.object(MODULE["common"], "get_json", return_value=entity):
+        with patch.object(
+            MODULE["common"], "find_resources_by_uri", return_value=[resource]
+        ):
+            resolved = MODULE["resolve_reference_by_uri"]("token", reference)
+        self.assertEqual(resolved["id"], "R9912345")
+        self.assertEqual(resolved["label"], "Legacy ORKG label retained verbatim")
+
+    def test_uri_resolution_rejects_duplicate_exact_uri_records(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item["label"].startswith("Altman (1999)")
+        )
+        resources = [
+            {"id": "R9912345", "label": "One", "uri": reference["uri"], "classes": []},
+            {"id": "R9912346", "label": "Two", "uri": reference["uri"], "classes": []},
+        ]
+        with patch.object(
+            MODULE["common"], "find_resources_by_uri", return_value=resources
+        ):
             with self.assertRaises(MODULE["common"].SafeFailure):
-                MODULE["verify_reference_resource"]("token", reference)
+                MODULE["resolve_reference_by_uri"]("token", reference)
+
+    def test_uri_resolution_does_not_adopt_label_only_matches(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item["label"].startswith("Altman (1999)")
+        )
+        with patch.object(
+            MODULE["common"], "find_resources_by_uri", return_value=[]
+        ):
+            self.assertIsNone(
+                MODULE["resolve_reference_by_uri"]("token", reference)
+            )
+
+    def test_preflight_returns_existing_id_for_recorded_orkg_resources(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000482"
+        )
+        entity = {
+            "id": "R2000482",
+            "label": reference["resource_label"],
+            "uri": reference["resource_uri"],
+            "classes": reference["resource_classes"],
+        }
+        with patch.object(MODULE["common"], "get_json", return_value=entity):
+            self.assertEqual(
+                MODULE["preflight_reference"]("token", reference),
+                "R2000482",
+            )
+
+    def test_ensure_reference_resource_reuses_exact_orkg_id_without_mutation(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000482"
+        )
+        entity = {
+            "id": "R2000482",
+            "label": reference["resource_label"],
+            "uri": reference["resource_uri"],
+            "classes": reference["resource_classes"],
+        }
+        with patch.object(MODULE["common"], "get_json", return_value=entity):
+            with patch.object(MODULE["common"], "post_entity") as post:
+                self.assertEqual(
+                    MODULE["ensure_reference_resource"]("token", reference),
+                    ("R2000482", False),
+                )
+                post.assert_not_called()
+
+    def test_exact_uri_match_is_reused_and_its_existing_label_is_not_rewritten(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item["label"].startswith("Altman (1999)")
+        )
+        entity = {
+            "id": "R9912345",
+            "label": "Existing ORKG label",
+            "uri": reference["uri"],
+            "classes": [],
+        }
+        with patch.object(
+            MODULE["common"], "find_resources_by_uri", return_value=[entity]
+        ):
+            self.assertEqual(
+                MODULE["ensure_reference_resource"]("token", reference),
+                ("R9912345", False),
+            )
 
     def test_prior_dio_odi_works_are_citations_not_derivation_sources(self):
         references = MODULE["REFERENCES"]
@@ -224,7 +268,17 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
         }
         self.assertEqual(
             set(by_id),
-            {"R2000464", "R2000463", "R2000442", "R2000482", "R2000524"},
+            {
+                "R2000464", "R2000472", "R2000514", "R2000518", "R2000520",
+                "R2000465", "R2000521", "R2000467", "R2000522", "R2000468",
+                "R2000463", "R2000442", "R2000482", "R2000524",
+            },
+        )
+        self.assertEqual(
+            {resource_id for resource_id in by_id if resource_id in {
+                "R2000463", "R2000442", "R2000482", "R2000524"
+            }},
+            {"R2000463", "R2000442", "R2000482", "R2000524"},
         )
         self.assertEqual(
             MODULE["FORBIDDEN_PAPER_PREDICATES"],
