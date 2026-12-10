@@ -89,7 +89,7 @@ class RelationMappingError(common.SafeFailure):
     """The source vocabulary or its ORKG projection is not in the approved state."""
 
 
-def parse_vocabulary_ttl(ttl: str) -> tuple[dict[str, str], list[tuple[str, str, str]]]:
+def parse_vocabulary_ttl(\n    ttl: str, *, require_canonical_concepts: bool = True\n) -> tuple[dict[str, str], list[tuple[str, str, str]]]:
     """Return local concept IDs/labels and supported relation triples."""
     if f'owl:versionInfo "{VOCABULARY_VERSION}"' not in ttl:
         raise RelationMappingError(
@@ -119,22 +119,23 @@ def parse_vocabulary_ttl(ttl: str) -> tuple[dict[str, str], list[tuple[str, str,
                 )
             triples.extend((local_id, predicate, object_id) for object_id in object_ids)
 
-    if len(concepts) != len(EXPECTED_CONCEPTS):
-        raise RelationMappingError(
-            f"Expected {len(EXPECTED_CONCEPTS)} concepts; parsed {len(concepts)}."
-        )
-    if set(concepts) != set(EXPECTED_CONCEPTS):
-        missing = sorted(set(EXPECTED_CONCEPTS) - set(concepts))
-        unexpected = sorted(set(concepts) - set(EXPECTED_CONCEPTS))
-        raise RelationMappingError(
-            f"Concept identity set changed; missing={missing}, unexpected={unexpected}."
-        )
-    for local_id, label in concepts.items():
-        expected_label = EXPECTED_CONCEPTS[local_id][0]
-        if label != expected_label:
+    if require_canonical_concepts:
+        if len(concepts) != len(EXPECTED_CONCEPTS):
             raise RelationMappingError(
-                f"Concept {local_id} label changed from {expected_label!r} to {label!r}."
+                f"Expected {len(EXPECTED_CONCEPTS)} concepts; parsed {len(concepts)}."
             )
+        if set(concepts) != set(EXPECTED_CONCEPTS):
+            missing = sorted(set(EXPECTED_CONCEPTS) - set(concepts))
+            unexpected = sorted(set(concepts) - set(EXPECTED_CONCEPTS))
+            raise RelationMappingError(
+                f"Concept identity set changed; missing={missing}, unexpected={unexpected}."
+            )
+        for local_id, label in concepts.items():
+            expected_label = EXPECTED_CONCEPTS[local_id][0]
+            if label != expected_label:
+                raise RelationMappingError(
+                    f"Concept {local_id} label changed from {expected_label!r} to {label!r}."
+                )
 
     valid_ids = set(concepts)
     for subject_id, predicate, object_id in triples:
