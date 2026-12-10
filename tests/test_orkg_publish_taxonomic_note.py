@@ -18,6 +18,12 @@ class TaxonomicNotePublicationTests(unittest.TestCase):
         self.assertEqual(MODULE["PAPER_DOI"], "10.5281/zenodo.23269323")
         self.assertEqual(MODULE["PUBLICATION_DATE"], "2026-10-09")
 
+    def test_required_predicate_labels_match_orkg_exact_case(self):
+        labels = dict(MODULE["REQUIRED_PREDICATES"])
+        self.assertEqual(labels["P121000"], "Cites")
+        self.assertEqual(labels["wikidata:P144"], "based on")
+        self.assertEqual(labels["hasSubject"], "has subject")
+
     def test_exact_three_references_and_two_derivation_sources(self):
         refs = MODULE["REFERENCES"]
         derived = MODULE["DERIVED_FROM"]
