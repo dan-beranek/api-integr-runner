@@ -322,6 +322,158 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
             uris,
         )
 
+    def test_version_literal_resolution_reuses_the_earliest_exact_literal(self):
+        common = MODULE["common"]
+        matches = [
+            {
+                "id": "L1269027",
+                "label": "v2",
+                "datatype": "xsd:string",
+                "created_at": "2024-09-06T09:58:01.779085712+02:00",
+            },
+            {
+                "id": "L1073422",
+                "label": "v2",
+                "datatype": "xsd:string",
+                "created_at": "2023-07-22T18:11:31.707975+02:00",
+            },
+        ]
+        readbacks = {
+            item["id"]: dict(item)
+            for item in matches
+        }
+        statements = []
+
+        def read_literal(url, headers=None):
+            literal_id = url.rsplit("/", 1)[-1]
+            return readbacks[literal_id]
+
+        with patch.object(common, "find_literals_by_exact_label", return_value=matches):
+            with patch.object(common, "get_json", side_effect=read_literal):
+                with patch.object(common, "ensure_literal") as create_literal:
+                    with patch.object(
+                        common, "ensure_statement", return_value=("S123", True)
+                    ) as ensure_statement:
+                        MODULE["ensure_paper_version_literal_statement"](
+                            "token", "R2001008", statements
+                        )
+
+        create_literal.assert_not_called()
+        ensure_statement.assert_called_once_with(
+            "token", "R2001008", "SCHEMAORG:version", "L1073422"
+        )
+        self.assertEqual(
+            statements,
+            [("S123", "R2001008", "SCHEMAORG:version", "L1073422")],
+        )
+
+    def test_version_literal_resolution_rejects_mismatched_readback(self):
+        common = MODULE["common"]
+        matches = [
+            {
+                "id": "L1073422",
+                "label": "v2",
+                "datatype": "xsd:string",
+                "created_at": "2023-07-22T18:11:31.707975+02:00",
+            },
+            {
+                "id": "L1269027",
+                "label": "v2",
+                "datatype": "xsd:string",
+                "created_at": "2024-09-06T09:58:01.779085712+02:00",
+            },
+        ]
+
+        def read_literal(url, headers=None):
+            literal_id = url.rsplit("/", 1)[-1]
+            if literal_id == "L1269027":
+                return {"id": literal_id, "label": "V2", "datatype": "xsd:string"}
+            return matches[0]
+
+        with patch.object(common, "find_literals_by_exact_label", return_value=matches):
+            with patch.object(common, "get_json", side_effect=read_literal):
+                with self.assertRaises(common.SafeFailure):
+                    MODULE["ensure_paper_version_literal_statement"](
+                        "token", "R2001008", []
+                    )
+
+    def test_existing_paper_graph_accepts_the_canonical_native_author_list_on_resume(self):
+        common = MODULE["common"]
+        paper_rows = [
+            {
+                "subject": {"id": "R2001008"},
+                "predicate": {"id": "hasAuthors", "label": "authors"},
+                "object": {"id": "R2001009", "label": "authors list"},
+            },
+            {
+                "subject": {"id": "R2001008"},
+                "predicate": {"id": "P26", "label": "doi"},
+                "object": {"id": "L4128011", "label": MODULE["ARXIV_DOI"]},
+            },
+            {
+                "subject": {"id": "R2001008"},
+                "predicate": {"id": "url", "label": "url"},
+                "object": {"id": "L4128012", "label": MODULE["ARXIV_VERSION_URL"]},
+            },
+        ]
+        author_list_rows = [
+            {
+                "subject": {"id": "R2001009"},
+                "predicate": {"id": "hasListElement", "label": "has list element"},
+                "object": {"id": MODULE["AUTHOR_ID"], "label": MODULE["AUTHOR_LABEL"]},
+            }
+        ]
+
+        def read_statements(token, subject_id=None, predicate_id=None, object_id=None):
+            if subject_id == "R2001008":
+                return paper_rows
+            if subject_id == "R2001009":
+                return author_list_rows
+            self.fail(f"Unexpected statement lookup for {subject_id!r}")
+
+        with patch.object(common, "get_statements", side_effect=read_statements):
+            with patch.object(
+                common, "get_json",
+                return_value={"id": "R2001009", "classes": ["List"]},
+            ):
+                MODULE["inspect_existing_paper_graph"](
+                    "token", "R2001008", "cites", set(), set(), "R2001010"
+                )
+
+    def test_existing_paper_graph_rejects_a_different_native_author_list(self):
+        common = MODULE["common"]
+        paper_rows = [
+            {
+                "subject": {"id": "R2001008"},
+                "predicate": {"id": "hasAuthors"},
+                "object": {"id": "R2001009"},
+            }
+        ]
+        author_list_rows = [
+            {
+                "subject": {"id": "R2001009"},
+                "predicate": {"id": "hasListElement"},
+                "object": {"id": "R9999999", "label": "Unexpected author"},
+            }
+        ]
+
+        def read_statements(token, subject_id=None, predicate_id=None, object_id=None):
+            if subject_id == "R2001008":
+                return paper_rows
+            if subject_id == "R2001009":
+                return author_list_rows
+            self.fail(f"Unexpected statement lookup for {subject_id!r}")
+
+        with patch.object(common, "get_statements", side_effect=read_statements):
+            with patch.object(
+                common, "get_json",
+                return_value={"id": "R2001009", "classes": ["List"]},
+            ):
+                with self.assertRaises(common.SafeFailure):
+                    MODULE["inspect_existing_paper_graph"](
+                        "token", "R2001008", "cites", set(), set(), "R2001010"
+                    )
+
     def test_companion_mapping_is_a_separate_versioned_creative_work(self):
         self.assertEqual(MODULE["MAPPING_CLASS_ID"], "CreativeWork")
         self.assertEqual(MODULE["MAPPING_VERSION"], "0.3.1")
