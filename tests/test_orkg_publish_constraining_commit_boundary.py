@@ -97,6 +97,46 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
             verified = MODULE["verify_reference_resource"]("token", reference)
         self.assertEqual(verified["id"], "R2000464")
 
+    def test_legacy_crisis_reference_is_accepted_only_by_exact_id_label_and_class(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000463"
+        )
+        self.assertEqual(reference["uri"], "https://doi.org/10.5281/zenodo.22257504")
+        entity = {
+            "id": "R2000463",
+            "uri": None,
+            "label": reference["legacy_label"],
+            "classes": ["Paper"],
+        }
+        with patch.object(MODULE["common"], "get_json", return_value=entity):
+            verified = MODULE["verify_reference_resource"]("token", reference)
+        self.assertEqual(verified["id"], "R2000463")
+
+    def test_legacy_crisis_reference_rejects_unexpected_label_or_class(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000463"
+        )
+        for entity in (
+            {
+                "id": "R2000463",
+                "uri": None,
+                "label": "Unexpected title",
+                "classes": ["Paper"],
+            },
+            {
+                "id": "R2000463",
+                "uri": None,
+                "label": reference["legacy_label"],
+                "classes": [],
+            },
+        ):
+            with self.subTest(entity=entity):
+                with patch.object(MODULE["common"], "get_json", return_value=entity):
+                    with self.assertRaises(MODULE["common"].SafeFailure):
+                        MODULE["verify_reference_resource"]("token", reference)
+
     def test_legacy_ayoola_reference_rejects_uri_mismatch(self):
         reference = next(
             item for item in MODULE["REFERENCES"]
