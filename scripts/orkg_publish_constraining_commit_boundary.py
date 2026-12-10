@@ -103,6 +103,8 @@ REFERENCES = [
         "label": "Beránek (2026b) — Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition (Version 1.0.0)",
         "uri": "https://doi.org/10.5281/zenodo.21610934",
         "existing_id": "R2000442",
+        "legacy_label": "Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition",
+        "legacy_resource_uri": None,
         "expected_class": "Dataset",
     },
     {
