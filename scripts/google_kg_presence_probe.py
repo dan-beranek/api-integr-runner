@@ -301,7 +301,20 @@ def assess_entity(
     ]
     mids = google_kg_mids(entity)
     expected_mid = profile.get("expected_search_mid")
-    observed_mid_match = expected_mid in mids if expected_mid else None
+    returned_entity_id = entity.get("@id")
+    normalized_entity_id = returned_entity_id[3:] if isinstance(returned_entity_id, str) and returned_entity_id.startswith("kg:") else returned_entity_id
+    if isinstance(normalized_entity_id, str) and normalized_entity_id.startswith(("https://g.co/kg/", "http://g.co/kg/")):
+        normalized_entity_id = "/" + normalized_entity_id.split("/kg/", 1)[1]
+    entity_id_mid_match = (
+        isinstance(normalized_entity_id, str)
+        and expected_mid is not None
+        and (normalized_entity_id == expected_mid or normalized_entity_id.rstrip("/").endswith(expected_mid))
+    )
+    observed_mid_match = (
+        expected_mid in mids or entity_id_mid_match
+        if expected_mid
+        else None
+    )
 
     if target == "author-control":
         verified = name_match and type_match and (reference_match or id_match)
@@ -316,7 +329,9 @@ def assess_entity(
         else:
             assessment = "RELATED_CANDIDATE_NOT_VERIFIED"
     else:
-        verified = name_match and (reference_match or id_match)
+        # The MID is only corroborating evidence from the returned entity;
+        # it is never sent as a lookup parameter.
+        verified = name_match and (reference_match or id_match or observed_mid_match is True)
         if verified:
             assessment = "VERIFIED_MANIFEST_NAME_AND_REFERENCE"
         elif name_match and type_match:
@@ -338,6 +353,7 @@ def assess_entity(
             "expected_identifier_match": id_match,
             "description_terms_matched": description_term_matches,
             "observed_search_mid_match": observed_mid_match,
+            "entity_id_matches_observed_search_mid": entity_id_mid_match,
         },
         "entity_id": entity.get("@id"),
         "google_kg_mids_returned": mids,
