@@ -9,7 +9,26 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-MODULE = runpy.run_path(str(ROOT / "scripts/orkg_publish_mcp_software.py"))
+class ModuleNamespace(dict):
+    """Expose runpy's module globals as both mapping and patchable attributes."""
+
+    def __getattr__(self, name):
+        try:
+            return self[name]
+        except KeyError as exc:
+            raise AttributeError(name) from exc
+
+    def __setattr__(self, name, value):
+        self[name] = value
+
+    def __delattr__(self, name):
+        try:
+            del self[name]
+        except KeyError as exc:
+            raise AttributeError(name) from exc
+
+
+MODULE = ModuleNamespace(runpy.run_path(str(ROOT / "scripts/orkg_publish_mcp_software.py")))
 
 RELEASES = MODULE["RELEASES"]
 ERROR = MODULE["MCPSoftwarePublicationError"]
