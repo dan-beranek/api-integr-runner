@@ -1,27 +1,34 @@
-# ORKG historical Entity Resolution Anomaly and Reconstruction Failure Mode taxonomy
+# ORKG Reconstruction Failure Taxonomy
 
-This manual production workflow publishes the later Taxonomic Note as its own ORKG Paper and creates the canonical URI-identified concept graph. It is separate from the MVDIO publisher: the Taxonomic Note is later work and is not added to MVDIO's bibliography.
+This manual production workflow publishes the **Reconstruction Failure Modes taxonomy graph** as the target artifact. It does not publish the Taxonomic Note as an ORKG Paper.
 
-## Conceptual model
+## Artifact and provenance
 
-- **Entity Resolution Anomaly** is retained as a historical grouping concept with its own canonical Vocabulary URI. It is addressed by the Crisis Paper and the later Taxonomic Note, but it is **not** a parent in the current failure taxonomy.
-- **Identity Collapse** remains a distinct phenomenon-level concept. It is addressed by the Crisis Paper and Taxonomic Note, but is outside the failure-mode hierarchy.
-- **Reconstruction Failure Mode** is the taxonomy root introduced by the Taxonomic Note. The ORKG `has subcategory` predicate expresses its hierarchy (parent → child).
-  - Referential Reconstruction Failure: Entity Substitution, Merge Failure, Split Failure, Entity Omission.
-  - Semantic Coherence Failure: Semantic Fragmentation.
-  - Temporal Reconstruction Failure: Temporal Discontinuity, Temporal Misalignment.
-  - Contextual Adequacy Failure: Contextual Displacement.
-- Semantic Vulnerability and Semantic Robustness are represented as robustness properties outside the failure-mode hierarchy.
-- Shared concepts are resolved using their canonical Reference Vocabulary URIs. A matching label without the expected URI is a conflict requiring manual identity resolution.
+- **Published artifact:** the structured Reconstruction Failure Modes hierarchy, rooted at the Vocabulary concept **Reconstruction Failure Mode**.
+- **Documentary source:** [From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)](https://doi.org/10.5281/zenodo.23269323), DOI `10.5281/zenodo.23269323`.
+- The publisher verifies the source record's title, DOI and author as a provenance check. It does not create a Paper resource, DOI literals, author/research-field statements or citation edges for that note.
+- The workflow's ORKG target is the concept hierarchy itself, not the Taxonomic Note.
 
-## Graph semantics
+An earlier production run created an additional Paper resource `R2000524` while building the taxonomy graph. That Paper is not the taxonomy target and is not included in the taxonomy mapping. It is retained as an existing ORKG record; this workflow does not mutate or delete it.
 
-The Taxonomic Note addresses the historical Entity Resolution Anomaly, Identity Collapse, the Reconstruction Failure Mode taxonomy, Semantic Vulnerability and Semantic Robustness. The Crisis Paper is linked to the historical anomaly and Identity Collapse. No historical anomaly-to-member hierarchy is asserted, and Identity Collapse is not made a failure-mode parent.
+## Taxonomy structure
 
-The hierarchy uses the explicitly directional ORKG predicate `has subcategory` for parent → child edges. The workflow reuses it only when exactly one match exists. If it is absent, the workflow creates a custom predicate with that label as its first production write and verifies the returned predicate ID by read-back. If creation has an ambiguous outcome, the workflow warns that ORKG must be checked before retry; POST is never automatically retried. Duplicate predicates fail preflight. ORKG's existing `Sub-category` predicate is not substituted because its label alone does not establish the required parent → child direction. All concept resources are created or reused only when their ORKG `uri` exactly matches the corresponding canonical Vocabulary URI.
+- **Root:** Reconstruction Failure Mode.
+- **Referential Reconstruction Failure:** Entity Substitution, Merge Failure, Split Failure, Entity Omission.
+- **Semantic Coherence Failure:** Semantic Fragmentation.
+- **Temporal Reconstruction Failure:** Temporal Discontinuity, Temporal Misalignment.
+- **Contextual Adequacy Failure:** Contextual Displacement.
 
-The workflow creates the Taxonomic Note Paper with its Zenodo, SSRN, ResearchGate, and Figshare DOI identifiers, author, and research fields. It does not fabricate bibliography/citation edges: those require a separately reviewed reference list. It does not add a retroactive citation from MVDIO to the later Taxonomic Note.
+The hierarchy is non-exclusive and multi-level: one case may instantiate multiple failure modes. The historical Entity Resolution Anomaly grouping is not a parent in the current taxonomy. Identity Collapse remains a distinct phenomenon-level concept. Semantic Vulnerability and Semantic Robustness are robustness properties, not hierarchy members.
+
+## Graph semantics and write policy
+
+- All 13 hierarchy concepts are resolved only by their exact canonical Reference Vocabulary URIs.
+- Twelve parent-to-child edges are expressed using the exact ORKG predicate `has subcategory`.
+- The publisher reuses this predicate only when exactly one exact match exists. If absent, it creates the explicitly directional predicate and verifies it by read-back. It does not substitute ORKG's differently named `Sub-category` predicate.
+- The publisher creates or reuses only the 13 concepts in the hierarchy and writes only the 12 hierarchy statements.
+- No Paper, DOI, author, research-field, citation or `addresses` statements are created.
 
 ## Execution
 
-Manual-only: GitHub Actions → ORKG Publish Reconstruction Failure Taxonomy → Run workflow. Merge does not trigger publication. The workflow performs production read-back verification and is idempotent for already-existing resources and statements.
+Manual-only: GitHub Actions → **ORKG Publish Reconstruction Failure Taxonomy** → Run workflow. Merge does not trigger publication. The workflow performs production read-back verification and is idempotent for already-existing resources and statements.
