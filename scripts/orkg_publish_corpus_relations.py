@@ -63,6 +63,13 @@ REFERENCE_MODEL_V050_LABEL = (
     "(Version 0.5.0, software release)"
 )
 
+# The canonical Manifest Hub URL already has a URI-identified ORKG resource.
+HUB_RESOURCE_ID = "R2000480"
+HUB_RESOURCE_LABEL = (
+    "Beránek (2026) — DIO and ODI Manifesto: Nodal Point of Language Projections"
+)
+HUB_RESOURCE_URI = "https://danielberanek.cz/manifest-dio/"
+
 REFERENCE_VOCABULARY_URI = (
     "https://vocab.danielberanek.cz/dio-odi/#ReferenceVocabulary"
 )
@@ -694,13 +701,19 @@ def main() -> int:
 
     # Resolve the Manifest Hub and all externally referenced sources by exact URI.
     hub_url = metadata["works"].get("hub")
-    if not isinstance(hub_url, str) or not hub_url.startswith("https://"):
-        raise CorpusRelationError("The canonical DIO/ODI hub URL is missing.")
-    hub_id, hub_created = ensure_uri_resource(
+    if hub_url != HUB_RESOURCE_URI:
+        raise CorpusRelationError("The canonical DIO/ODI hub URL changed.")
+    common.verify_entity(
         token,
-        label="DIO/ODI Manifest Hub",
-        uri=hub_url,
+        "resources",
+        HUB_RESOURCE_ID,
+        HUB_RESOURCE_LABEL,
     )
+    hub_entity = fetch_resource_by_id(token, HUB_RESOURCE_ID)
+    if hub_entity.get("uri") != HUB_RESOURCE_URI:
+        raise CorpusRelationError("The pinned Manifest Hub resource has a different URI.")
+    hub_id = HUB_RESOURCE_ID
+    hub_created = False
 
     external_ids = {}
     created_external_resources = []
