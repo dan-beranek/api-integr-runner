@@ -1,0 +1,48 @@
+name: Google Knowledge Graph — Manifest Presence Snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-kg-manifest-presence-snapshot
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Verify the Manifest MID and capture the API response
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate probe syntax
+        run: python -m py_compile scripts/google_kg_presence_probe.py
+        shell: bash
+
+      - name: Run probe tests
+        run: python -m unittest discover -s tests -p "test_google_kg_presence_probe.py" -v
+        shell: bash
+
+      - name: Look up Manifest by exact Google KG MID
+        env:
+          GOOGLE_KG_API_KEY: ${{ secrets.GOOGLE_KG_API_KEY }}
+        run: python scripts/google_kg_presence_probe.py
+        shell: bash
+
+      - name: Upload raw JSON-LD evidence snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: google-kg-manifest-presence-snapshot
+          path: artifacts/gkg/manifest-presence-snapshot.json
+          if-no-files-found: ignore
+          retention-days: 90
