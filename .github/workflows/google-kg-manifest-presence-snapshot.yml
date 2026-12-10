@@ -32,7 +32,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_google_kg_presence_probe.py" -v
         shell: bash
 
-      - name: Look up Manifest by exact Google KG MID
+      - name: Search independently by Manifest identity attributes
         env:
           GOOGLE_KG_API_KEY: ${{ secrets.GOOGLE_KG_API_KEY }}
         run: python scripts/google_kg_presence_probe.py
