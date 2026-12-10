@@ -67,16 +67,30 @@ def get(url, headers=None):
         raise common.SafeFailure(f"GET failed with HTTP {status} for {url.split('?')[0]}.")
     return common.parse_json(body, "Remote API")
 
-def predicate_by_label(token, label):
+def predicate_by_label(token, label, *, allow_missing=False):
     q = urlencode({"q": label, "exact": "true", "page": 0, "size": 100})
     result = get(f"{common.ORKG_BASE}/api/predicates?{q}", common.api_headers(token))
     matches = [x for x in common.page_content(result, "ORKG predicate lookup")
                if x.get("label", "").casefold() == label.casefold()]
-    if len(matches) != 1:
+    if len(matches) > 1 or (not matches and not allow_missing):
         raise common.SafeFailure(
             f"Expected exactly one ORKG predicate named {label!r}; found {len(matches)}."
         )
-    return matches[0]["id"]
+    return matches[0]["id"] if matches else None
+
+
+def create_predicate(token, label):
+    """Create a custom ORKG predicate and verify its identity by read-back."""
+    print(f"CREATE_PREDICATE: {label}")
+    predicate_id = common.post_entity(
+        token,
+        "predicates",
+        {"label": label},
+        "P",
+        f"Create ORKG predicate {label!r}",
+    )
+    common.verify_entity(token, "predicates", predicate_id, label)
+    return predicate_id
 
 def verify_zenodo():
     record = get(ZENODO_RECORD_URL, {"Accept": "application/json"})
@@ -115,6 +129,8 @@ def ensure_paper(token, title):
 
 def main():
     write_started, note_id = False, None
+    predicate_creation_started, predicate_created = False, False
+    subcategory_id = None
     try:
         print("ORKG Reconstruction Failure Mode taxonomy — PRODUCTION")
         verify_zenodo()
@@ -132,7 +148,11 @@ def main():
                            (AUTHOR_PREDICATE, "author"), (FIELD_PREDICATE, "research field")]:
             common.verify_entity(token, "predicates", pid, label)
         addresses_id = predicate_by_label(token, "addresses")
-        subcategory_id = predicate_by_label(token, "has subcategory")
+        # A custom, explicitly directional predicate is required for parent -> child
+        # taxonomy edges. Do not silently substitute ambiguous "Sub-category" labels.
+        subcategory_id = predicate_by_label(
+            token, "has subcategory", allow_missing=True
+        )
         labels = [HISTORICAL_ANOMALY, TAXONOMY, *BRANCHES.keys(),
                   *(leaf for leaves in BRANCHES.values() for leaf in leaves),
                   "Identity Collapse", *ROBUSTNESS_CONCEPTS]
@@ -151,6 +171,15 @@ def main():
                 foreign = {(e.get("subject") or {}).get("id") for e in edges} - expected_note_ids
                 if foreign:
                     raise common.SafeFailure(f"DOI {doi} is already linked to another ORKG resource.")
+
+        if subcategory_id is None:
+            # Predicate creation is the first production write when the exact
+            # directional predicate is absent. POST is never automatically retried.
+            write_started = True
+            predicate_creation_started = True
+            subcategory_id = create_predicate(token, "has subcategory")
+            predicate_created = True
+            predicate_creation_started = False
 
         write_started = True
         note_id, note_created = ensure_paper(token, NOTE_TITLE)
@@ -228,6 +257,8 @@ def main():
             "taxonomy": {
                 "resource_id": concepts[TAXONOMY],
                 "predicate": "has subcategory",
+                "predicate_id": subcategory_id,
+                "predicate_created_in_this_run": predicate_created,
                 "branches": {branch: {"resource_id": concepts[branch], "leaves": [
                     {"label": leaf, "resource_id": concepts[leaf]} for leaf in leaves
                 ]} for branch, leaves in BRANCHES.items()}
@@ -244,12 +275,36 @@ def main():
     except common.SafeFailure as exc:
         print(f"PUBLICATION_RESULT: FAILED — {exc}", file=sys.stderr)
         if write_started:
-            print(f"IMPORTANT: Writes may have been attempted; Taxonomic Note resource ID: {note_id or 'unknown'}. Check ORKG before retry.", file=sys.stderr)
+            warning = (
+                f"IMPORTANT: Writes may have been attempted; Taxonomic Note resource ID: "
+                f"{note_id or 'unknown'}."
+            )
+            if predicate_creation_started:
+                warning += (
+                    " Creation of the ORKG predicate 'has subcategory' may have succeeded; "
+                    "check ORKG predicates before retry."
+                )
+            elif predicate_created:
+                warning += f" ORKG predicate 'has subcategory' was created as {subcategory_id}."
+            warning += " Check ORKG before retry."
+            print(warning, file=sys.stderr)
         return 1
     except Exception as exc:
         print(f"PUBLICATION_RESULT: FAILED — unexpected {type(exc).__name__}; sensitive details omitted.", file=sys.stderr)
         if write_started:
-            print(f"IMPORTANT: Writes may have been attempted; Taxonomic Note resource ID: {note_id or 'unknown'}. Check ORKG before retry.", file=sys.stderr)
+            warning = (
+                f"IMPORTANT: Writes may have been attempted; Taxonomic Note resource ID: "
+                f"{note_id or 'unknown'}."
+            )
+            if predicate_creation_started:
+                warning += (
+                    " Creation of the ORKG predicate 'has subcategory' may have succeeded; "
+                    "check ORKG predicates before retry."
+                )
+            elif predicate_created:
+                warning += f" ORKG predicate 'has subcategory' was created as {subcategory_id}."
+            warning += " Check ORKG before retry."
+            print(warning, file=sys.stderr)
         return 1
 
 if __name__ == "__main__":
