@@ -89,7 +89,9 @@ class RelationMappingError(common.SafeFailure):
     """The source vocabulary or its ORKG projection is not in the approved state."""
 
 
-def parse_vocabulary_ttl(\n    ttl: str, *, require_canonical_concepts: bool = True\n) -> tuple[dict[str, str], list[tuple[str, str, str]]]:
+def parse_vocabulary_ttl(
+    ttl: str, *, require_canonical_concepts: bool = True
+) -> tuple[dict[str, str], list[tuple[str, str, str]]]:
     """Return local concept IDs/labels and supported relation triples."""
     if f'owl:versionInfo "{VOCABULARY_VERSION}"' not in ttl:
         raise RelationMappingError(
