@@ -29,6 +29,21 @@ MANIFEST_PUBLICATION_DATE = "2026-07-27"
 DATASET_CLASS_ID = "Dataset"
 AUTHOR_RESOURCE_ID = "R2000438"
 AUTHOR_LABEL = "Daniel Beránek"
+
+PAPER_MEDIA_TYPE = "application/vnd.orkg.paper.v2+json"
+PAPER_AUTHOR_METADATA = [
+    {
+        "id": AUTHOR_RESOURCE_ID,
+        "name": AUTHOR_LABEL,
+        "identifiers": {
+            "google_scholar": ["rCv4X9UAAAAJ"],
+            "linked_in": ["danielberanek"],
+            "research_gate": ["Daniel-Beranek"],
+            "orcid": ["0009-0004-0050-0264"],
+        },
+        "homepage": "https://danielberanek.cz/",
+    }
+]
 PAPER_ID = "R2000437"
 PAPER_TITLE = (
     "Digital Identity Optimization (DIO): A Conceptual Framework for "
@@ -181,6 +196,92 @@ def api_headers(token: str) -> dict[str, str]:
         "Content-Type": "application/json;charset=UTF-8",
         "Authorization": f"Bearer {token}",
     }
+
+
+def inspect_paper_author_metadata(
+    token: str,
+    paper_id: str,
+    expected_title: str,
+) -> tuple[dict, bool]:
+    """Read a Paper and accept only an empty or already-canonical author list."""
+    paper = get_json(
+        f"{ORKG_BASE}/api/papers/{paper_id}",
+        headers={
+            "Accept": PAPER_MEDIA_TYPE,
+            "Authorization": f"Bearer {token}",
+        },
+    )
+    if (
+        paper.get("id") != paper_id
+        or paper.get("title") != expected_title
+        or paper.get("_class") != "paper"
+    ):
+        raise SafeFailure(
+            f"ORKG Paper {paper_id} did not match its approved ID, title or type."
+        )
+    if paper.get("modifiable") is False:
+        raise SafeFailure(f"ORKG Paper {paper_id} is not modifiable.")
+    authors = paper.get("authors")
+    if authors is None:
+        authors = []
+    if not isinstance(authors, list):
+        raise SafeFailure(f"ORKG Paper {paper_id} returned an invalid author collection.")
+    if authors not in ([], PAPER_AUTHOR_METADATA):
+        raise SafeFailure(
+            f"ORKG Paper {paper_id} already has a different author list; "
+            "manual reconciliation is required."
+        )
+    return paper, authors == PAPER_AUTHOR_METADATA
+
+
+def update_paper_authors(
+    token: str,
+    paper_id: str,
+    expected_title: str,
+) -> dict:
+    """Set only the native Paper authors field and verify it through the Paper API.
+
+    Uses the official ORKG Paper v2 update contract:
+    PUT /api/papers/{id}, with unrelated metadata fields left null so the
+    existing DOI, title, research fields and publication info remain untouched.
+    """
+    _, already_correct = inspect_paper_author_metadata(
+        token, paper_id, expected_title
+    )
+    if already_correct:
+        return {"paper_id": paper_id, "updated": False, "author_id": AUTHOR_RESOURCE_ID}
+
+    payload = {
+        "title": None,
+        "research_fields": None,
+        "identifiers": None,
+        "publication_info": None,
+        "authors": PAPER_AUTHOR_METADATA,
+        "organizations": None,
+        "observatories": None,
+        "sdgs": None,
+    }
+    status, _, _ = request_bytes(
+        f"{ORKG_BASE}/api/papers/{paper_id}",
+        method="PUT",
+        headers={
+            "Accept": PAPER_MEDIA_TYPE,
+            "Content-Type": f"{PAPER_MEDIA_TYPE};charset=UTF-8",
+            "Authorization": f"Bearer {token}",
+        },
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+    )
+    if not 200 <= status < 300:
+        raise SafeFailure(
+            f"ORKG native Paper author update failed with HTTP {status} for {paper_id}."
+        )
+
+    _, verified = inspect_paper_author_metadata(token, paper_id, expected_title)
+    if not verified:
+        raise SafeFailure(
+            f"ORKG Paper {paper_id} author metadata did not verify after update."
+        )
+    return {"paper_id": paper_id, "updated": True, "author_id": AUTHOR_RESOURCE_ID}
 
 
 def normalize_person_name(value: str) -> tuple[str, ...]:
