@@ -75,6 +75,18 @@ REFERENCE_MODEL_LABEL = (
 )
 REFERENCE_MODEL_DOI_URI = "https://doi.org/10.5281/zenodo.24085589"
 
+REFERENCE_VOCABULARY_ID = "R2001050"
+REFERENCE_VOCABULARY_LABEL = "DIO/ODI Reference Vocabulary (SKOS ConceptScheme)"
+REFERENCE_VOCABULARY_URI = "https://vocab.danielberanek.cz/dio-odi/#ReferenceVocabulary"
+
+AGENTIC_ER_MAPPING_ID = "R2001010"
+AGENTIC_ER_MAPPING_LABEL = (
+    "DIO/ODI-Informed Agentic Entity Resolution: Commit-Boundary Architecture Mapping"
+)
+AGENTIC_ER_MAPPING_URI = (
+    "https://vocab.danielberanek.cz/mappings/agentic-er-architecture/"
+)
+
 TAXONOMY_NOTE_ID = "R2000524"
 TAXONOMY_NOTE_LABEL = (
     "From Entity Resolution Anomalies to Reconstruction Failure Modes: "
@@ -100,6 +112,7 @@ HAS_PUBLISHED_VERSION_PREDICATE = ("hasPublishedVersion", "has published version
 IS_NEW_VERSION_OF_PREDICATE = ("P184097", "isNewVersionOf")
 IS_SUPPLEMENT_TO_PREDICATE = ("P184113", "isSupplementTo")
 CITES_PREDICATE = ("P121000", "Cites")
+RELATED_TO_PREDICATE = ("P15001", "related to")
 
 WRITE_STARTED = False
 
@@ -206,6 +219,7 @@ def verify_predicates(token: str) -> None:
         IS_NEW_VERSION_OF_PREDICATE,
         IS_SUPPLEMENT_TO_PREDICATE,
         CITES_PREDICATE,
+        RELATED_TO_PREDICATE,
     ):
         common.verify_entity(token, "predicates", predicate_id, label)
 
@@ -232,6 +246,33 @@ def verify_target_resources(token: str) -> None:
         or reference_model.get("classes") != []
     ):
         fail("Pinned Reference Model v0.9.0 identity or class state changed.")
+
+    common.verify_entity(
+        token,
+        "resources",
+        REFERENCE_VOCABULARY_ID,
+        REFERENCE_VOCABULARY_LABEL,
+    )
+    vocabulary = fetch_resource(token, REFERENCE_VOCABULARY_ID)
+    if (
+        vocabulary.get("uri") != REFERENCE_VOCABULARY_URI
+        or vocabulary.get("classes") != []
+    ):
+        fail("Pinned Reference Vocabulary identity or class state changed.")
+
+    common.verify_entity(
+        token,
+        "resources",
+        AGENTIC_ER_MAPPING_ID,
+        AGENTIC_ER_MAPPING_LABEL,
+        expected_class="CreativeWork",
+    )
+    mapping = fetch_resource(token, AGENTIC_ER_MAPPING_ID)
+    if (
+        mapping.get("uri") != AGENTIC_ER_MAPPING_URI
+        or mapping.get("classes") != ["CreativeWork"]
+    ):
+        fail("Pinned Agentic ER mapping identity or class state changed.")
 
     common.verify_entity(
         token,
@@ -575,6 +616,14 @@ def graph_edges(resource_ids: dict) -> list[tuple[str, str, str]]:
         IS_NEW_VERSION_OF_PREDICATE[0],
         releases["0.1.5"],
     ))
+    # v0.1.6 exposes these two canonical data resources directly through MCP.
+    # Earlier archived releases are not retroactively assigned these links.
+    for target_id in (REFERENCE_VOCABULARY_ID, AGENTIC_ER_MAPPING_ID):
+        edges.add((
+            releases["0.1.6"],
+            RELATED_TO_PREDICATE[0],
+            target_id,
+        ))
     return sorted(edges)
 
 
@@ -610,6 +659,8 @@ def preflight_edges(
         REFERENCE_MODEL_ID,
         TAXONOMY_NOTE_ID,
         COMMIT_BOUNDARY_PAPER_ID,
+        REFERENCE_VOCABULARY_ID,
+        AGENTIC_ER_MAPPING_ID,
     }
     for subject_id, predicate_id, object_id in edges:
         # Only query an edge if both endpoints already exist. A missing
@@ -938,7 +989,7 @@ def main() -> int:
     print(f"REUSED_GRAPH_STATEMENTS: {len(reused_edges)}")
     print(f"CREATED_STATEMENT_IDS: {[item['statement_id'] for item in created_edges]}")
     print(f"REUSED_STATEMENT_IDS: {[item['statement_id'] for item in reused_edges]}")
-    print("GRAPH_EDGE_COUNT_EXPECTED: 17")
+    print("GRAPH_EDGE_COUNT_EXPECTED: 19")
     print("VERIFICATION: VERIFIED")
     return 0
 

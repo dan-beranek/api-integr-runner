@@ -42,7 +42,7 @@ The v0.9.0 Reference Model record R2001055 is deliberately verified as an existi
 
 ## Graph projection
 
-The release graph contains 17 expected edges:
+The release graph contains 19 expected edges:
 
 | Relationship | Direction | Count |
 |---|---|---:|
@@ -50,9 +50,12 @@ The release graph contains 17 expected edges:
 | isNewVersionOf | v0.1.5 → v0.1.1; v0.1.6 → v0.1.5 | 2 |
 | isSupplementTo | each release → Reference Model v0.9.0 (R2001055) | 3 |
 | Cites | each release → Reference Model v0.9.0, Taxonomic Note (R2000524), and Commit-Boundary paper (R2001008) | 9 |
-| **Total** | | **17** |
+| related to | v0.1.6 → Reference Vocabulary (R2001050) and Agentic ER architecture mapping (R2001010) | 2 |
+| **Total** | | **19** |
 
-These links follow the versioned Zenodo metadata. The isSupplementTo relation is retained separately from the explicit Cites relations; one does not replace the other.
+The two additional links are deliberately limited to v0.1.6: this release's MCP service exposes both canonical data resources. They use ORKG's existing **related to** predicate (P15001), already used for the Commit-Boundary paper's link to the architecture mapping. The publisher validates both target identities and checks for duplicate edges before writing. Earlier archived releases are not retroactively assigned these relationships.
+
+The isSupplementTo relation is retained separately from the explicit Cites relations; one does not replace the other.
 
 ## Preflight, idempotency, and verification
 
