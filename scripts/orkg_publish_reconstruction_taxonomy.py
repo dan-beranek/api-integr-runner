@@ -183,6 +183,7 @@ def main():
             concepts[label] = resource_id
             if made:
                 created.append(label)
+        taxonomy_root_id = concepts[TAXONOMY_ROOT]
 
         # The published target is the hierarchy graph itself: 12 parent -> child
         # statements. There is intentionally no Paper, DOI, author, citation,
