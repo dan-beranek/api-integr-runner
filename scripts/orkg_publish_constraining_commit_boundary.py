@@ -40,6 +40,25 @@ DATE_PREDICATE = "wikidata:P577"
 FIELD_PREDICATE = "P30"
 VERSION_PREDICATE = "SCHEMAORG:version"
 HAS_SUBJECT_PREDICATE = "hasSubject"
+PAPER_CONTRIBUTION_PREDICATE = "P31"
+CONTRIBUTION_DESCRIPTION_PREDICATE = "P14"
+CONTRIBUTION_PROBLEM_PREDICATE = "P32"
+CONTRIBUTION_CLASS_ID = "Contribution"
+PROBLEM_CLASS_ID = "Problem"
+CONTRIBUTION_LABEL = "Commit-Boundary Authorization Guardrail"
+CONTRIBUTION_PROBLEM_LABEL = (
+    "Authorization of Persistent Identity-Changing Mutations in Agentic Entity Resolution"
+)
+CONTRIBUTION_DESCRIPTION = (
+    "The paper proposes a DIO/ODI-informed authorization guardrail for Agentic Entity "
+    "Resolution. It maps selected reconstruction-failure diagnostics to domain-configured "
+    "identity-preserving constraints and mutation-specific required propositions. An "
+    "abstract two-phase Supervisor separates evidence available for Planner reasoning "
+    "from evidence eligible to authorize a protected persistent mutation: it performs "
+    "pre-execution authorization and post-execution validation at the commit boundary. "
+    "The paper specifies a conceptual architecture and a conditional commit guarantee; "
+    "it does not report an implemented runtime system or empirical validation."
+)
 RELATED_TO_PREDICATE = "P15001"
 NATIVE_PAPER_AUTHORS_PREDICATE = "hasAuthors"
 AUTHOR_LIST_ELEMENT_PREDICATE = "hasListElement"
@@ -622,6 +641,7 @@ def inspect_existing_paper_graph(
     existing_reference_ids: set[str],
     existing_subject_ids: set[str],
     mapping_id: str | None,
+    contribution_id: str | None = None,
 ) -> None:
     """Fail closed on unexpected existing edges while allowing resumable partial writes."""
     rows = common.get_statements(token, subject_id=paper_id)
@@ -646,6 +666,7 @@ def inspect_existing_paper_graph(
         FIELD_PREDICATE: {field_id for field_id, _ in RESEARCH_FIELDS},
         cites_predicate: existing_reference_ids,
         HAS_SUBJECT_PREDICATE: existing_subject_ids,
+        PAPER_CONTRIBUTION_PREDICATE: {contribution_id} if contribution_id else set(),
         RELATED_TO_PREDICATE: {mapping_id} if mapping_id else set(),
     }
     for row in rows:
@@ -709,6 +730,163 @@ def inspect_existing_mapping_graph(token: str, mapping_id: str) -> None:
             raise common.SafeFailure(
                 f"Existing mapping resource contains an unapproved statement for {predicate_id!r}."
             )
+
+
+def preflight_problem_resource(token: str) -> str | None:
+    """Resolve the one approved research-problem resource without label guessing."""
+    matches = common.find_resources_by_exact_label(
+        token, CONTRIBUTION_PROBLEM_LABEL
+    )
+    if len(matches) > 1:
+        raise common.SafeFailure(
+            "Multiple exact ORKG research-problem resources already exist."
+        )
+    if not matches:
+        return None
+    resource_id = matches[0].get("id")
+    if not isinstance(resource_id, str):
+        raise common.SafeFailure("Existing research-problem resource has no valid ID.")
+    common.verify_entity(
+        token,
+        "resources",
+        resource_id,
+        CONTRIBUTION_PROBLEM_LABEL,
+        expected_class=PROBLEM_CLASS_ID,
+    )
+    return resource_id
+
+
+def ensure_problem_resource(token: str) -> tuple[str, bool]:
+    existing_id = preflight_problem_resource(token)
+    if existing_id:
+        return existing_id, False
+    resource_id, created = common.ensure_resource(
+        token,
+        CONTRIBUTION_PROBLEM_LABEL,
+        PROBLEM_CLASS_ID,
+        "research problem",
+    )
+    common.verify_entity(
+        token,
+        "resources",
+        resource_id,
+        CONTRIBUTION_PROBLEM_LABEL,
+        expected_class=PROBLEM_CLASS_ID,
+    )
+    return resource_id, created
+
+
+def preflight_contribution_resource(token: str) -> str | None:
+    """Resolve the named native Contribution resource, failing on ambiguity."""
+    matches = common.find_resources_by_exact_label(token, CONTRIBUTION_LABEL)
+    if len(matches) > 1:
+        raise common.SafeFailure(
+            "Multiple exact ORKG Contribution resources already exist."
+        )
+    if not matches:
+        return None
+    resource_id = matches[0].get("id")
+    if not isinstance(resource_id, str):
+        raise common.SafeFailure("Existing Contribution resource has no valid ID.")
+    common.verify_entity(
+        token,
+        "resources",
+        resource_id,
+        CONTRIBUTION_LABEL,
+        expected_class=CONTRIBUTION_CLASS_ID,
+    )
+    return resource_id
+
+
+def ensure_contribution_resource(token: str) -> tuple[str, bool]:
+    existing_id = preflight_contribution_resource(token)
+    if existing_id:
+        return existing_id, False
+    resource_id, created = common.ensure_resource(
+        token,
+        CONTRIBUTION_LABEL,
+        CONTRIBUTION_CLASS_ID,
+        "Contribution",
+    )
+    common.verify_entity(
+        token,
+        "resources",
+        resource_id,
+        CONTRIBUTION_LABEL,
+        expected_class=CONTRIBUTION_CLASS_ID,
+    )
+    return resource_id, created
+
+
+def inspect_existing_contribution_graph(
+    token: str,
+    contribution_id: str,
+    problem_id: str | None,
+) -> None:
+    """Allow only the approved summary and research-problem edges on resume."""
+    rows = common.get_statements(token, subject_id=contribution_id)
+    triples = [
+        (
+            (row.get("subject") or {}).get("id"),
+            (row.get("predicate") or {}).get("id"),
+            (row.get("object") or {}).get("id"),
+        )
+        for row in rows
+    ]
+    if len(triples) != len(set(triples)):
+        raise common.SafeFailure(
+            "Existing native Contribution graph contains duplicate statements."
+        )
+    allowed = {
+        CONTRIBUTION_DESCRIPTION_PREDICATE: {CONTRIBUTION_DESCRIPTION},
+        CONTRIBUTION_PROBLEM_PREDICATE: {problem_id} if problem_id else set(),
+    }
+    for row in rows:
+        predicate_id = (row.get("predicate") or {}).get("id")
+        object_data = row.get("object") or {}
+        if predicate_id not in allowed:
+            raise common.SafeFailure(
+                f"Existing native Contribution contains an unapproved predicate {predicate_id!r}."
+            )
+        if predicate_id == CONTRIBUTION_DESCRIPTION_PREDICATE:
+            if object_data.get("label") not in allowed[predicate_id]:
+                raise common.SafeFailure(
+                    "Existing native Contribution has an unexpected description."
+                )
+        elif object_data.get("id") not in allowed[predicate_id]:
+            raise common.SafeFailure(
+                "Existing native Contribution points to an unexpected research problem."
+            )
+
+
+def verify_native_paper_contribution(
+    token: str,
+    paper_id: str,
+    contribution_id: str,
+) -> dict:
+    """Verify that ORKG's Paper API exposes the native Contribution relationship."""
+    paper = common.get_json(
+        f"{common.ORKG_BASE}/api/papers/{paper_id}",
+        headers=common.api_headers(token),
+    )
+    contributions = paper.get("contributions")
+    if not isinstance(contributions, list):
+        raise common.SafeFailure(
+            "ORKG Paper API did not return a native contributions collection."
+        )
+    matches = [
+        item for item in contributions
+        if isinstance(item, dict) and item.get("id") == contribution_id
+    ]
+    if len(contributions) != 1 or len(matches) != 1:
+        raise common.SafeFailure(
+            "ORKG Paper API does not expose exactly the approved native Contribution."
+        )
+    if matches[0].get("label") != CONTRIBUTION_LABEL:
+        raise common.SafeFailure(
+            "ORKG Paper API returned an unexpected native Contribution label."
+        )
+    return paper
 
 
 def ensure_literal_statement(
@@ -820,6 +998,8 @@ def main() -> int:
         for endpoint, entity_id, label in [
             ("classes", PAPER_CLASS_ID, "Paper"),
             ("classes", MAPPING_CLASS_ID, "CreativeWork"),
+            ("classes", CONTRIBUTION_CLASS_ID, "Contribution"),
+            ("classes", PROBLEM_CLASS_ID, "Problem"),
             ("classes", "List", "List"),
             ("classes", common.CONCEPT_CLASS_ID, "concept"),
             ("resources", AUTHOR_ID, AUTHOR_LABEL),
@@ -850,6 +1030,9 @@ def main() -> int:
             (VERSION_PREDICATE, "version"),
             ("SCHEMAORG:description", "description"),
             (HAS_SUBJECT_PREDICATE, "has subject"),
+            (PAPER_CONTRIBUTION_PREDICATE, "contribution"),
+            (CONTRIBUTION_DESCRIPTION_PREDICATE, "description"),
+            (CONTRIBUTION_PROBLEM_PREDICATE, "research problem"),
             (RELATED_TO_PREDICATE, "related to"),
             (NATIVE_PAPER_AUTHORS_PREDICATE, "authors"),
             (AUTHOR_LIST_ELEMENT_PREDICATE, "has list element"),
@@ -909,6 +1092,11 @@ def main() -> int:
         if mapping_id:
             inspect_existing_mapping_graph(token, mapping_id)
 
+        problem_id = preflight_problem_resource(token)
+        contribution_id = preflight_contribution_resource(token)
+        if contribution_id:
+            inspect_existing_contribution_graph(token, contribution_id, problem_id)
+
         if existing_papers:
             inspect_existing_paper_graph(
                 token,
@@ -917,6 +1105,7 @@ def main() -> int:
                 existing_reference_ids,
                 existing_subject_ids,
                 mapping_id,
+                contribution_id,
             )
 
         write_started = True
@@ -938,6 +1127,12 @@ def main() -> int:
         native_author_metadata = common.update_paper_authors(
             token, paper_id, TITLE
         )
+
+        # Native Paper contributions are separate resources linked by P31.
+        # The existing 73 Paper-level statements remain in place and are not
+        # copied into or replaced by this Contribution node.
+        problem_id, problem_created = ensure_problem_resource(token)
+        contribution_id, contribution_created = ensure_contribution_resource(token)
 
         mapping_id, mapping_created = ensure_mapping_resource(token)
 
@@ -1046,6 +1241,32 @@ def main() -> int:
             (related_statement, paper_id, RELATED_TO_PREDICATE, mapping_id)
         )
 
+        contribution_edge, _ = common.ensure_statement(
+            token, paper_id, PAPER_CONTRIBUTION_PREDICATE, contribution_id
+        )
+        paper_statements.append(
+            (contribution_edge, paper_id, PAPER_CONTRIBUTION_PREDICATE, contribution_id)
+        )
+
+        contribution_statements: list[tuple[str, str, str, str]] = []
+        ensure_literal_statement(
+            token,
+            contribution_id,
+            CONTRIBUTION_DESCRIPTION_PREDICATE,
+            CONTRIBUTION_DESCRIPTION,
+            "xsd:string",
+            contribution_statements,
+        )
+        problem_edge, _ = common.ensure_statement(
+            token,
+            contribution_id,
+            CONTRIBUTION_PROBLEM_PREDICATE,
+            problem_id,
+        )
+        contribution_statements.append(
+            (problem_edge, contribution_id, CONTRIBUTION_PROBLEM_PREDICATE, problem_id)
+        )
+
         mapping_statements: list[tuple[str, str, str, str]] = []
         for mapping_url in [
             MAPPING_URL, MAPPING_JSONLD_URL, MAPPING_TURTLE_URL
@@ -1064,13 +1285,16 @@ def main() -> int:
         )
 
         for statement_id, subject_id, predicate_id, object_id in (
-            paper_statements + mapping_statements
+            paper_statements + contribution_statements + mapping_statements
         ):
             common.verify_statement(
                 token, statement_id, subject_id, predicate_id, object_id
             )
 
         final_paper_rows = common.get_statements(token, subject_id=paper_id)
+        final_contribution_rows = common.get_statements(
+            token, subject_id=contribution_id
+        )
         final_mapping_rows = common.get_statements(token, subject_id=mapping_id)
 
         if exact_literal_values(final_paper_rows, DOI_PREDICATE) != {ARXIV_DOI}:
@@ -1093,6 +1317,26 @@ def main() -> int:
             raise common.SafeFailure("Final Paper has-subject graph differs from the approved concept set.")
         if exact_objects(final_paper_rows, RELATED_TO_PREDICATE) != {mapping_id}:
             raise common.SafeFailure("Paper is not linked to exactly the coordinated mapping resource.")
+        if exact_objects(final_paper_rows, PAPER_CONTRIBUTION_PREDICATE) != {contribution_id}:
+            raise common.SafeFailure("Paper is not linked to exactly the approved native Contribution.")
+        contribution_predicates = {
+            (row.get("predicate") or {}).get("id") for row in final_contribution_rows
+        }
+        if contribution_predicates != {
+            CONTRIBUTION_DESCRIPTION_PREDICATE, CONTRIBUTION_PROBLEM_PREDICATE
+        }:
+            raise common.SafeFailure("Native Contribution has an unexpected predicate set.")
+        if exact_literal_values(
+            final_contribution_rows, CONTRIBUTION_DESCRIPTION_PREDICATE
+        ) != {CONTRIBUTION_DESCRIPTION}:
+            raise common.SafeFailure("Native Contribution description did not verify.")
+        if exact_objects(
+            final_contribution_rows, CONTRIBUTION_PROBLEM_PREDICATE
+        ) != {problem_id}:
+            raise common.SafeFailure("Native Contribution research-problem edge did not verify.")
+        paper_api = verify_native_paper_contribution(
+            token, paper_id, contribution_id
+        )
         if exact_objects(final_paper_rows, "wikidata:P144") or exact_objects(final_paper_rows, "P49028"):
             raise common.SafeFailure("Final Paper contains a forbidden based-on or is-part-of relation.")
 
@@ -1127,6 +1371,17 @@ def main() -> int:
             "local_mapping_subject_count": len(LOCAL_SUBJECTS),
             "subject_count": len(subject_nodes),
             "subjects": subject_nodes,
+            "native_contribution": {
+                "id": contribution_id,
+                "label": CONTRIBUTION_LABEL,
+                "problem_id": problem_id,
+                "problem_label": CONTRIBUTION_PROBLEM_LABEL,
+                "description": CONTRIBUTION_DESCRIPTION,
+                "resource_created": contribution_created,
+                "problem_resource_created": problem_created,
+                "statement_count": len(final_contribution_rows),
+                "paper_api_contribution_count": len(paper_api.get("contributions") or []),
+            },
             "mapping_resource_id": mapping_id,
             "mapping_url": MAPPING_URL,
             "mapping_version": MAPPING_VERSION,
