@@ -6,8 +6,9 @@ Identity is split deliberately:
 - each version DOI identifies one archived software release.
 
 The publisher reuses existing ORKG resources by pinned ID or exact URI, creates
-only missing source/version resources, preflights every edge, and verifies all
-writes by reading them back. It never retries a write automatically.
+only missing source/version resources, rejects ambiguous identities and duplicate
+statements, and verifies all writes by reading them back. It never retries a write
+automatically.
 """
 from __future__ import annotations
 
@@ -459,6 +460,24 @@ def ensure_label_resource(token: str, label: str) -> tuple[str, bool]:
 
 
 def ensure_vocabulary_version_metadata(token: str, resource_id: str, version: str) -> bool:
+    existing = common.get_statements(
+        token,
+        subject_id=resource_id,
+        predicate_id=VERSION_PREDICATE[0],
+    )
+    if len(existing) > 1:
+        raise CorpusRelationError(
+            f"Vocabulary version resource {resource_id} has duplicate version statements."
+        )
+    if existing:
+        current = (existing[0].get("object") or {}).get("label")
+        datatype = (existing[0].get("object") or {}).get("datatype")
+        if current != version or datatype != "xsd:string":
+            raise CorpusRelationError(
+                f"Vocabulary version resource {resource_id} has conflicting version metadata."
+            )
+        return False
+
     literal_id, _ = ensure_literal(token, version, "xsd:string")
     _, created = ensure_statement(
         token, resource_id, VERSION_PREDICATE[0], literal_id
