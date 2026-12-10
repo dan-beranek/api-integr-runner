@@ -1,0 +1,37 @@
+name: ORKG Publish Reference Model Relationships
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-publish-reference-model-relations
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Project all DIO/ODI Reference Vocabulary relationships
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate publisher syntax
+        run: python -m py_compile scripts/orkg_publish_reference_model_relations.py
+
+      - name: Run publisher tests
+        run: python -m unittest discover -s tests -p "test_orkg_publish_reference_model_relations.py" -v
+
+      - name: Publish and verify Reference Model relationships
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_publish_reference_model_relations.py
