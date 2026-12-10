@@ -285,7 +285,7 @@ def build_edge_specs(metadata: dict, release_ids: dict[str, str], resource_ids: 
     edges.add((concept_id, HAS_PART_PREDICATE[0], vocab_id))
     for release_id in (v050_id, v080_id, v090_id):
         edges.add((concept_id, HAS_PUBLISHED_VERSION_PREDICATE[0], release_id))
-    for release_id in (v050_id, v090_id):
+    for release_id in (v050_id, v080_id, v090_id):
         edges.add((release_id, HAS_PART_PREDICATE[0], vocab_id))
     edges.add((v090_id, IS_NEW_VERSION_OF_PREDICATE[0], v080_id))
 
