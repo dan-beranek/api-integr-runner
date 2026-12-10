@@ -645,6 +645,7 @@ def main() -> int:
             (DATE_PREDICATE, "publication date"),
             (FIELD_PREDICATE, "research field"),
             (VERSION_PREDICATE, "version"),
+            ("SCHEMAORG:description", "description"),
             (HAS_SUBJECT_PREDICATE, "has subject"),
             (RELATED_TO_PREDICATE, "related to"),
         ]:
@@ -802,9 +803,6 @@ def main() -> int:
             )
 
         citation_edges = []
-        for reference_id, reference in zip(reference_ids, []):
-            # Kept intentionally unreachable; citations are added from ordered nodes below.
-            pass
         for node in reference_nodes:
             statement_id, _ = common.ensure_statement(
                 token, paper_id, cites_predicate, node["id"]
