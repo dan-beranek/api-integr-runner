@@ -51,14 +51,14 @@ class ReferenceModelRelationshipTests(unittest.TestCase):
         )
 
     def test_parse_reads_concept_labels_and_supported_relation_triples(self):
-        concepts, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL)
+        concepts, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL, require_canonical_concepts=False)
         self.assertEqual(concepts, {"A": "A", "B": "B", "C": "C"})
         self.assertEqual(len(triples), 6)
         self.assertIn(("A", "skos:related", "B"), triples)
         self.assertIn(("B", "dcterms:isPartOf", "A"), triples)
 
     def test_related_symmetric_assertions_collapse_to_one_orkg_edge(self):
-        _, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL)
+        _, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL, require_canonical_concepts=False)
         projection, summary = MODULE["project_relations"](
             triples, require_canonical_shape=False
         )
@@ -72,7 +72,7 @@ class ReferenceModelRelationshipTests(unittest.TestCase):
         self.assertEqual(summary["unique_related_pairs"], 1)
 
     def test_has_part_and_is_part_of_are_normalized_to_parent_first_direction(self):
-        _, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL)
+        _, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL, require_canonical_concepts=False)
         projection, _ = MODULE["project_relations"](
             triples, require_canonical_shape=False
         )
@@ -85,7 +85,7 @@ class ReferenceModelRelationshipTests(unittest.TestCase):
         )
 
     def test_broader_and_narrower_are_normalized_to_parent_to_child(self):
-        _, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL)
+        _, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL, require_canonical_concepts=False)
         projection, _ = MODULE["project_relations"](
             triples, require_canonical_shape=False
         )
@@ -98,7 +98,7 @@ class ReferenceModelRelationshipTests(unittest.TestCase):
         )
 
     def test_source_shape_guard_rejects_an_unreviewed_vocabulary_change(self):
-        _, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL)
+        _, triples = MODULE["parse_vocabulary_ttl"](SAMPLE_TTL, require_canonical_concepts=False)
         with self.assertRaisesRegex(MODULE["RelationMappingError"], "relation counts changed"):
             MODULE["project_relations"](triples)
 
