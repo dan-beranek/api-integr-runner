@@ -3,6 +3,7 @@ from __future__ import annotations
 import runpy
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,45 @@ class ReconstructionTaxonomyTests(unittest.TestCase):
                          [x for values in MODULE["BRANCHES"].values() for x in values])
         self.assertNotIn("Identity Collapse",
                          [x for values in MODULE["BRANCHES"].values() for x in values])
+
+
+    def test_missing_hierarchy_predicate_is_allowed_only_for_creation_path(self):
+        empty_result = b'{"content":[],"page":{"size":100,"number":0,"total_elements":0,"total_pages":0}}'
+        with mock.patch.object(MODULE["common"], "request_bytes", return_value=(200, {}, empty_result)):
+            with self.assertRaisesRegex(MODULE["common"].SafeFailure, "found 0"):
+                MODULE["predicate_by_label"]("token", "has subcategory")
+            self.assertIsNone(
+                MODULE["predicate_by_label"]("token", "has subcategory", allow_missing=True)
+            )
+
+    def test_ambiguous_hierarchy_predicate_is_rejected(self):
+        duplicate_result = (
+            b'{"content":[{"id":"P1","label":"has subcategory"},'
+            b'{"id":"P2","label":"has subcategory"}]}'
+        )
+        with mock.patch.object(MODULE["common"], "request_bytes", return_value=(200, {}, duplicate_result)):
+            with self.assertRaisesRegex(MODULE["common"].SafeFailure, "found 2"):
+                MODULE["predicate_by_label"](
+                    "token", "has subcategory", allow_missing=True
+                )
+
+    def test_custom_hierarchy_predicate_is_created_and_read_back_verified(self):
+        common = MODULE["common"]
+        with (
+            mock.patch.object(common, "post_entity", return_value="P999") as post,
+            mock.patch.object(common, "verify_entity") as verify,
+        ):
+            self.assertEqual(MODULE["create_predicate"]("token", "has subcategory"), "P999")
+        post.assert_called_once_with(
+            "token",
+            "predicates",
+            {"label": "has subcategory"},
+            "P",
+            "Create ORKG predicate 'has subcategory'",
+        )
+        verify.assert_called_once_with(
+            "token", "predicates", "P999", "has subcategory"
+        )
 
     def test_no_retroactive_mvdio_citation(self):
         self.assertEqual(MODULE["MVDIO_TITLE"],
