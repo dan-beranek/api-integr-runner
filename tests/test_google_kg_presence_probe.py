@@ -261,7 +261,7 @@ class GoogleKGPresenceProbeTests(unittest.TestCase):
             {
                 "query_name": name,
                 "query": query,
-                "types_filter": list(MODULE.PROFILES[target]["type_filter"]),
+                "types_filter": list(MODULE.AUTHOR_CONTROL["type_filter"]),
                 "payload": api_payload(),
             }
             for name, query in MODULE.AUTHOR_CONTROL["queries"]
