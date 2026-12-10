@@ -165,6 +165,23 @@ The architecture does not prevent an erroneous Planner hypothesis or hypothesis-
 
 The proposed evaluation compares unconstrained Agentic ER, conventional identifier/default-deny rules, a generic authorization boundary, and the DIO/ODI-informed Challenger. Its outcome measures include Policy-Enforcement Violation Rate (PEVR), Referentially False Commit Rate (RFCR), Safe Resolution Coverage (SRC), Unwarranted Abstention Rate (UAR), False Positive Intervention Rate (FPIR), Precision/Recall/F1, commit-integrity measures, and Cost per Correct Resolution (CCR). These are proposed measures, not reported empirical results.
 
+## Interrupted publication and resumable recovery (10 December 2026)
+
+The first production attempt (GitHub Actions run [48554275088](https://github.com/dan-beranek/api-integr-runner/actions/runs/48554275088)) stopped during version-literal resolution after creating the Paper and companion mapping resources. The run did not complete the publication graph and must not be blindly repeated.
+
+The observed ORKG state was inspected through the public API:
+
+- **Paper:** `R2001008`, with the exact approved title and `Paper` class.
+- **Native author metadata:** Paper statement `S6839106` points through `hasAuthors` to List `R2001009`; the List contains exactly one `hasListElement` statement (`S6839105`) to the configured author `R2000438` (Daniel Beránek).
+- **Paper DOI:** statement `S6839107` uses literal `L4128011` with `10.48550/arXiv.2610.37407`.
+- **Paper version URL:** statement `S6839108` uses literal `L4128012` with `https://arxiv.org/abs/2610.37407v2`.
+- **Companion mapping:** `R2001010`, typed `CreativeWork`, with the exact canonical landing-page URI. It had no statements at the time of inspection.
+- **Version literal collision:** ORKG returned two existing literals with the exact value `v2` and datatype `xsd:string`: `L1073422` (created 22 July 2023) and `L1269027` (created 6 September 2024). Both were already used as ordinary description values on unrelated resources. They have the same RDF literal value; the resumed publisher verifies both read-backs and deterministically reuses the earliest existing literal, rather than creating a third copy.
+
+The publisher's resumable preflight now explicitly validates the native `hasAuthors → List → hasListElement` structure before accepting an existing Paper. This preserves the native ORKG Paper author metadata and prevents a retry from treating its own prior partial write as an unexpected graph edge. Existing DOI and URL statements are reused through normal exact-value and statement checks. The already-created Paper, mapping, bibliography resources, and URI-identified subjects are resolved again rather than recreated.
+
+No resource is deleted, renamed, relabeled, or assigned an inferred `based on` or `is part of` relation as part of recovery. The workflow remains a manually dispatched production publisher; a new run is appropriate only after the recovery code passes CI and the PR is merged.
+
 ## Publisher behavior
 
 The publisher is manual (workflow_dispatch) and production-writing only when explicitly run by the repository owner.
