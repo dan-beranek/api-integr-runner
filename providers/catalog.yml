@@ -40,3 +40,14 @@ providers:
     notes:
       - Treat as classic SERP data unless a live test proves a required AI Overview feature.
       - Existing credentials in other repositories are not automatically available here.
+
+  google_knowledge_graph:
+    secret: GOOGLE_KG_API_KEY
+    status: user_reported_configured
+    role: read_only_entity_lookup
+    live_auth_check: implemented_pending_execution
+    billing_review: not_assessed
+    notes:
+      - Used for an exact MID lookup of the DIO/ODI Manifest, not graph mutation.
+      - The probe records a timestamped JSON-LD response and does not infer causation.
+      - This is a bounded verification using the legacy endpoint; Google recommends Cloud Enterprise Knowledge Graph for new production integrations.
