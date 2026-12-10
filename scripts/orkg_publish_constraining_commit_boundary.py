@@ -95,6 +95,7 @@ REFERENCES = [
         "label": "Beránek (2026a) — The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions (Version 1.0.0)",
         "uri": "https://doi.org/10.5281/zenodo.22257504",
         "existing_id": "R2000463",
+        "legacy_label": "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions",
         "expected_class": "Paper",
     },
     {
