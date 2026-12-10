@@ -71,7 +71,7 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
         self.assertEqual(len({item["uri"] for item in references}), 37)
         self.assertEqual(
             {item["existing_id"] for item in references if item.get("existing_id")},
-            {"R2000463", "R2000442", "R2000482", "R2000524"},
+            {"R2000464", "R2000463", "R2000442", "R2000482", "R2000524"},
         )
         self.assertEqual(
             {item["expected_class"] for item in references if item.get("expected_class")},
@@ -136,7 +136,7 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
         }
         self.assertEqual(
             set(by_id),
-            {"R2000463", "R2000442", "R2000482", "R2000524"},
+            {"R2000464", "R2000463", "R2000442", "R2000482", "R2000524"},
         )
         self.assertEqual(
             MODULE["FORBIDDEN_PAPER_PREDICATES"],
