@@ -238,6 +238,27 @@ class CorpusRelationPublisherTests(unittest.TestCase):
         )
 
 
+    def test_statement_lookup_errors_include_graph_coordinates(self):
+        failure = MODULE["common"].SafeFailure(
+            "GET failed with HTTP 404 for https://orkg.org/api/statements."
+        )
+        with patch.object(MODULE["common"], "get_statements", side_effect=failure):
+            with self.assertRaises(MODULE["CorpusRelationError"]) as error:
+                MODULE["fetch_statements"](
+                    "test-token",
+                    context="diagnostic probe",
+                    subject_id="R-subject",
+                    predicate_id="P-predicate",
+                    object_id="R-object",
+                )
+
+        message = str(error.exception)
+        self.assertIn("diagnostic probe", message)
+        self.assertIn("subject_id='R-subject'", message)
+        self.assertIn("predicate_id='P-predicate'", message)
+        self.assertIn("object_id='R-object'", message)
+
+
 
 if __name__ == "__main__":
     unittest.main()
