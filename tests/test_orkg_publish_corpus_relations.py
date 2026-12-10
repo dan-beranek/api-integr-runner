@@ -35,7 +35,17 @@ RELEASE_IDS = {
 
 RESOURCE_IDS = {
     "concept": "R-model-concept",
-    "vocabulary": "R-vocabulary",
+    "vocabulary_scheme": "R-vocabulary-scheme",
+    "vocabulary_versions": {
+        "0.2.0": "R-vocabulary-v020",
+        "0.2.1": "R-vocabulary-v021",
+        "0.2.2": "R-vocabulary-v022",
+    },
+    "release_vocabulary_versions": {
+        "0.5.0": "0.2.0",
+        "0.8.0": "0.2.1",
+        "0.9.0": "0.2.2",
+    },
     "hub": "R-hub",
     "internal": {
         "manifest-v1": "R-manifest",
@@ -140,12 +150,59 @@ class CorpusRelationPublisherTests(unittest.TestCase):
         } & expected_external
         self.assertEqual(actual_external, expected_external)
 
-    def test_vocabulary_citation_uses_canonical_concept_scheme_not_model_concept_doi(self):
+    def test_reference_model_versions_link_to_the_matching_vocabulary_versions(self):
         edge_set = set(
             MODULE["build_edge_specs"](METADATA, RELEASE_IDS, RESOURCE_IDS)
         )
         self.assertIn(
-            ("R2001008", "P121000", "R-vocabulary"),
+            ("R-version-050", "P17", "R-vocabulary-v020"),
+            edge_set,
+        )
+        self.assertIn(
+            ("R-version-080", "P17", "R-vocabulary-v021"),
+            edge_set,
+        )
+        self.assertIn(
+            ("R-version-090", "P17", "R-vocabulary-v022"),
+            edge_set,
+        )
+        self.assertNotIn(
+            ("R-version-080", "P17", "R-vocabulary-v020"),
+            edge_set,
+        )
+        self.assertNotIn(
+            ("R-version-090", "P17", "R-vocabulary-v020"),
+            edge_set,
+        )
+
+    def test_vocabulary_concept_scheme_has_three_published_versions(self):
+        edge_set = set(
+            MODULE["build_edge_specs"](METADATA, RELEASE_IDS, RESOURCE_IDS)
+        )
+        for version in ("020", "021", "022"):
+            self.assertIn(
+                (
+                    "R-vocabulary-scheme",
+                    "hasPublishedVersion",
+                    f"R-vocabulary-v{version}",
+                ),
+                edge_set,
+            )
+        self.assertIn(
+            ("R-model-concept", "P17", "R-vocabulary-scheme"),
+            edge_set,
+        )
+
+    def test_paper_cites_the_exact_vocabulary_version_not_the_concept_or_scheme(self):
+        edge_set = set(
+            MODULE["build_edge_specs"](METADATA, RELEASE_IDS, RESOURCE_IDS)
+        )
+        self.assertIn(
+            ("R2001008", "P121000", "R-vocabulary-v020"),
+            edge_set,
+        )
+        self.assertNotIn(
+            ("R2001008", "P121000", "R-vocabulary-scheme"),
             edge_set,
         )
         self.assertNotIn(
