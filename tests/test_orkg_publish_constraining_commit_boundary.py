@@ -97,6 +97,53 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
             verified = MODULE["verify_reference_resource"]("token", reference)
         self.assertEqual(verified["id"], "R2000464")
 
+    def test_legacy_manifest_dataset_is_accepted_only_by_exact_id_label_and_class(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000442"
+        )
+        self.assertEqual(reference["uri"], "https://doi.org/10.5281/zenodo.21610934")
+        self.assertIsNone(reference["legacy_resource_uri"])
+        entity = {
+            "id": "R2000442",
+            "uri": None,
+            "label": reference["legacy_label"],
+            "classes": ["Dataset"],
+        }
+        with patch.object(MODULE["common"], "get_json", return_value=entity):
+            verified = MODULE["verify_reference_resource"]("token", reference)
+        self.assertEqual(verified["id"], "R2000442")
+
+    def test_legacy_manifest_dataset_rejects_unexpected_label_or_class(self):
+        reference = next(
+            item for item in MODULE["REFERENCES"]
+            if item.get("existing_id") == "R2000442"
+        )
+        for entity in (
+            {
+                "id": "R2000442",
+                "uri": None,
+                "label": "Unexpected Manifest label",
+                "classes": ["Dataset"],
+            },
+            {
+                "id": "R2000442",
+                "uri": None,
+                "label": reference["legacy_label"],
+                "classes": [],
+            },
+            {
+                "id": "R2000442",
+                "uri": "https://doi.org/10.5281/zenodo.21610934",
+                "label": reference["legacy_label"],
+                "classes": ["Dataset"],
+            },
+        ):
+            with self.subTest(entity=entity):
+                with patch.object(MODULE["common"], "get_json", return_value=entity):
+                    with self.assertRaises(MODULE["common"].SafeFailure):
+                        MODULE["verify_reference_resource"]("token", reference)
+
     def test_legacy_crisis_reference_is_accepted_only_by_exact_id_label_and_class(self):
         reference = next(
             item for item in MODULE["REFERENCES"]
