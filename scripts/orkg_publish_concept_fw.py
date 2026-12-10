@@ -47,9 +47,21 @@ FRAMEWORK_CLASS_LABEL = "theoretical framework"
 INTRODUCES_PREDICATE_ID = "P20115"
 INTRODUCES_PREDICATE_LABEL = "introduces"
 
+AUTHOR_ID = "R2000438"
 AUTHOR_NAME = "Daniel Beránek"
 AUTHOR_ORCID = "0009-0004-0050-0264"
 AUTHOR_HOMEPAGE = "https://danielberanek.cz/"
+AUTHOR_METADATA = {
+    "id": AUTHOR_ID,
+    "name": AUTHOR_NAME,
+    "identifiers": {
+        "google_scholar": ["rCv4X9UAAAAJ"],
+        "linked_in": ["danielberanek"],
+        "research_gate": ["Daniel-Beranek"],
+        "orcid": [AUTHOR_ORCID],
+    },
+    "homepage": AUTHOR_HOMEPAGE,
+}
 
 FRAMEWORK_LABEL = "Digital Identity Optimization (DIO)"
 CONTRIBUTION_LABEL = "Digital Identity Optimization (DIO) as an entity-based visibility framework"
@@ -299,15 +311,7 @@ def build_paper_payload(existing_framework: dict | None) -> dict:
             "published_year": 2026,
             "url": CONCEPT_DOI_URI,
         },
-        "authors": [
-            {
-                "name": AUTHOR_NAME,
-                "identifiers": {
-                    "orcid": [AUTHOR_ORCID],
-                },
-                "homepage": AUTHOR_HOMEPAGE,
-            }
-        ],
+        "authors": [AUTHOR_METADATA],
         "contents": contents,
         "extraction_method": "AI_GENERATED",
     }
@@ -388,6 +392,10 @@ def verify_created_record(
     if paper.get("id") != paper_id or paper.get("title") != EXPECTED_TITLE:
         raise SafeFailure(
             f"Paper {paper_id} was created, but its fetched title or ID did not verify."
+        )
+    if paper.get("authors") != [AUTHOR_METADATA]:
+        raise SafeFailure(
+            f"Paper {paper_id} was created, but its native author metadata did not verify."
         )
 
     found_dois = (paper.get("identifiers") or {}).get("doi") or []
