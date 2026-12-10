@@ -64,3 +64,7 @@ After the authentication check succeeds, implement the write path separately:
 4. Read the resulting paper back from production and verify all created relationships.
 
 Actual publication should be a separate, explicitly invoked workflow. Authentication success alone never triggers a write.
+
+## MCP software publication
+
+The ORKG representation of the DIO/ODI MCP software work and its three archived Zenodo releases is prepared by [the MCP software publisher](orkg-mcp-software-publication.md). The publisher is manual-only and verifies versioned Zenodo metadata, existing ORKG identities, and every graph edge before and after writing.
