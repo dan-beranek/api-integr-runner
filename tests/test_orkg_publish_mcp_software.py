@@ -5,7 +5,7 @@ import runpy
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -30,6 +30,7 @@ class ModuleNamespace(dict):
 
 MODULE = ModuleNamespace(runpy.run_path(str(ROOT / "scripts/orkg_publish_mcp_software.py")))
 
+PUBLISHER_GLOBALS = MODULE["main"].__globals__
 RELEASES = MODULE["RELEASES"]
 ERROR = MODULE["MCPSoftwarePublicationError"]
 
@@ -265,7 +266,7 @@ class MCPSoftwarePublisherTests(unittest.TestCase):
             {"object": {"id": "L-home", "label": MODULE["SERVICE_HOME_URL"], "datatype": "xsd:anyURI"}},
             {"object": {"id": "L-mcp", "label": MODULE["MCP_ENDPOINT_URL"], "datatype": "xsd:anyURI"}},
         ]
-        with patch.object(MODULE, "fetch_property_statements", return_value=rows):
+        with patch.dict(PUBLISHER_GLOBALS, fetch_property_statements=Mock(return_value=rows)):
             MODULE["assert_property_state"](
                 "token",
                 subject_id=project_id,
@@ -286,7 +287,7 @@ class MCPSoftwarePublisherTests(unittest.TestCase):
         conflicting = rows + [
             {"object": {"id": "L-other", "label": "https://example.org/other", "datatype": "xsd:anyURI"}}
         ]
-        with patch.object(MODULE, "fetch_property_statements", return_value=conflicting):
+        with patch.dict(PUBLISHER_GLOBALS, fetch_property_statements=Mock(return_value=conflicting)):
             with self.assertRaisesRegex(ERROR, "conflicting values"):
                 MODULE["assert_property_state"](
                     "token",
@@ -302,7 +303,8 @@ class MCPSoftwarePublisherTests(unittest.TestCase):
             ("R-existing", "P121000", MODULE["REFERENCE_MODEL_ID"]),
         ]
         resolved = {"R-project", "R-existing"}
-        with patch.object(MODULE, "fetch_exact_edge", return_value=[]) as fetch:
+        fetch = Mock(return_value=[])
+        with patch.dict(PUBLISHER_GLOBALS, fetch_exact_edge=fetch):
             MODULE["preflight_edges"]("token", edges, resolved)
         fetch.assert_called_once_with(
             "token",
@@ -326,7 +328,7 @@ class MCPSoftwarePublisherTests(unittest.TestCase):
     def test_ensure_statement_rejects_duplicate_edges_without_writing(self):
         rows = [{"id": "S1"}, {"id": "S2"}]
         with (
-            patch.object(MODULE, "fetch_exact_edge", return_value=rows),
+            patch.dict(PUBLISHER_GLOBALS, fetch_exact_edge=Mock(return_value=rows)),
             patch.object(MODULE["common"], "post_entity") as post,
             self.assertRaisesRegex(ERROR, "Duplicate ORKG edge"),
         ):
@@ -335,7 +337,7 @@ class MCPSoftwarePublisherTests(unittest.TestCase):
 
     def test_ensure_statement_creates_and_reads_back_a_missing_edge(self):
         with (
-            patch.object(MODULE, "fetch_exact_edge", return_value=[]),
+            patch.dict(PUBLISHER_GLOBALS, fetch_exact_edge=Mock(return_value=[])),
             patch.object(MODULE["common"], "post_entity", return_value="S-new") as post,
             patch.object(MODULE["common"], "verify_statement") as verify,
         ):
