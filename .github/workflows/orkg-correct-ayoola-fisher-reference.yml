@@ -1,0 +1,37 @@
+name: ORKG Correct Ayoola and Fisher Reference Label
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-correct-ayoola-fisher-reference
+  cancel-in-progress: false
+
+jobs:
+  correct:
+    name: Correct and verify R2000464 label
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate syntax
+        run: python -m py_compile scripts/orkg_correct_ayoola_fisher_reference.py scripts/orkg_publish_manifest_dataset.py
+
+      - name: Run correction tests
+        run: python -m unittest discover -s tests -p "test_orkg_correct_ayoola_fisher_reference.py" -v
+
+      - name: Correct the existing ORKG resource label
+        env:
+          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_correct_ayoola_fisher_reference.py
