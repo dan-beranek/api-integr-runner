@@ -103,6 +103,7 @@ class ConstrainingCommitBoundaryPublicationTests(unittest.TestCase):
             if item.get("existing_id") == "R2000463"
         )
         self.assertEqual(reference["uri"], "https://doi.org/10.5281/zenodo.22257504")
+        self.assertIsNone(reference["legacy_resource_uri"])
         entity = {
             "id": "R2000463",
             "uri": None,
