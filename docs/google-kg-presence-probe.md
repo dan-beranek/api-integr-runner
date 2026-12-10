@@ -37,7 +37,7 @@ Each request contains one identifying element:
 5. DIO concept name: Digital Identity Optimization
 6. ODI concept name: Ontology of Digital Identity
 
-The Google Search URL previously supplied for the Manifest contains `kgmid=/g/11nvyf2y1y`. This is retained as an externally observed identifier. It is **not** submitted as an API query and is not required for a candidate match. If Google returns an identifier with `propertyID=googleKgMID`, the snapshot captures it and compares it with the observed value.
+The Google Search URL previously supplied for the Manifest contains `kgmid=/g/11nvyf2y1y`. This is retained as an externally observed identifier. It is **not** submitted as an API query and is not required for a candidate match. If Google returns the observed MID either in the entity `@id` or an identifier with `propertyID=googleKgMID`, the snapshot captures and compares it. A match can corroborate an otherwise matching title even when the API result omits the Zenodo URL. The MID is never submitted as a lookup parameter.
 
 ## Credential
 
