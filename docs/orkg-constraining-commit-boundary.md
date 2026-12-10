@@ -101,16 +101,16 @@ The citation string in the arXiv References section is kept separately from the 
 
 | ORKG ID | arXiv citation entry | Actual ORKG label | Actual resource URI | Classes |
 | --- | --- | --- | --- | --- |
-| R2000464 | Ayoola & Fisher (2022) | `Ayoala & Fisher (2022) — Improving "entity linking" between texts and knowledge bases` | Amazon Science URL | none |
-| R2000472 | Cemri et al. (2025) | `Cemri et al. (2025) — Why Do Multi-Agent LLM Systems Fail?` | NeurIPS poster URL | none |
-| R2000514 | Christophides et al. (2020) | `Christophides et al. (2020) — An Overview of End-to-End Entity Resolution for Big Data` | DOI 10.1145/3418896 | none |
-| R2000518 | ISO/IEC (2025) | `ISO/IEC (2025) — ISO/IEC 24760-1:2025: Information security, cybersecurity and privacy protection — A framework for identity management — Part 1: Core concepts and terminology` | ISO standard URL | none |
-| R2000520 | Lee & See (2004) | `Lee & See (2004) — Trust in Automation: Designing for Appropriate Reliance` | DOI 10.1518/hfes.46.1.50_30392 | none |
-| R2000465 | Provatorova et al. (2021) | `Provatorova et al. (2021) — Robustness Evaluation of Entity Disambiguation Using Prior Probes: the Case of Entity Overshadowing` | DOI 10.18653/v1/2021.emnlp-main.820 | none |
-| R2000521 | Talburt & Zhou (2015) | `Talburt & Zhou (2015) — Entity Information Life Cycle for Big Data` | DOI 10.1016/C2013-0-18748-X | none |
-| R2000467 | Wang et al. (2025) | `Wang et al. (2025) — Match, Compare, or Select? An Investigation of Large Language Models for Entity Matching` | ACL Anthology URL | none |
-| R2000522 | Weick, Sutcliffe & Obstfeld (2005) | `Weick, Sutcliffe & Obstfeld (2005) — Organizing and the Process of Sensemaking` | DOI 10.1287/orsc.1050.0133 | none |
-| R2000468 | Zaporojets et al. (2022) | `Zaporojets et al. (2022) — TempEL: Linking Dynamically Evolving and Newly Emerging Entities` | DOI 10.52202/068431-0135 | none |
+| R2000464 | Ayoola & Fisher (2022) | `Ayoala & Fisher (2022) — Improving "entity linking" between texts and knowledge bases` | `https://www.amazon.science/blog/improving-entity-linking-between-texts-and-knowledge-bases` | none |
+| R2000472 | Cemri et al. (2025) | `Cemri et al. (2025) — Why Do Multi-Agent LLM Systems Fail?` | `https://neurips.cc/virtual/2025/poster/121528` | none |
+| R2000514 | Christophides et al. (2020) | `Christophides et al. (2020) — An Overview of End-to-End Entity Resolution for Big Data` | `https://doi.org/10.1145/3418896` | none |
+| R2000518 | ISO/IEC (2025) | `ISO/IEC (2025) — ISO/IEC 24760-1:2025: Information security, cybersecurity and privacy protection — A framework for identity management — Part 1: Core concepts and terminology` | `https://www.iso.org/standard/24760-1` | none |
+| R2000520 | Lee & See (2004) | `Lee & See (2004) — Trust in Automation: Designing for Appropriate Reliance` | `https://doi.org/10.1518/hfes.46.1.50_30392` | none |
+| R2000465 | Provatorova et al. (2021) | `Provatorova et al. (2021) — Robustness Evaluation of Entity Disambiguation Using Prior Probes: the Case of Entity Overshadowing` | `https://doi.org/10.18653/v1/2021.emnlp-main.820` | none |
+| R2000521 | Talburt & Zhou (2015) | `Talburt & Zhou (2015) — Entity Information Life Cycle for Big Data` | `https://doi.org/10.1016/C2013-0-18748-X` | none |
+| R2000467 | Wang et al. (2025) | `Wang et al. (2025) — Match, Compare, or Select? An Investigation of Large Language Models for Entity Matching` | `https://aclanthology.org/2025.coling-main.8/` | none |
+| R2000522 | Weick, Sutcliffe & Obstfeld (2005) | `Weick, Sutcliffe & Obstfeld (2005) — Organizing and the Process of Sensemaking` | `https://doi.org/10.1287/orsc.1050.0133` | none |
+| R2000468 | Zaporojets et al. (2022) | `Zaporojets et al. (2022) — TempEL: Linking Dynamically Evolving and Newly Emerging Entities` | `https://doi.org/10.52202/068431-0135` | none |
 | R2000463 | Crisis of Entity Resolution | `The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions` | null | Paper |
 | R2000442 | Manifest Dataset | `Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition` | null | Dataset |
 | R2000482 | MVDIO | `Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity` | null | Paper |
@@ -119,6 +119,8 @@ The citation string in the arXiv References section is kept separately from the 
 Four URI-identified records have a label different from the citation wording (Ayoola & Fisher, ISO/IEC 24760-1, Provatorova et al., and Talburt & Zhou). The Crisis, Manifest, MVDIO, and Taxonomic Note resource records have `uri: null`; their DOI identifiers are stored in the work metadata, not in the generic ORKG resource URI field. The Crisis resource currently reports `visibility: UNLISTED`; this publisher treats that as existing ORKG state and does not change it.
 
 The other 23 references returned no match in the API's exact-URI and title searches at the time of this audit. In the absence of an exact URI match, the publisher creates a neutral bibliography resource using the citation label and source URI. It does not adopt a title-only match, because a label is not a stable identity key.
+
+The 23 references without a match at this snapshot are: Altman (1999), Barlaug (2023), DIO/ODI Reference Vocabulary, DIO/ODI Reference Model, Brunner & Stockinger (2020), Li et al. (2024) / BoostER, Li et al. (2020) / Deep Entity Matching, Papadakis et al. (2026) / AgenticER, Weng et al. (2026) / ARGUS, Xian et al. (2025), Zeakis et al. (2023), ISO 17442-1:2020, GLEIF / LEI, Zhu & Wang (2026), Zhu et al. (2026), W3C SHACL, W3C PROV-O, Santos-Grueiro (2026), Aldinucci et al. (2026) / Hard-KLAIM, Zhang et al. (2026) / AGATE, Wu et al. (2026) / EBL-Core, Zheng & Yang (2026) / CONTINUITY, and Arasu, Ré & Suciu (2009) / Dedupalog.
 
 ## ORKG graph policy
 
