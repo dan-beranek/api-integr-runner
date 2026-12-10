@@ -644,6 +644,16 @@ def ensure_release_metadata(
     }
 
 
+def delete_statement(token: str, statement_id: str) -> int:
+    """Delete one statement using the current ORKG REST endpoint."""
+    status, _, _ = common.request_bytes(
+        f"{ORKG_BASE}/api/statements/{quote(statement_id, safe='')}",
+        method="DELETE",
+        headers=common.api_headers(token),
+    )
+    return status
+
+
 def remove_legacy_vocabulary_citation(
     token: str,
     vocabulary_resource_id: str,
@@ -674,11 +684,7 @@ def remove_legacy_vocabulary_citation(
         raise CorpusRelationError(
             "The old concept-DOI citation has an unexpected statement ID; manual review required."
         )
-    status, _, _ = common.request_bytes(
-        f"{ORKG_BASE}/api/statements?ids={quote(old_statement_id)}",
-        method="DELETE",
-        headers=common.api_headers(token),
-    )
+    status = delete_statement(token, old_statement_id)
     if status not in (200, 202, 204):
         raise CorpusRelationError(
             f"Could not remove the misdirected vocabulary citation (HTTP {status}); "
