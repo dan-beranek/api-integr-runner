@@ -138,20 +138,26 @@ def robots_disallows(url: str, host: str, robots_text: str) -> bool:
     if parsed.hostname != host:
         return True
     current_agents: list[str] = []
+    group_has_rules = False
     wildcard_rules: list[tuple[str, str]] = []
     for raw_line in robots_text.splitlines():
         line = raw_line.split("#", 1)[0].strip()
-        if not line or ":" not in line:
+        if not line:
+            continue
+        if ":" not in line:
+            current_agents, group_has_rules = [], False
             continue
         name, value = (part.strip() for part in line.split(":", 1))
         name = name.lower()
         if name == "user-agent":
+            if group_has_rules:
+                current_agents = []
+                group_has_rules = False
             current_agents.append(value.lower())
         elif name in {"allow", "disallow"} and current_agents:
+            group_has_rules = True
             if "*" in current_agents and value:
                 wildcard_rules.append((name, value))
-        else:
-            current_agents = []
     path = parsed.path or "/"
     matches = [(len(rule), directive) for directive, rule in wildcard_rules if path.startswith(rule)]
     if not matches:
@@ -238,6 +244,21 @@ def discover_host(host_config: dict[str, Any], timeout: int) -> tuple[set[str], 
 
 def post_indexnow(host: str, key: str, key_location: str, urls: list[str], timeout: int, dry_run: bool) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
+    key_response = read_response(key_location, timeout)
+    key_is_valid = (
+        key_response["status"] == 200
+        and response_is_same_host(key_response, host)
+        and decode_body(key_response).strip() == key
+    )
+    if not key_is_valid:
+        return [{
+            "status": "KEY_FILE_NOT_VERIFIED",
+            "accepted": False,
+            "url_count": 0,
+            "message": f"Expected a same-host HTTP 200 key file containing the configured key; received HTTP {key_response['status']}.",
+        }]
+    if dry_run:
+        return [{"status": "DRY_RUN_KEY_VERIFIED", "accepted": True, "url_count": len(urls)}]
     endpoint = "https://api.indexnow.org/indexnow"
     for start in range(0, len(urls), MAX_INDEXNOW_BATCH):
         batch = urls[start:start + MAX_INDEXNOW_BATCH]
@@ -340,6 +361,15 @@ def process_host(host_config: dict[str, Any], previous_state: dict[str, Any], mo
     urls_to_submit = sorted(to_submit)
     submissions = post_indexnow(host, key, key_location, urls_to_submit, timeout, dry_run)
     failed = any(not item.get("accepted", item.get("status") == "DRY_RUN") for item in submissions)
+    submission_failed = any(not item.get("accepted", False) for item in submissions)
+    if submission_failed:
+        # Keep previous hashes for unaccepted submissions so the next run retries
+        # them instead of silently treating them as already notified.
+        for url in urls_to_submit:
+            if url in previous_for_host:
+                current_state[url] = previous_for_host[url]
+            else:
+                current_state.pop(url, None)
     report = {
         "host": host, "mode": effective_mode, "discovered_url_count": len(discovered),
         "indexable_or_removed_url_count": len(to_submit), "submitted_url_count": len(urls_to_submit),
@@ -382,8 +412,9 @@ def main() -> int:
                 all_ok = False
             print(f"{host}: discovered={report['discovered_url_count']} submitted={report['submitted_url_count']} mode={report['mode']} result={'OK' if report['success'] else 'FAILED'}")
         next_state = {"schema_version": 1, "initialized": True, "updated_at": utc_now(), "urls": next_urls}
-        args.state_file.parent.mkdir(parents=True, exist_ok=True)
-        args.state_file.write_text(json.dumps(next_state, indent=2) + "\n", encoding="utf-8")
+        if not args.dry_run:
+            args.state_file.parent.mkdir(parents=True, exist_ok=True)
+            args.state_file.write_text(json.dumps(next_state, indent=2) + "\n", encoding="utf-8")
         result = {
             "generated_at": utc_now(), "mode": args.mode, "dry_run": args.dry_run,
             "host_count": len(reports), "discovered_url_count": sum(item["discovered_url_count"] for item in reports),
