@@ -88,13 +88,10 @@ class DIOHubPublisherTests(unittest.TestCase):
         self.assertIn("Ontology of Digital Identity (ODI)", description)
         self.assertIn("theoretical, research, and knowledge-infrastructure layer", description)
 
-    def test_hub_metadata_has_two_canonical_urls(self):
+    def test_hub_metadata_has_one_canonical_vocabulary_url(self):
         self.assertEqual(
             MODULE["DIO_URLS"],
-            (
-                "https://concept.danielberanek.cz/",
-                "https://danielberanek.cz/manifest-dio/",
-            ),
+            ("https://vocab.danielberanek.cz/",),
         )
 
     def test_author_target_set_covers_hub_projects_and_software_releases(self):

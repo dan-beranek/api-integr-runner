@@ -37,10 +37,9 @@ DESCRIPTION = (
     "theoretical, research, and knowledge-infrastructure layer."
 )
 
-DIO_URLS = (
-    "https://concept.danielberanek.cz/",
-    "https://danielberanek.cz/manifest-dio/",
-)
+# The vocabulary portal is the canonical scholarly and machine-readable
+# reference entry point for the central DIO concept.
+DIO_URLS = ("https://vocab.danielberanek.cz/",)
 
 DESCRIPTION_PREDICATE = ("description", "description")
 URL_PREDICATE = ("url", "url")
@@ -487,6 +486,7 @@ def ensure_statement(
     return statement_id, True
 
 
+
 def related_edges() -> list[tuple[str, str, str]]:
     return sorted(
         (
@@ -529,12 +529,11 @@ def preflight(token: str) -> dict:
         predicate_id=DESCRIPTION_PREDICATE[0],
         specs=description_specs,
     )
-    assert_property_state(
+    url_rows = assert_property_state(
         token,
         subject_id=DIO_ID,
         predicate_id=URL_PREDICATE[0],
         specs=url_specs,
-        allow_multiple=True,
     )
 
     # Resolve all expected literal identities before the first write.
@@ -657,7 +656,6 @@ def main() -> int:
         subject_id=DIO_ID,
         predicate_id=URL_PREDICATE[0],
         specs=plan["url_specs"],
-        allow_multiple=True,
     )
     for resource_id in AUTHOR_TARGET_IDS:
         verify_final_property(
