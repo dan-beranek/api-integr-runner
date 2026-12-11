@@ -41,6 +41,18 @@ providers:
       - Treat as classic SERP data unless a live test proves a required AI Overview feature.
       - Existing credentials in other repositories are not automatically available here.
 
+  ecosystems_science:
+    secret: ECOSYSTEMS_API_KEY
+    status: authenticated
+    role: scientific_software_project_metadata
+    service: science.ecosyste.ms
+    live_auth_check: verified_2026-12-11
+    billing_review: not_assessed
+    notes:
+      - One read-only GET of project 1667772 returned HTTP 200 on 2026-12-11.
+      - The request used the X-API-Key header; the key is not logged or stored in artifacts.
+      - Assess CC-BY-SA-4.0 data licensing and commercial-use terms before redistributing data.
+
   google_knowledge_graph:
     secret: GOOGLE_KG_API_KEY
     status: user_reported_configured
