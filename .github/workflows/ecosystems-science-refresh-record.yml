@@ -236,6 +236,13 @@ jobs:
               "mcp_project_ids": [
                   (m.get("project") or {}).get("id") for m in matches if isinstance(m, dict)
               ],
+              "mcp_science_project_id": mcp_project_id,
+              "mcp_name": mcp_after.get("name"),
+              "mcp_description_present": bool(mcp_after.get("description")),
+              "mcp_last_synced_at_before": old_mcp_sync,
+              "mcp_last_synced_at_after": mcp_after.get("last_synced_at"),
+              "mcp_repos_codemeta_path": mcp_codemeta_path,
+              "mcp_science_has_codemeta": mcp_has_codemeta,
               "reference_model_science_project_id": 1667772,
               "repos_codemeta_path": code_meta_path,
               "repos_last_synced_at_before": old_repo_sync,
