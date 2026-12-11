@@ -87,7 +87,7 @@ def get_paper(token: str, paper_id: str, expected_title: str) -> dict:
     query = urlencode({"title": expected_title, "exact": "true", "page": 0, "size": 100})
     result = common.get_json(
         f"{common.ORKG_BASE}/api/papers?{query}",
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+        headers={"Authorization": f"Bearer {token}", "Accept": PAPER_MEDIA_TYPE},
     )
     papers = common.page_content(result, "ORKG Paper lookup")
     matches = [paper for paper in papers if paper.get("id") == paper_id]
