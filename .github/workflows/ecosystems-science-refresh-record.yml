@@ -1,9 +1,6 @@
 name: ecosyste.ms Science — refresh Reference Model metadata and check MCP
 
 on:
-  push:
-    paths:
-      - .github/workflows/ecosystems-science-refresh-record.yml
   workflow_dispatch:
 
 permissions:
