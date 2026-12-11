@@ -1,0 +1,69 @@
+name: IndexNow project dispatcher
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Submit the complete inventory or only changed URLs
+        required: true
+        type: choice
+        options:
+          - full
+          - changed
+      dry_run:
+        description: Discover and report URLs without notifying IndexNow
+        required: true
+        type: boolean
+        default: true
+  schedule:
+    - cron: "23 4 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-project-dispatcher
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    name: Discover and notify five project hosts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODE: ${{ github.event_name == 'schedule' && 'changed' || inputs.mode }}
+      DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
+    steps:
+      - name: Check out central runner
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore URL state
+        uses: actions/cache@v4
+        with:
+          path: .cache/indexnow-state.json
+          key: indexnow-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            indexnow-state-
+
+      - name: Discover URLs and submit to IndexNow
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--config config/indexnow.json --state-file .cache/indexnow-state.json --report-file .cache/indexnow-report.json --mode "$MODE")
+          if [[ "$DRY_RUN" == "true" ]]; then
+            args+=(--dry-run)
+          fi
+          python scripts/indexnow_dispatch.py "${args[@]}"
+
+      - name: Upload IndexNow report
+        if: always() && hashFiles('.cache/indexnow-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: indexnow-report-${{ github.run_id }}
+          path: .cache/indexnow-report.json
+          retention-days: 30
