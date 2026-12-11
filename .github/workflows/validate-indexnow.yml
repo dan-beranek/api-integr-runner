@@ -1,0 +1,53 @@
+name: Validate IndexNow dispatcher
+
+on:
+  pull_request:
+    paths:
+      - "scripts/indexnow_dispatch.py"
+      - "tests/test_indexnow_dispatch.py"
+      - "config/indexnow.json"
+      - ".github/workflows/indexnow-dispatch.yml"
+      - ".github/workflows/validate-indexnow.yml"
+  push:
+    branches:
+      - "feat/indexnow-dispatcher"
+    paths:
+      - "scripts/indexnow_dispatch.py"
+      - "tests/test_indexnow_dispatch.py"
+      - "config/indexnow.json"
+      - ".github/workflows/validate-indexnow.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile dispatcher
+        run: python -m py_compile scripts/indexnow_dispatch.py
+      - name: Validate configuration JSON
+        run: python -m json.tool config/indexnow.json > /dev/null
+      - name: Run discovery tests
+        run: python -m unittest discover -s tests -p "test_indexnow_dispatch.py" -v
+      - name: Verify the configured host allowlist
+        run: |
+          python - <<'PY'
+          import json
+          config = json.load(open("config/indexnow.json", encoding="utf-8"))
+          hosts = [item["host"] for item in config["hosts"]]
+          expected = [
+              "concept.danielberanek.cz",
+              "vocab.danielberanek.cz",
+              "method.danielberanek.cz",
+              "apps.danielberanek.cz",
+              "mcp.danielberanek.cz",
+          ]
+          assert hosts == expected, hosts
+          assert "danielberanek.cz" not in hosts
+          print("Five project hosts validated; WordPress root excluded.")
+          PY
