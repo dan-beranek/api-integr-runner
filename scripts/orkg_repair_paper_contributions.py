@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Add evidence-grounded ORKG Contributions to two existing DIO/ODI Papers.
+
+This is a manual-only repair publisher. It preserves Paper IDs and metadata,
+creates each Contribution atomically through the ORKG Paper Contribution API,
+and stops rather than retrying an ambiguous write.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from urllib.parse import urlencode
+
+import orkg_publish_manifest_dataset as common
+
+PAPER_MEDIA_TYPE = "application/vnd.orkg.paper.v2+json"
+CONTRIBUTION_MEDIA_TYPE = "application/vnd.orkg.contribution.v2+json"
+PAPER_CLASS_ID = "Paper"
+CONTRIBUTION_CLASS_ID = "Contribution"
+PROBLEM_CLASS_ID = "Problem"
+DESCRIPTION_PREDICATE_ID = "P14"
+RESEARCH_PROBLEM_PREDICATE_ID = "P32"
+
+TARGETS = [
+    {
+        "paper_id": "R2000482",
+        "title": (
+            "Minimum Viable Digital Identity Optimization (DIO): From Adversarial "
+            "Reduction to the Semantic Field Dynamics of Digital Identity"
+        ),
+        "contribution_label": "MVDIO: Adversarial Reduction and Semantic Field Dynamics",
+        "description": (
+            "Presents Minimum Viable Digital Identity Optimization (MVDIO) as a "
+            "coarse-grained analytical model developed through adversarial reduction "
+            "of Digital Identity Optimization. It distinguishes the reconstruction "
+            "mechanism, the optimizable identity problem, and deliberate DIO "
+            "intervention. Its minimal analytical distinction concerns a referentially "
+            "continuous entity, a distributed digital representational state, and "
+            "identity reconstruction by a human or machine observer. The paper "
+            "clarifies boundaries and constraints for identity-preserving "
+            "reconstruction and outlines conditions for empirical operationalization "
+            "and falsification. The K6 dimensions are treated as a candidate model "
+            "of synchronous configuration and diachronic dynamics, not as a validated "
+            "causal pipeline."
+        ),
+        "problem": (
+            "How can identity reconstruction mechanisms, optimizable identity "
+            "problems, and deliberate identity-optimization interventions be "
+            "analytically distinguished in heterogeneous digital environments "
+            "while preserving referential continuity?"
+        ),
+    },
+    {
+        "paper_id": "R2000463",
+        "title": (
+            "The Crisis of Entity Resolution in Heterogeneous AI Environments: "
+            "Data, Financial, and Semantic Dimensions"
+        ),
+        "contribution_label": (
+            "Entity Resolution Crisis in Heterogeneous AI Environments"
+        ),
+        "description": (
+            "Examines entity resolution failures across data, financial, and semantic "
+            "dimensions in heterogeneous AI environments. It identifies four "
+            "interconnected anomalies: identity collapse under name ambiguity or "
+            "popularity bias, semantic fragmentation across silos, temporal "
+            "discontinuity when entities change while indexes remain static, and "
+            "semantic vulnerability under incomplete, conflicting, or manipulated "
+            "context. In retrieval-augmented generation and agentic systems, these "
+            "failures can propagate from indexing and retrieval through generation "
+            "to subsequent tool calls and apparent verification. DIO/ODI is proposed "
+            "as a testable integrity hypothesis, not as an empirically validated "
+            "technical solution."
+        ),
+        "problem": (
+            "How can entities be identified and reconstructed reliably across "
+            "heterogeneous data sources, financial contexts, languages, time, and "
+            "semantic environments when ambiguity, siloed representations, temporal "
+            "change, and incomplete or conflicting context can distort identity?"
+        ),
+    },
+]
+
+
+def get_paper(token: str, paper_id: str, expected_title: str) -> dict:
+    """Fetch the native Paper representation, including its contribution list."""
+    query = urlencode({"title": expected_title, "exact": "true", "page": 0, "size": 100})
+    result = common.get_json(
+        f"{common.ORKG_BASE}/api/papers?{query}",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+    )
+    papers = common.page_content(result, "ORKG Paper lookup")
+    matches = [paper for paper in papers if paper.get("id") == paper_id]
+    if len(matches) != 1:
+        raise common.SafeFailure(
+            f"Expected exactly one Paper {paper_id} with the approved title; "
+            f"found {len(matches)}."
+        )
+    paper = matches[0]
+    if paper.get("title") != expected_title:
+        raise common.SafeFailure(f"ORKG Paper {paper_id} title mismatch.")
+    if paper.get("modifiable") is False:
+        raise common.SafeFailure(f"ORKG Paper {paper_id} is not modifiable.")
+    if paper.get("visibility") != "UNLISTED":
+        raise common.SafeFailure(
+            f"ORKG Paper {paper_id} is no longer UNLISTED; refusing an unnecessary repair."
+        )
+    contributions = paper.get("contributions") or []
+    if not isinstance(contributions, list):
+        raise common.SafeFailure(f"ORKG Paper {paper_id} returned an invalid contribution list.")
+    if contributions:
+        raise common.SafeFailure(
+            f"ORKG Paper {paper_id} already has {len(contributions)} contribution(s). "
+            "No write attempted; inspect them before deciding whether another is needed."
+        )
+    return paper
+
+
+def create_contribution(token: str, target: dict) -> str:
+    paper_id = target["paper_id"]
+    description = target["description"]
+    problem = target["problem"]
+    payload = {
+        "literals": {
+            "#contribution_description": {
+                "label": description,
+                "data_type": "xsd:string",
+            }
+        },
+        "resources": {
+            "#research_problem": {
+                "label": problem,
+                "classes": [PROBLEM_CLASS_ID],
+            }
+        },
+        "contribution": {
+            "label": target["contribution_label"],
+            "classes": [CONTRIBUTION_CLASS_ID],
+            "statements": {
+                DESCRIPTION_PREDICATE_ID: [{"id": "#contribution_description"}],
+                RESEARCH_PROBLEM_PREDICATE_ID: [{"id": "#research_problem"}],
+            },
+        },
+    }
+    status, headers, body = common.request_bytes(
+        f"{common.ORKG_BASE}/api/papers/{paper_id}/contributions",
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": CONTRIBUTION_MEDIA_TYPE,
+            "Content-Type": f"{CONTRIBUTION_MEDIA_TYPE};charset=UTF-8",
+        },
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+    )
+    if status != 201:
+        # A non-201 response is never retried. A transport-level ambiguity is
+        # handled separately by the shared request helper's SafeFailure.
+        message = body.decode("utf-8", errors="replace")[:500]
+        raise common.SafeFailure(
+            f"Contribution creation for {paper_id} returned HTTP {status}: {message}"
+        )
+    contribution_id = common.extract_created_id(
+        headers, body, "R", "ORKG Contribution creation"
+    )
+    return contribution_id
+
+
+def verify_contribution(token: str, paper_id: str, target: dict, contribution_id: str) -> dict:
+    contribution = common.verify_entity(
+        token,
+        "resources",
+        contribution_id,
+        target["contribution_label"],
+        expected_class=CONTRIBUTION_CLASS_ID,
+    )
+    statements = common.get_statements(token, subject_id=contribution_id)
+    expected = {
+        DESCRIPTION_PREDICATE_ID: target["description"],
+        RESEARCH_PROBLEM_PREDICATE_ID: target["problem"],
+    }
+    observed = {}
+    for statement in statements:
+        predicate_id = (statement.get("predicate") or {}).get("id")
+        obj = statement.get("object") or {}
+        if predicate_id in expected:
+            observed.setdefault(predicate_id, []).append(obj)
+    if set(observed) != set(expected) or any(len(v) != 1 for v in observed.values()):
+        raise common.SafeFailure(
+            f"Contribution {contribution_id} did not return exactly the two expected statements."
+        )
+
+    description_object = observed[DESCRIPTION_PREDICATE_ID][0]
+    problem_object = observed[RESEARCH_PROBLEM_PREDICATE_ID][0]
+    description_id = description_object.get("id")
+    problem_id = problem_object.get("id")
+    if not description_id or not problem_id:
+        raise common.SafeFailure(f"Contribution {contribution_id} has an incomplete statement object.")
+
+    description_literal = common.get_json(
+        f"{common.ORKG_BASE}/api/literals/{description_id}",
+        headers=common.api_headers(token),
+    )
+    problem_resource = common.verify_entity(
+        token,
+        "resources",
+        problem_id,
+        target["problem"],
+        expected_class=PROBLEM_CLASS_ID,
+    )
+    if (
+        description_literal.get("label") != target["description"]
+        or description_literal.get("datatype") != "xsd:string"
+    ):
+        raise common.SafeFailure(
+            f"Contribution {contribution_id} description literal failed read-back."
+        )
+
+    # Confirm the contribution is now attached to the original Paper.
+    paper_query = urlencode({
+        "title": target["title"],
+        "exact": "true",
+        "page": 0,
+        "size": 100,
+    })
+    result = common.get_json(
+        f"{common.ORKG_BASE}/api/papers?{paper_query}",
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+    )
+    papers = [
+        item for item in common.page_content(result, "ORKG Paper verification")
+        if item.get("id") == paper_id
+    ]
+    if len(papers) != 1:
+        raise common.SafeFailure(f"Paper {paper_id} could not be re-read after contribution creation.")
+    contribution_ids = {
+        item.get("id") for item in (papers[0].get("contributions") or [])
+        if isinstance(item, dict)
+    }
+    if contribution_id not in contribution_ids:
+        raise common.SafeFailure(
+            f"Contribution {contribution_id} is not attached to Paper {paper_id} on read-back."
+        )
+
+    return {
+        "paper_id": paper_id,
+        "contribution_id": contribution_id,
+        "contribution_label": contribution.get("label"),
+        "description_literal_id": description_id,
+        "problem_resource_id": problem_resource.get("id"),
+        "verified_statement_count": 2,
+    }
+
+
+def main() -> int:
+    write_started = False
+    created = []
+    try:
+        print("ORKG Paper Contribution repair — MANUAL PRODUCTION WORKFLOW")
+        token = common.obtain_token()
+        user = common.get_json(
+            f"{common.ORKG_BASE}/api/user", headers=common.api_headers(token)
+        )
+        if not user.get("id"):
+            raise common.SafeFailure("Authenticated ORKG profile could not be verified.")
+
+        for entity_id, label in [
+            (PAPER_CLASS_ID, "Paper"),
+            (CONTRIBUTION_CLASS_ID, "Contribution"),
+            (PROBLEM_CLASS_ID, "Problem"),
+        ]:
+            common.verify_entity(token, "classes", entity_id, label)
+        common.verify_entity(
+            token, "predicates", DESCRIPTION_PREDICATE_ID, "description"
+        )
+        common.verify_entity(
+            token, "predicates", RESEARCH_PROBLEM_PREDICATE_ID, "research problem"
+        )
+
+        # Complete all identity and state checks before the first production write.
+        for target in TARGETS:
+            common.verify_entity(
+                token, "resources", target["paper_id"], target["title"],
+                expected_class=PAPER_CLASS_ID,
+            )
+            get_paper(token, target["paper_id"], target["title"])
+
+        for target in TARGETS:
+            write_started = True
+            print(f"CREATE_CONTRIBUTION: {target['paper_id']}")
+            contribution_id = create_contribution(token, target)
+            created.append(contribution_id)
+            result = verify_contribution(
+                token, target["paper_id"], target, contribution_id
+            )
+            print("CONTRIBUTION_VERIFIED: " + json.dumps(result, ensure_ascii=False))
+
+        print("REPAIR_RESULT: SUCCESS")
+        print(json.dumps({
+            "repaired_papers": [target["paper_id"] for target in TARGETS],
+            "contribution_ids": created,
+            "verified_contribution_count": len(created),
+            "verification": "VERIFIED",
+            "untouched_legacy_record": "R2000524",
+        }, ensure_ascii=False, indent=2))
+        return 0
+    except common.SafeFailure as exc:
+        print(f"REPAIR_RESULT: FAILED — {exc}", file=sys.stderr)
+        if write_started:
+            print(
+                "IMPORTANT: A production write may have been attempted. "
+                f"Contribution IDs confirmed so far: {created or 'none'}. "
+                "Do not rerun until the ORKG Paper contribution lists have been checked.",
+                file=sys.stderr,
+            )
+        return 1
+    except Exception as exc:
+        print(
+            f"REPAIR_RESULT: FAILED — unexpected {type(exc).__name__}; "
+            "sensitive details omitted.",
+            file=sys.stderr,
+        )
+        if write_started:
+            print(
+                "IMPORTANT: A production write may have been attempted. "
+                f"Contribution IDs confirmed so far: {created or 'none'}. "
+                "Check ORKG before any retry.",
+                file=sys.stderr,
+            )
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
