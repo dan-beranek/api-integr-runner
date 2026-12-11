@@ -14,6 +14,7 @@ on:
           - perplexity
           - serper
           - google_kg
+          - ecosystems_science
 
 permissions:
   contents: read
@@ -39,5 +40,6 @@ jobs:
           PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           GOOGLE_KG_API_KEY: ${{ secrets.GOOGLE_KG_API_KEY }}
+          ECOSYSTEMS_API_KEY: ${{ secrets.ECOSYSTEMS_API_KEY }}
         run: python3 scripts/preflight.py --provider "$PROVIDER"
         shell: bash
