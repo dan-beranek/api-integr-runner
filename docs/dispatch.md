@@ -21,6 +21,13 @@ The implemented safe workflows currently include:
 - Output: raw response and request metadata as a 14-day Actions artifact
 - Last verification: HTTP 200 on 2026-12-11
 
+**Reference Model metadata refresh** (manual, bounded operation):
+- Workflow: `.github/workflows/ecosystems-science-refresh-record.yml`
+- First refreshes the GitHub repository record in `repos.ecosyste.ms` and waits until `codemeta.json` is indexed.
+- Then calls the existing Science project ping for project `1667772` and verifies `science_score_breakdown.breakdown.has_codemeta.present`.
+- Also runs a read-only exact repository URL lookup for `dan-beranek/dio-odi-mcp`; it does not create or synchronize that MCP record.
+- Verified on 2026-12-11: Repos exposes `codemeta.json`; Science reports `has_codemeta: true`.
+
 ## Dispatch API
 
 Endpoint:
