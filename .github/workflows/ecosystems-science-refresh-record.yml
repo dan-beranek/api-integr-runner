@@ -1,4 +1,4 @@
-name: ecosyste.ms Science — refresh Reference Model metadata and check MCP
+name: ecosyste.ms Science — sync MCP and refresh Reference Model metadata
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   refresh:
-    name: Check MCP and refresh Reference Model CodeMeta
+    name: Sync MCP and refresh Reference Model CodeMeta
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -112,6 +112,54 @@ jobs:
               print("MCP_STATUS=NO_EXISTING_SCIENCE_PROJECT_MATCH")
           else:
               print("MCP_STATUS=EXISTING_SCIENCE_PROJECT_FOUND")
+
+          # 1b. Synchronize the MCP project itself. bulk_lookup is read-only and does not enqueue syncs.
+          if len(matches) != 1:
+              raise RuntimeError(f"Expected exactly one Science project for the MCP repository; found {len(matches)}.")
+          mcp_project = matches[0].get("project") or {}
+          mcp_project_id = mcp_project.get("id")
+          if not mcp_project_id:
+              raise RuntimeError("MCP lookup returned a match without a project ID.")
+
+          MCP_SCIENCE_PROJECT_URL = f"{SCIENCE_BASE}/projects/{mcp_project_id}"
+          MCP_SCIENCE_PING_URL = f"{MCP_SCIENCE_PROJECT_URL}/ping"
+          mcp_before = get_json(MCP_SCIENCE_PROJECT_URL, "mcp-science-before.json")
+          if str(mcp_before.get("id")) != str(mcp_project_id):
+              raise RuntimeError("Science API returned a different MCP project identity.")
+          if str(mcp_before.get("url") or "").rstrip("/").lower() != MCP_REPOSITORY_URL.rstrip("/").lower():
+              raise RuntimeError("Science project ID does not point to the expected MCP repository.")
+          old_mcp_sync = mcp_before.get("last_synced_at")
+          print(f"MCP_SCIENCE_PROJECT_ID={mcp_project_id}")
+          print(f"MCP_LAST_SYNCED_BEFORE={old_mcp_sync}")
+          print(f"MCP_NAME_BEFORE={mcp_before.get('name')}")
+          print(f"MCP_DESCRIPTION_PRESENT_BEFORE={bool(mcp_before.get('description'))}")
+
+          # GET /projects/:id/ping enqueues SyncProjectWorker for this existing project.
+          ping(MCP_SCIENCE_PING_URL, "mcp-science-project-ping")
+          mcp_after = None
+          mcp_has_codemeta = False
+          mcp_codemeta_path = None
+          for attempt in range(1, 37):
+              time.sleep(10)
+              mcp_after = get_json(MCP_SCIENCE_PROJECT_URL, "mcp-science-after-sync.json")
+              breakdown = (mcp_after.get("science_score_breakdown") or {}).get("breakdown") or {}
+              codemeta_signal = breakdown.get("has_codemeta") or {}
+              mcp_has_codemeta = codemeta_signal.get("present") is True
+              repository = mcp_after.get("repository") or {}
+              files = ((repository.get("metadata") or {}).get("files") or {})
+              mcp_codemeta_path = files.get("codemeta")
+              synced_at = mcp_after.get("last_synced_at")
+              print(
+                  f"MCP_SYNC_CHECK={attempt} LAST_SYNCED={synced_at} "
+                  f"NAME={mcp_after.get('name')} "
+                  f"CODEMETA_PATH={mcp_codemeta_path} "
+                  f"HAS_CODEMETA={mcp_has_codemeta} "
+                  f"DETAIL={codemeta_signal.get('details')}"
+              )
+              if synced_at != old_mcp_sync and mcp_has_codemeta and mcp_after.get("name"):
+                  break
+          else:
+              raise RuntimeError("Science did not sync the MCP project with a name and has_codemeta=true within six minutes.")
 
           # 2. Capture the old states before refreshing upstream repository metadata.
           repo_before = get_json(REPO_URL, "repos-before.json")
