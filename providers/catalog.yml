@@ -51,6 +51,7 @@ providers:
     notes:
       - One read-only GET of project 1667772 returned HTTP 200 on 2026-12-11.
       - After refreshing repos.ecosyste.ms, Science project 1667772 was synchronized and its has_codemeta signal changed to true on 2026-12-11.
+      - A subsequent read-only search_context check exposed the stored codemeta.description claim, confirming content ingestion rather than file-list detection alone.
       - The request used the X-API-Key header; the key is not logged or stored in artifacts.
       - Assess CC-BY-SA-4.0 data licensing and commercial-use terms before redistributing data.
 
