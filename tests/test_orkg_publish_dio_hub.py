@@ -15,6 +15,65 @@ ERROR = MODULE["DIOHubPublicationError"]
 
 
 class DIOHubPublisherTests(unittest.TestCase):
+    def test_write_api_preflight_checks_authenticated_identity_and_safe_route_probe(self):
+        with (
+            patch.object(
+                MODULE["common"],
+                "get_json",
+                return_value={"id": "authenticated-user"},
+            ) as get_json,
+            patch.object(
+                MODULE["common"],
+                "request_bytes",
+                return_value=(400, {}, b"invalid JSON"),
+            ) as request,
+        ):
+            MODULE["verify_write_api_access"]("token")
+
+        get_json.assert_called_once_with(
+            "https://orkg.org/api/user",
+            headers=MODULE["common"].api_headers("token"),
+        )
+        request.assert_called_once()
+        args, kwargs = request.call_args
+        self.assertEqual(args[0], "https://orkg.org/api/literals")
+        self.assertEqual(kwargs["method"], "POST")
+        self.assertEqual(kwargs["data"], b"{")
+        self.assertEqual(
+            kwargs["headers"]["Authorization"],
+            "Bearer token",
+        )
+
+    def test_write_api_preflight_stops_when_token_has_no_authenticated_user(self):
+        with (
+            patch.object(MODULE["common"], "get_json", return_value={}),
+            patch.object(MODULE["common"], "request_bytes") as request,
+            self.assertRaisesRegex(ERROR, "authenticated user"),
+        ):
+            MODULE["verify_write_api_access"]("token")
+        request.assert_not_called()
+
+    def test_write_api_preflight_rejects_unavailable_or_unauthorized_literal_route(self):
+        for status in (401, 403, 404, 405, 500):
+            with (
+                self.subTest(status=status),
+                patch.object(
+                    MODULE["common"],
+                    "get_json",
+                    return_value={"id": "authenticated-user"},
+                ),
+                patch.object(
+                    MODULE["common"],
+                    "request_bytes",
+                    return_value=(status, {}, b""),
+                ),
+                self.assertRaisesRegex(
+                    ERROR,
+                    f"endpoint returned HTTP {status}",
+                ),
+            ):
+                MODULE["verify_write_api_access"]("token")
+
     def test_existing_dio_hub_identity_is_pinned_and_not_recreated(self):
         self.assertEqual(MODULE["DIO_ID"], "R2000441")
         self.assertEqual(MODULE["DIO_LABEL"], "Digital Identity Optimization (DIO)")
