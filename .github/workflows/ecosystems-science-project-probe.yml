@@ -1,9 +1,6 @@
 name: ecosyste.ms Science — single project probe
 
 on:
-  push:
-    paths:
-      - .github/workflows/ecosystems-science-project-probe.yml
   workflow_dispatch:
 
 permissions:
@@ -85,7 +82,7 @@ jobs:
               "api_key_value_logged_or_stored": False,
           }
           (output_dir / "metadata.json").write_text(
-              json.dumps(metadata, indent=2) + "\\n",
+              json.dumps(metadata, indent=2) + "\n",
               encoding="utf-8",
           )
 
