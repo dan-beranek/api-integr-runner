@@ -19,7 +19,7 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Private repository | Set |
 | Central secret naming convention | Documented |
 | Secret-presence preflight | Implemented |
-| Live provider authentication checks | Google Knowledge Graph read-only MID probe implemented; live run pending |
+| Live provider authentication checks | ecosyste.ms Science project probe verified (HTTP 200); Google Knowledge Graph probe pending |
 | OpenAI adapter | Not implemented yet |
 | Geekflare adapter (Google AI Overviews) | Not implemented yet |
 | Perplexity adapter | Not implemented yet |
@@ -40,6 +40,7 @@ Add secrets under **Settings → Secrets and variables → Actions → Repositor
 | PERPLEXITY_API_KEY | Perplexity API | Awaiting setup |
 | SERPER_API_KEY | Serper classic SERP API (not a confirmed AI Overview source) | Optional / migration decision |
 | GOOGLE_KG_API_KEY | Google Knowledge Graph Search API (exact MID lookup) | Configured per repository owner; live authentication pending |
+| ECOSYSTEMS_API_KEY | ecosyste.ms Science API (research software metadata) | Authenticated by one read-only project lookup |
 
 Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
 
@@ -51,7 +52,7 @@ Do not paste key values into chat, issues, pull requests, commits, workflow inpu
 4. Run the workflow.
 5. Read the result: CONFIGURED means only that the secret is present.
 
-The secret-presence workflow is intentionally manual-only and makes no provider calls. The separate Google Knowledge Graph probe is also manual-only; it performs one read-only entity lookup and saves a JSON-LD evidence snapshot.
+The secret-presence workflow is intentionally manual-only and makes no provider calls. The ecosyste.ms Science probe is manual-only and fetches one fixed project record; the raw response is retained as a short-lived artifact. The separate Google Knowledge Graph probe is also manual-only; it performs one read-only entity lookup and saves a JSON-LD evidence snapshot.
 
 ## Architecture principles
 
