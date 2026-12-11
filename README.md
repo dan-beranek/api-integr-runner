@@ -24,7 +24,7 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Geekflare adapter (Google AI Overviews) | Not implemented yet |
 | Perplexity adapter | Not implemented yet |
 | Google Knowledge Graph Manifest probe | Manual read-only MID lookup and JSON-LD snapshot implemented |
-| Reference Model CodeMeta ingestion | Repos metadata refreshed; Science project 1667772 now reports `has_codemeta: true` (2026-12-11) |
+| Reference Model CodeMeta ingestion | Repos metadata refreshed; Science project 1667772 reports `has_codemeta: true`; `search_context` exposes `codemeta.description` (2026-12-11) |
 | MCP Science catalogue lookup | Exact repository URL matched existing project 1682484; read-only lookup only |
 | Central task dispatch from other repositories | Design documented; not enabled |
 | Dispatch from systems outside GitHub | Design documented; gateway not implemented |
