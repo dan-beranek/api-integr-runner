@@ -19,11 +19,13 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Private repository | Set |
 | Central secret naming convention | Documented |
 | Secret-presence preflight | Implemented |
-| Live provider authentication checks | ecosyste.ms Science project probe verified (HTTP 200); Google Knowledge Graph probe pending |
+| Live provider authentication checks | ecosyste.ms Science authenticated (HTTP 200); Google Knowledge Graph probe pending |
 | OpenAI adapter | Not implemented yet |
 | Geekflare adapter (Google AI Overviews) | Not implemented yet |
 | Perplexity adapter | Not implemented yet |
 | Google Knowledge Graph Manifest probe | Manual read-only MID lookup and JSON-LD snapshot implemented |
+| Reference Model CodeMeta ingestion | Repos metadata refreshed; Science project 1667772 now reports `has_codemeta: true` (2026-12-11) |
+| MCP Science catalogue lookup | Exact repository URL matched existing project 1682484; read-only lookup only |
 | Central task dispatch from other repositories | Design documented; not enabled |
 | Dispatch from systems outside GitHub | Design documented; gateway not implemented |
 
@@ -52,7 +54,7 @@ Do not paste key values into chat, issues, pull requests, commits, workflow inpu
 4. Run the workflow.
 5. Read the result: CONFIGURED means only that the secret is present.
 
-The secret-presence workflow is intentionally manual-only and makes no provider calls. The ecosyste.ms Science probe is manual-only and fetches one fixed project record; the raw response is retained as a short-lived artifact. The separate Google Knowledge Graph probe is also manual-only; it performs one read-only entity lookup and saves a JSON-LD evidence snapshot.
+The secret-presence workflow is intentionally manual-only and makes no provider calls. The ecosyste.ms Science metadata-refresh workflow is manual-only. It refreshes the Repos file inventory first, then queues the existing Science project sync; a read-only exact-URL lookup checks the MCP record without creating or changing it. Raw evidence is retained as a short-lived artifact. The separate Google Knowledge Graph probe is also manual-only; it performs one read-only entity lookup and saves a JSON-LD evidence snapshot.
 
 ## Architecture principles
 
