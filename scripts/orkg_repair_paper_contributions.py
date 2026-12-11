@@ -82,7 +82,7 @@ TARGETS = [
 ]
 
 
-def get_paper(token: str, paper_id: str, expected_title: str) -> dict:
+def get_paper(token: str, paper_id: str, expected_title: str, target: dict) -> dict:
     """Fetch the native Paper representation, including its contribution list."""
     query = urlencode({"title": expected_title, "exact": "true", "page": 0, "size": 100})
     result = common.get_json(
@@ -109,10 +109,16 @@ def get_paper(token: str, paper_id: str, expected_title: str) -> dict:
     if not isinstance(contributions, list):
         raise common.SafeFailure(f"ORKG Paper {paper_id} returned an invalid contribution list.")
     if contributions:
-        raise common.SafeFailure(
-            f"ORKG Paper {paper_id} already has {len(contributions)} contribution(s). "
-            "No write attempted; inspect them before deciding whether another is needed."
-        )
+        if (
+            len(contributions) != 1
+            or not isinstance(contributions[0], dict)
+            or contributions[0].get("label") != target["contribution_label"]
+            or not contributions[0].get("id")
+        ):
+            raise common.SafeFailure(
+                f"ORKG Paper {paper_id} has an unexpected contribution list; "
+                "refusing to create or modify anything."
+            )
     return paper
 
 
@@ -224,7 +230,7 @@ def verify_contribution(token: str, paper_id: str, target: dict, contribution_id
     })
     result = common.get_json(
         f"{common.ORKG_BASE}/api/papers?{paper_query}",
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+        headers={"Authorization": f"Bearer {token}", "Accept": PAPER_MEDIA_TYPE},
     )
     papers = [
         item for item in common.page_content(result, "ORKG Paper verification")
@@ -277,14 +283,35 @@ def main() -> int:
         )
 
         # Complete all identity and state checks before the first production write.
+        paper_states = {}
         for target in TARGETS:
             common.verify_entity(
                 token, "resources", target["paper_id"], target["title"],
                 expected_class=PAPER_CLASS_ID,
             )
-            get_paper(token, target["paper_id"], target["title"])
+            paper_states[target["paper_id"]] = get_paper(
+                token, target["paper_id"], target["title"], target
+            )
+
+        # A previous interrupted run may have created a Contribution before its
+        # Paper read-back failed. Verify every such existing Contribution before
+        # making any further production write; never create a duplicate.
+        verified_ids = []
+        for target in TARGETS:
+            contributions = paper_states[target["paper_id"]].get("contributions") or []
+            if contributions:
+                contribution_id = contributions[0]["id"]
+                print(f"VERIFY_EXISTING_CONTRIBUTION: {target['paper_id']} {contribution_id}")
+                result = verify_contribution(
+                    token, target["paper_id"], target, contribution_id
+                )
+                verified_ids.append(contribution_id)
+                print("CONTRIBUTION_VERIFIED: " + json.dumps(result, ensure_ascii=False))
 
         for target in TARGETS:
+            contributions = paper_states[target["paper_id"]].get("contributions") or []
+            if contributions:
+                continue
             write_started = True
             print(f"CREATE_CONTRIBUTION: {target['paper_id']}")
             contribution_id = create_contribution(token, target)
@@ -292,13 +319,15 @@ def main() -> int:
             result = verify_contribution(
                 token, target["paper_id"], target, contribution_id
             )
+            verified_ids.append(contribution_id)
             print("CONTRIBUTION_VERIFIED: " + json.dumps(result, ensure_ascii=False))
 
         print("REPAIR_RESULT: SUCCESS")
         print(json.dumps({
             "repaired_papers": [target["paper_id"] for target in TARGETS],
-            "contribution_ids": created,
-            "verified_contribution_count": len(created),
+            "contribution_ids": verified_ids,
+            "created_count": len(created),
+            "verified_contribution_count": len(verified_ids),
             "verification": "VERIFIED",
             "untouched_legacy_record": "R2000524",
         }, ensure_ascii=False, indent=2))
