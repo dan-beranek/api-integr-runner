@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add evidence-grounded ORKG Contributions to two existing DIO/ODI Papers.
+"""Add evidence-grounded ORKG Contributions to existing DIO/ODI Papers.
 
 This is a manual-only repair publisher. It preserves Paper IDs and metadata,
 creates each Contribution atomically through the ORKG Paper Contribution API,
@@ -79,6 +79,38 @@ TARGETS = [
             "change, and incomplete or conflicting context can distort identity?"
         ),
     },
+    {
+        "paper_id": "R2000524",
+        "title": (
+            "From Entity Resolution Anomalies to Reconstruction Failure Modes: "
+            "A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)"
+        ),
+        "contribution_label": "Reconstruction Failure Modes Taxonomy: Diagnostic Refinement",
+        "description": (
+            "Refines the vocabulary of Entity Resolution Anomalies into a non-exclusive, "
+            "multi-level diagnostic taxonomy of Reconstruction Failure Modes. It "
+            "distinguishes four analytical domains: Referential Reconstruction Failures, "
+            "Semantic Coherence Failures, Temporal Reconstruction Failures, and "
+            "Contextual Adequacy Failures. It places Entity Substitution, Merge Failure, "
+            "Split Failure, and Entity Omission under referential failures; Semantic "
+            "Fragmentation under semantic coherence failures; Temporal Discontinuity "
+            "and Temporal Misalignment under temporal reconstruction failures; and "
+            "Contextual Displacement under contextual adequacy failures. Identity "
+            "Collapse remains a phenomenon-level concept rather than a branch of the "
+            "failure taxonomy. Semantic Vulnerability is not treated as a realized "
+            "failure but as a robustness-related property, with Semantic Robustness "
+            "as its direct conceptual counterpart. The taxonomy increases diagnostic "
+            "resolution and distinguishes realized reconstruction failures from "
+            "susceptibility to destabilization, without retroactively replacing the "
+            "earlier anomaly vocabulary."
+        ),
+        "problem": (
+            "How can entity-resolution anomalies be organized into a non-exclusive, "
+            "multi-level diagnostic taxonomy of referential, semantic, temporal, and "
+            "contextual reconstruction failures while distinguishing realized "
+            "failures from susceptibility to destabilization?"
+        ),
+    },
 ]
 
 
@@ -101,9 +133,9 @@ def get_paper(token: str, paper_id: str, expected_title: str, target: dict) -> d
         raise common.SafeFailure(f"ORKG Paper {paper_id} title mismatch.")
     if paper.get("modifiable") is False:
         raise common.SafeFailure(f"ORKG Paper {paper_id} is not modifiable.")
-    if paper.get("visibility") != "UNLISTED":
+    if paper.get("visibility") not in {"UNLISTED", "DEFAULT"}:
         raise common.SafeFailure(
-            f"ORKG Paper {paper_id} is no longer UNLISTED; refusing an unnecessary repair."
+            f"ORKG Paper {paper_id} returned an unsupported visibility state; refusing repair."
         )
     contributions = paper.get("contributions") or []
     if not isinstance(contributions, list):
@@ -308,28 +340,39 @@ def main() -> int:
                 verified_ids.append(contribution_id)
                 print("CONTRIBUTION_VERIFIED: " + json.dumps(result, ensure_ascii=False))
 
+        skipped_papers = []
         for target in TARGETS:
-            contributions = paper_states[target["paper_id"]].get("contributions") or []
+            paper_id = target["paper_id"]
+            contributions = paper_states[paper_id].get("contributions") or []
             if contributions:
                 continue
+            visibility = paper_states[paper_id].get("visibility")
+            if visibility == "DEFAULT":
+                skipped_papers.append(paper_id)
+                print(f"SKIP_ALREADY_LISTED_WITHOUT_CONTRIBUTION: {paper_id}")
+                continue
+            if visibility != "UNLISTED":
+                raise common.SafeFailure(
+                    f"ORKG Paper {paper_id} cannot be safely repaired from visibility={visibility!r}."
+                )
             write_started = True
-            print(f"CREATE_CONTRIBUTION: {target['paper_id']}")
+            print(f"CREATE_CONTRIBUTION: {paper_id}")
             contribution_id = create_contribution(token, target)
             created.append(contribution_id)
             result = verify_contribution(
-                token, target["paper_id"], target, contribution_id
+                token, paper_id, target, contribution_id
             )
             verified_ids.append(contribution_id)
             print("CONTRIBUTION_VERIFIED: " + json.dumps(result, ensure_ascii=False))
 
         print("REPAIR_RESULT: SUCCESS")
         print(json.dumps({
-            "repaired_papers": [target["paper_id"] for target in TARGETS],
+            "target_papers": [target["paper_id"] for target in TARGETS],
             "contribution_ids": verified_ids,
             "created_count": len(created),
             "verified_contribution_count": len(verified_ids),
+            "skipped_already_listed_without_contribution": skipped_papers,
             "verification": "VERIFIED",
-            "untouched_legacy_record": "R2000524",
         }, ensure_ascii=False, indent=2))
         return 0
     except common.SafeFailure as exc:
