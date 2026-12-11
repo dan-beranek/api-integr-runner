@@ -41,13 +41,6 @@ DESCRIPTION = (
 # reference entry point for the central DIO concept.
 DIO_URLS = ("https://vocab.danielberanek.cz/",)
 
-# These two earlier hub links are intentionally retired. Their ORKG statements
-# are deleted only after the canonical URL statement has been ensured.
-RETIRED_DIO_URLS = (
-    "https://concept.danielberanek.cz/",
-    "https://danielberanek.cz/manifest-dio/",
-)
-
 DESCRIPTION_PREDICATE = ("description", "description")
 URL_PREDICATE = ("url", "url")
 AUTHOR_PREDICATE = ("wikidata:P50", "author")
@@ -493,63 +486,6 @@ def ensure_statement(
     return statement_id, True
 
 
-def delete_retired_url_statement(
-    token: str,
-    statement: dict,
-    expected_url: str,
-) -> None:
-    """Delete one explicitly retired URL statement after a strict identity check."""
-    global WRITE_STARTED
-
-    statement_id = statement.get("id")
-    object_info = statement.get("object") or {}
-    object_id = object_info.get("id")
-    if not isinstance(statement_id, str) or not statement_id.startswith("S"):
-        fail("A retired DIO URL statement has no valid statement ID.")
-    if not isinstance(object_id, str) or not object_id.startswith("L"):
-        fail("A retired DIO URL statement has no valid literal ID.")
-
-    current = common.get_json(
-        f"{ORKG_BASE}/api/statements/{statement_id}",
-        headers=common.api_headers(token),
-    )
-    current_object = current.get("object") or {}
-    if (
-        current.get("id") != statement_id
-        or (current.get("subject") or {}).get("id") != DIO_ID
-        or (current.get("predicate") or {}).get("id") != URL_PREDICATE[0]
-        or current_object.get("id") != object_id
-        or current_object.get("label") != expected_url
-        or current_object.get("datatype") != "xsd:anyURI"
-    ):
-        fail(
-            f"Refusing to delete statement {statement_id}: its current "
-            "subject, predicate or URL differs from the preflight snapshot."
-        )
-
-    WRITE_STARTED = True
-    status, _, _ = common.request_bytes(
-        f"{ORKG_BASE}/api/statements/{statement_id}",
-        method="DELETE",
-        headers=common.api_headers(token),
-    )
-    if status != 204:
-        fail(
-            f"Deleting retired DIO URL statement {statement_id} "
-            f"returned HTTP {status}; no automatic retry was attempted."
-        )
-
-    remaining = exact_edge_rows(
-        token,
-        DIO_ID,
-        URL_PREDICATE[0],
-        object_id,
-    )
-    if remaining:
-        fail(
-            f"Retired DIO URL statement {statement_id} remained after deletion."
-        )
-
 
 def related_edges() -> list[tuple[str, str, str]]:
     return sorted(
@@ -575,10 +511,6 @@ def preflight(token: str) -> dict:
         {"label": url, "datatype": "xsd:anyURI"}
         for url in DIO_URLS
     ]
-    retired_url_specs = [
-        {"label": url, "datatype": "xsd:anyURI"}
-        for url in RETIRED_DIO_URLS
-    ]
     author_specs = [{"resource_id": AUTHOR_ID}]
 
     # Validate current state on every author-bearing work/release. Missing
@@ -597,31 +529,12 @@ def preflight(token: str) -> dict:
         predicate_id=DESCRIPTION_PREDICATE[0],
         specs=description_specs,
     )
-    # Accept only the new canonical URL and the two explicitly retired
-    # values during migration. Any other URL causes a no-write failure.
     url_rows = assert_property_state(
         token,
         subject_id=DIO_ID,
         predicate_id=URL_PREDICATE[0],
-        specs=url_specs + retired_url_specs,
-        allow_multiple=True,
+        specs=url_specs,
     )
-    retired_url_rows = []
-    for row in url_rows:
-        obj = row.get("object") or {}
-        label = obj.get("label")
-        if label in RETIRED_DIO_URLS:
-            statement_id = row.get("id")
-            literal_id = obj.get("id")
-            if (
-                not isinstance(statement_id, str)
-                or not statement_id.startswith("S")
-                or not isinstance(literal_id, str)
-                or not literal_id.startswith("L")
-                or obj.get("datatype") != "xsd:anyURI"
-            ):
-                fail("A retired DIO URL statement has malformed ORKG identity data.")
-            retired_url_rows.append(row)
 
     # Resolve all expected literal identities before the first write.
     literal_ids = {}
@@ -652,7 +565,6 @@ def preflight(token: str) -> dict:
     return {
         "description_specs": description_specs,
         "url_specs": url_specs,
-        "retired_url_rows": retired_url_rows,
         "author_specs": author_specs,
         "literal_ids": literal_ids,
         "edges": edges,
@@ -733,16 +645,6 @@ def main() -> int:
         created_statements += int(was_created)
         reused_statements += int(not was_created)
 
-    # Add/verify the canonical URL first, then remove only the two retired
-    # statements captured and identity-checked during preflight.
-    deleted_url_statements = 0
-    for row in plan["retired_url_rows"]:
-        expected_url = (row.get("object") or {}).get("label")
-        if expected_url not in RETIRED_DIO_URLS:
-            fail("The URL cleanup plan contains a value not explicitly retired.")
-        delete_retired_url_statement(token, row, expected_url)
-        deleted_url_statements += 1
-
     verify_final_property(
         token,
         subject_id=DIO_ID,
@@ -786,7 +688,6 @@ def main() -> int:
     print(f"CREATED_LITERALS: {created_literals}")
     print(f"CREATED_STATEMENTS: {created_statements}")
     print(f"REUSED_STATEMENTS: {reused_statements}")
-    print(f"DELETED_RETIRED_URL_STATEMENTS: {deleted_url_statements}")
     print("DIO_HUB_DESCRIPTION: VERIFIED")
     print("DIO_HUB_URLS: VERIFIED")
     print("VERIFICATION: VERIFIED")
