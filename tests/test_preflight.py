@@ -21,6 +21,20 @@ SPEC.loader.exec_module(MODULE)
 
 
 class ProviderPreflightTests(unittest.TestCase):
+    def test_ecosystems_science_provider_maps_to_expected_secret_name(self):
+        provider = MODULE.PROVIDERS["ecosystems_science"]
+        self.assertEqual(provider.secret_name, "ECOSYSTEMS_API_KEY")
+
+    def test_ecosystems_science_secret_is_reported_configured_without_printing_value(self):
+        output = io.StringIO()
+        with patch.object(sys, "argv", ["preflight.py", "--provider", "ecosystems_science"]):
+            with patch.dict(MODULE.os.environ, {"ECOSYSTEMS_API_KEY": "do-not-print-me"}):
+                with redirect_stdout(output):
+                    result = MODULE.main()
+        self.assertEqual(result, 0)
+        self.assertIn("ecosyste.ms Science API: CONFIGURED", output.getvalue())
+        self.assertNotIn("do-not-print-me", output.getvalue())
+
     def test_google_kg_provider_maps_to_expected_secret_name(self):
         provider = MODULE.PROVIDERS["google_kg"]
         self.assertEqual(provider.secret_name, "GOOGLE_KG_API_KEY")
