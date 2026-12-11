@@ -1,6 +1,9 @@
 name: ecosyste.ms Science — refresh Reference Model metadata and check MCP
 
 on:
+  push:
+    paths:
+      - .github/workflows/ecosystems-science-refresh-record.yml
   workflow_dispatch:
 
 permissions:
@@ -14,7 +17,7 @@ jobs:
   refresh:
     name: Check MCP and refresh Reference Model CodeMeta
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Run exact MCP lookup and ordered metadata refresh
         env:
@@ -72,15 +75,20 @@ jobs:
               except urllib.error.HTTPError as error:
                   return error.code, dict(error.headers), error.read()
 
+          def cache_bust(url):
+              separator = "&" if "?" in url else "?"
+              return f"{url}{separator}_={time.time_ns()}"
+
           def get_json(url, name):
-              status, headers, body = request(url)
+              status, headers, body = request(cache_bust(url))
               save(name, body)
               if not 200 <= status < 300:
                   raise RuntimeError(f"{name}: HTTP {status}")
               return json.loads(body.decode("utf-8"))
 
-          def ping(url, name):
-              status, headers, body = request(url)
+          def ping(url, name, method="GET"):
+              target = cache_bust(url) if method == "GET" else url
+              status, headers, body = request(target, method=method)
               save(name, body)
               print(f"{name.upper().replace('-', '_')}_HTTP={status}")
               if not 200 <= status < 300:
@@ -125,7 +133,7 @@ jobs:
               raise RuntimeError("Science API returned a different project identity.")
 
           # 3. Force Repos to refresh GitHub repository metadata and detect the new push.
-          ping(REPO_PING_URL, "repos-ping-first")
+          ping(REPO_PING_URL, "repos-ping-first", method="POST")
           repo_after_push = None
           for attempt in range(1, 25):
               time.sleep(10)
@@ -140,7 +148,7 @@ jobs:
 
           # 4. Ping once more after pushed_at changed. PingWorker then sees files_changed
           #    and queues the repository's metadata-file scan (including codemeta.json).
-          ping(REPO_PING_URL, "repos-ping-metadata-files")
+          ping(REPO_PING_URL, "repos-ping-metadata-files", method="POST")
           repo_with_codemeta = None
           for attempt in range(1, 37):
               time.sleep(10)
