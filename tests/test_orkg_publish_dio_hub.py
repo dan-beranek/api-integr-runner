@@ -1,0 +1,167 @@
+"""Tests for the DIO central hub ORKG publisher."""
+from __future__ import annotations
+
+import runpy
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+MODULE = runpy.run_path(str(ROOT / "scripts/orkg_publish_dio_hub.py"))
+GLOBALS = MODULE["main"].__globals__
+ERROR = MODULE["DIOHubPublicationError"]
+
+
+class DIOHubPublisherTests(unittest.TestCase):
+    def test_existing_dio_hub_identity_is_pinned_and_not_recreated(self):
+        self.assertEqual(MODULE["DIO_ID"], "R2000441")
+        self.assertEqual(MODULE["DIO_LABEL"], "Digital Identity Optimization (DIO)")
+        self.assertEqual(MODULE["DIO_URI"], "https://doi.org/10.5281/zenodo.21839422")
+        self.assertEqual(MODULE["DIO_CLASS_ID"], "C123080")
+        self.assertEqual(MODULE["DIO_CLASS_LABEL"], "theoretical framework")
+
+    def test_hub_description_distinguishes_dio_from_odi(self):
+        description = MODULE["DESCRIPTION"]
+        self.assertIn("represented, recognized, connected, and interpreted", description)
+        self.assertIn("rather than an individual page", description)
+        self.assertIn("Ontology of Digital Identity (ODI)", description)
+        self.assertIn("theoretical, research, and knowledge-infrastructure layer", description)
+
+    def test_hub_metadata_has_two_canonical_urls(self):
+        self.assertEqual(
+            MODULE["DIO_URLS"],
+            (
+                "https://concept.danielberanek.cz/",
+                "https://danielberanek.cz/manifest-dio/",
+            ),
+        )
+
+    def test_author_target_set_covers_hub_projects_and_software_releases(self):
+        targets = set(MODULE["AUTHOR_TARGET_IDS"])
+        self.assertTrue({
+            "R2000441", "R2001013", "R2001062",
+            "R2001063", "R2001064", "R2001065",
+        }.issubset(targets))
+        self.assertIn("R2001014", targets)
+        self.assertIn("R2001055", targets)
+
+    def test_related_edges_connect_corpus_resources_to_the_dio_hub(self):
+        edges = MODULE["related_edges"]()
+        self.assertEqual(len(edges), len(MODULE["RELATED_RESOURCES"]))
+        self.assertEqual(len(edges), len(set(edges)))
+        self.assertIn(("R2001062", "P15001", "R2000441"), edges)
+        self.assertIn(("R2000526", "P15001", "R2000441"), edges)
+        self.assertIn(("R2001055", "P15001", "R2000441"), edges)
+
+    def test_taxonomy_leaves_are_not_flattened_into_direct_hub_links(self):
+        direct_targets = {spec["id"] for spec in MODULE["RELATED_RESOURCES"]}
+        self.assertIn("R2000526", direct_targets)
+        for leaf_id in ("R2000527", "R2000528", "R2000529", "R2000530"):
+            self.assertNotIn(leaf_id, direct_targets)
+
+    def test_classless_reference_model_and_vocabulary_nodes_remain_classless(self):
+        by_id = {spec["id"]: spec for spec in MODULE["RELATED_RESOURCES"]}
+        for resource_id in ("R2001013", "R2001014", "R2001050", "R2001055", "R2000480"):
+            self.assertEqual(by_id[resource_id]["classes"], [])
+
+    def test_object_key_distinguishes_resources_from_literals(self):
+        self.assertEqual(
+            MODULE["object_key"]({"object": {"id": "R2000438", "label": "Daniel Beránek"}}),
+            ("resource", "R2000438"),
+        )
+        self.assertEqual(
+            MODULE["object_key"]({
+                "object": {"id": "L1", "label": "DIO definition", "datatype": "xsd:string"}
+            }),
+            ("literal", "DIO definition", "xsd:string"),
+        )
+
+    def test_expected_property_state_accepts_absent_values_for_idempotent_repair(self):
+        with patch.object(MODULE["common"], "get_statements", return_value=[]):
+            rows = MODULE["assert_property_state"](
+                "token",
+                subject_id="R2001062",
+                predicate_id="wikidata:P50",
+                specs=[{"resource_id": "R2000438"}],
+            )
+        self.assertEqual(rows, [])
+
+    def test_expected_property_state_rejects_conflicting_author_or_duplicate_value(self):
+        conflict = [{"object": {"id": "R9999999", "label": "Other author"}}]
+        with (
+            patch.object(MODULE["common"], "get_statements", return_value=conflict),
+            self.assertRaisesRegex(ERROR, "unexpected values"),
+        ):
+            MODULE["assert_property_state"](
+                "token",
+                subject_id="R2001062",
+                predicate_id="wikidata:P50",
+                specs=[{"resource_id": "R2000438"}],
+            )
+
+        duplicates = [
+            {"object": {"id": "R2000438", "label": "Daniel Beránek"}},
+            {"object": {"id": "R2000438", "label": "Daniel Beránek"}},
+        ]
+        with (
+            patch.object(MODULE["common"], "get_statements", return_value=duplicates),
+            self.assertRaisesRegex(ERROR, "multiple values"),
+        ):
+            MODULE["assert_property_state"](
+                "token",
+                subject_id="R2001062",
+                predicate_id="wikidata:P50",
+                specs=[{"resource_id": "R2000438"}],
+            )
+
+    def test_resource_identity_preflight_is_strict(self):
+        spec = MODULE["RELATED_RESOURCES"][0]
+        good = {
+            "id": spec["id"],
+            "label": spec["label"],
+            "classes": spec["classes"],
+            "uri": spec["uri"],
+        }
+        with patch.dict(GLOBALS, fetch_resource=Mock(return_value=good)):
+            MODULE["verify_related_resources"]("token")
+
+        bad = dict(good, classes=[])
+        with (
+            patch.dict(GLOBALS, fetch_resource=Mock(return_value=bad)),
+            self.assertRaisesRegex(ERROR, "changed identity"),
+        ):
+            MODULE["verify_related_resources"]("token")
+
+    def test_exact_edge_creation_is_read_back_and_idempotent(self):
+        with (
+            patch.dict(GLOBALS, exact_edge_rows=Mock(return_value=[])),
+            patch.object(MODULE["common"], "post_entity", return_value="S-new") as post,
+            patch.object(MODULE["common"], "verify_statement") as verify,
+        ):
+            statement_id, created = MODULE["ensure_statement"](
+                "token", "R2001062", "P15001", "R2000441", "test"
+            )
+        self.assertEqual((statement_id, created), ("S-new", True))
+        post.assert_called_once()
+        verify.assert_called_once_with(
+            "token", "S-new", "R2001062", "P15001", "R2000441"
+        )
+
+        with (
+            patch.dict(
+                GLOBALS,
+                exact_edge_rows=Mock(return_value=[{"id": "S-existing"}]),
+            ),
+            patch.object(MODULE["common"], "post_entity") as post,
+        ):
+            statement_id, created = MODULE["ensure_statement"](
+                "token", "R2001062", "P15001", "R2000441", "test"
+            )
+        self.assertEqual((statement_id, created), ("S-existing", False))
+        post.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
