@@ -14,6 +14,7 @@ import sys
 import orkg_publish_manifest_dataset as common
 
 ORKG_BASE = common.ORKG_BASE
+WRITE_STARTED = False
 
 DIO_ID = "R2000441"
 DIO_LABEL = "Digital Identity Optimization (DIO)"
@@ -178,6 +179,63 @@ RELATED_RESOURCES = (
         "classes": ["Software"],
         "uri": "https://doi.org/10.5281/zenodo.25073686",
     },
+    {
+        "id": "R2000440",
+        "label": "Digital Identity Optimization (DIO) as an entity-based visibility framework",
+        "classes": ["Contribution"],
+        "uri": None,
+    },
+    {
+        "id": "R2001066",
+        "label": "MVDIO: Adversarial Reduction and Semantic Field Dynamics",
+        "classes": ["Contribution"],
+        "uri": None,
+    },
+    {
+        "id": "R2001067",
+        "label": (
+            "How can identity reconstruction mechanisms, optimizable identity problems, "
+            "and deliberate identity-optimization interventions be analytically "
+            "distinguished in heterogeneous digital environments while preserving "
+            "referential continuity?"
+        ),
+        "classes": ["Problem"],
+        "uri": None,
+    },
+    {
+        "id": "R2001068",
+        "label": "Entity Resolution Crisis in Heterogeneous AI Environments",
+        "classes": ["Contribution"],
+        "uri": None,
+    },
+    {
+        "id": "R2001069",
+        "label": (
+            "How can entities be identified and reconstructed reliably across "
+            "heterogeneous data sources, financial contexts, languages, time, and "
+            "semantic environments when ambiguity, siloed representations, temporal "
+            "change, and incomplete or conflicting context can distort identity?"
+        ),
+        "classes": ["Problem"],
+        "uri": None,
+    },
+    {
+        "id": "R2001070",
+        "label": "Reconstruction Failure Modes Taxonomy: Diagnostic Refinement",
+        "classes": ["Contribution"],
+        "uri": None,
+    },
+    {
+        "id": "R2001071",
+        "label": (
+            "How can entity-resolution anomalies be organized into a non-exclusive, "
+            "multi-level diagnostic taxonomy of referential, semantic, temporal, and "
+            "contextual reconstruction failures while distinguishing realized "
+            "failures from susceptibility to destabilization?"
+        ),
+        "classes": ["Problem"],
+        "uri": None,
+    },
 )
 
 # These are software work/release records. The version records already carry
@@ -331,6 +389,7 @@ def exact_edge_rows(
 
 
 def ensure_literal(token: str, label: str, datatype: str) -> tuple[str, bool]:
+    global WRITE_STARTED
     matches = common.find_literals_by_exact_label(token, label, datatype)
     if len(matches) > 1:
         fail(f"Multiple ORKG literals already exist for {label!r} ({datatype}).")
@@ -340,6 +399,7 @@ def ensure_literal(token: str, label: str, datatype: str) -> tuple[str, bool]:
             fail(f"Existing ORKG literal for {label!r} has no valid ID.")
         return literal_id, False
 
+    WRITE_STARTED = True
     literal_id = common.post_entity(
         token,
         "literals",
@@ -367,6 +427,7 @@ def ensure_statement(
     object_id: str,
     context: str,
 ) -> tuple[str, bool]:
+    global WRITE_STARTED
     rows = exact_edge_rows(token, subject_id, predicate_id, object_id)
     if len(rows) > 1:
         fail(
@@ -379,6 +440,7 @@ def ensure_statement(
             fail("Existing ORKG edge has no valid statement ID.")
         return statement_id, False
 
+    WRITE_STARTED = True
     statement_id = common.post_entity(
         token,
         "statements",
@@ -504,6 +566,8 @@ def verify_final_property(
 
 
 def main() -> int:
+    global WRITE_STARTED
+    WRITE_STARTED = False
     token = common.obtain_token()
     plan = preflight(token)
     print("PREFLIGHT_RESULT: VERIFIED")
@@ -607,6 +671,13 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except common.SafeFailure as exc:
         print(f"PUBLICATION_RESULT: FAILED — {exc}", file=sys.stderr)
+        if WRITE_STARTED:
+            print(
+                "IMPORTANT: A production write may have reached ORKG. Inspect "
+                "the DIO hub, properties and graph edges before retrying. No "
+                "automatic retry was attempted.",
+                file=sys.stderr,
+            )
         raise SystemExit(1)
     except Exception as exc:
         print(
@@ -614,4 +685,10 @@ if __name__ == "__main__":
             f"{type(exc).__name__}; sensitive details omitted.",
             file=sys.stderr,
         )
+        if WRITE_STARTED:
+            print(
+                "IMPORTANT: A production write may have reached ORKG. Inspect "
+                "the DIO hub, properties and graph edges before retrying.",
+                file=sys.stderr,
+            )
         raise SystemExit(1)
