@@ -1,9 +1,6 @@
 name: ecosyste.ms Science — verify stored CodeMeta content
 
 on:
-  push:
-    paths:
-      - .github/workflows/ecosystems-science-codemeta-content-check.yml
   workflow_dispatch:
 
 permissions:
