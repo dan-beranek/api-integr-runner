@@ -4,13 +4,22 @@ This repository can be triggered from GitHub Actions or an external service thro
 
 ## Current safe entry point
 
-The only implemented workflow is a no-network secret-presence preflight:
+The implemented safe workflows currently include:
+
+**Secret-presence preflight** (no network calls):
 
 - Workflow: `.github/workflows/preflight.yml`
 - Allowed input: `provider` = `all`, `openai`, `geekflare`, `perplexity`, or `serper`
 - Side effects: reads whether selected GitHub secrets are non-empty
 - Provider API calls: none
 - Provider charges: none
+
+**ecosyste.ms Science project probe** (read-only network call):
+- Workflow: `.github/workflows/ecosystems-science-project-probe.yml`
+- Scope: fixed project ID `1667772`; no caller-supplied URL or project ID
+- Authentication: repository secret `ECOSYSTEMS_API_KEY` in the `X-API-Key` header
+- Output: raw response and request metadata as a 14-day Actions artifact
+- Last verification: HTTP 200 on 2026-12-11
 
 ## Dispatch API
 
