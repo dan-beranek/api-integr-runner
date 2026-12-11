@@ -124,19 +124,29 @@ class DIOHubPublisherTests(unittest.TestCase):
             )
 
     def test_resource_identity_preflight_is_strict(self):
-        spec = MODULE["RELATED_RESOURCES"][0]
-        good = {
-            "id": spec["id"],
-            "label": spec["label"],
-            "classes": spec["classes"],
-            "uri": spec["uri"],
+        expected = {
+            spec["id"]: {
+                "id": spec["id"],
+                "label": spec["label"],
+                "classes": spec["classes"],
+                "uri": spec["uri"],
+            }
+            for spec in MODULE["RELATED_RESOURCES"]
         }
-        with patch.dict(GLOBALS, fetch_resource=Mock(return_value=good)):
+        with patch.dict(
+            GLOBALS,
+            fetch_resource=Mock(side_effect=lambda token, resource_id: expected[resource_id]),
+        ):
             MODULE["verify_related_resources"]("token")
 
-        bad = dict(good, classes=[])
+        first_id = MODULE["RELATED_RESOURCES"][0]["id"]
+        conflicting = dict(expected)
+        conflicting[first_id] = dict(expected[first_id], classes=[])
         with (
-            patch.dict(GLOBALS, fetch_resource=Mock(return_value=bad)),
+            patch.dict(
+                GLOBALS,
+                fetch_resource=Mock(side_effect=lambda token, resource_id: conflicting[resource_id]),
+            ),
             self.assertRaisesRegex(ERROR, "changed identity"),
         ):
             MODULE["verify_related_resources"]("token")
