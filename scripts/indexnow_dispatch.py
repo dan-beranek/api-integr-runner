@@ -244,6 +244,8 @@ def discover_host(host_config: dict[str, Any], timeout: int) -> tuple[set[str], 
 
 def post_indexnow(host: str, key: str, key_location: str, urls: list[str], timeout: int, dry_run: bool) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
+    if not urls:
+        return results
     key_response = read_response(key_location, timeout)
     key_is_valid = (
         key_response["status"] == 200
