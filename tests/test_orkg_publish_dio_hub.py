@@ -54,6 +54,13 @@ class DIOHubPublisherTests(unittest.TestCase):
         self.assertIn(("R2001062", "P15001", "R2000441"), edges)
         self.assertIn(("R2000526", "P15001", "R2000441"), edges)
         self.assertIn(("R2001055", "P15001", "R2000441"), edges)
+        for record_id in (
+            "R2000440",
+            "R2001066", "R2001067",
+            "R2001068", "R2001069",
+            "R2001070", "R2001071",
+        ):
+            self.assertIn((record_id, "P15001", "R2000441"), edges)
 
     def test_taxonomy_leaves_are_not_flattened_into_direct_hub_links(self):
         direct_targets = {spec["id"] for spec in MODULE["RELATED_RESOURCES"]}
