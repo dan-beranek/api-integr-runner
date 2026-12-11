@@ -1,9 +1,6 @@
 name: ecosyste.ms Science — refresh Reference Model metadata and check MCP
 
 on:
-  push:
-    paths:
-      - .github/workflows/ecosystems-science-refresh-record.yml
   workflow_dispatch:
 
 permissions:
@@ -187,7 +184,7 @@ jobs:
                   (m.get("project") or {}).get("id") for m in matches if isinstance(m, dict)
               ],
               "reference_model_science_project_id": 1667772,
-              "repos_codmeta_path": code_meta_path,
+              "repos_codemeta_path": code_meta_path,
               "repos_last_synced_at_before": old_repo_sync,
               "repos_last_synced_at_after": repo_with_codemeta.get("last_synced_at"),
               "repos_pushed_at_after": repo_with_codemeta.get("pushed_at"),
