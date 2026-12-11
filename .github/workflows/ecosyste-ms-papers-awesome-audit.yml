@@ -1,0 +1,233 @@
+name: ecosyste.ms — one-off Papers and Awesome reception audit
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/ecosyste-ms-papers-awesome-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ecosyste-ms-papers-awesome-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Read-only Papers and Awesome checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Query Papers and Awesome APIs without creating or syncing records
+        env:
+          ECOSYSTEMS_API_KEY: ${{ secrets.ECOSYSTEMS_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          OUT = Path("artifacts/ecosyste-ms-papers-awesome-audit")
+          OUT.mkdir(parents=True, exist_ok=True)
+          API_KEY = os.environ.get("ECOSYSTEMS_API_KEY", "")
+          HEADERS = {
+              "Accept": "application/json",
+              "User-Agent": "DIO-ODI-api-integr-runner/1.0 mailto:dan@danielberanek.cz",
+          }
+          if API_KEY:
+              HEADERS["X-API-Key"] = API_KEY
+
+          BASES = {
+              "papers": "https://papers.ecosyste.ms/api/v1",
+              "awesome": "https://awesome.ecosyste.ms/api/v1",
+          }
+          summary = {
+              "observed_at": datetime.now(timezone.utc).isoformat(),
+              "request_policy": "read-only GET; no lookups that create records; no ping/sync requests",
+              "authentication_header_used": bool(API_KEY),
+              "papers": {"project_searches": {}, "paper_records": {}},
+              "awesome": {"projects": {}},
+          }
+
+          def get_json(service, label, url):
+              request = urllib.request.Request(url, headers=HEADERS, method="GET")
+              status, response_headers, body = None, {}, b""
+              try:
+                  with urllib.request.urlopen(request, timeout=40) as response:
+                      status = response.status
+                      response_headers = dict(response.headers)
+                      body = response.read()
+              except urllib.error.HTTPError as error:
+                  status = error.code
+                  response_headers = dict(error.headers)
+                  body = error.read()
+              except Exception as error:
+                  print(f"REQUEST_ERROR service={service} label={label} type={type(error).__name__}")
+                  raise
+
+              safe_label = "".join(c if c.isalnum() or c in "-_" else "_" for c in label)
+              (OUT / f"{service}-{safe_label}.json").write_bytes(body)
+              parsed = None
+              parse_error = None
+              if body:
+                  try:
+                      parsed = json.loads(body.decode("utf-8"))
+                  except Exception as error:
+                      parse_error = type(error).__name__
+              info = {
+                  "http_status": status,
+                  "content_type": response_headers.get("Content-Type"),
+                  "response_bytes": len(body),
+                  "json_parse_error": parse_error,
+                  "response": parsed,
+              }
+              if status >= 500 or status in (401, 403, 429):
+                  print(f"API_ERROR service={service} label={label} status={status}")
+              return info
+
+          # Papers: its q parameter searches project name, ecosystem, and description.
+          # Queries stay narrow to avoid turning the check into a catalogue dump.
+          for query in ("dio-odi-mcp", "dio-odi", "dan-beranek"):
+              url = BASES["papers"] + "/projects?" + urllib.parse.urlencode({
+                  "q": query, "per_page": 100, "page": 1
+              })
+              result = get_json("papers", f"projects-q-{query}", url)
+              rows = result["response"] if isinstance(result["response"], list) else []
+              summary["papers"]["project_searches"][query] = {
+                  "http_status": result["http_status"],
+                  "count": len(rows),
+                  "projects": [
+                      {
+                          "id": item.get("id"),
+                          "ecosystem": item.get("ecosystem"),
+                          "name": item.get("name"),
+                          "mentions_count": item.get("mentions_count"),
+                          "last_synced_at": item.get("last_synced_at"),
+                          "project_url": item.get("project_url"),
+                          "mentions_url": item.get("mentions_url"),
+                      }
+                      for item in rows
+                  ],
+              }
+              print(f"PAPERS_PROJECT_SEARCH query={query!r} HTTP={result['http_status']} COUNT={len(rows)}")
+
+          # Papers: inspect the Commit Boundary preprint and relevant DOI records.
+          paper_dois = (
+              "10.48550/arxiv.2610.37407",
+              "10.5281/zenodo.24085589",
+              "10.5281/zenodo.24123228",
+              "10.5281/zenodo.24883911",
+          )
+          for doi in paper_dois:
+              doi_path = urllib.parse.quote(doi, safe="")
+              paper = get_json("papers", f"paper-{doi}", f"{BASES['papers']}/papers/{doi_path}")
+              row = paper["response"] if isinstance(paper["response"], dict) else None
+              record = {
+                  "http_status": paper["http_status"],
+                  "doi": doi,
+                  "paper": row,
+                  "mentions_http_status": None,
+                  "mentions_count": 0,
+                  "mentions": [],
+              }
+              if paper["http_status"] == 200 and row is not None:
+                  mentions = get_json(
+                      "papers",
+                      f"paper-mentions-{doi}",
+                      f"{BASES['papers']}/papers/{doi_path}/mentions?per_page=100&page=1",
+                  )
+                  mentions_rows = mentions["response"] if isinstance(mentions["response"], list) else []
+                  record["mentions_http_status"] = mentions["http_status"]
+                  record["mentions_count"] = len(mentions_rows)
+                  record["mentions"] = mentions_rows
+              summary["papers"]["paper_records"][doi] = record
+              print(
+                  f"PAPERS_PAPER doi={doi} HTTP={paper['http_status']} "
+                  f"MENTIONS={record['mentions_count']}"
+              )
+
+          # Awesome: direct project GET is read-only. Do not call /projects/lookup,
+          # which can create a project and enqueue synchronization when absent.
+          project_slugs = (
+              "github.com/dan-beranek/dio-odi-mcp",
+              "github.com/dan-beranek/dio-odi-reference-model",
+          )
+          for slug in project_slugs:
+              encoded_slug = urllib.parse.quote(slug, safe="")
+              project = get_json(
+                  "awesome",
+                  "project-" + slug.replace("/", "-"),
+                  f"{BASES['awesome']}/projects/{encoded_slug}",
+              )
+              row = project["response"] if isinstance(project["response"], dict) else None
+              record = {
+                  "http_status": project["http_status"],
+                  "project": row,
+                  "lists_http_status": None,
+                  "lists_count": 0,
+                  "lists": [],
+              }
+              if project["http_status"] == 200 and row is not None:
+                  lists = get_json(
+                      "awesome",
+                      "project-lists-" + slug.replace("/", "-"),
+                      f"{BASES['awesome']}/projects/{encoded_slug}/lists?per_page=100&page=1",
+                  )
+                  list_rows = lists["response"] if isinstance(lists["response"], list) else []
+                  record["lists_http_status"] = lists["http_status"]
+                  record["lists_count"] = len(list_rows)
+                  record["lists"] = list_rows
+              summary["awesome"]["projects"][slug] = record
+              print(
+                  f"AWESOME_PROJECT slug={slug} HTTP={project['http_status']} "
+                  f"LISTS={record['lists_count']}"
+              )
+
+          # Retain exact raw responses separately; this summary is the compact audit output.
+          (OUT / "summary.json").write_text(
+              json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print("FINAL_SUMMARY=" + json.dumps({
+              "papers_project_searches": {
+                  q: {
+                      "http_status": v["http_status"],
+                      "count": v["count"],
+                      "projects": [p["name"] for p in v["projects"]],
+                  } for q, v in summary["papers"]["project_searches"].items()
+              },
+              "papers_doi_records": {
+                  doi: {
+                      "http_status": v["http_status"],
+                      "mentions_count": v["mentions_count"],
+                  } for doi, v in summary["papers"]["paper_records"].items()
+              },
+              "awesome_projects": {
+                  slug: {
+                      "http_status": v["http_status"],
+                      "lists_count": v["lists_count"],
+                      "lists": [x.get("name") or x.get("full_name") or x.get("url") for x in v["lists"]],
+                  } for slug, v in summary["awesome"]["projects"].items()
+              },
+          }, ensure_ascii=False, sort_keys=True))
+          print("RESULT=SUCCESS")
+          PY
+
+      - name: Upload raw API responses and audit summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecosyste-ms-papers-awesome-audit
+          path: artifacts/ecosyste-ms-papers-awesome-audit/
+          if-no-files-found: warn
+          retention-days: 14
