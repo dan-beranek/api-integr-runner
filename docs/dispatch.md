@@ -26,7 +26,12 @@ The implemented safe workflows currently include:
 - First refreshes the GitHub repository record in `repos.ecosyste.ms` and waits until `codemeta.json` is indexed.
 - Then calls the existing Science project ping for project `1667772` and verifies `science_score_breakdown.breakdown.has_codemeta.present`.
 - Also runs a read-only exact repository URL lookup for `dan-beranek/dio-odi-mcp`; it does not create or synchronize that MCP record.
-- Verified on 2026-12-11: Repos exposes `codemeta.json`; Science reports `has_codemeta: true`.
+- Verified on 2026-12-11: Repos exposes `codemeta.json`; Science reports `has_codemeta: true`; `search_context` returns a description with source `codemeta.description`, confirming stored content.
+
+**CodeMeta content check** (read-only):
+- Workflow: `.github/workflows/ecosystems-science-codemeta-content-check.yml`
+- Calls `GET /api/v1/projects/1667772/search_context` and verifies that the response contains the stored CodeMeta description.
+- Stores the raw search-context response and a hash-only verification summary as a 14-day artifact.
 
 ## Dispatch API
 
