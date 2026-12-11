@@ -1,0 +1,210 @@
+name: ecosyste.ms Science — refresh Reference Model metadata and check MCP
+
+on:
+  push:
+    paths:
+      - .github/workflows/ecosystems-science-refresh-record.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ecosystems-science-refresh-record
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Check MCP and refresh Reference Model CodeMeta
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Run exact MCP lookup and ordered metadata refresh
+        env:
+          ECOSYSTEMS_API_KEY: ${{ secrets.ECOSYSTEMS_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from pathlib import Path
+
+          KEY = os.environ.get("ECOSYSTEMS_API_KEY", "")
+          if not KEY:
+              print("CONFIGURATION_ERROR: ECOSYSTEMS_API_KEY is absent or empty.")
+              sys.exit(2)
+
+          OUT = Path("artifacts/ecosystems-science-refresh")
+          OUT.mkdir(parents=True, exist_ok=True)
+          HEADERS = {
+              "Accept": "application/json",
+              "X-API-Key": KEY,
+              "User-Agent": "DIO-ODI-api-integr-runner/1.0 mailto:dan@danielberanek.cz",
+          }
+
+          SCIENCE_BASE = "https://science.ecosyste.ms/api/v1"
+          REPOS_BASE = "https://repos.ecosyste.ms/api/v1"
+          REPO_PATH = "hosts/GitHub/repositories/" + urllib.parse.quote(
+              "dan-beranek/dio-odi-reference-model", safe=""
+          )
+          REPO_URL = f"{REPOS_BASE}/{REPO_PATH}"
+          REPO_PING_URL = f"{REPO_URL}/ping?force=true"
+          SCIENCE_PROJECT_URL = f"{SCIENCE_BASE}/projects/1667772"
+          SCIENCE_PING_URL = f"{SCIENCE_PROJECT_URL}/ping"
+          MCP_LOOKUP_URL = f"{SCIENCE_BASE}/projects/bulk_lookup"
+          MCP_REPOSITORY_URL = "https://github.com/dan-beranek/dio-odi-mcp"
+          EXPECTED_CODEMETA_COMMIT_DATE = "2026-12-11"
+
+          def save(name, body):
+              (OUT / name).write_bytes(body)
+
+          def request(url, method="GET", payload=None):
+              data = json.dumps(payload).encode("utf-8") if payload is not None else None
+              headers = dict(HEADERS)
+              if data is not None:
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=40) as response:
+                      return response.status, dict(response.headers), response.read()
+              except urllib.error.HTTPError as error:
+                  return error.code, dict(error.headers), error.read()
+
+          def get_json(url, name):
+              status, headers, body = request(url)
+              save(name, body)
+              if not 200 <= status < 300:
+                  raise RuntimeError(f"{name}: HTTP {status}")
+              return json.loads(body.decode("utf-8"))
+
+          def ping(url, name):
+              status, headers, body = request(url)
+              save(name, body)
+              print(f"{name.upper().replace('-', '_')}_HTTP={status}")
+              if not 200 <= status < 300:
+                  raise RuntimeError(f"{name}: HTTP {status}")
+              return json.loads(body.decode("utf-8")) if body else {}
+
+          # 1. Read-only exact lookup. This does not create or synchronize a project.
+          status, headers, body = request(
+              MCP_LOOKUP_URL,
+              method="POST",
+              payload={"repository_urls": [MCP_REPOSITORY_URL]},
+          )
+          save("mcp-bulk-lookup.json", body)
+          if not 200 <= status < 300:
+              raise RuntimeError(f"MCP bulk lookup: HTTP {status}")
+          mcp_result = json.loads(body.decode("utf-8"))
+          first = mcp_result[0] if isinstance(mcp_result, list) and mcp_result else {}
+          matches = first.get("matches", []) if isinstance(first, dict) else []
+          print(f"MCP_EXACT_REPOSITORY_MATCHES={len(matches)}")
+          for match in matches:
+              project = match.get("project", {}) if isinstance(match, dict) else {}
+              print(f"MCP_MATCH_PROJECT_ID={project.get('id')} NAME={project.get('name')}")
+          if not matches:
+              print("MCP_STATUS=NO_EXISTING_SCIENCE_PROJECT_MATCH")
+          else:
+              print("MCP_STATUS=EXISTING_SCIENCE_PROJECT_FOUND")
+
+          # 2. Capture the old states before refreshing upstream repository metadata.
+          repo_before = get_json(REPO_URL, "repos-before.json")
+          science_before = get_json(SCIENCE_PROJECT_URL, "science-before.json")
+          old_repo_sync = repo_before.get("last_synced_at")
+          old_repo_push = repo_before.get("pushed_at")
+          old_science_sync = science_before.get("last_synced_at")
+          old_files = (repo_before.get("metadata") or {}).get("files") or {}
+          print(f"REPOS_LAST_SYNCED_BEFORE={old_repo_sync}")
+          print(f"REPOS_PUSHED_AT_BEFORE={old_repo_push}")
+          print(f"REPOS_CODEMETA_PATH_BEFORE={old_files.get('codemeta')}")
+          print(f"SCIENCE_LAST_SYNCED_BEFORE={old_science_sync}")
+          if repo_before.get("full_name", "").lower() != "dan-beranek/dio-odi-reference-model":
+              raise RuntimeError("Repos API returned a different repository identity.")
+          if str(science_before.get("id")) != "1667772":
+              raise RuntimeError("Science API returned a different project identity.")
+
+          # 3. Force Repos to refresh GitHub repository metadata and detect the new push.
+          ping(REPO_PING_URL, "repos-ping-first")
+          repo_after_push = None
+          for attempt in range(1, 25):
+              time.sleep(10)
+              repo_after_push = get_json(REPO_URL, "repos-after-push.json")
+              pushed_at = str(repo_after_push.get("pushed_at") or "")
+              last_synced = repo_after_push.get("last_synced_at")
+              print(f"REPOS_PUSH_REFRESH_CHECK={attempt} PUSHED_AT={pushed_at} LAST_SYNCED={last_synced}")
+              if pushed_at[:10] >= EXPECTED_CODEMETA_COMMIT_DATE and last_synced != old_repo_sync:
+                  break
+          else:
+              raise RuntimeError("Repos did not observe the 2026-12-11 CodeMeta commit within four minutes.")
+
+          # 4. Ping once more after pushed_at changed. PingWorker then sees files_changed
+          #    and queues the repository's metadata-file scan (including codemeta.json).
+          ping(REPO_PING_URL, "repos-ping-metadata-files")
+          repo_with_codemeta = None
+          for attempt in range(1, 37):
+              time.sleep(10)
+              repo_with_codemeta = get_json(REPO_URL, "repos-metadata-refresh.json")
+              files = (repo_with_codemeta.get("metadata") or {}).get("files") or {}
+              code_meta_path = files.get("codemeta")
+              print(f"REPOS_CODEMETA_CHECK={attempt} CODEMETA_PATH={code_meta_path}")
+              if code_meta_path:
+                  break
+          else:
+              raise RuntimeError("Repos metadata refresh did not expose a codemeta.json path within six minutes.")
+
+          print(f"REPOS_CODEMETA_PATH={code_meta_path}")
+
+          # 5. Once Repos advertises codemeta.json, request the Science project sync.
+          ping(SCIENCE_PING_URL, "science-project-ping")
+          science_after = None
+          has_codemeta = False
+          for attempt in range(1, 37):
+              time.sleep(10)
+              science_after = get_json(SCIENCE_PROJECT_URL, "science-after-sync.json")
+              breakdown = (science_after.get("science_score_breakdown") or {}).get("breakdown") or {}
+              code_meta_signal = breakdown.get("has_codemeta") or {}
+              has_codemeta = code_meta_signal.get("present") is True
+              synced_at = science_after.get("last_synced_at")
+              print(
+                  f"SCIENCE_SYNC_CHECK={attempt} LAST_SYNCED={synced_at} "
+                  f"HAS_CODEMETA={has_codemeta} "
+                  f"DETAIL={code_meta_signal.get('details')}"
+              )
+              if synced_at != old_science_sync and has_codemeta:
+                  break
+          else:
+              raise RuntimeError("Science did not report has_codemeta=true within six minutes.")
+
+          # Save compact machine-readable results in addition to raw endpoint responses.
+          summary = {
+              "mcp_repository_url": MCP_REPOSITORY_URL,
+              "mcp_exact_match_count": len(matches),
+              "mcp_project_ids": [
+                  (m.get("project") or {}).get("id") for m in matches if isinstance(m, dict)
+              ],
+              "reference_model_science_project_id": 1667772,
+              "repos_codmeta_path": code_meta_path,
+              "repos_last_synced_at_before": old_repo_sync,
+              "repos_last_synced_at_after": repo_with_codemeta.get("last_synced_at"),
+              "repos_pushed_at_after": repo_with_codemeta.get("pushed_at"),
+              "science_last_synced_at_before": old_science_sync,
+              "science_last_synced_at_after": science_after.get("last_synced_at"),
+              "science_has_codemeta": has_codemeta,
+          }
+          (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+          print("FINAL_SUMMARY=" + json.dumps(summary, sort_keys=True))
+          print("RESULT=SUCCESS")
+          PY
+
+      - name: Upload API evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecosyste-ms-science-refresh-evidence
+          path: artifacts/ecosystems-science-refresh/
+          if-no-files-found: warn
+          retention-days: 14
