@@ -109,6 +109,10 @@ class MCPSoftwarePublisherTests(unittest.TestCase):
             },
         )
         self.assertTrue(by_predicate[MODULE["URL_PREDICATE"][0]]["allow_multiple"])
+        self.assertEqual(
+            by_predicate[MODULE["AUTHOR_PREDICATE"][0]]["objects"],
+            [{"resource_id": MODULE["AUTHOR_ID"]}],
+        )
 
     def test_release_metadata_has_version_doi_url_date_and_author(self):
         specs = MODULE["release_metadata_specs"](RELEASES[-1])

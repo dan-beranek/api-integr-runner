@@ -1,0 +1,37 @@
+name: ORKG Publish DIO Central Hub
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-publish-dio-central-hub
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Enrich DIO hub and connect corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate publisher syntax
+        run: python -m py_compile scripts/orkg_publish_manifest_dataset.py scripts/orkg_publish_dio_hub.py scripts/orkg_publish_mcp_software.py
+
+      - name: Run publisher tests
+        run: python -m unittest discover -s tests -p "test_orkg_publish_dio_hub.py" -v
+
+      - name: Enrich DIO hub and verify corpus graph
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_publish_dio_hub.py

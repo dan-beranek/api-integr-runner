@@ -481,6 +481,11 @@ def project_metadata_specs() -> list[dict]:
             "objects": [{"label": PROJECT_DESCRIPTION, "datatype": "xsd:string"}],
             "allow_multiple": False,
         },
+        {
+            "predicate_id": AUTHOR_PREDICATE[0],
+            "objects": [{"resource_id": AUTHOR_ID}],
+            "allow_multiple": False,
+        },
     ]
 
 
