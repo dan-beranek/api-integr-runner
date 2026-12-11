@@ -81,3 +81,16 @@ See:
 - [Provider catalog](providers/catalog.yml)
 - [Google Knowledge Graph presence probe](docs/google-kg-presence-probe.md)
 - [Security policy](SECURITY.md)
+
+## IndexNow project dispatcher
+
+The central IndexNow workflow covers five project hosts only: `concept`, `vocab`, `method`, `apps`, and `mcp` under `danielberanek.cz`. The WordPress root domain is intentionally excluded because its existing WordPress integration owns IndexNow there. Each project hostname has its own public verification key file; the keys are not credentials and must match the key value in `config/indexnow.json`.
+
+- Workflow: `.github/workflows/indexnow-dispatch.yml`
+- Host and discovery configuration: `config/indexnow.json`
+- Dispatcher and URL discovery: `scripts/indexnow_dispatch.py`
+- Manual full inventory: Actions → IndexNow project dispatcher → `mode=full`, `dry_run=true` for a report or `dry_run=false` to submit.
+- Daily schedule: changed-URL mode. It compares content hashes and submits only changed URLs, retaining a lightweight URL state in GitHub Actions cache.
+- The workflow groups requests by hostname, excludes protocol/health/noindex endpoints, and records a 30-day report artifact. HTTP acceptance confirms submission receipt, not indexing.
+
+GitHub Pages DNS records remain DNS-only; no Cloudflare proxy changes are part of this integration.
