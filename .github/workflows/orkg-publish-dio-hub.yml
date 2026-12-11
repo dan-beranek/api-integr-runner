@@ -32,6 +32,6 @@ jobs:
 
       - name: Enrich DIO hub and verify corpus graph
         env:
-          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
-          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
         run: python scripts/orkg_publish_dio_hub.py
