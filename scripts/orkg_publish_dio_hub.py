@@ -268,6 +268,35 @@ def fetch_resource(token: str, resource_id: str) -> dict:
     )
 
 
+def verify_write_api_access(token: str) -> None:
+    """Verify authentication and the protected literal route before any writes.
+
+    The API permits public reads, but POST /api/literals requires login.
+    The malformed JSON probe is deliberately non-mutating: it must be rejected
+    by request parsing before the literal-creation handler can run.
+    """
+    user = common.get_json(
+        f"{ORKG_BASE}/api/user",
+        headers=common.api_headers(token),
+    )
+    if not isinstance(user.get("id"), str) or not user.get("id"):
+        fail("The ORKG access token did not resolve to an authenticated user.")
+
+    status, _, _ = common.request_bytes(
+        f"{ORKG_BASE}/api/literals",
+        method="POST",
+        headers=common.api_headers(token),
+        data=b"{",
+    )
+    if status != 400:
+        fail(
+            "The authenticated ORKG literal-creation endpoint preflight expected "
+            "HTTP 400 for intentionally malformed JSON; "
+            f"the endpoint returned HTTP {status}. No literal was submitted."
+        )
+    print("WRITE_API_ACCESS: VERIFIED")
+
+
 def verify_hub_and_author(token: str) -> None:
     common.verify_entity(
         token,
@@ -569,6 +598,7 @@ def main() -> int:
     global WRITE_STARTED
     WRITE_STARTED = False
     token = common.obtain_token()
+    verify_write_api_access(token)
     plan = preflight(token)
     print("PREFLIGHT_RESULT: VERIFIED")
     print(f"DIO_HUB_ID: {DIO_ID}")
