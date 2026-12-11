@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "description": "IndexNow inventory for the five project hosts; the WordPress root domain is intentionally excluded.",
+  "hosts": [
+    {
+      "host": "concept.danielberanek.cz",
+      "key": "24467a48b168749f464a9ba2b729332c",
+      "sitemaps": [
+        "https://concept.danielberanek.cz/sitemap.xml"
+      ],
+      "discovery_urls": [
+        "https://concept.danielberanek.cz/robots.txt",
+        "https://concept.danielberanek.cz/llms.txt",
+        "https://concept.danielberanek.cz/llms-full.txt"
+      ],
+      "additional_urls": []
+    },
+    {
+      "host": "vocab.danielberanek.cz",
+      "key": "5a90acbadcf74d27e98913fc17430205",
+      "sitemaps": [
+        "https://vocab.danielberanek.cz/sitemap.xml"
+      ],
+      "discovery_urls": [
+        "https://vocab.danielberanek.cz/robots.txt",
+        "https://vocab.danielberanek.cz/llms.txt",
+        "https://vocab.danielberanek.cz/.well-known/ard.json",
+        "https://vocab.danielberanek.cz/.well-known/ai-catalog.json"
+      ],
+      "additional_urls": []
+    },
+    {
+      "host": "method.danielberanek.cz",
+      "key": "019afcc7305b13a22b2760f8f18b34b6",
+      "sitemaps": [
+        "https://method.danielberanek.cz/sitemap.xml"
+      ],
+      "discovery_urls": [
+        "https://method.danielberanek.cz/robots.txt",
+        "https://method.danielberanek.cz/llms.txt",
+        "https://method.danielberanek.cz/llms-full.txt",
+        "https://method.danielberanek.cz/.well-known/ard.json",
+        "https://method.danielberanek.cz/.well-known/ai-catalog.json"
+      ],
+      "additional_urls": []
+    },
+    {
+      "host": "apps.danielberanek.cz",
+      "key": "b501a3939df31b5acfd149f14c97d6b2",
+      "sitemaps": [
+        "https://apps.danielberanek.cz/sitemap.xml",
+        "https://apps.danielberanek.cz/agentic-entity-resolution-guardrail-planner/sitemap.xml"
+      ],
+      "discovery_urls": [
+        "https://apps.danielberanek.cz/robots.txt",
+        "https://apps.danielberanek.cz/llms.txt",
+        "https://apps.danielberanek.cz/llms-full.txt",
+        "https://apps.danielberanek.cz/agentic-entity-resolution-guardrail-planner/robots.txt",
+        "https://apps.danielberanek.cz/agentic-entity-resolution-guardrail-planner/llms.txt",
+        "https://apps.danielberanek.cz/agentic-entity-resolution-guardrail-planner/llms-full.txt",
+        "https://apps.danielberanek.cz/.well-known/ard.json",
+        "https://apps.danielberanek.cz/.well-known/ai-catalog.json"
+      ],
+      "additional_urls": []
+    },
+    {
+      "host": "mcp.danielberanek.cz",
+      "key": "53cb3eb8d7a84b4632be58f0f417ca33",
+      "sitemaps": [
+        "https://mcp.danielberanek.cz/sitemap.xml"
+      ],
+      "discovery_urls": [
+        "https://mcp.danielberanek.cz/robots.txt",
+        "https://mcp.danielberanek.cz/llms.txt",
+        "https://mcp.danielberanek.cz/.well-known/api-catalog",
+        "https://mcp.danielberanek.cz/schemas/mcp-contract-v0.1.2.json",
+        "https://mcp.danielberanek.cz/mcp/server-card"
+      ],
+      "additional_urls": [
+        "https://mcp.danielberanek.cz/privacy/"
+      ],
+      "excluded_paths": [
+        "/mcp",
+        "/healthz",
+        "/resolved-page-metadata.json"
+      ]
+    }
+  ]
+}
