@@ -88,14 +88,25 @@ class DIOHubPublisherTests(unittest.TestCase):
         self.assertIn("Ontology of Digital Identity (ODI)", description)
         self.assertIn("theoretical, research, and knowledge-infrastructure layer", description)
 
-    def test_hub_metadata_has_two_canonical_urls(self):
+    def test_hub_has_one_canonical_vocabulary_url_and_two_explicitly_retired_urls(self):
         self.assertEqual(
             MODULE["DIO_URLS"],
+            ("https://vocab.danielberanek.cz/",),
+        )
+        self.assertEqual(
+            MODULE["RETIRED_DIO_URLS"],
             (
                 "https://concept.danielberanek.cz/",
                 "https://danielberanek.cz/manifest-dio/",
             ),
         )
+        allowed = MODULE["expected_object_keys"](
+            [
+                {"label": url, "datatype": "xsd:anyURI"}
+                for url in MODULE["DIO_URLS"] + MODULE["RETIRED_DIO_URLS"]
+            ]
+        )
+        self.assertEqual(len(allowed), 3)
 
     def test_author_target_set_covers_hub_projects_and_software_releases(self):
         targets = set(MODULE["AUTHOR_TARGET_IDS"])
@@ -105,6 +116,75 @@ class DIOHubPublisherTests(unittest.TestCase):
         }.issubset(targets))
         self.assertIn("R2001014", targets)
         self.assertIn("R2001055", targets)
+
+    def test_retired_url_statement_deletion_checks_identity_and_reads_back(self):
+        statement = {
+            "id": "S-retired",
+            "subject": {"id": "R2000441"},
+            "predicate": {"id": "url"},
+            "object": {
+                "id": "L-retired",
+                "label": "https://concept.danielberanek.cz/",
+                "datatype": "xsd:anyURI",
+            },
+        }
+        with (
+            patch.object(
+                MODULE["common"],
+                "get_json",
+                return_value=statement,
+            ) as get_json,
+            patch.object(
+                MODULE["common"],
+                "request_bytes",
+                return_value=(204, {}, b""),
+            ) as request,
+            patch.dict(GLOBALS, exact_edge_rows=Mock(return_value=[])),
+        ):
+            MODULE["delete_retired_url_statement"](
+                "token",
+                statement,
+                "https://concept.danielberanek.cz/",
+            )
+
+        get_json.assert_called_once_with(
+            "https://orkg.org/api/statements/S-retired",
+            headers=MODULE["common"].api_headers("token"),
+        )
+        request.assert_called_once()
+        self.assertEqual(request.call_args.args[0], "https://orkg.org/api/statements/S-retired")
+        self.assertEqual(request.call_args.kwargs["method"], "DELETE")
+
+    def test_retired_url_statement_deletion_refuses_changed_identity(self):
+        statement = {
+            "id": "S-retired",
+            "subject": {"id": "R2000441"},
+            "predicate": {"id": "url"},
+            "object": {
+                "id": "L-retired",
+                "label": "https://concept.danielberanek.cz/",
+                "datatype": "xsd:anyURI",
+            },
+        }
+        changed = {
+            **statement,
+            "object": {
+                "id": "L-other",
+                "label": "https://unrelated.example/",
+                "datatype": "xsd:anyURI",
+            },
+        }
+        with (
+            patch.object(MODULE["common"], "get_json", return_value=changed),
+            patch.object(MODULE["common"], "request_bytes") as request,
+            self.assertRaisesRegex(ERROR, "Refusing to delete statement"),
+        ):
+            MODULE["delete_retired_url_statement"](
+                "token",
+                statement,
+                "https://concept.danielberanek.cz/",
+            )
+        request.assert_not_called()
 
     def test_related_edges_connect_corpus_resources_to_the_dio_hub(self):
         edges = MODULE["related_edges"]()
