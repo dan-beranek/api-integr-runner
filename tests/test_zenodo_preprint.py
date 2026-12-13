@@ -41,7 +41,23 @@ class ZenodoPreprintTests(unittest.TestCase):
         self.assertEqual(payload["references"], REFERENCES)
         self.assertEqual(len(payload["references"]), 9)
         self.assertEqual(payload["related_identifiers"], RELATED_IDENTIFIERS)
-        self.assertEqual(len(payload["related_identifiers"]), 11)
+        self.assertEqual(len(payload["related_identifiers"]), 13)
+        self.assertEqual(
+            [
+                (item["identifier"], item["relation"])
+                for item in RELATED_IDENTIFIERS[-2:]
+            ],
+            [
+                (
+                    "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/",
+                    "isIdenticalTo",
+                ),
+                (
+                    "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/",
+                    "isSupplementedBy",
+                ),
+            ],
+        )
 
     def test_new_title_explicitly_positions_paper_within_dio(self):
         self.assertIn("within Digital Identity Optimization (DIO)", TITLE)

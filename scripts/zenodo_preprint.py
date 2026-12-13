@@ -34,6 +34,8 @@ AUTHOR = "Beránek, Daniel"
 ORCID = "0009-0004-0050-0264"
 PROJECT_URL = "https://method.danielberanek.cz/"
 SOURCE_REPOSITORY_URL = "https://github.com/dan-beranek/dio-measurement-framework"
+STRUCTURED_OVERVIEW_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/"
+FULL_TEXT_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/"
 REFERENCE_MODEL_DOI = "10.5281/zenodo.24085589"
 USER_AGENT = "DIO-MF Zenodo Publisher/0.1 (+https://method.danielberanek.cz/)"
 
@@ -99,6 +101,8 @@ RELATED_IDENTIFIERS = [
     {"identifier": "10.5281/zenodo.24085589", "relation": "isDerivedFrom", "scheme": "doi"},
     {"identifier": PROJECT_URL, "relation": "isDocumentedBy", "scheme": "url"},
     {"identifier": SOURCE_REPOSITORY_URL, "relation": "isSupplementedBy", "scheme": "url"},
+    {"identifier": FULL_TEXT_URL, "relation": "isIdenticalTo", "scheme": "url"},
+    {"identifier": STRUCTURED_OVERVIEW_URL, "relation": "isSupplementedBy", "scheme": "url"},
 ]
 
 
