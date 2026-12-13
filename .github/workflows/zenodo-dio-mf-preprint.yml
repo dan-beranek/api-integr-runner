@@ -16,7 +16,7 @@ on:
         description: DIO-MF source commit to build (used only for create_draft)
         required: true
         type: string
-        default: d0e1de0526117e2720fee063a951991bd2c386c4
+        default: 34e6fbe5a733544b7b4785808ca4be6059fb2406
       draft_id:
         description: Existing Zenodo draft ID (defaults to the current DIO-MF 0.1.0 draft for update_draft)
         required: false
