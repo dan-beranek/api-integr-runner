@@ -1,19 +1,17 @@
 from __future__ import annotations
 
-import os
 import unittest
-from unittest.mock import patch
 
 from scripts.figshare_dio_mf_preprint import (
     AUTHOR_ID,
-    CC_BY_URL,
-    EXPECTED_PDF if False else PDF_NAME,
+    PDF_NAME,
     REFERENCE_MODEL_DOI,
     TITLE,
     ZENODO_DOI,
     bibliography,
     build_description,
     build_fields,
+    HTML_URL,
     doi_url,
     normalize_materials,
     parse_ids,
@@ -37,7 +35,7 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertIn((REFERENCE_MODEL_DOI, "IsDerivedFrom"), relation_pairs)
         self.assertIn((ZENODO_DOI, "IsIdenticalTo"), relation_pairs)
         self.assertIn(("https://method.danielberanek.cz/", "IsDocumentedBy"), relation_pairs)
-        self.assertIn((PDF_NAME if False else "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/", "IsIdenticalTo"), relation_pairs)
+        self.assertIn((HTML_URL, "IsIdenticalTo"), relation_pairs)
         self.assertIn(("https://github.com/dan-beranek/dio-measurement-framework", "IsSupplementedBy"), relation_pairs)
 
     def test_description_declares_canonical_zenodo_archive_and_pdf_scope(self):
