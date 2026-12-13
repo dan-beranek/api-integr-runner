@@ -43,6 +43,7 @@ Add secrets under **Settings → Secrets and variables → Actions → Repositor
 | SERPER_API_KEY | Serper classic SERP API (not a confirmed AI Overview source) | Optional / migration decision |
 | GOOGLE_KG_API_KEY | Google Knowledge Graph Search API (exact MID lookup) | Configured per repository owner; live authentication pending |
 | ECOSYSTEMS_API_KEY | ecosyste.ms Science API (research software metadata) | Authenticated by one read-only project lookup |
+| ZENODO_API_TOKEN | Zenodo Deposit API (DIO-MF preprint only) | User-reported configured; authentication not yet tested |
 
 Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
 
