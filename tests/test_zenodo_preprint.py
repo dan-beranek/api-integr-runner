@@ -5,11 +5,13 @@ import unittest
 from scripts.zenodo_preprint import (
     EXPECTED_PDF,
     TITLE,
+    PREVIOUS_TITLE,
     VERSION,
     build_description,
     build_metadata,
     build_metadata_payload,
     build_bearer_headers,
+    build_bucket_file_url,
     REFERENCES,
     RELATED_IDENTIFIERS,
     prepare_request_kwargs,
@@ -33,6 +35,39 @@ class ZenodoPreprintTests(unittest.TestCase):
         self.assertEqual(len(payload["references"]), 9)
         self.assertEqual(payload["related_identifiers"], RELATED_IDENTIFIERS)
         self.assertEqual(len(payload["related_identifiers"]), 11)
+
+    def test_new_title_explicitly_positions_paper_within_dio(self):
+        self.assertIn("within Digital Identity Optimization (DIO)", TITLE)
+        self.assertNotEqual(TITLE, PREVIOUS_TITLE)
+        self.assertEqual(build_metadata().title, TITLE)
+
+    def test_existing_pre_rename_title_is_allowed_only_during_update(self):
+        deposit = {
+            "submitted": False,
+            "metadata": {
+                "title": PREVIOUS_TITLE,
+                "upload_type": "publication",
+                "publication_type": "preprint",
+                "version": VERSION,
+                "license": "cc-by-4.0",
+                "access_right": "open",
+            },
+            "files": [{"key": EXPECTED_PDF}],
+        }
+        validate_deposition(deposit, require_complete_metadata=False,
+                            allowed_titles=(TITLE, PREVIOUS_TITLE))
+        with self.assertRaises(ValueError):
+            validate_deposition(deposit, require_complete_metadata=False)
+
+    def test_zenodo_bucket_upload_targets_expected_pdf_name(self):
+        self.assertEqual(
+            build_bucket_file_url("https://zenodo.org/api/files/abc-123"),
+            "https://zenodo.org/api/files/abc-123/" + EXPECTED_PDF,
+        )
+        with self.assertRaises(ValueError):
+            build_bucket_file_url("https://example.com/api/files/abc")
+        with self.assertRaises(ValueError):
+            build_bucket_file_url("https://zenodo.org/api/files/abc", "../escape.pdf")
 
     def test_description_excludes_software_from_the_deposit(self):
         description = build_description()
