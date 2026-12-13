@@ -21,6 +21,7 @@ from scripts.figshare_dio_mf_preprint import (
     probe_create_metadata,
     probe_v3_item_create,
     probe_v3_metadata,
+    probe_v3_metadata_bundle,
     related_materials,
     resolve_category_ids,
     resolve_item_type,
@@ -505,6 +506,90 @@ class FigshareDioMfTests(unittest.TestCase):
                 "relation": "Cites",
             }]}},
         ))
+
+
+
+
+    @patch("scripts.figshare_dio_mf_preprint.time.sleep")
+    @patch("scripts.figshare_dio_mf_preprint.resolve_license_id", return_value=1)
+    @patch("scripts.figshare_dio_mf_preprint.resolve_category_ids", return_value=[101, 202])
+    @patch("scripts.figshare_dio_mf_preprint.resolve_item_type_id", return_value=12)
+    @patch("scripts.figshare_dio_mf_preprint.validate_author")
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_v3_metadata_bundle_creates_verifies_and_deletes_complete_private_item(
+        self, api_mock, write_report_mock, _validate, _type_id, _categories, _license, sleep_mock
+    ):
+        from scripts.figshare_dio_mf_preprint import (
+            TITLE as _unused_title,
+            ZENODO_DOI as canonical_doi,
+        )
+
+        expected_title = "DIO-MF Figshare V3 metadata bundle probe 123456"
+        relations = related_materials()
+        item = {
+            "id": 9401,
+            "is_public": False,
+            "fields": {
+                "title": expected_title,
+                "authors": [{"id": AUTHOR_ID, "type": 1}],
+                "description": build_description(),
+                "keywords": [
+                    "digital identity", "entity representation", "entity resolution",
+                    "measurement methodology", "multi-metric analysis", "semantic alignment",
+                    "knowledge graphs", "provenance", "temporal validity", "measurement validity",
+                ],
+                "categories": [{"id": 101}, {"id": 202}],
+                "licence": {"id": 1},
+                "related_materials": relations,
+            },
+        }
+        api_mock.side_effect = [
+            {"location": "https://api.figshare.com/v3/account/items/9401"},
+            item,
+            {},
+        ]
+
+        with patch("scripts.figshare_dio_mf_preprint.time.time", return_value=123456):
+            report = probe_v3_metadata_bundle("dio-mf")
+
+        self.assertEqual(report["status"], "accepted_verified_and_deleted")
+        self.assertEqual(report["temporary_items_created_and_deleted"], 1)
+        self.assertEqual(report["related_materials_count"], 15)
+        self.assertTrue(all(report["verification"].values()))
+        create_call = api_mock.call_args_list[0]
+        self.assertEqual(create_call.args, ("POST", "account/items"))
+        self.assertEqual(create_call.kwargs["api_version"], "v3")
+        payload_fields = create_call.kwargs["payload"]["fields"]
+        self.assertEqual(payload_fields["authors"], [{"id": AUTHOR_ID, "type": 1}])
+        self.assertEqual(payload_fields["categories"], [{"id": 101}, {"id": 202}])
+        self.assertEqual(payload_fields["licence"], {"id": 1})
+        self.assertEqual(len(payload_fields["related_materials"]), 15)
+        self.assertIn(canonical_doi, payload_fields["description"])
+        self.assertEqual(
+            [call.args for call in api_mock.call_args_list],
+            [("POST", "account/items",), ("GET", "account/items/9401"), ("DELETE", "account/items/9401")],
+        )
+        self.assertEqual(sleep_mock.call_count, 2)
+        self.assertEqual(write_report_mock.call_count, 1)
+
+    @patch("scripts.figshare_dio_mf_preprint.resolve_license_id", return_value=1)
+    @patch("scripts.figshare_dio_mf_preprint.resolve_category_ids", return_value=[101, 202])
+    @patch("scripts.figshare_dio_mf_preprint.resolve_item_type_id", return_value=12)
+    @patch("scripts.figshare_dio_mf_preprint.validate_author")
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_v3_metadata_bundle_reports_rejection_without_creating_or_deleting(
+        self, api_mock, write_report_mock, _validate, _type_id, _categories, _license
+    ):
+        api_mock.side_effect = RuntimeError(
+            "Figshare API POST /v3/account/items returned HTTP 422."
+        )
+        report = probe_v3_metadata_bundle("dio-mf")
+        self.assertEqual(report["status"], "rejected")
+        self.assertEqual(report["temporary_items_created_and_deleted"], 0)
+        self.assertEqual([call.args[0] for call in api_mock.call_args_list], ["POST"])
+        self.assertEqual(write_report_mock.call_count, 1)
 
 
 
