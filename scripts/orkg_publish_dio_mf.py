@@ -15,7 +15,10 @@ import json
 import sys
 from urllib.parse import urlencode, urljoin, urlsplit
 
-import orkg_publish_manifest_dataset as common
+try:
+    import orkg_publish_manifest_dataset as common
+except ModuleNotFoundError:  # Tests may import this script from the repository root.
+    from scripts import orkg_publish_manifest_dataset as common
 
 ORKG_BASE = common.ORKG_BASE
 ZENODO_RECORD_URL = "https://zenodo.org/api/records/25141904"
