@@ -211,6 +211,33 @@ def safe_error_details(response: requests.Response) -> dict[str, Any]:
     return result
 
 
+def safe_request_diagnostics(response: requests.Response) -> dict[str, Any]:
+    """Describe the prepared HTTP request without exposing metadata values or credentials."""
+    request = getattr(response, "request", None)
+    if request is None:
+        return {}
+    headers = getattr(request, "headers", {}) or {}
+    body = getattr(request, "body", None)
+    if isinstance(body, str):
+        body_bytes = body.encode("utf-8")
+    elif isinstance(body, bytes):
+        body_bytes = body
+    elif body is None:
+        body_bytes = b""
+    else:
+        body_bytes = b""
+    try:
+        parsed = json.loads(body_bytes.decode("utf-8")) if body_bytes else None
+    except (UnicodeDecodeError, ValueError):
+        parsed = None
+    return {
+        "content_type": headers.get("Content-Type"),
+        "content_length": headers.get("Content-Length"),
+        "body_bytes": len(body_bytes),
+        "json_keys": sorted(str(key) for key in parsed) if isinstance(parsed, dict) else None,
+    }
+
+
 def api_request(method: str, endpoint: str, *, payload: dict[str, Any] | None = None,
                 params: dict[str, Any] | None = None,
                 api_version: str = "v3",
@@ -221,11 +248,23 @@ def api_request(method: str, endpoint: str, *, payload: dict[str, Any] | None = 
     url = endpoint if endpoint.startswith("https://") else f"{base_url}/{endpoint.lstrip('/')}"
     headers = {"Authorization": f"token {api_token()}", "Accept": "application/json",
                "User-Agent": "DIO-MF Figshare Publisher/0.1"}
-    response = requests.request(method, url, headers=headers, json=payload,
-                                params=params, timeout=timeout)
+    request_kwargs: dict[str, Any] = {}
+    if payload is not None:
+        # Send an explicit UTF-8 JSON body. This mirrors Figshare's current
+        # integration example and makes the wire representation inspectable.
+        headers["Content-Type"] = "application/json"
+        request_kwargs["data"] = json.dumps(
+            payload, ensure_ascii=False, separators=(",", ":")
+        ).encode("utf-8")
+    response = requests.request(
+        method, url, headers=headers, params=params, timeout=timeout, **request_kwargs
+    )
     if response.status_code not in expected:
         details = safe_error_details(response)
         suffix = f" Details: {json.dumps(details, ensure_ascii=False, sort_keys=True)}" if details else ""
+        request_details = safe_request_diagnostics(response)
+        if request_details:
+            suffix += f" Request: {json.dumps(request_details, ensure_ascii=False, sort_keys=True)}"
         raise RuntimeError(
             f"Figshare API {method} {urlparse(url).path} returned HTTP {response.status_code}.{suffix}"
         )
