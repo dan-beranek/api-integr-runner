@@ -25,6 +25,10 @@ AUTHOR_ID = int(ACCOUNT_PROFILE["account"]["author_id"])
 AUTHOR_NAME = str(ACCOUNT_PROFILE["account"]["author_name"])
 ORCID = str(ACCOUNT_PROFILE["account"]["orcid"])
 DEFAULT_ITEM_TYPE_URL_NAME = str(ACCOUNT_PROFILE["defaults"]["item_type_url_name"])
+PUBLISH_API_VERSION = str(ACCOUNT_PROFILE["defaults"]["publishing_api_version"])
+PUBLISH_METADATA_MODE = str(ACCOUNT_PROFILE["defaults"]["metadata_mode"])
+if PUBLISH_API_VERSION != "v2" or PUBLISH_METADATA_MODE != "flat_article_create":
+    raise ValueError("This Figshare account profile must use the personal-account v2 Article API.")
 CC_BY_URL = str(ACCOUNT_PROFILE["defaults"]["license_url"])
 TITLE = (
     "From Metric Values to Configurations: A Multi-Metric Methodology "
@@ -315,8 +319,8 @@ def inspect_account() -> dict[str, Any]:
     items = as_list(api_request("GET", "account/items", params={"limit": 100, "offset": 0}))
 
     # These account catalog/profile endpoints are documented in the v2 API, not v3.
-    licenses = as_list(api_request("GET", "account/licenses", api_version="v2"))
-    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version="v2")
+    licenses = as_list(api_request("GET", "account/licenses", api_version=PUBLISH_API_VERSION))
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version=PUBLISH_API_VERSION)
     if author.get("id") != AUTHOR_ID:
         raise RuntimeError("Figshare author profile ID did not resolve.")
     author_name = " ".join(
@@ -328,7 +332,7 @@ def inspect_account() -> dict[str, Any]:
     if author_orcid and author_orcid.replace("-", "") != ORCID.replace("-", ""):
         raise RuntimeError("Figshare author profile ORCID does not match the approved ORCID.")
 
-    account = api_request("GET", "account", api_version="v2")
+    account = api_request("GET", "account", api_version=PUBLISH_API_VERSION)
     institution_id = account.get("institution_id")
     is_institutional_account = institution_id not in (None, 0, "", False)
 
@@ -527,7 +531,7 @@ def resolve_item_type() -> str:
 
 
 def resolve_license_id() -> int:
-    licenses = as_list(api_request("GET", "account/licenses", api_version="v2"))
+    licenses = as_list(api_request("GET", "account/licenses", api_version=PUBLISH_API_VERSION))
     matches = [
         item for item in licenses
         if str(item.get("url", "")).rstrip("/") == CC_BY_URL.rstrip("/")
@@ -542,7 +546,7 @@ def resolve_license_id() -> int:
 
 
 def validate_author() -> None:
-    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version="v2")
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version=PUBLISH_API_VERSION)
     if author.get("id") != AUTHOR_ID:
         raise RuntimeError("Expected Figshare author could not be verified.")
     name = " ".join(
@@ -559,7 +563,7 @@ def exact_title_duplicates() -> list[dict[str, Any]]:
     items = as_list(
         api_request(
             "GET", "account/articles", params={"limit": 1000, "offset": 0},
-            api_version="v2",
+            api_version=PUBLISH_API_VERSION,
         )
     )
     return [
@@ -596,7 +600,7 @@ def upload_pdf(item_id: int, pdf_path: Path) -> dict[str, Any]:
         "POST",
         f"account/articles/{item_id}/files",
         payload={"md5": md5, "name": PDF_NAME, "size": size},
-        api_version="v2",
+        api_version=PUBLISH_API_VERSION,
         expected=(201,),
     )
     location = initiated.get("location") or initiated.get("url")
@@ -607,8 +611,8 @@ def upload_pdf(item_id: int, pdf_path: Path) -> dict[str, Any]:
         raise RuntimeError(
             f"Upload initiation accepted for item {item_id}, but no file ID was returned; inspect before retrying."
         )
-    upload_info = api_request("GET", location, api_version="v2") if location else api_request(
-        "GET", f"account/articles/{item_id}/files/{file_id}", api_version="v2"
+    upload_info = api_request("GET", location, api_version=PUBLISH_API_VERSION) if location else api_request(
+        "GET", f"account/articles/{item_id}/files/{file_id}", api_version=PUBLISH_API_VERSION
     )
     upload_url, parts = upload_info.get("upload_url"), upload_info.get("parts")
     if not upload_url or not isinstance(parts, list):
@@ -637,10 +641,10 @@ def upload_pdf(item_id: int, pdf_path: Path) -> dict[str, Any]:
 
     api_request(
         "POST", f"account/articles/{item_id}/files/{file_id}",
-        api_version="v2", expected=(200, 201, 205),
+        api_version=PUBLISH_API_VERSION, expected=(200, 201, 205),
     )
     uploaded = as_list(
-        api_request("GET", f"account/articles/{item_id}/files", api_version="v2")
+        api_request("GET", f"account/articles/{item_id}/files", api_version=PUBLISH_API_VERSION)
     )
     found = [
         item for item in uploaded
@@ -681,7 +685,7 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
 
     payload = build_fields(defined_type, category_ids, license_id)
     created = api_request(
-        "POST", "account/articles", payload=payload, api_version="v2", expected=(201,)
+        "POST", "account/articles", payload=payload, api_version=PUBLISH_API_VERSION, expected=(201,)
     )
     location = created.get("location")
     item_id = created.get("entity_id") or created.get("id")
@@ -693,7 +697,7 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
         )
     item_id = int(item_id)
     uploaded = upload_pdf(item_id, pdf_path)
-    private_item = api_request("GET", f"account/articles/{item_id}", api_version="v2")
+    private_item = api_request("GET", f"account/articles/{item_id}", api_version=PUBLISH_API_VERSION)
     verify_item(private_item, category_ids, license_id, require_private=True)
     result = {
         "operation": "create_draft", "item_id": item_id, "title": TITLE,
@@ -790,7 +794,7 @@ def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
     if not confirm_publish:
         raise ValueError("Publishing requires explicit confirm_publish=true.")
     private_item = api_request(
-        "GET", f"account/articles/{item_id}", api_version="v2"
+        "GET", f"account/articles/{item_id}", api_version=PUBLISH_API_VERSION
     )
     cats = private_item.get("categories") or []
     category_ids = _category_ids(cats)
@@ -800,7 +804,7 @@ def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
     verify_item(private_item, category_ids, license_id, require_private=True)
 
     files = as_list(
-        api_request("GET", f"account/articles/{item_id}/files", api_version="v2")
+        api_request("GET", f"account/articles/{item_id}/files", api_version=PUBLISH_API_VERSION)
     )
     if len(files) != 1 or files[0].get("name") != PDF_NAME:
         raise RuntimeError("Figshare draft must contain exactly the approved DIO-MF PDF.")
@@ -812,9 +816,9 @@ def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
     # A publish POST is never retried automatically: uncertain responses need read-back.
     publish_response = api_request(
         "POST", f"account/articles/{item_id}/publish",
-        api_version="v2", expected=(201,),
+        api_version=PUBLISH_API_VERSION, expected=(201,),
     )
-    public_item = api_request("GET", f"articles/{item_id}", api_version="v2")
+    public_item = api_request("GET", f"articles/{item_id}", api_version=PUBLISH_API_VERSION)
     doi = public_item.get("doi")
     if not doi:
         raise RuntimeError(
