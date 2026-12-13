@@ -37,6 +37,7 @@ from scripts.figshare_dio_mf_preprint import (
 )
 
 
+class FigshareDioMfTests(unittest.TestCase):
     @patch("scripts.figshare_dio_mf_preprint.write_report")
     @patch("scripts.figshare_dio_mf_preprint.requests.put")
     @patch("scripts.figshare_dio_mf_preprint.api_request")
@@ -109,7 +110,6 @@ from scripts.figshare_dio_mf_preprint import (
         self.assertEqual(put_mock.call_count, 1)
 
 
-class FigshareDioMfTests(unittest.TestCase):
     def test_bibliography_contains_all_nine_paper_references(self):
         refs = bibliography()
         self.assertEqual(len(refs), 9)
