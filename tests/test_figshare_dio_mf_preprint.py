@@ -175,7 +175,7 @@ class FigshareDioMfTests(unittest.TestCase):
         response.request = Mock()
         response.request.headers = {
             "Content-Type": "application/json",
-            "Content-Length": "29",
+            "Content-Length": "30",
         }
         response.request.body = b'{"title":"Private test title"}'
         request_mock.return_value = response
@@ -194,7 +194,7 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertIn("Expected a list of integer IDs", message)
         self.assertIn('"content_type": "application/json"', message)
         self.assertIn('"json_keys": ["title"]', message)
-        self.assertIn('"body_bytes": 29', message)
+        self.assertIn('"body_bytes": 30', message)
         self.assertNotIn("Private test title", message)
         self.assertNotIn("must not appear", message)
         self.assertNotIn("test-token", message)
