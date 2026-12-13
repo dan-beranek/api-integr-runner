@@ -170,6 +170,43 @@ def api_token() -> str:
     return value
 
 
+def safe_error_node(value: Any, depth: int = 0) -> Any:
+    """Keep useful validation messages while excluding request bodies and secret-like fields."""
+    if depth > 4:
+        return "[nested detail omitted]"
+    if isinstance(value, dict):
+        omitted = {"authorization", "token", "headers", "payload", "request", "input",
+                   "submitted", "value", "raw_value"}
+        return {
+            str(key)[:100]: safe_error_node(item, depth + 1)
+            for key, item in value.items()
+            if str(key).casefold() not in omitted
+        }
+    if isinstance(value, list):
+        return [safe_error_node(item, depth + 1) for item in value[:20]]
+    if isinstance(value, str):
+        return value[:300]
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+    return f"[{type(value).__name__} omitted]"
+
+
+def safe_error_details(response: requests.Response) -> dict[str, Any]:
+    """Extract Figshare's structured message/code/field errors without logging the request."""
+    try:
+        body = response.json()
+    except ValueError:
+        return {}
+    if not isinstance(body, dict):
+        return {}
+    result = {
+        key: safe_error_node(body[key])
+        for key in ("message", "code", "data")
+        if key in body
+    }
+    return result
+
+
 def api_request(method: str, endpoint: str, *, payload: dict[str, Any] | None = None,
                 params: dict[str, Any] | None = None,
                 api_version: str = "v3",
@@ -183,9 +220,10 @@ def api_request(method: str, endpoint: str, *, payload: dict[str, Any] | None = 
     response = requests.request(method, url, headers=headers, json=payload,
                                 params=params, timeout=timeout)
     if response.status_code not in expected:
-        # Never log headers, request content, or arbitrary API response bodies.
+        details = safe_error_details(response)
+        suffix = f" Details: {json.dumps(details, ensure_ascii=False, sort_keys=True)}" if details else ""
         raise RuntimeError(
-            f"Figshare API {method} {urlparse(url).path} returned HTTP {response.status_code}."
+            f"Figshare API {method} {urlparse(url).path} returned HTTP {response.status_code}.{suffix}"
         )
     return response.json() if response.content else {}
 
@@ -290,6 +328,35 @@ def inspect_account() -> dict[str, Any]:
     if author_orcid and author_orcid.replace("-", "") != ORCID.replace("-", ""):
         raise RuntimeError("Figshare author profile ORCID does not match the approved ORCID.")
 
+    item_type_matches = [
+        item for item in types
+        if str(item.get("url_name") or item.get("name") or "").casefold()
+        == DEFAULT_ITEM_TYPE_URL_NAME.casefold()
+        and item.get("is_selectable", True)
+    ]
+    if len(item_type_matches) != 1 or numeric_id(item_type_matches[0]) is None:
+        raise RuntimeError(
+            f"Could not resolve exactly one selectable Figshare item type "
+            f"{DEFAULT_ITEM_TYPE_URL_NAME!r} during inspection."
+        )
+    inspected_item_type_id = int(numeric_id(item_type_matches[0]))
+    # These v3 endpoints expose the actual field catalogue and the fields enabled
+    # for the selected item type. They are read-only and help diagnose 422 errors.
+    try:
+        metadata_field_catalog = api_request("GET", "account/items/fields")
+        metadata_field_catalog_status = "loaded"
+    except RuntimeError as exc:
+        metadata_field_catalog = None
+        metadata_field_catalog_status = f"unavailable: {exc}"
+    try:
+        item_type_configuration = api_request(
+            "GET", f"account/items/fields/configuration/{inspected_item_type_id}"
+        )
+        item_type_configuration_status = "loaded"
+    except RuntimeError as exc:
+        item_type_configuration = None
+        item_type_configuration_status = f"unavailable: {exc}"
+
     counts: Counter[int] = Counter()
     used_by: dict[int, list[str]] = {}
     item_rows = []
@@ -363,6 +430,11 @@ def inspect_account() -> dict[str, Any]:
             }
             for item in types
         ],
+        "selected_item_type_id": inspected_item_type_id,
+        "metadata_field_catalog_status": metadata_field_catalog_status,
+        "metadata_field_catalog": metadata_field_catalog,
+        "item_type_configuration_status": item_type_configuration_status,
+        "item_type_configuration": item_type_configuration,
         "licenses": [
             {
                 "id": item.get("id") or item.get("value"),
