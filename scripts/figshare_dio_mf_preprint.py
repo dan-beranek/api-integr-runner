@@ -845,6 +845,97 @@ def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
     return result
 
 
+def probe_create_metadata(profile_id: str) -> dict[str, Any]:
+    """Isolate a Figshare ArticleCreate validation failure using disposable private drafts.
+
+    Each accepted probe article is deleted immediately before the next stage.
+    Nothing is uploaded or published.
+    """
+    validate_author()
+    defined_type = resolve_item_type()
+    category_ids = resolve_category_ids(profile_id)
+    license_id = resolve_license_id()
+
+    probe_prefix = f"DIO-MF Figshare metadata probe {int(time.time())}"
+    stages: list[tuple[str, dict[str, Any]]] = [
+        ("title_only", {}),
+        ("description", {"description": build_description()}),
+        ("keywords", {"keywords": KEYWORDS}),
+        ("related_materials", {"related_materials": related_materials()}),
+        ("categories", {"categories": category_ids}),
+        ("license", {"license": license_id}),
+        ("authors", {"authors": [{"id": AUTHOR_ID}]}),
+        ("defined_type", {"defined_type": defined_type}),
+        ("is_metadata_record", {"is_metadata_record": False}),
+    ]
+
+    payload: dict[str, Any] = {}
+    results: list[dict[str, Any]] = []
+    rejected_field = None
+
+    for index, (field_name, additions) in enumerate(stages, start=1):
+        payload.update(additions)
+        trial_payload = {
+            **payload,
+            "title": f"{probe_prefix} [{index:02d}-{field_name}]",
+        }
+        try:
+            created = api_request(
+                "POST", "account/articles", payload=trial_payload,
+                api_version=PUBLISH_API_VERSION, expected=(201,),
+            )
+        except RuntimeError as exc:
+            rejected_field = field_name
+            results.append({
+                "stage": field_name,
+                "outcome": "rejected",
+                "error": str(exc),
+            })
+            break
+
+        location = created.get("location")
+        item_id = created.get("entity_id") or created.get("id")
+        if not item_id and location:
+            item_id = location.rstrip("/").rsplit("/", 1)[-1]
+        if not item_id:
+            raise RuntimeError(
+                "Figshare accepted a temporary probe article but returned no ID; "
+                f"inspect the account and clean up article at {location!r} before retrying."
+            )
+        item_id = int(item_id)
+
+        try:
+            api_request(
+                "DELETE", f"account/articles/{item_id}",
+                api_version=PUBLISH_API_VERSION, expected=(204,),
+            )
+        except RuntimeError as exc:
+            raise RuntimeError(
+                f"Could not delete temporary Figshare probe article {item_id}; "
+                f"manual cleanup is required. Details: {exc}"
+            ) from exc
+
+        results.append({
+            "stage": field_name,
+            "outcome": "accepted_and_deleted",
+            "temporary_item_id": item_id,
+        })
+        time.sleep(1)
+
+    report = {
+        "operation": "probe_metadata",
+        "status": "all_stages_accepted" if rejected_field is None else "rejected_at_field",
+        "rejected_field": rejected_field,
+        "profile": profile_id,
+        "temporary_items_created_and_deleted": sum(
+            item["outcome"] == "accepted_and_deleted" for item in results
+        ),
+        "probe_results": results,
+        "safety": "Private temporary articles only; every accepted probe was deleted; no files uploaded; nothing published.",
+    }
+    write_report(report)
+    return report
+
 def parse_ids(value: str) -> list[int]:
     try:
         ids = [int(part.strip()) for part in value.split(",") if part.strip()]
@@ -859,6 +950,11 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
     sub.add_parser("inspect", help="Read-only account, item-type, license, and category inspection.")
+    probe = sub.add_parser(
+        "probe-metadata",
+        help="Create and immediately delete disposable private articles to isolate ArticleCreate validation.",
+    )
+    probe.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
     draft = sub.add_parser("create-draft")
     draft.add_argument("--pdf-root", type=Path, required=True)
     draft.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
@@ -872,6 +968,8 @@ def main() -> int:
     args = parse_args()
     if args.operation == "inspect":
         result = inspect_account()
+    elif args.operation == "probe-metadata":
+        result = probe_create_metadata(args.project_profile)
     elif args.operation == "create-draft":
         result = create_draft(args.pdf_root, args.project_profile)
     else:
