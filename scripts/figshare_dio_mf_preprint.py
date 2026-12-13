@@ -664,12 +664,15 @@ def build_fields(defined_type: str, category_ids: list[int], license_id: int) ->
         "title": TITLE,
         "description": build_description(),
         "keywords": KEYWORDS,
-        "references": bibliography(),
+        # related_materials is the typed relationship field; Figshare treats it as
+        # superseding the legacy references field. Avoid sending both representations.
         "related_materials": related_materials(),
         "categories": category_ids,
         "license": license_id,
         "authors": [{"id": AUTHOR_ID}],
         "defined_type": defined_type,
+        # This is a file-backed article, not a metadata-only record.
+        "is_metadata_record": False,
     }
 
 
@@ -773,12 +776,13 @@ def verify_item(item: dict[str, Any], category_ids: list[int], license_id: int,
     )
     if _license_id(license_data) != license_id:
         raise RuntimeError("Figshare CC BY 4.0 license failed read-back.")
-    if fields.get("references") != bibliography():
-        raise RuntimeError("Figshare bibliography failed exact read-back.")
     materials = fields.get("related_materials") or item.get("related_materials")
     expected = {(m["identifier"], m["relation"]) for m in related_materials()}
     if normalize_materials(materials) != expected:
         raise RuntimeError("Figshare related-material relationships failed exact read-back.")
+    metadata_record = fields.get("is_metadata_record", item.get("is_metadata_record"))
+    if metadata_record is not False:
+        raise RuntimeError("Figshare item is not verified as a file-backed, non-metadata record.")
     authors = fields.get("authors") or item.get("authors") or []
     if not any(
         isinstance(author, dict) and str(author.get("id")) == str(AUTHOR_ID)
