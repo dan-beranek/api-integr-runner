@@ -24,6 +24,7 @@ PROVIDERS: dict[str, Provider] = {
     "serper": Provider("Serper classic SERP API", "SERPER_API_KEY"),
     "ecosystems_science": Provider("ecosyste.ms Science API", "ECOSYSTEMS_API_KEY"),
     "google_kg": Provider("Google Knowledge Graph Search API", "GOOGLE_KG_API_KEY"),
+    "zenodo": Provider("Zenodo Deposit API", "ZENODO_API_TOKEN"),
 }
 
 
