@@ -434,6 +434,8 @@ def inspect_account() -> dict[str, Any]:
     report = {
         "operation": "inspect",
         "api": "Figshare API v2 Article endpoints; v3 taxonomy and item-type catalogs",
+        "publisher_api_version": PUBLISH_API_VERSION,
+        "metadata_mode": PUBLISH_METADATA_MODE,
         "authentication": "verified",
         "author": {
             "id": AUTHOR_ID,
