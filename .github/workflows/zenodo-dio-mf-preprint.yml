@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Create a private draft, or publish a reviewed draft
+        description: Create a private draft, complete draft metadata, or publish a reviewed draft
         required: true
         type: choice
         options:
           - create_draft
+          - update_draft
           - publish_draft
         default: create_draft
       source_ref:
@@ -17,7 +18,7 @@ on:
         type: string
         default: d0e1de0526117e2720fee063a951991bd2c386c4
       draft_id:
-        description: Existing Zenodo draft ID (used only for publish_draft)
+        description: Existing Zenodo draft ID (used for update_draft or publish_draft)
         required: false
         type: string
       confirm_publish:
@@ -49,7 +50,8 @@ jobs:
       always() &&
       (
         (inputs.operation == 'create_draft' && needs.build_preprint.result == 'success') ||
-        inputs.operation == 'publish_draft'
+        inputs.operation == 'publish_draft' ||
+        inputs.operation == 'update_draft'
       )
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -92,6 +94,24 @@ jobs:
           python scripts/zenodo_preprint.py create-draft \
             --pdf-root preprint-artifact \
             --source-ref "$SOURCE_REF"
+
+      - name: Complete metadata on an existing draft (not published)
+        if: inputs.operation == 'update_draft'
+        env:
+          ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
+          DRAFT_ID: ${{ inputs.draft_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$ZENODO_API_TOKEN" ]]; then
+            echo "ZENODO_API_TOKEN is not configured in api-integr-runner." >&2
+            exit 1
+          fi
+          if [[ -z "$DRAFT_ID" ]]; then
+            echo "draft_id is required for update_draft." >&2
+            exit 1
+          fi
+          python scripts/zenodo_preprint.py update-draft --draft-id "$DRAFT_ID"
 
       - name: Publish an explicitly approved draft
         if: inputs.operation == 'publish_draft'
