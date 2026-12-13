@@ -12,6 +12,7 @@ on:
           - probe_metadata
           - probe_v3_item_create
           - probe_v3_metadata
+          - probe_v3_authors
           - probe_v3_metadata_bundle
           - create_draft
           - publish_draft
@@ -63,6 +64,7 @@ jobs:
         inputs.operation == 'probe_metadata' ||
         inputs.operation == 'probe_v3_item_create' ||
         inputs.operation == 'probe_v3_metadata' ||
+        inputs.operation == 'probe_v3_authors' ||
         inputs.operation == 'probe_v3_metadata_bundle' ||
         (inputs.operation == 'create_draft' && needs.build_preprint.result == 'success') ||
         inputs.operation == 'publish_draft'
@@ -141,6 +143,19 @@ jobs:
           fi
           python scripts/figshare_dio_mf_preprint.py probe-v3-metadata \
             --project-profile "$PROJECT_PROFILE"
+
+      - name: Probe V3 author field schema (private items immediately deleted)
+        if: inputs.operation == 'probe_v3_authors'
+        env:
+          FIGSHARE_API_KEY: ${{ secrets.FIGSHARE_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$FIGSHARE_API_KEY" ]]; then
+            echo "FIGSHARE_API_KEY is not configured in api-integr-runner." >&2
+            exit 1
+          fi
+          python scripts/figshare_dio_mf_preprint.py probe-v3-authors
 
       - name: Probe complete V3 metadata bundle (private item immediately deleted)
         if: inputs.operation == 'probe_v3_metadata_bundle'

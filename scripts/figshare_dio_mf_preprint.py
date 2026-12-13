@@ -1113,18 +1113,34 @@ def v3_field_probe_cases(profile_id: str) -> list[dict[str, Any]]:
 
     return [
         {
-            "label": "authors",
+            "label": "authors_name_type",
             "field_key": "authors",
-            "field_value": [{"id": AUTHOR_ID}],
+            "field_value": [{"name": AUTHOR_NAME, "type": 1}],
             "verification": "authors",
-            "expected": AUTHOR_ID,
+            "expected": {"name": AUTHOR_NAME, "type": 1},
         },
         {
-            "label": "authors_person_type",
+            "label": "authors_name_orcid_type",
             "field_key": "authors",
-            "field_value": [{"id": AUTHOR_ID, "type": 1}],
+            "field_value": [{"name": AUTHOR_NAME, "orcid_id": ORCID, "type": 1}],
             "verification": "authors",
-            "expected": {"id": AUTHOR_ID, "type": 1},
+            "expected": {"name": AUTHOR_NAME, "orcid_id": ORCID, "type": 1},
+        },
+        {
+            "label": "authors_first_last_type",
+            "field_key": "authors",
+            "field_value": [{"first_name": "Daniel", "last_name": "Beránek", "type": 1}],
+            "verification": "authors",
+            "expected": {"name": AUTHOR_NAME, "type": 1},
+        },
+        {
+            "label": "authors_first_last_orcid_type",
+            "field_key": "authors",
+            "field_value": [
+                {"first_name": "Daniel", "last_name": "Beránek", "orcid_id": ORCID, "type": 1}
+            ],
+            "verification": "authors",
+            "expected": {"name": AUTHOR_NAME, "orcid_id": ORCID, "type": 1},
         },
         {
             "label": "description",
@@ -1224,14 +1240,36 @@ def v3_field_readback_matches(case: dict[str, Any], item: dict[str, Any]) -> boo
     expected = case["expected"]
 
     if mode == "authors":
-        expected_id = expected.get("id") if isinstance(expected, dict) else expected
-        expected_type = expected.get("type") if isinstance(expected, dict) else None
-        return isinstance(actual, list) and any(
-            isinstance(author, dict)
-            and str(author.get("id")) == str(expected_id)
-            and (expected_type is None or author.get("type") == expected_type)
-            for author in actual
-        )
+        if not isinstance(actual, list):
+            return False
+        expected_fields = expected if isinstance(expected, dict) else {"id": expected}
+
+        def author_matches(author: dict[str, Any]) -> bool:
+            expected_id = expected_fields.get("id")
+            if expected_id is not None and str(author.get("id")) != str(expected_id):
+                return False
+            expected_type = expected_fields.get("type")
+            if expected_type is not None and author.get("type") != expected_type:
+                return False
+            expected_name = expected_fields.get("name")
+            if expected_name is not None:
+                actual_name = (
+                    author.get("name") or author.get("full_name")
+                    or " ".join(
+                        str(author.get(key) or "").strip()
+                        for key in ("first_name", "last_name")
+                    ).strip()
+                )
+                if str(actual_name).casefold() != str(expected_name).casefold():
+                    return False
+            expected_orcid = expected_fields.get("orcid_id")
+            if expected_orcid is not None:
+                actual_orcid = str(author.get("orcid_id") or author.get("orcid") or "")
+                if actual_orcid.replace("-", "") != str(expected_orcid).replace("-", ""):
+                    return False
+            return True
+
+        return any(isinstance(author, dict) and author_matches(author) for author in actual)
     if mode == "description":
         return isinstance(actual, str) and str(expected) in actual
     if mode == "keywords":
@@ -1254,7 +1292,19 @@ def v3_field_readback_matches(case: dict[str, Any], item: dict[str, Any]) -> boo
     return False
 
 
-def probe_v3_metadata(profile_id: str) -> dict[str, Any]:
+def v3_author_probe_cases() -> list[dict[str, Any]]:
+    """Return only the id-free V3 person-author schema candidates."""
+    return [
+        case for case in v3_field_probe_cases("dio-mf")
+        if str(case.get("label", "")).startswith("authors_")
+    ]
+
+
+def probe_v3_metadata(
+    profile_id: str,
+    *,
+    cases_override: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Probe V3 standard metadata fields one at a time using disposable private items.
 
     Each candidate is created with only the title plus one metadata field, read back,
@@ -1262,7 +1312,7 @@ def probe_v3_metadata(profile_id: str) -> dict[str, Any]:
     """
     validate_author()
     item_type_id = resolve_item_type_id()
-    cases = v3_field_probe_cases(profile_id)
+    cases = cases_override if cases_override is not None else v3_field_probe_cases(profile_id)
     prefix = f"DIO-MF Figshare V3 field probe {int(time.time())}"
     results: list[dict[str, Any]] = []
     request_count = 0
@@ -1365,6 +1415,15 @@ def probe_v3_metadata(profile_id: str) -> dict[str, Any]:
     write_report(report)
     return report
 
+
+
+def probe_v3_authors() -> dict[str, Any]:
+    """Probe candidate V3 author shapes individually as disposable private items."""
+    cases = [
+        case for case in v3_field_probe_cases("dio-mf")
+        if str(case.get("label", "")).startswith("authors_")
+    ]
+    return probe_v3_metadata("dio-mf", cases_override=cases)
 
 
 def verify_v3_metadata_bundle(
@@ -1548,6 +1607,10 @@ def parse_args() -> argparse.Namespace:
         help="Probe V3 authors, description, keywords, categories, licence, and related materials individually.",
     )
     v3_probe.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    sub.add_parser(
+        "probe-v3-authors",
+        help="Probe id-free V3 author shapes using name, ORCID, and person type.",
+    )
     v3_bundle = sub.add_parser(
         "probe-v3-metadata-bundle",
         help="Create, read back, and delete one complete private V3 DIO-MF metadata bundle.",
@@ -1572,6 +1635,8 @@ def main() -> int:
         result = probe_v3_item_create()
     elif args.operation == "probe-v3-metadata":
         result = probe_v3_metadata(args.project_profile)
+    elif args.operation == "probe-v3-authors":
+        result = probe_v3_authors()
     elif args.operation == "probe-v3-metadata-bundle":
         result = probe_v3_metadata_bundle(args.project_profile)
     elif args.operation == "create-draft":
