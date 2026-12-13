@@ -7,7 +7,9 @@
   },
   "defaults": {
     "item_type_url_name": "preprint",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "publishing_api_version": "v2",
+    "metadata_mode": "flat_article_create"
   },
   "category_taxonomy": {
     "name": "Australian and New Zealand Standard Research Classification — Fields of Research",
