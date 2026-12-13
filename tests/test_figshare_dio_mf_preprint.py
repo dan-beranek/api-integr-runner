@@ -93,7 +93,7 @@ class FigshareDioMfTests(unittest.TestCase):
     @patch("scripts.figshare_dio_mf_preprint.api_request")
     def test_inspection_uses_private_v3_items_and_v2_account_catalogs(self, api_mock, _write_report):
         api_mock.side_effect = [
-            [{"id": 1, "name": "Research Article", "is_selectable": True}],
+            [{"id": 12, "name": "preprint", "url_name": "preprint", "is_selectable": True}],
             [{"id": 101, "title": "Computer and information sciences"}],
             [],  # Private account items: successful response authenticates the token.
             [{"id": 4, "name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"}],
