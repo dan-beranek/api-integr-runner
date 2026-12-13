@@ -2,7 +2,11 @@
 from __future__ import annotations
 
 import runpy
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 MODULE = runpy.run_path("scripts/orkg_publish_dio_mf.py")
 build_paper_payload = MODULE["build_paper_payload"]
