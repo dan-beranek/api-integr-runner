@@ -347,6 +347,17 @@ def _upload_expected_pdf(draft_id: str, pdf_path: Path) -> dict[str, Any]:
     return uploaded
 
 
+def _delete_deposition_file(draft_id: str, file_id: str) -> None:
+    """Delete one file from an unpublished Zenodo deposition."""
+    url = f"https://zenodo.org/api/deposit/depositions/{draft_id}/files/{file_id}"
+    response = Session().delete(
+        url,
+        headers=build_bearer_headers(_token(), {"User-Agent": USER_AGENT}),
+        timeout=30,
+    )
+    response.raise_for_status()
+
+
 def replace_draft_pdf(
     client: Zenodo,
     draft_id: str,
