@@ -18,6 +18,8 @@ from scripts.figshare_dio_mf_preprint import (
     normalize_materials,
     parse_ids,
     related_materials,
+    resolve_category_ids,
+    resolve_item_type,
     resolve_license_id,
     validate_author,
     verify_item,
@@ -120,6 +122,30 @@ class FigshareDioMfTests(unittest.TestCase):
                                  "orcid_id": "0009-0004-0050-0264"}
         validate_author()
         api_mock.assert_called_once_with("GET", f"account/authors/{AUTHOR_ID}", api_version="v2")
+
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_category_profile_resolves_stable_anzsrc_source_ids(self, api_mock):
+        from scripts.figshare_dio_mf_preprint import project_profile
+
+        profile = project_profile("dio-mf")
+        api_mock.return_value = [
+            {"id": 29101, "title": "Information systems philosophy, research methods and theory", "source_id": "460909", "taxonomy_id": 100, "is_selectable": True},
+            {"id": 29083, "title": "Information modelling, management and ontologies", "source_id": "460903", "taxonomy_id": 100, "is_selectable": True},
+            {"id": 28843, "title": "Knowledge representation and reasoning", "source_id": "460206", "taxonomy_id": 100, "is_selectable": True},
+            {"id": 28963, "title": "Data management and data science not elsewhere classified", "source_id": "460599", "taxonomy_id": 100, "is_selectable": True},
+            {"id": 28864, "title": "Artificial intelligence not elsewhere classified", "source_id": "460299", "taxonomy_id": 100, "is_selectable": True},
+        ]
+
+        self.assertEqual(resolve_category_ids("dio-mf"), [29101, 29083, 28843, 28963, 28864])
+        self.assertEqual(len(profile["categories"]), 5)
+
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_item_type_is_resolved_by_stable_slug_not_figshare_id(self, api_mock):
+        api_mock.return_value = [
+            {"id": 12, "name": "preprint", "url_name": "preprint", "is_selectable": True},
+            {"id": 6, "name": "journal contribution", "url_name": "journal_contribution", "is_selectable": True},
+        ]
+        self.assertEqual(resolve_item_type(), 12)
 
     def test_category_ids_parser_rejects_duplicates_and_empty_values(self):
         self.assertEqual(parse_ids("101, 202"), [101, 202])
