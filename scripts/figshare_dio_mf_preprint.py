@@ -1113,6 +1113,13 @@ def v3_field_probe_cases(profile_id: str) -> list[dict[str, Any]]:
 
     return [
         {
+            "label": "authors_omitted_account_injected",
+            "field_key": "authors",
+            "omit_field": True,
+            "verification": "authors",
+            "expected": {"name": AUTHOR_NAME, "orcid_id": ORCID, "type": 1},
+        },
+        {
             "label": "authors_name_type",
             "field_key": "authors",
             "field_value": [{"name": AUTHOR_NAME, "type": 1}],
@@ -1328,12 +1335,12 @@ def probe_v3_metadata(
     for index, case in enumerate(cases, start=1):
         field_key = str(case["field_key"])
         title = f"{prefix} [{index:02d}-{case['label']}]"
+        fields_payload = {"title": title}
+        if not case.get("omit_field"):
+            fields_payload[field_key] = case["field_value"]
         payload = {
             "item_type_id": item_type_id,
-            "fields": {
-                "title": title,
-                field_key: case["field_value"],
-            },
+            "fields": fields_payload,
         }
         try:
             created = request("POST", "account/items", payload=payload, expected=(201,))
