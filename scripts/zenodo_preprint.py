@@ -204,7 +204,9 @@ def find_pdf(root: Path) -> Path:
     return candidates[0]
 
 
-def validate_deposition(\n    deposition: dict[str, Any], *, require_complete_metadata: bool = True\n) -> None:
+def validate_deposition(
+    deposition: dict[str, Any], *, require_complete_metadata: bool = True
+) -> None:
     """Reject any draft that is not the exact approved PDF-only CC BY deposit."""
     metadata = deposition.get("metadata") or {}
     expected_metadata = {
