@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - scripts/figshare_dio_mf_preprint.py
+      - config/figshare/**
       - tests/test_figshare_dio_mf_preprint.py
       - .github/workflows/figshare-dio-mf-preprint.yml
       - .github/workflows/validate-figshare-publisher.yml

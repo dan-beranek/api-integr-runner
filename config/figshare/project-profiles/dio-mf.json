@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dio-mf",
+  "label": "DIO Measurement Methodology",
+  "description": "Default Figshare subject classification for DIO-MF methodological papers. Combines recurring categories from the existing DIO/ODI Figshare corpus with additional methodological and semantic classifications. Uses stable ANZSRC Fields of Research source codes; account-specific Figshare category IDs are resolved at publication time.",
+  "taxonomy": "ANZSRC FoR",
+  "categories": [
+    {
+      "source_id": "460299",
+      "title": "Artificial intelligence not elsewhere classified",
+      "role": "Corpus continuity; used by all five inspected prior DIO/ODI papers"
+    },
+    {
+      "source_id": "460599",
+      "title": "Data management and data science not elsewhere classified",
+      "role": "Corpus continuity; used by three of five inspected prior DIO/ODI papers"
+    },
+    {
+      "source_id": "460999",
+      "title": "Information systems not elsewhere classified",
+      "role": "Corpus continuity; used by three of five inspected prior DIO/ODI papers"
+    },
+    {
+      "source_id": "460909",
+      "title": "Information systems philosophy, research methods and theory",
+      "role": "Primary methodological classification for DIO-MF"
+    },
+    {
+      "source_id": "460903",
+      "title": "Information modelling, management and ontologies",
+      "role": "Information modelling and ontology layer"
+    },
+    {
+      "source_id": "460206",
+      "title": "Knowledge representation and reasoning",
+      "role": "Semantic and knowledge representation layer"
+    }
+  ],
+  "selection_basis": {
+    "inspected_account_items": 5,
+    "continuity_categories": [
+      {
+        "source_id": "460299",
+        "uses": 5
+      },
+      {
+        "source_id": "460599",
+        "uses": 3
+      },
+      {
+        "source_id": "460999",
+        "uses": 3
+      }
+    ],
+    "methodological_refinements": [
+      "460909",
+      "460903",
+      "460206"
+    ]
+  }
+}

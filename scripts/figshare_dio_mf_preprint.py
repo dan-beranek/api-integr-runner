@@ -17,9 +17,15 @@ from urllib.parse import urlparse
 import requests
 
 API = "https://api.figshare.com/v3"
-AUTHOR_ID = 24574920
-AUTHOR_NAME = "Daniel Beránek"
-ORCID = "0009-0004-0050-0264"
+CONFIG_DIR = Path(__file__).resolve().parents[1] / "config" / "figshare"
+ACCOUNT_PROFILE_PATH = CONFIG_DIR / "account-profile.json"
+PROJECT_PROFILE_DIR = CONFIG_DIR / "project-profiles"
+ACCOUNT_PROFILE = json.loads(ACCOUNT_PROFILE_PATH.read_text(encoding="utf-8"))
+AUTHOR_ID = int(ACCOUNT_PROFILE["account"]["author_id"])
+AUTHOR_NAME = str(ACCOUNT_PROFILE["account"]["author_name"])
+ORCID = str(ACCOUNT_PROFILE["account"]["orcid"])
+DEFAULT_ITEM_TYPE_URL_NAME = str(ACCOUNT_PROFILE["defaults"]["item_type_url_name"])
+CC_BY_URL = str(ACCOUNT_PROFILE["defaults"]["license_url"])
 TITLE = (
     "From Metric Values to Configurations: A Multi-Metric Methodology "
     "for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"
@@ -32,7 +38,7 @@ PROJECT_URL = "https://method.danielberanek.cz/"
 REPO_URL = "https://github.com/dan-beranek/dio-measurement-framework"
 OVERVIEW_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/"
 HTML_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/"
-CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/"
+
 
 ABSTRACT = (
     "Digital entities are represented across multiple platforms, datasets, knowledge graphs, "
@@ -75,6 +81,23 @@ REFERENCE_ITEMS = [
     ("Correlation coefficients and semantic textual similarity", "10.18653/v1/N19-1100", "DOI"),
     ("DIO/ODI Reference Model (Version 0.9.0)", REFERENCE_MODEL_DOI, "DOI"),
 ]
+
+
+def project_profile(profile_id: str) -> dict[str, Any]:
+    if not profile_id or not profile_id.replace("-", "").replace("_", "").isalnum():
+        raise ValueError("Invalid Figshare project profile identifier.")
+    path = PROJECT_PROFILE_DIR / f"{profile_id}.json"
+    with path.open("r", encoding="utf-8") as handle:
+        profile = json.load(handle)
+    if not isinstance(profile, dict) or profile.get("schema_version") != "1.0.0" or profile.get("id") != profile_id:
+        raise ValueError(f"Invalid Figshare project profile: {profile_id}.")
+    categories = profile.get("categories")
+    if not isinstance(categories, list) or not categories:
+        raise ValueError(f"Figshare project profile {profile_id} has no categories.")
+    source_ids = [str(item.get("source_id", "")).strip() for item in categories]
+    if any(not value for value in source_ids) or len(source_ids) != len(set(source_ids)):
+        raise ValueError(f"Figshare project profile {profile_id} has missing or duplicate source IDs.")
+    return profile
 
 
 def doi_url(doi: str) -> str:
@@ -359,25 +382,48 @@ def inspect_account() -> dict[str, Any]:
     return report
 
 
-def resolve_category_ids(category_ids: list[int]) -> None:
-    if not category_ids:
-        raise ValueError("At least one Figshare category ID is required.")
+def resolve_category_ids(profile_id: str) -> list[int]:
+    """Resolve stable ANZSRC source codes to selectable Figshare category IDs."""
+    profile = project_profile(profile_id)
+    if profile.get("taxonomy") != "ANZSRC FoR":
+        raise ValueError(f"Unsupported Figshare category taxonomy: {profile.get('taxonomy')!r}.")
     categories = flatten_categories(as_list(api_request("GET", "categories")))
-    unknown = [cid for cid in category_ids if cid not in categories]
-    not_selectable = [cid for cid in category_ids if cid in categories and not categories[cid].get("is_selectable", True)]
-    if unknown:
-        raise ValueError(f"Unknown category IDs {unknown}; run inspect before create-draft.")
-    if not_selectable:
-        raise ValueError(f"Figshare category IDs are not selectable: {not_selectable}.")
+    resolved: list[int] = []
+    taxonomy_ids = set()
+    for expected in profile["categories"]:
+        source_id = str(expected["source_id"])
+        matches = [
+            item for item in categories.values()
+            if str(item.get("source_id")) == source_id
+            and str(item.get("title", "")).casefold() == str(expected["title"]).casefold()
+        ]
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"Expected exactly one selectable Figshare category for ANZSRC source_id {source_id}; "
+                f"found {len(matches)}."
+            )
+        match = matches[0]
+        if not match.get("is_selectable", True):
+            raise RuntimeError(f"Figshare category {match['title']} is not selectable.")
+        resolved.append(int(match["id"]))
+        taxonomy_ids.add(match.get("taxonomy_id"))
+    if len(taxonomy_ids) != 1:
+        raise RuntimeError("The selected ANZSRC categories resolve across multiple Figshare taxonomies.")
+    if len(resolved) != len(set(resolved)):
+        raise RuntimeError("ANZSRC source codes resolved to duplicate Figshare category IDs.")
+    return resolved
 
 
-def resolve_item_type(item_type_id: int) -> None:
+def resolve_item_type() -> int:
     types = as_list(api_request("GET", "item_types"))
-    if not any(
-        numeric_id(item) == item_type_id and item.get("is_selectable", True)
-        for item in types
-    ):
-        raise ValueError("The selected Figshare item type is not available/selectable.")
+    matches = [
+        item for item in types
+        if str(item.get("url_name") or item.get("name") or "").casefold() == DEFAULT_ITEM_TYPE_URL_NAME.casefold()
+        and item.get("is_selectable", True)
+    ]
+    if len(matches) != 1 or numeric_id(matches[0]) is None:
+        raise RuntimeError(f"Could not resolve exactly one selectable Figshare item type {DEFAULT_ITEM_TYPE_URL_NAME!r}.")
+    return int(numeric_id(matches[0]))
 
 
 def resolve_license_id() -> int:
@@ -508,12 +554,12 @@ def build_fields(category_ids: list[int], license_id: int) -> dict[str, Any]:
     }
 
 
-def create_draft(pdf_root: Path, item_type_id: int, category_ids: list[int]) -> dict[str, Any]:
+def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
     """Create one private item, upload the single approved PDF, and verify metadata."""
     pdf_path = find_pdf(pdf_root)
     validate_author()
-    resolve_item_type(item_type_id)
-    resolve_category_ids(category_ids)
+    item_type_id = resolve_item_type()
+    category_ids = resolve_category_ids(profile_id)
     license_id = resolve_license_id()
     duplicates = exact_title_duplicates()
     if duplicates:
@@ -658,8 +704,7 @@ def parse_args() -> argparse.Namespace:
     sub.add_parser("inspect", help="Read-only account, item-type, license, and category inspection.")
     draft = sub.add_parser("create-draft")
     draft.add_argument("--pdf-root", type=Path, required=True)
-    draft.add_argument("--item-type-id", type=int, required=True)
-    draft.add_argument("--category-ids", type=parse_ids, required=True)
+    draft.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
     publish = sub.add_parser("publish-draft")
     publish.add_argument("--item-id", type=int, required=True)
     publish.add_argument("--confirm-publish", action="store_true")
@@ -671,7 +716,7 @@ def main() -> int:
     if args.operation == "inspect":
         result = inspect_account()
     elif args.operation == "create-draft":
-        result = create_draft(args.pdf_root, args.item_type_id, args.category_ids)
+        result = create_draft(args.pdf_root, args.project_profile)
     else:
         result = publish_draft(args.item_id, args.confirm_publish)
     print(json.dumps(result, ensure_ascii=False, indent=2))

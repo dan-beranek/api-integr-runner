@@ -20,7 +20,7 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Central secret naming convention | Documented |
 | Secret-presence preflight | Implemented, including Zenodo secret presence |
 | DIO-MF Zenodo preprint publisher | Manual draft creation/update and separately confirmed publication; PDF only |
-| DIO-MF Figshare publisher | API v3 account inspection, private PDF-only draft, separately confirmed publication; own DOI and Zenodo canonical-source notice |
+| DIO-MF Figshare publisher | API v3; persistent account/project profiles; taxonomy source-ID category resolution; private PDF-only draft and separately confirmed publication |
 | Live provider authentication checks | ecosyste.ms Science authenticated (HTTP 200); Google Knowledge Graph probe pending |
 | OpenAI adapter | Not implemented yet |
 | Geekflare adapter (Google AI Overviews) | Not implemented yet |
@@ -46,7 +46,7 @@ Add secrets under **Settings → Secrets and variables → Actions → Repositor
 | GOOGLE_KG_API_KEY | Google Knowledge Graph Search API (exact MID lookup) | Configured per repository owner; live authentication pending |
 | ECOSYSTEMS_API_KEY | ecosyste.ms Science API (research software metadata) | Authenticated by one read-only project lookup |
 | ZENODO_API_TOKEN | Zenodo Deposit API (DIO-MF preprint only) | User-reported configured; authentication not yet tested |
-| FIGSHARE_API_KEY | Figshare API v3 (DIO-MF preprint item only) | User-reported configured; authenticated inspection pending |
+| FIGSHARE_API_KEY | Figshare API v3 (scholarly preprint deposits) | Authenticated by read-only account inspection on 2026-12-13 |
 
 Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
 
@@ -98,14 +98,16 @@ See:
 
 ## Figshare DIO-MF preprint publisher
 
-- Workflow: \`.github/workflows/figshare-dio-mf-preprint.yml\`
-- Credential: repository secret \`FIGSHARE_API_KEY\`; token values never enter source, workflow inputs, artifacts, or logs.
-- \`inspect\`: read-only authenticated inventory of selectable item types, category taxonomy, existing account items and their category assignments, licenses, and the configured author identity. This is the required first operation; choose the Figshare item type and categories from its returned data.
-- \`create_draft\`: rebuilds the approved DIO-MF v0.1.0 PDF and creates one private Figshare item containing exactly \`DIO-MF-v0.1.0-Full-Text.pdf\`. It validates the author, item type, selected categories, CC BY 4.0 license, exact title, bibliography, and typed related-material relationships.
-- \`publish_draft\`: requires an existing draft ID and \`confirm_publish=true\`; validates the private item, metadata, relations, and exact single-file scope before publishing. The returned Figshare DOI is read back from the public item.
-- The item description explicitly identifies Zenodo DOI \`10.5281/zenodo.25141904\` as the canonical archival version. Figshare receives its own DOI intentionally.
-- Bibliographic URLs are passed in \`references\`; DataCite-style typed relations (including \`Cites\`, \`IsDerivedFrom\`, \`IsIdenticalTo\`, \`IsDocumentedBy\`, and \`IsSupplementedBy\`) are represented in \`related_materials\`.
-- Account categories are not guessed or hard-coded. The publisher requires explicit IDs returned by the authenticated inspection. It does not create or publish an item during inspection.
+- Workflow: `.github/workflows/figshare-dio-mf-preprint.yml`
+- Credential: repository secret `FIGSHARE_API_KEY`; token values never enter source, workflow inputs, artifacts, or logs.
+- Account configuration: `config/figshare/account-profile.json`; the DIO-MF research-area profile is `config/figshare/project-profiles/dio-mf.json`.
+- `inspect`: read-only authenticated inventory of selectable item types, category taxonomy, existing account items and category assignments, licenses, and the configured author identity. Verified on 2026-12-13; no item was created or changed.
+- `create_draft`: rebuilds the approved DIO-MF v0.1.0 PDF and creates one private Figshare item containing exactly `DIO-MF-v0.1.0-Full-Text.pdf`. The item type and CC BY 4.0 license are resolved by stable names/URLs; category IDs are resolved at runtime from ANZSRC FoR source IDs in the project profile.
+- DIO-MF's six FoR categories combine corpus continuity and methodological precision: 460299 (AI; used in 5/5 inspected prior papers), 460599 (data management/data science; 3/5), 460999 (information systems; 3/5), plus 460909 (research methods and theory), 460903 (information modelling and ontologies), and 460206 (knowledge representation and reasoning). The inspected usage counts are retained in the project profile.
+- `publish_draft`: requires an existing draft ID and `confirm_publish=true`; validates the private item, metadata, relations, and exact single-file scope before publishing. The returned Figshare DOI is read back from the public item.
+- The item description explicitly identifies Zenodo DOI `10.5281/zenodo.25141904` as the canonical archival version. Figshare receives its own DOI intentionally.
+- Bibliographic URLs are passed in `references`; DataCite-style typed relations (including `Cites`, `IsDerivedFrom`, `IsIdenticalTo`, `IsDocumentedBy`, and `IsSupplementedBy`) are represented in `related_materials`.
+- The current DIO-MF adapter still contains paper metadata in its own module. A shared, source-project-neutral publication manifest is the next architectural step before declaring the publisher reusable across different papers/projects without per-paper code changes.
 - This is separate from Figshare's native GitHub repository integration: importing a GitHub release is a repository snapshot/version workflow, not the DIO-MF preprint item's metadata publisher.
 
 ## IndexNow project dispatcher
