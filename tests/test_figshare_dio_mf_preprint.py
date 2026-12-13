@@ -18,6 +18,7 @@ from scripts.figshare_dio_mf_preprint import (
     inspect_account,
     normalize_materials,
     parse_ids,
+    probe_create_metadata,
     related_materials,
     resolve_category_ids,
     resolve_item_type,
@@ -207,6 +208,45 @@ class FigshareDioMfTests(unittest.TestCase):
             {"id": 6, "name": "journal contribution", "url_name": "journal_contribution", "is_selectable": True},
         ]
         self.assertEqual(resolve_item_type(), "preprint")
+
+    @patch("scripts.figshare_dio_mf_preprint.time.sleep")
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.resolve_license_id", return_value=4)
+    @patch("scripts.figshare_dio_mf_preprint.resolve_category_ids", return_value=[101, 202])
+    @patch("scripts.figshare_dio_mf_preprint.resolve_item_type", return_value="preprint")
+    @patch("scripts.figshare_dio_mf_preprint.validate_author")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_metadata_probe_deletes_every_accepted_temporary_article(
+        self, api_mock, _validate, _type, _categories, _license, write_report_mock, sleep_mock
+    ):
+        api_mock.side_effect = [
+            response
+            for index in range(9)
+            for response in (
+                {"location": f"https://api.figshare.com/v2/account/articles/{9000 + index}"},
+                {},
+            )
+        ]
+
+        report = probe_create_metadata("dio-mf")
+
+        self.assertEqual(report["status"], "all_stages_accepted")
+        self.assertEqual(report["temporary_items_created_and_deleted"], 9)
+        self.assertTrue(all(
+            item["outcome"] == "accepted_and_deleted"
+            for item in report["probe_results"]
+        ))
+        delete_calls = [
+            call for call in api_mock.call_args_list
+            if call.args[0] == "DELETE"
+        ]
+        self.assertEqual(len(delete_calls), 9)
+        self.assertEqual(
+            [call.args[1] for call in delete_calls],
+            [f"account/articles/{9000 + index}" for index in range(9)],
+        )
+        self.assertEqual(write_report_mock.call_count, 1)
+        self.assertEqual(sleep_mock.call_count, 9)
 
     def test_category_ids_parser_rejects_duplicates_and_empty_values(self):
         self.assertEqual(parse_ids("101, 202"), [101, 202])
