@@ -149,8 +149,12 @@ def api_token() -> str:
 
 def api_request(method: str, endpoint: str, *, payload: dict[str, Any] | None = None,
                 params: dict[str, Any] | None = None,
+                api_version: str = "v3",
                 expected: tuple[int, ...] = (200,), timeout: int = 45) -> Any:
-    url = endpoint if endpoint.startswith("https://") else f"{API}/{endpoint.lstrip('/')}"
+    if api_version not in {"v2", "v3"}:
+        raise ValueError(f"Unsupported Figshare API version: {api_version}")
+    base_url = f"https://api.figshare.com/{api_version}"
+    url = endpoint if endpoint.startswith("https://") else f"{base_url}/{endpoint.lstrip('/')}"
     headers = {"Authorization": f"token {api_token()}", "Accept": "application/json",
                "User-Agent": "DIO-MF Figshare Publisher/0.1"}
     response = requests.request(method, url, headers=headers, json=payload,
@@ -246,10 +250,12 @@ def inspect_account() -> dict[str, Any]:
     """Read-only authenticated inspection. No item or metadata is created or changed."""
     types = as_list(api_request("GET", "item_types"))
     categories = flatten_categories(as_list(api_request("GET", "categories")))
-    licenses = as_list(api_request("GET", "account/licenses"))
+    # Reading the private v3 item collection is the actual token-authentication check.
     items = as_list(api_request("GET", "account/items", params={"limit": 100, "offset": 0}))
 
-    author = api_request("GET", f"account/authors/{AUTHOR_ID}")
+    # These account catalog/profile endpoints are documented in the v2 API, not v3.
+    licenses = as_list(api_request("GET", "account/licenses", api_version="v2"))
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version="v2")
     if author.get("id") != AUTHOR_ID:
         raise RuntimeError("Figshare author profile ID did not resolve.")
     author_name = " ".join(
@@ -375,7 +381,7 @@ def resolve_item_type(item_type_id: int) -> None:
 
 
 def resolve_license_id() -> int:
-    licenses = as_list(api_request("GET", "account/licenses"))
+    licenses = as_list(api_request("GET", "account/licenses", api_version="v2"))
     matches = [
         item for item in licenses
         if str(item.get("url", "")).rstrip("/") == CC_BY_URL.rstrip("/")
@@ -390,7 +396,7 @@ def resolve_license_id() -> int:
 
 
 def validate_author() -> None:
-    author = api_request("GET", f"account/authors/{AUTHOR_ID}")
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version="v2")
     if author.get("id") != AUTHOR_ID:
         raise RuntimeError("Expected Figshare author could not be verified.")
     name = " ".join(
