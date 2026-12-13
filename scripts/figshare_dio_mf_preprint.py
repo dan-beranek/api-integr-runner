@@ -25,6 +25,10 @@ AUTHOR_ID = int(ACCOUNT_PROFILE["account"]["author_id"])
 AUTHOR_NAME = str(ACCOUNT_PROFILE["account"]["author_name"])
 ORCID = str(ACCOUNT_PROFILE["account"]["orcid"])
 DEFAULT_ITEM_TYPE_URL_NAME = str(ACCOUNT_PROFILE["defaults"]["item_type_url_name"])
+PUBLISH_API_VERSION = str(ACCOUNT_PROFILE["defaults"]["publishing_api_version"])
+PUBLISH_METADATA_MODE = str(ACCOUNT_PROFILE["defaults"]["metadata_mode"])
+if PUBLISH_API_VERSION != "v2" or PUBLISH_METADATA_MODE != "flat_article_create":
+    raise ValueError("This Figshare account profile must use the personal-account v2 Article API.")
 CC_BY_URL = str(ACCOUNT_PROFILE["defaults"]["license_url"])
 TITLE = (
     "From Metric Values to Configurations: A Multi-Metric Methodology "
@@ -315,8 +319,8 @@ def inspect_account() -> dict[str, Any]:
     items = as_list(api_request("GET", "account/items", params={"limit": 100, "offset": 0}))
 
     # These account catalog/profile endpoints are documented in the v2 API, not v3.
-    licenses = as_list(api_request("GET", "account/licenses", api_version="v2"))
-    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version="v2")
+    licenses = as_list(api_request("GET", "account/licenses", api_version=PUBLISH_API_VERSION))
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version=PUBLISH_API_VERSION)
     if author.get("id") != AUTHOR_ID:
         raise RuntimeError("Figshare author profile ID did not resolve.")
     author_name = " ".join(
@@ -327,6 +331,10 @@ def inspect_account() -> dict[str, Any]:
     author_orcid = author.get("orcid_id") or author.get("orcid")
     if author_orcid and author_orcid.replace("-", "") != ORCID.replace("-", ""):
         raise RuntimeError("Figshare author profile ORCID does not match the approved ORCID.")
+
+    account = api_request("GET", "account", api_version=PUBLISH_API_VERSION)
+    institution_id = account.get("institution_id")
+    is_institutional_account = institution_id not in (None, 0, "", False)
 
     item_type_matches = [
         item for item in types
@@ -340,22 +348,33 @@ def inspect_account() -> dict[str, Any]:
             f"{DEFAULT_ITEM_TYPE_URL_NAME!r} during inspection."
         )
     inspected_item_type_id = int(numeric_id(item_type_matches[0]))
-    # These v3 endpoints expose the actual field catalogue and the fields enabled
-    # for the selected item type. They are read-only and help diagnose 422 errors.
-    try:
-        metadata_field_catalog = api_request("GET", "account/items/fields")
-        metadata_field_catalog_status = "loaded"
-    except RuntimeError as exc:
+    # These field-catalog endpoints are only available to institutional accounts.
+    # A personal Figshare account uses the flat v2 ArticleCreate metadata model.
+    if is_institutional_account:
+        try:
+            metadata_field_catalog = api_request("GET", "account/items/fields")
+            metadata_field_catalog_status = "loaded"
+        except RuntimeError as exc:
+            metadata_field_catalog = None
+            metadata_field_catalog_status = f"unavailable: {exc}"
+        try:
+            item_type_configuration = api_request(
+                "GET", f"account/items/fields/configuration/{inspected_item_type_id}"
+            )
+            item_type_configuration_status = "loaded"
+        except RuntimeError as exc:
+            item_type_configuration = None
+            item_type_configuration_status = f"unavailable: {exc}"
+    else:
         metadata_field_catalog = None
-        metadata_field_catalog_status = f"unavailable: {exc}"
-    try:
-        item_type_configuration = api_request(
-            "GET", f"account/items/fields/configuration/{inspected_item_type_id}"
+        metadata_field_catalog_status = (
+            "not_applicable: account is not associated with an institution; "
+            "use the personal-account v2 Article API"
         )
-        item_type_configuration_status = "loaded"
-    except RuntimeError as exc:
         item_type_configuration = None
-        item_type_configuration_status = f"unavailable: {exc}"
+        item_type_configuration_status = (
+            "not_applicable: item-type field configuration is institution-only"
+        )
 
     counts: Counter[int] = Counter()
     used_by: dict[int, list[str]] = {}
@@ -414,12 +433,19 @@ def inspect_account() -> dict[str, Any]:
 
     report = {
         "operation": "inspect",
-        "api": "Figshare API v3",
+        "api": "Figshare API v2 Article endpoints; v3 taxonomy and item-type catalogs",
+        "publisher_api_version": PUBLISH_API_VERSION,
+        "metadata_mode": PUBLISH_METADATA_MODE,
         "authentication": "verified",
         "author": {
             "id": AUTHOR_ID,
             "name": author_name or AUTHOR_NAME,
             "orcid": author_orcid or ORCID,
+        },
+        "account": {
+            "id": account.get("id"),
+            "institution_id": institution_id,
+            "mode": "institutional" if is_institutional_account else "personal_or_non_institutional",
         },
         "item_types": [
             {
@@ -486,20 +512,28 @@ def resolve_category_ids(profile_id: str) -> list[int]:
     return resolved
 
 
-def resolve_item_type() -> int:
+def resolve_item_type() -> str:
+    """Resolve the stable v2 defined_type value from Figshare's public item-type catalog."""
     types = as_list(api_request("GET", "item_types"))
     matches = [
         item for item in types
-        if str(item.get("url_name") or item.get("name") or "").casefold() == DEFAULT_ITEM_TYPE_URL_NAME.casefold()
+        if str(item.get("url_name") or item.get("name") or "").casefold()
+        == DEFAULT_ITEM_TYPE_URL_NAME.casefold()
         and item.get("is_selectable", True)
     ]
-    if len(matches) != 1 or numeric_id(matches[0]) is None:
-        raise RuntimeError(f"Could not resolve exactly one selectable Figshare item type {DEFAULT_ITEM_TYPE_URL_NAME!r}.")
-    return int(numeric_id(matches[0]))
+    if len(matches) != 1:
+        raise RuntimeError(
+            f"Could not resolve exactly one selectable Figshare item type "
+            f"{DEFAULT_ITEM_TYPE_URL_NAME!r}."
+        )
+    value = str(matches[0].get("url_name") or matches[0].get("name") or "").strip()
+    if not value:
+        raise RuntimeError("Figshare item type has no stable defined_type value.")
+    return value
 
 
 def resolve_license_id() -> int:
-    licenses = as_list(api_request("GET", "account/licenses", api_version="v2"))
+    licenses = as_list(api_request("GET", "account/licenses", api_version=PUBLISH_API_VERSION))
     matches = [
         item for item in licenses
         if str(item.get("url", "")).rstrip("/") == CC_BY_URL.rstrip("/")
@@ -514,7 +548,7 @@ def resolve_license_id() -> int:
 
 
 def validate_author() -> None:
-    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version="v2")
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version=PUBLISH_API_VERSION)
     if author.get("id") != AUTHOR_ID:
         raise RuntimeError("Expected Figshare author could not be verified.")
     name = " ".join(
@@ -528,7 +562,12 @@ def validate_author() -> None:
 
 
 def exact_title_duplicates() -> list[dict[str, Any]]:
-    items = as_list(api_request("GET", "account/items", params={"limit": 1000, "offset": 0}))
+    items = as_list(
+        api_request(
+            "GET", "account/articles", params={"limit": 1000, "offset": 0},
+            api_version=PUBLISH_API_VERSION,
+        )
+    )
     return [
         item for item in items
         if str(item.get("title") or "").strip().casefold() == TITLE.casefold()
@@ -561,8 +600,9 @@ def upload_pdf(item_id: int, pdf_path: Path) -> dict[str, Any]:
     md5, size = file_hash(pdf_path)
     initiated = api_request(
         "POST",
-        f"account/items/{item_id}/files",
+        f"account/articles/{item_id}/files",
         payload={"md5": md5, "name": PDF_NAME, "size": size},
+        api_version=PUBLISH_API_VERSION,
         expected=(201,),
     )
     location = initiated.get("location") or initiated.get("url")
@@ -573,8 +613,8 @@ def upload_pdf(item_id: int, pdf_path: Path) -> dict[str, Any]:
         raise RuntimeError(
             f"Upload initiation accepted for item {item_id}, but no file ID was returned; inspect before retrying."
         )
-    upload_info = api_request("GET", location) if location else api_request(
-        "GET", f"account/items/{item_id}/files/{file_id}"
+    upload_info = api_request("GET", location, api_version=PUBLISH_API_VERSION) if location else api_request(
+        "GET", f"account/articles/{item_id}/files/{file_id}", api_version=PUBLISH_API_VERSION
     )
     upload_url, parts = upload_info.get("upload_url"), upload_info.get("parts")
     if not upload_url or not isinstance(parts, list):
@@ -601,8 +641,13 @@ def upload_pdf(item_id: int, pdf_path: Path) -> dict[str, Any]:
                     f"Figshare upload service rejected PDF part {part_no} with HTTP {response.status_code}."
                 )
 
-    api_request("POST", f"account/items/{item_id}/files/{file_id}", expected=(200, 201, 205))
-    uploaded = as_list(api_request("GET", f"account/items/{item_id}/files"))
+    api_request(
+        "POST", f"account/articles/{item_id}/files/{file_id}",
+        api_version=PUBLISH_API_VERSION, expected=(200, 201, 205),
+    )
+    uploaded = as_list(
+        api_request("GET", f"account/articles/{item_id}/files", api_version=PUBLISH_API_VERSION)
+    )
     found = [
         item for item in uploaded
         if item.get("name") == PDF_NAME and int(item.get("size", -1)) == size
@@ -613,16 +658,18 @@ def upload_pdf(item_id: int, pdf_path: Path) -> dict[str, Any]:
     return found[0]
 
 
-def build_fields(category_ids: list[int], license_id: int) -> dict[str, Any]:
+def build_fields(defined_type: str, category_ids: list[int], license_id: int) -> dict[str, Any]:
+    """Build the flat v2 ArticleCreate payload for a personal Figshare account."""
     return {
         "title": TITLE,
         "description": build_description(),
         "keywords": KEYWORDS,
         "references": bibliography(),
         "related_materials": related_materials(),
-        "categories": [{"id": cid} for cid in category_ids],
-        "licence": {"id": license_id},
+        "categories": category_ids,
+        "license": license_id,
         "authors": [{"id": AUTHOR_ID}],
+        "defined_type": defined_type,
     }
 
 
@@ -630,7 +677,7 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
     """Create one private item, upload the single approved PDF, and verify metadata."""
     pdf_path = find_pdf(pdf_root)
     validate_author()
-    item_type_id = resolve_item_type()
+    defined_type = resolve_item_type()
     category_ids = resolve_category_ids(profile_id)
     license_id = resolve_license_id()
     duplicates = exact_title_duplicates()
@@ -638,12 +685,12 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
         ids = [item.get("id") for item in duplicates]
         raise RuntimeError(f"Exact-title Figshare item already exists (IDs: {ids}); refusing duplicate.")
 
-    payload = {
-        "item_type_id": item_type_id,
-        "fields": build_fields(category_ids, license_id),
-    }
-    created = api_request("POST", "account/items", payload=payload, expected=(201,))
-    location, item_id = created.get("location"), created.get("id")
+    payload = build_fields(defined_type, category_ids, license_id)
+    created = api_request(
+        "POST", "account/articles", payload=payload, api_version=PUBLISH_API_VERSION, expected=(201,)
+    )
+    location = created.get("location")
+    item_id = created.get("entity_id") or created.get("id")
     if not item_id and location:
         item_id = location.rstrip("/").rsplit("/", 1)[-1]
     if not item_id:
@@ -652,7 +699,7 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
         )
     item_id = int(item_id)
     uploaded = upload_pdf(item_id, pdf_path)
-    private_item = api_request("GET", f"account/items/{item_id}")
+    private_item = api_request("GET", f"account/articles/{item_id}", api_version=PUBLISH_API_VERSION)
     verify_item(private_item, category_ids, license_id, require_private=True)
     result = {
         "operation": "create_draft", "item_id": item_id, "title": TITLE,
@@ -665,7 +712,11 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
         "references_count": len(bibliography()),
         "related_materials_count": len(related_materials()),
         "canonical_archive": doi_url(ZENODO_DOI),
-        "item_url": private_item.get("url") or private_item.get("url_public_html"),
+        "item_url": (
+            private_item.get("url_private_html")
+            or private_item.get("url")
+            or private_item.get("url_public_html")
+        ),
     }
     write_report(result)
     return result
@@ -680,25 +731,53 @@ def normalize_materials(items: Any) -> set[tuple[str, str]]:
     return result
 
 
+def _category_ids(raw: Any) -> list[int]:
+    """Accept the v2 integer array and the v3 object representation."""
+    if not isinstance(raw, list):
+        return []
+    result = []
+    for value in raw:
+        if isinstance(value, dict):
+            cid = numeric_id(value)
+        else:
+            try:
+                cid = int(value)
+            except (TypeError, ValueError):
+                cid = None
+        if cid is not None:
+            result.append(cid)
+    return sorted(result)
+
+
+def _license_id(raw: Any) -> int | None:
+    if isinstance(raw, dict):
+        return numeric_id(raw)
+    try:
+        return int(raw) if raw is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
 def verify_item(item: dict[str, Any], category_ids: list[int], license_id: int,
                 *, require_private: bool) -> None:
-    fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
+    fields = item.get("fields") if isinstance(item.get("fields"), dict) else item
     if fields.get("title", item.get("title")) != TITLE:
         raise RuntimeError("Figshare item title failed exact read-back.")
     cats = fields.get("categories") or item.get("categories") or []
-    actual_cats = sorted(
-        cid for cat in cats if isinstance(cat, dict) and (cid := numeric_id(cat)) is not None
-    )
-    if actual_cats != sorted(category_ids):
+    if _category_ids(cats) != sorted(category_ids):
         raise RuntimeError("Figshare category assignments failed exact read-back.")
-    license_data = fields.get("licence") or fields.get("license") or item.get("license")
-    actual_license = numeric_id(license_data) if isinstance(license_data, dict) else None
-    if actual_license != license_id:
+    license_data = (
+        fields.get("license") if fields.get("license") is not None
+        else fields.get("licence") if fields.get("licence") is not None
+        else item.get("license")
+    )
+    if _license_id(license_data) != license_id:
         raise RuntimeError("Figshare CC BY 4.0 license failed read-back.")
     if fields.get("references") != bibliography():
         raise RuntimeError("Figshare bibliography failed exact read-back.")
+    materials = fields.get("related_materials") or item.get("related_materials")
     expected = {(m["identifier"], m["relation"]) for m in related_materials()}
-    if normalize_materials(fields.get("related_materials")) != expected:
+    if normalize_materials(materials) != expected:
         raise RuntimeError("Figshare related-material relationships failed exact read-back.")
     authors = fields.get("authors") or item.get("authors") or []
     if not any(
@@ -706,7 +785,9 @@ def verify_item(item: dict[str, Any], category_ids: list[int], license_id: int,
         for author in authors
     ):
         raise RuntimeError("Figshare author assignment failed read-back.")
-    if require_private and item.get("is_public") is True:
+    if require_private and (
+        item.get("is_public") is True or item.get("published_date") is not None
+    ):
         raise RuntimeError("Figshare item is already public; refusing a draft transition.")
 
 
@@ -714,19 +795,19 @@ def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
     """Publish only a fully verified private, PDF-only item after explicit approval."""
     if not confirm_publish:
         raise ValueError("Publishing requires explicit confirm_publish=true.")
-    private_item = api_request("GET", f"account/items/{item_id}")
-    fields = private_item.get("fields") if isinstance(private_item.get("fields"), dict) else {}
-    cats = fields.get("categories") or []
-    category_ids = sorted(
-        cid for cat in cats if isinstance(cat, dict) and (cid := numeric_id(cat)) is not None
+    private_item = api_request(
+        "GET", f"account/articles/{item_id}", api_version=PUBLISH_API_VERSION
     )
-    licence = fields.get("licence") or fields.get("license") or {}
-    license_id = numeric_id(licence) if isinstance(licence, dict) else None
+    cats = private_item.get("categories") or []
+    category_ids = _category_ids(cats)
+    license_id = _license_id(private_item.get("license"))
     if not category_ids or license_id is None:
         raise RuntimeError("Figshare draft lacks categories or license; refusing publication.")
     verify_item(private_item, category_ids, license_id, require_private=True)
 
-    files = as_list(api_request("GET", f"account/items/{item_id}/files"))
+    files = as_list(
+        api_request("GET", f"account/articles/{item_id}/files", api_version=PUBLISH_API_VERSION)
+    )
     if len(files) != 1 or files[0].get("name") != PDF_NAME:
         raise RuntimeError("Figshare draft must contain exactly the approved DIO-MF PDF.")
     md5 = str(files[0].get("supplied_md5") or files[0].get("md5") or "").lower()
@@ -734,12 +815,12 @@ def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
     if not md5 or (computed and computed != md5):
         raise RuntimeError("Figshare draft PDF checksum is missing or inconsistent.")
 
-    # The v3 docs retain the legacy "articles" route for the publish action.
     # A publish POST is never retried automatically: uncertain responses need read-back.
     publish_response = api_request(
-        "POST", f"account/articles/{item_id}/publish", expected=(201,)
+        "POST", f"account/articles/{item_id}/publish",
+        api_version=PUBLISH_API_VERSION, expected=(201,),
     )
-    public_item = api_request("GET", f"items/{item_id}")
+    public_item = api_request("GET", f"articles/{item_id}", api_version=PUBLISH_API_VERSION)
     doi = public_item.get("doi")
     if not doi:
         raise RuntimeError(
@@ -751,7 +832,7 @@ def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
         "item_id": item_id,
         "doi": doi_value,
         "doi_url": doi_url(doi_value),
-        "item_url": public_item.get("url") or public_item.get("url_public_html"),
+        "item_url": public_item.get("url_public_html") or public_item.get("url"),
         "canonical_archive": doi_url(ZENODO_DOI),
         "status": "public item verified by read-back",
         "publish_response": publish_response.get("message") if isinstance(publish_response, dict) else None,

@@ -50,7 +50,7 @@ jobs:
       source_ref: ${{ inputs.source_ref }}
 
   figshare:
-    name: Figshare API v3 operation
+    name: Figshare personal-account API v2 operation
     needs: build_preprint
     if: >-
       always() &&
