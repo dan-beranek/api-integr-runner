@@ -67,6 +67,21 @@ providers:
       - Hoyt zenodo-client requests are adapted to use Authorization: Bearer rather than the less-secure access_token URL parameter.
       - Draft creation and publication are separate manual operations; the publisher verifies one exact PDF and CC BY 4.0 before publication.
 
+  figshare:
+    secret: FIGSHARE_API_KEY
+    status: user_reported_configured
+    role: scholarly_preprint_deposit
+    api: v3
+    live_auth_check: pending
+    billing_review: not_applicable
+    notes:
+      - Used for separate DIO-MF scholarly preprint items; repository snapshots remain a distinct Figshare GitHub integration.
+      - Read-only inspection verifies authentication, item types, account categories, prior item assignments, and licenses before metadata selection.
+      - Category IDs and item type IDs must be selected from authenticated Figshare account data; no generic fallback is allowed.
+      - Private draft creation and explicit publication are separate manual operations.
+      - The Figshare item receives its own DOI and declares Zenodo DOI 10.5281/zenodo.25141904 as the canonical archival version.
+      - Bibliography and typed publication relationships are represented separately through references and related_materials.
+
   google_knowledge_graph:
     secret: GOOGLE_KG_API_KEY
     status: user_reported_configured
