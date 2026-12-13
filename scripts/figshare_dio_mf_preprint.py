@@ -579,6 +579,25 @@ def resolve_item_type() -> str:
     return value
 
 
+def resolve_item_type_id() -> int:
+    """Resolve the selected v3 item-type ID from the live catalog."""
+    types = as_list(api_request("GET", "item_types", api_version="v3"))
+    matches = [
+        item for item in types
+        if str(item.get("url_name") or item.get("name") or "").casefold()
+        == DEFAULT_ITEM_TYPE_URL_NAME.casefold()
+        and item.get("is_selectable", True)
+    ]
+    ids = {numeric_id(item) for item in matches}
+    ids.discard(None)
+    if len(ids) != 1:
+        raise RuntimeError(
+            f"Could not resolve exactly one selectable v3 Figshare item type "
+            f"{DEFAULT_ITEM_TYPE_URL_NAME!r}."
+        )
+    return next(iter(ids))
+
+
 def resolve_license_id() -> int:
     licenses = as_list(api_request("GET", "account/licenses", api_version=PUBLISH_API_VERSION))
     matches = [
@@ -988,6 +1007,92 @@ def probe_create_metadata(profile_id: str) -> dict[str, Any]:
     write_report(report)
     return report
 
+def probe_v3_item_create() -> dict[str, Any]:
+    """Test the V3 item-type create contract with one disposable private title-only item.
+
+    This deliberately excludes all optional metadata and files. If Figshare accepts
+    the item, it is read back to confirm private status and deleted immediately.
+    """
+    item_type_id = resolve_item_type_id()
+    probe_title = f"DIO-MF Figshare V3 preprint API probe {int(time.time())}"
+    payload = {
+        "item_type_id": item_type_id,
+        "fields": {"title": probe_title},
+    }
+
+    try:
+        created = api_request(
+            "POST", "account/items", payload=payload,
+            api_version="v3", expected=(201,),
+        )
+    except RuntimeError as exc:
+        report = {
+            "operation": "probe_v3_item_create",
+            "api_version": "v3",
+            "item_type": DEFAULT_ITEM_TYPE_URL_NAME,
+            "item_type_id": item_type_id,
+            "status": "rejected",
+            "temporary_items_created_and_deleted": 0,
+            "error": str(exc),
+            "safety": "Only a title-only create was attempted; no file upload or publication.",
+        }
+        write_report(report)
+        return report
+
+    location = created.get("location")
+    item_id = created.get("entity_id") or created.get("id")
+    if not item_id and location:
+        tail = str(location).rstrip("/").rsplit("/", 1)[-1]
+        item_id = tail if tail.isdigit() else None
+    if not item_id:
+        raise RuntimeError(
+            "Figshare accepted the V3 item create but returned no item ID; "
+            f"inspect the account and clean up the private probe at {location!r} before retrying."
+        )
+    item_id = int(item_id)
+
+    try:
+        private_item = api_request(
+            "GET", f"account/items/{item_id}", api_version="v3"
+        )
+    except RuntimeError as exc:
+        raise RuntimeError(
+            f"V3 probe item {item_id} was created, but private read-back failed; "
+            f"manual cleanup is required. Details: {exc}"
+        ) from exc
+
+    if private_item.get("is_public") is not False:
+        raise RuntimeError(
+            f"V3 probe item {item_id} was created but private status was not explicitly verified; "
+            "manual inspection and cleanup are required."
+        )
+
+    try:
+        api_request(
+            "DELETE", f"account/items/{item_id}",
+            api_version="v3", expected=(204,),
+        )
+    except RuntimeError as exc:
+        raise RuntimeError(
+            f"Could not delete V3 probe item {item_id}; manual cleanup is required. Details: {exc}"
+        ) from exc
+
+    report = {
+        "operation": "probe_v3_item_create",
+        "api_version": "v3",
+        "item_type": DEFAULT_ITEM_TYPE_URL_NAME,
+        "item_type_id": item_type_id,
+        "status": "accepted_private_and_deleted",
+        "temporary_items_created_and_deleted": 1,
+        "temporary_item_id": item_id,
+        "payload_keys": ["item_type_id", "fields"],
+        "field_keys": ["title"],
+        "safety": "The title-only item was read back as private and immediately deleted; no file was uploaded; nothing was published.",
+    }
+    write_report(report)
+    return report
+
+
 def parse_ids(value: str) -> list[int]:
     try:
         ids = [int(part.strip()) for part in value.split(",") if part.strip()]
@@ -1007,6 +1112,10 @@ def parse_args() -> argparse.Namespace:
         help="Create and immediately delete disposable private articles to isolate ArticleCreate validation.",
     )
     probe.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    sub.add_parser(
+        "probe-v3-item-create",
+        help="Create, privately read back, and immediately delete a title-only V3 preprint item.",
+    )
     draft = sub.add_parser("create-draft")
     draft.add_argument("--pdf-root", type=Path, required=True)
     draft.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
@@ -1022,6 +1131,8 @@ def main() -> int:
         result = inspect_account()
     elif args.operation == "probe-metadata":
         result = probe_create_metadata(args.project_profile)
+    elif args.operation == "probe-v3-item-create":
+        result = probe_v3_item_create()
     elif args.operation == "create-draft":
         result = create_draft(args.pdf_root, args.project_profile)
     else:
