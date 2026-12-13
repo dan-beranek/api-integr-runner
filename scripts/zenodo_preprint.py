@@ -171,6 +171,15 @@ def prepare_request_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
     return prepared
 
 
+def build_bearer_headers(token: str, headers: dict[str, str] | None = None) -> dict[str, str]:
+    """Build request headers with an explicit Zenodo Bearer token."""
+    if not token:
+        raise ValueError("A Zenodo API token is required for authenticated writes.")
+    result = dict(headers or {})
+    result["Authorization"] = f"Bearer {token}"
+    return result
+
+
 def install_bearer_auth_adapter() -> None:
     """Adapt zenodo-client requests to Zenodo's recommended Bearer-header auth."""
     original_request = Session.request
@@ -326,7 +335,9 @@ def update_draft(draft_id: str) -> dict[str, Any]:
         f"{client.depositions_base}/{draft_id}",
         json=build_metadata_payload(),
         timeout=15,
-        headers={"Content-Type": "application/json"},
+        headers=build_bearer_headers(
+            _token(), {"Content-Type": "application/json"}
+        ),
     )
     response.raise_for_status()
     updated = response.json()
