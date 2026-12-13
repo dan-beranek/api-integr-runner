@@ -68,6 +68,32 @@ KEYWORDS = [
     "measurement validity",
 ]
 
+REFERENCES = [
+    "Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual Web search engine. Computer Networks and ISDN Systems, 30(1–7), 107–117. https://doi.org/10.1016/S0169-7552(98)00110-X",
+    "Kane, M. T. (2001). Current concerns in validity theory. Journal of Educational Measurement, 38(4), 319–342. https://doi.org/10.1111/j.1745-3984.2001.tb01130.x",
+    "Köpcke, H., Thor, A., & Rahm, E. (2010). Evaluation of entity resolution approaches on real-world match problems. Proceedings of the VLDB Endowment, 3(1–2), 484–493. https://doi.org/10.14778/1920841.1920904",
+    "Messick, S. (1995). Validity of psychological assessment: Validation of inferences from persons' responses and performances as scientific inquiry into score meaning. American Psychologist, 50(9), 741–749. https://doi.org/10.1037/0003-066X.50.9.741",
+    "Page, L., Brin, S., Motwani, R., & Winograd, T. (1999). The PageRank citation ranking: Bringing order to the Web. Stanford InfoLab Technical Report. https://ilpubs.stanford.edu:8090/422/",
+    "Shannon, C. E. (1948). A mathematical theory of communication. The Bell System Technical Journal, 27(3), 379–423. https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
+    "Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J. J., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. Scientific Data, 3, 160018. https://doi.org/10.1038/sdata.2016.18",
+    "Zhelezniak, V., Savkov, A., Shen, A., & Hammerla, N. (2019). Correlation coefficients and semantic textual similarity. In Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (pp. 951–962). Association for Computational Linguistics. https://doi.org/10.18653/v1/N19-1100",
+    "Beránek, D. (2026). DIO/ODI Reference Model (Version 0.9.0). Zenodo. https://doi.org/10.5281/zenodo.24085589",
+]
+
+RELATED_IDENTIFIERS = [
+    {"identifier": "10.1016/S0169-7552(98)00110-X", "relation": "cites"},
+    {"identifier": "10.1111/j.1745-3984.2001.tb01130.x", "relation": "cites"},
+    {"identifier": "10.14778/1920841.1920904", "relation": "cites"},
+    {"identifier": "10.1037/0003-066X.50.9.741", "relation": "cites"},
+    {"identifier": "https://ilpubs.stanford.edu:8090/422/", "relation": "cites"},
+    {"identifier": "10.1002/j.1538-7305.1948.tb01338.x", "relation": "cites"},
+    {"identifier": "10.1038/sdata.2016.18", "relation": "cites"},
+    {"identifier": "10.18653/v1/N19-1100", "relation": "cites"},
+    {"identifier": "10.5281/zenodo.24085589", "relation": "isDerivedFrom"},
+    {"identifier": PROJECT_URL, "relation": "isDocumentedBy"},
+    {"identifier": SOURCE_REPOSITORY_URL, "relation": "isSupplementedBy"},
+]
+
 
 def build_description() -> str:
     """Return the Zenodo description for the paper-only deposit."""
@@ -115,6 +141,14 @@ def build_metadata() -> Metadata:
         license="cc-by-4.0",
         keywords=KEYWORDS,
     )
+
+
+def build_metadata_payload() -> dict[str, Any]:
+    """Build the complete Zenodo API payload, including bibliography and relations."""
+    metadata = build_metadata().model_dump(exclude_none=True)
+    metadata["references"] = REFERENCES
+    metadata["related_identifiers"] = RELATED_IDENTIFIERS
+    return {"metadata": metadata}
 
 
 def prepare_request_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
@@ -170,7 +204,7 @@ def find_pdf(root: Path) -> Path:
     return candidates[0]
 
 
-def validate_deposition(deposition: dict[str, Any]) -> None:
+def validate_deposition(\n    deposition: dict[str, Any], *, require_complete_metadata: bool = True\n) -> None:
     """Reject any draft that is not the exact approved PDF-only CC BY deposit."""
     metadata = deposition.get("metadata") or {}
     expected_metadata = {
@@ -186,6 +220,11 @@ def validate_deposition(deposition: dict[str, Any]) -> None:
         for key, expected in expected_metadata.items()
         if metadata.get(key) != expected
     ]
+    if require_complete_metadata:
+        if metadata.get("references") != REFERENCES:
+            mismatches.append("references: bibliography does not match the approved nine-item list")
+        if metadata.get("related_identifiers") != RELATED_IDENTIFIERS:
+            mismatches.append("related_identifiers: relation set does not match the approved list")
     if mismatches:
         raise ValueError(
             "Zenodo draft metadata does not match the approved scope: " + "; ".join(mismatches)
@@ -266,6 +305,40 @@ def create_draft(pdf_root: Path, source_ref: str) -> dict[str, Any]:
     return result
 
 
+def update_draft(draft_id: str) -> dict[str, Any]:
+    """Add the approved bibliography and related identifiers to an existing draft."""
+    client = _client()
+    current = client._get_deposition(draft_id).json()
+    validate_deposition(current, require_complete_metadata=False)
+
+    response = Session().put(
+        f"{client.depositions_base}/{draft_id}",
+        json=build_metadata_payload(),
+        timeout=15,
+        headers={"Content-Type": "application/json"},
+    )
+    response.raise_for_status()
+    updated = response.json()
+    validate_deposition(updated)
+
+    result = {
+        "operation": "update_draft",
+        "draft_id": str(draft_id),
+        "doi": _doi(updated),
+        "references": len(REFERENCES),
+        "related_identifiers": len(RELATED_IDENTIFIERS),
+        "file": EXPECTED_PDF,
+        "license": "cc-by-4.0",
+        "status": "draft updated — not published",
+    }
+    _write_summary(
+        "Zenodo draft metadata completed — not published",
+        result,
+        "Bibliographic references and related identifiers were added. Publication remains a separate manual operation.",
+    )
+    return result
+
+
 def publish_draft(draft_id: str, confirm_publish: bool) -> dict[str, Any]:
     """Validate and publish a reviewed, exact-scope Zenodo draft."""
     if not confirm_publish:
@@ -301,6 +374,9 @@ def parse_args() -> argparse.Namespace:
     draft_parser.add_argument("--pdf-root", type=Path, required=True)
     draft_parser.add_argument("--source-ref", required=True)
 
+    update_parser = subparsers.add_parser("update-draft")
+    update_parser.add_argument("--draft-id", required=True)
+
     publish_parser = subparsers.add_parser("publish-draft")
     publish_parser.add_argument("--draft-id", required=True)
     publish_parser.add_argument("--confirm-publish", action="store_true")
@@ -311,6 +387,8 @@ def main() -> int:
     args = parse_args()
     if args.operation == "create-draft":
         result = create_draft(args.pdf_root, args.source_ref)
+    elif args.operation == "update-draft":
+        result = update_draft(args.draft_id)
     else:
         result = publish_draft(args.draft_id, args.confirm_publish)
     print(json.dumps(result, ensure_ascii=False, indent=2))
