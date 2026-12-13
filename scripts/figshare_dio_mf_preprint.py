@@ -584,9 +584,10 @@ def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
     if not md5 or (computed and computed != md5):
         raise RuntimeError("Figshare draft PDF checksum is missing or inconsistent.")
 
+    # The v3 docs retain the legacy "articles" route for the publish action.
     # A publish POST is never retried automatically: uncertain responses need read-back.
     publish_response = api_request(
-        "POST", f"account/items/{item_id}/publish", expected=(201,)
+        "POST", f"account/articles/{item_id}/publish", expected=(201,)
     )
     public_item = api_request("GET", f"items/{item_id}")
     doi = public_item.get("doi")
