@@ -221,7 +221,7 @@ class FigshareDioMfTests(unittest.TestCase):
     ):
         api_mock.side_effect = [
             response
-            for index in range(9)
+            for index in range(3)
             for response in (
                 {"location": f"https://api.figshare.com/v2/account/articles/{9000 + index}"},
                 {},
@@ -231,22 +231,46 @@ class FigshareDioMfTests(unittest.TestCase):
         report = probe_create_metadata("dio-mf")
 
         self.assertEqual(report["status"], "all_stages_accepted")
-        self.assertEqual(report["temporary_items_created_and_deleted"], 9)
+        self.assertEqual(report["temporary_items_created_and_deleted"], 3)
+        self.assertEqual(
+            [item["stage"] for item in report["probe_results"]],
+            ["required_metadata", "related_materials", "is_metadata_record"],
+        )
         self.assertTrue(all(
             item["outcome"] == "accepted_and_deleted"
             for item in report["probe_results"]
         ))
+
+        create_calls = [
+            call for call in api_mock.call_args_list
+            if call.args[0] == "POST"
+        ]
+        self.assertEqual(len(create_calls), 3)
+        baseline = create_calls[0].kwargs["payload"]
+        self.assertEqual(baseline["description"], build_description())
+        self.assertEqual(baseline["keywords"], ["digital identity", "entity representation", "entity resolution",
+                                                 "measurement methodology", "multi-metric analysis", "semantic alignment",
+                                                 "knowledge graphs", "provenance", "temporal validity", "measurement validity"])
+        self.assertEqual(baseline["categories"], [101, 202])
+        self.assertEqual(baseline["license"], 4)
+        self.assertEqual(baseline["authors"], [{"id": AUTHOR_ID}])
+        self.assertEqual(baseline["defined_type"], "preprint")
+        self.assertNotIn("related_materials", baseline)
+        self.assertNotIn("is_metadata_record", baseline)
+        self.assertIn("related_materials", create_calls[1].kwargs["payload"])
+        self.assertIn("is_metadata_record", create_calls[2].kwargs["payload"])
+
         delete_calls = [
             call for call in api_mock.call_args_list
             if call.args[0] == "DELETE"
         ]
-        self.assertEqual(len(delete_calls), 9)
+        self.assertEqual(len(delete_calls), 3)
         self.assertEqual(
             [call.args[1] for call in delete_calls],
-            [f"account/articles/{9000 + index}" for index in range(9)],
+            [f"account/articles/{9000 + index}" for index in range(3)],
         )
         self.assertEqual(write_report_mock.call_count, 1)
-        self.assertEqual(sleep_mock.call_count, 9)
+        self.assertEqual(sleep_mock.call_count, 3)
 
     def test_category_ids_parser_rejects_duplicates_and_empty_values(self):
         self.assertEqual(parse_ids("101, 202"), [101, 202])

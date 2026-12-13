@@ -857,15 +857,20 @@ def probe_create_metadata(profile_id: str) -> dict[str, Any]:
     license_id = resolve_license_id()
 
     probe_prefix = f"DIO-MF Figshare metadata probe {int(time.time())}"
+    # Figshare's current metadata form marks these core fields as required.
+    # A title-only ArticleCreate request is rejected before optional fields can
+    # be isolated, even though older API examples show title as a minimal body.
+    required_metadata = {
+        "description": build_description(),
+        "keywords": KEYWORDS,
+        "categories": category_ids,
+        "license": license_id,
+        "authors": [{"id": AUTHOR_ID}],
+        "defined_type": defined_type,
+    }
     stages: list[tuple[str, dict[str, Any]]] = [
-        ("title_only", {}),
-        ("description", {"description": build_description()}),
-        ("keywords", {"keywords": KEYWORDS}),
+        ("required_metadata", required_metadata),
         ("related_materials", {"related_materials": related_materials()}),
-        ("categories", {"categories": category_ids}),
-        ("license", {"license": license_id}),
-        ("authors", {"authors": [{"id": AUTHOR_ID}]}),
-        ("defined_type", {"defined_type": defined_type}),
         ("is_metadata_record", {"is_metadata_record": False}),
     ]
 
