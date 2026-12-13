@@ -27,8 +27,7 @@ ORCID = str(ACCOUNT_PROFILE["account"]["orcid"])
 DEFAULT_ITEM_TYPE_URL_NAME = str(ACCOUNT_PROFILE["defaults"]["item_type_url_name"])
 PUBLISH_API_VERSION = str(ACCOUNT_PROFILE["defaults"]["publishing_api_version"])
 PUBLISH_METADATA_MODE = str(ACCOUNT_PROFILE["defaults"]["metadata_mode"])
-if PUBLISH_API_VERSION != "v2" or PUBLISH_METADATA_MODE != "flat_article_create":
-    raise ValueError("This Figshare account profile must use the personal-account v2 Article API.")
+# Account catalog endpoints (authors and licenses) remain V2; preprint item creation and files use V3.
 CC_BY_URL = str(ACCOUNT_PROFILE["defaults"]["license_url"])
 TITLE = (
     "From Metric Values to Configurations: A Multi-Metric Methodology "
@@ -742,50 +741,147 @@ def build_fields(defined_type: str, category_ids: list[int], license_id: int) ->
     }
 
 
+def upload_pdf_v3(item_id: int, pdf_path: Path) -> dict[str, Any]:
+    """Upload one PDF to a V3 item and verify the completed file by read-back."""
+    md5, size = file_hash(pdf_path)
+    initiated = api_request(
+        "POST", f"account/items/{item_id}/files",
+        payload={"md5": md5, "name": PDF_NAME, "size": size},
+        api_version="v3", expected=(201,),
+    )
+    location = initiated.get("location") or initiated.get("url")
+    file_id = initiated.get("id")
+    if not file_id and location:
+        file_id = str(location).rstrip("/").rsplit("/", 1)[-1]
+    if not file_id:
+        raise RuntimeError(f"V3 upload initiation accepted for item {item_id}, but no file ID was returned.")
+    upload_info = api_request(
+        "GET", location, api_version="v3"
+    ) if location else api_request(
+        "GET", f"account/items/{item_id}/files/{file_id}", api_version="v3"
+    )
+    upload_url, parts = upload_info.get("upload_url"), upload_info.get("parts")
+    if not upload_url or not isinstance(parts, list) or not parts:
+        raise RuntimeError("Figshare V3 upload service did not return a valid part manifest.")
+    with pdf_path.open("rb") as handle:
+        for part in parts:
+            part_no = int(part["partNo"])
+            start, end = int(part["startOffset"]), int(part["endOffset"])
+            if end < start:
+                raise RuntimeError("Figshare returned an invalid V3 upload byte range.")
+            handle.seek(start)
+            chunk = handle.read(end - start + 1)
+            if len(chunk) != end - start + 1:
+                raise RuntimeError("Unable to read the complete PDF chunk.")
+            response = requests.put(
+                f"{upload_url.rstrip('/')}/{part_no}", data=chunk,
+                headers={"Content-Type": "application/octet-stream"}, timeout=120,
+            )
+            if response.status_code not in (200, 201, 202):
+                raise RuntimeError(f"Figshare upload service rejected PDF part {part_no} with HTTP {response.status_code}.")
+    api_request(
+        "POST", f"account/items/{item_id}/files/{file_id}",
+        api_version="v3", expected=(200, 201, 205),
+    )
+    uploaded = as_list(api_request(
+        "GET", f"account/items/{item_id}/files", api_version="v3"
+    ))
+    found = [
+        item for item in uploaded
+        if item.get("name") == PDF_NAME
+        and int(item.get("size", -1)) == size
+        and str(item.get("supplied_md5") or item.get("md5") or "").lower() == md5.lower()
+    ]
+    if len(uploaded) != 1 or len(found) != 1:
+        raise RuntimeError("V3 item must contain exactly one approved PDF with matching size and MD5.")
+    return found[0]
+
+
+def exact_title_duplicates_v3() -> list[dict[str, Any]]:
+    """Refuse duplicate creation using the authenticated V3 private-item collection."""
+    items = as_list(api_request(
+        "GET", "account/items", params={"limit": 1000, "offset": 0}, api_version="v3"
+    ))
+    return [
+        item for item in items
+        if str(item.get("title") or "").strip().casefold() == TITLE.casefold()
+    ]
+
+
 def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
-    """Create one private item, upload the single approved PDF, and verify metadata."""
+    """Create a V3 private preprint, upload exactly one PDF, and verify all metadata."""
     pdf_path = find_pdf(pdf_root)
     validate_author()
-    defined_type = resolve_item_type()
+    item_type_id = resolve_item_type_id()
     category_ids = resolve_category_ids(profile_id)
     license_id = resolve_license_id()
-    duplicates = exact_title_duplicates()
+    duplicates = exact_title_duplicates_v3()
     if duplicates:
         ids = [item.get("id") for item in duplicates]
         raise RuntimeError(f"Exact-title Figshare item already exists (IDs: {ids}); refusing duplicate.")
 
-    payload = build_fields(defined_type, category_ids, license_id)
+    fields = {
+        "title": TITLE,
+        "description": build_description(),
+        "keywords": KEYWORDS,
+        "categories": [{"id": category_id} for category_id in category_ids],
+        "licence": {"id": license_id},
+        "related_materials": related_materials(),
+    }
     created = api_request(
-        "POST", "account/articles", payload=payload, api_version=PUBLISH_API_VERSION, expected=(201,)
+        "POST", "account/items",
+        payload={"item_type_id": item_type_id, "fields": fields},
+        api_version="v3", expected=(201,),
     )
     location = created.get("location")
     item_id = created.get("entity_id") or created.get("id")
     if not item_id and location:
-        item_id = location.rstrip("/").rsplit("/", 1)[-1]
+        tail = str(location).rstrip("/").rsplit("/", 1)[-1]
+        item_id = tail if tail.isdigit() else None
     if not item_id:
-        raise RuntimeError(
-            "Figshare accepted item creation but returned no ID; inspect the account before retrying."
-        )
+        raise RuntimeError("Figshare accepted V3 item creation but returned no ID; inspect before retrying.")
     item_id = int(item_id)
-    uploaded = upload_pdf(item_id, pdf_path)
-    private_item = api_request("GET", f"account/articles/{item_id}", api_version=PUBLISH_API_VERSION)
-    verify_item(private_item, category_ids, license_id, require_private=True)
+
+    try:
+        upload_pdf_v3(item_id, pdf_path)
+        private_item = api_request("GET", f"account/items/{item_id}", api_version="v3")
+        if private_item.get("is_public") is not False:
+            raise RuntimeError("Created V3 item is not explicitly verified as private.")
+        verification = verify_v3_metadata_bundle(
+            private_item, category_ids, license_id, related_materials(), expected_title=TITLE
+        )
+        if not all(verification.values()):
+            failed = [key for key, value in verification.items() if not value]
+            raise RuntimeError(f"V3 draft metadata read-back failed for: {', '.join(failed)}.")
+        files = as_list(api_request(
+            "GET", f"account/items/{item_id}/files", api_version="v3"
+        ))
+        expected_md5, expected_size = file_hash(pdf_path)
+        actual_md5 = str(files[0].get("supplied_md5") or files[0].get("md5") or "").lower() if len(files) == 1 else ""
+        if (
+            len(files) != 1 or files[0].get("name") != PDF_NAME
+            or int(files[0].get("size", -1)) != expected_size
+            or actual_md5 != expected_md5.lower()
+        ):
+            raise RuntimeError("V3 draft PDF failed exact filename/size/MD5 read-back.")
+    except Exception as exc:
+        raise RuntimeError(
+            f"V3 private draft {item_id} was created but final verification did not complete; "
+            f"leave it private and inspect before retrying. Details: {exc}"
+        ) from exc
+
     result = {
-        "operation": "create_draft", "item_id": item_id, "title": TITLE,
-        "status": "private draft; not published",
-        "file": {
-            "name": uploaded.get("name"), "size": uploaded.get("size"),
-            "md5": uploaded.get("supplied_md5") or uploaded.get("md5"),
-        },
+        "operation": "create_draft", "api_version": "v3",
+        "item_type": DEFAULT_ITEM_TYPE_URL_NAME, "item_id": item_id,
+        "title": TITLE, "status": "private draft; not published",
+        "file": {"name": PDF_NAME, "size": expected_size, "md5": expected_md5},
         "category_ids": category_ids, "license": "CC BY 4.0",
         "references_count": len(bibliography()),
         "related_materials_count": len(related_materials()),
         "canonical_archive": doi_url(ZENODO_DOI),
-        "item_url": (
-            private_item.get("url_private_html")
-            or private_item.get("url")
-            or private_item.get("url_public_html")
-        ),
+        "verification": verification,
+        "item_url": private_item.get("url_private_html") or private_item.get("url"),
+        "safety": "V3 item read back as private; exactly one approved PDF verified; no publish request was sent.",
     }
     write_report(result)
     return result
