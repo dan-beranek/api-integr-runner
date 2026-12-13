@@ -678,6 +678,39 @@ class FigshareDioMfTests(unittest.TestCase):
 
 
 
+    @patch("scripts.figshare_dio_mf_preprint.time.sleep")
+    @patch("scripts.figshare_dio_mf_preprint.resolve_item_type_id", return_value=12)
+    @patch("scripts.figshare_dio_mf_preprint.validate_author")
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_v3_author_probe_without_authors_field_verifies_account_injected_author(
+        self, api_mock, write_report_mock, _validate, _type_id, sleep_mock
+    ):
+        from scripts.figshare_dio_mf_preprint import probe_v3_metadata
+
+        case = {
+            "label": "authors_omitted_account_injected",
+            "field_key": "authors",
+            "omit_field": True,
+            "verification": "authors",
+            "expected": {"name": "Daniel Beránek", "orcid_id": ORCID, "type": 1},
+        }
+        api_mock.side_effect = [
+            {"location": "https://api.figshare.com/v3/account/items/9601"},
+            {"id": 9601, "is_public": False, "fields": {"authors": [{
+                "full_name": "Daniel Beránek", "orcid_id": ORCID, "type": 1
+            }]}},
+            {},
+        ]
+
+        report = probe_v3_metadata("dio-mf", cases_override=[case])
+
+        self.assertEqual(report["candidates_verified_by_readback"], 1)
+        self.assertEqual(report["temporary_items_created_and_deleted"], 1)
+        self.assertNotIn("authors", api_mock.call_args_list[0].kwargs["payload"]["fields"])
+        self.assertEqual([call.args[0] for call in api_mock.call_args_list], ["POST", "GET", "DELETE"])
+        self.assertEqual(write_report_mock.call_count, 1)
+
     @patch("scripts.figshare_dio_mf_preprint.probe_v3_metadata")
     @patch("scripts.figshare_dio_mf_preprint.v3_field_probe_cases")
     def test_v3_author_operation_filters_only_author_candidates(
