@@ -320,7 +320,7 @@ def _file_matches_local_pdf(file_record: dict[str, Any], pdf_size: int, pdf_md5:
 
 def _upload_temporary_pdf(draft_id: str, pdf_path: Path) -> None:
     """Upload a temporary replacement while leaving the current PDF intact."""
-    url = f"{Zenodo.depositions_base if hasattr(Zenodo, 'depositions_base') else 'https://zenodo.org/api/deposit/depositions'}/{draft_id}/files"
+    url = f"https://zenodo.org/api/deposit/depositions/{draft_id}/files"
     headers = build_bearer_headers(_token(), {"User-Agent": USER_AGENT})
     with pdf_path.open("rb") as handle:
         response = Session().post(
