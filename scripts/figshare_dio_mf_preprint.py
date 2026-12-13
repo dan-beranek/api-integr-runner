@@ -958,53 +958,13 @@ def verify_item(item: dict[str, Any], category_ids: list[int], license_id: int,
 
 
 def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
-    """Publish only a fully verified private, PDF-only item after explicit approval."""
+    """Fail closed until the V3 preprint publication path has its own verified release workflow."""
     if not confirm_publish:
         raise ValueError("Publishing requires explicit confirm_publish=true.")
-    private_item = api_request(
-        "GET", f"account/articles/{item_id}", api_version=PUBLISH_API_VERSION
+    raise RuntimeError(
+        "Publishing is disabled for V3 preprint drafts. Review the private item manually; "
+        "this workflow must not call the legacy V2 Article publish endpoint."
     )
-    cats = private_item.get("categories") or []
-    category_ids = _category_ids(cats)
-    license_id = _license_id(private_item.get("license"))
-    if not category_ids or license_id is None:
-        raise RuntimeError("Figshare draft lacks categories or license; refusing publication.")
-    verify_item(private_item, category_ids, license_id, require_private=True)
-
-    files = as_list(
-        api_request("GET", f"account/articles/{item_id}/files", api_version=PUBLISH_API_VERSION)
-    )
-    if len(files) != 1 or files[0].get("name") != PDF_NAME:
-        raise RuntimeError("Figshare draft must contain exactly the approved DIO-MF PDF.")
-    md5 = str(files[0].get("supplied_md5") or files[0].get("md5") or "").lower()
-    computed = str(files[0].get("computed_md5") or "").lower()
-    if not md5 or (computed and computed != md5):
-        raise RuntimeError("Figshare draft PDF checksum is missing or inconsistent.")
-
-    # A publish POST is never retried automatically: uncertain responses need read-back.
-    publish_response = api_request(
-        "POST", f"account/articles/{item_id}/publish",
-        api_version=PUBLISH_API_VERSION, expected=(201,),
-    )
-    public_item = api_request("GET", f"articles/{item_id}", api_version=PUBLISH_API_VERSION)
-    doi = public_item.get("doi")
-    if not doi:
-        raise RuntimeError(
-            "Figshare accepted publication but public read-back returned no DOI; inspect before retrying."
-        )
-    doi_value = str(doi).removeprefix("https://doi.org/").removeprefix("http://doi.org/")
-    result = {
-        "operation": "publish_draft",
-        "item_id": item_id,
-        "doi": doi_value,
-        "doi_url": doi_url(doi_value),
-        "item_url": public_item.get("url_public_html") or public_item.get("url"),
-        "canonical_archive": doi_url(ZENODO_DOI),
-        "status": "public item verified by read-back",
-        "publish_response": publish_response.get("message") if isinstance(publish_response, dict) else None,
-    }
-    write_report(result)
-    return result
 
 
 def probe_create_metadata(profile_id: str) -> dict[str, Any]:
