@@ -13,10 +13,10 @@ on:
           - publish_draft
         default: create_draft
       source_ref:
-        description: DIO-MF source commit to build (used only for create_draft)
+        description: DIO-MF source commit used to build the preprint PDF
         required: true
         type: string
-        default: 34e6fbe5a733544b7b4785808ca4be6059fb2406
+        default: ac498761b0de5e6cd5c6a079367a4d5b38d47944
       draft_id:
         description: Existing Zenodo draft ID (defaults to the current DIO-MF 0.1.0 draft for update_draft)
         required: false
