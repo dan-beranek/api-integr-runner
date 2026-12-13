@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from scripts.figshare_dio_mf_preprint import (
     AUTHOR_ID,
+    ORCID,
     PDF_NAME,
     REFERENCE_MODEL_DOI,
     TITLE,
@@ -21,6 +22,7 @@ from scripts.figshare_dio_mf_preprint import (
     probe_create_metadata,
     probe_v3_item_create,
     probe_v3_metadata,
+    probe_v3_authors,
     probe_v3_metadata_bundle,
     related_materials,
     resolve_category_ids,
@@ -589,6 +591,88 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(report["status"], "rejected")
         self.assertEqual(report["temporary_items_created_and_deleted"], 0)
         self.assertEqual([call.args[0] for call in api_mock.call_args_list], ["POST"])
+        self.assertEqual(write_report_mock.call_count, 1)
+
+
+
+
+    def test_v3_author_readback_matches_name_type_and_orcid_without_v2_id(self):
+        from scripts.figshare_dio_mf_preprint import v3_field_readback_matches
+
+        case = {
+            "field_key": "authors",
+            "verification": "authors",
+            "expected": {
+                "name": "Daniel Beránek",
+                "orcid_id": ORCID,
+                "type": 1,
+            },
+        }
+        self.assertTrue(v3_field_readback_matches(
+            case,
+            {"fields": {"authors": [{
+                "full_name": "Daniel Beránek",
+                "orcid_id": ORCID,
+                "type": 1,
+            }]}},
+        ))
+        self.assertFalse(v3_field_readback_matches(
+            case,
+            {"fields": {"authors": [{
+                "full_name": "Daniel Beránek",
+                "orcid_id": "0000-0000-0000-0000",
+                "type": 1,
+            }]}},
+        ))
+
+    @patch("scripts.figshare_dio_mf_preprint.time.sleep")
+    @patch("scripts.figshare_dio_mf_preprint.v3_field_probe_cases")
+    @patch("scripts.figshare_dio_mf_preprint.resolve_item_type_id", return_value=12)
+    @patch("scripts.figshare_dio_mf_preprint.validate_author")
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_v3_author_probe_continues_across_candidate_shapes(
+        self, api_mock, write_report_mock, _validate, _type_id, cases_mock, sleep_mock
+    ):
+        cases = [
+            {
+                "label": "authors_name_type",
+                "field_key": "authors",
+                "field_value": [{"name": "Daniel Beránek", "type": 1}],
+                "verification": "authors",
+                "expected": {"name": "Daniel Beránek", "type": 1},
+            },
+            {
+                "label": "authors_name_orcid_type",
+                "field_key": "authors",
+                "field_value": [{"name": "Daniel Beránek", "orcid_id": ORCID, "type": 1}],
+                "verification": "authors",
+                "expected": {"name": "Daniel Beránek", "orcid_id": ORCID, "type": 1},
+            },
+        ]
+        cases_mock.return_value = cases
+        api_mock.side_effect = [
+            RuntimeError("Figshare API POST /v3/account/items returned HTTP 422."),
+            {"location": "https://api.figshare.com/v3/account/items/9502"},
+            {"id": 9502, "is_public": False, "fields": {"authors": [{
+                "full_name": "Daniel Beránek", "orcid_id": ORCID, "type": 1
+            }]}},
+            {},
+        ]
+
+        report = probe_v3_metadata("dio-mf")
+
+        self.assertEqual(report["candidates_tested"], 2)
+        self.assertEqual(report["candidates_rejected"], 1)
+        self.assertEqual(report["candidates_verified_by_readback"], 1)
+        self.assertEqual(report["temporary_items_created_and_deleted"], 1)
+        self.assertEqual(report["probe_results"][0]["outcome"], "rejected")
+        self.assertEqual(report["probe_results"][1]["outcome"], "accepted_and_deleted")
+        self.assertEqual(
+            api_mock.call_args_list[1].kwargs["payload"]["fields"]["authors"],
+            [{"name": "Daniel Beránek", "orcid_id": ORCID, "type": 1}],
+        )
+        self.assertEqual(sleep_mock.call_count, 3)
         self.assertEqual(write_report_mock.call_count, 1)
 
 
