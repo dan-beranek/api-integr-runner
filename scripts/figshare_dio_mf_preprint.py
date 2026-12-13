@@ -127,6 +127,7 @@ def build_description() -> str:
         (
             "<p><strong>Software and licensing:</strong> CC BY 4.0 applies to this scholarly "
             "preprint and its PDF only, not the software implementation or build tooling. "
+            "This item does not grant a software reuse license. "
             f'<a href="{CC_BY_URL}">CC BY 4.0 terms</a>. '
             f'<a href="{REPO_URL}">The source repository</a> is a separate related resource.</p>'
         ),
@@ -191,6 +192,7 @@ def flatten_categories(nodes: list[dict[str, Any]]) -> dict[int, dict[str, Any]]
                 "path": node.get("path") or " > ".join((*parents, title)).strip(" >"),
                 "source_id": node.get("source_id"), "taxonomy_id": node.get("taxonomy_id"),
                 "parent_id": node.get("parent_id"),
+                "is_selectable": node.get("is_selectable", True),
             }
         children = node.get("children") or node.get("subcategories") or []
         if isinstance(children, list):
@@ -334,8 +336,11 @@ def resolve_category_ids(category_ids: list[int]) -> None:
         raise ValueError("At least one Figshare category ID is required.")
     categories = flatten_categories(as_list(api_request("GET", "categories")))
     unknown = [cid for cid in category_ids if cid not in categories]
+    not_selectable = [cid for cid in category_ids if cid in categories and not categories[cid].get("is_selectable", True)]
     if unknown:
         raise ValueError(f"Unknown category IDs {unknown}; run inspect before create-draft.")
+    if not_selectable:
+        raise ValueError(f"Figshare category IDs are not selectable: {not_selectable}.")
 
 
 def resolve_item_type(item_type_id: int) -> None:
