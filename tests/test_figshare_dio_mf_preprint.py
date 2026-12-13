@@ -8,6 +8,7 @@ from scripts.figshare_dio_mf_preprint import (
     PDF_NAME,
     REFERENCE_MODEL_DOI,
     TITLE,
+    api_request,
     ZENODO_DOI,
     bibliography,
     build_description,
@@ -98,6 +99,8 @@ class FigshareDioMfTests(unittest.TestCase):
             [{"id": 4, "name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"}],
             {"id": AUTHOR_ID, "first_name": "Daniel", "last_name": "Beránek",
              "orcid_id": "0009-0004-0050-0264"},
+            [{"id": 31, "name": "title", "field_type": "legacy"}],
+            {"fields": [{"name": "title", "field_type": "legacy", "is_mandatory": True}]},
         ]
 
         report = inspect_account()
@@ -109,6 +112,47 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(calls[3].kwargs.get("api_version"), "v2")
         self.assertEqual(calls[4].args, ("GET", f"account/authors/{AUTHOR_ID}"))
         self.assertEqual(calls[4].kwargs.get("api_version"), "v2")
+        self.assertEqual(calls[5].args, ("GET", "account/items/fields"))
+        self.assertEqual(
+            calls[6].args, ("GET", "account/items/fields/configuration/12")
+        )
+        self.assertEqual(report["metadata_field_catalog_status"], "loaded")
+        self.assertEqual(report["item_type_configuration_status"], "loaded")
+        self.assertEqual(report["selected_item_type_id"], 12)
+
+    @patch("scripts.figshare_dio_mf_preprint.requests.request")
+    @patch.dict("os.environ", {"FIGSHARE_API_KEY": "test-token"})
+    def test_api_errors_include_structured_validation_details_without_request_values(self, request_mock):
+        from unittest.mock import Mock
+
+        response = Mock()
+        response.status_code = 422
+        response.content = b'{"message":"Invalid fields","code":"ValidationError"}'
+        response.json.return_value = {
+            "message": "Invalid fields",
+            "code": "ValidationError",
+            "data": {
+                "categories": {"message": "Expected a list of integer IDs"},
+                "related_materials": {"message": "Unknown relation type"},
+                "input": "must not appear",
+            },
+        }
+        request_mock.return_value = response
+
+        with self.assertRaisesRegex(RuntimeError, "HTTP 422") as error:
+            api_request(
+                "POST", "account/items",
+                payload={"title": "Private test title"},
+                expected=(201,),
+            )
+
+        message = str(error.exception)
+        self.assertIn("ValidationError", message)
+        self.assertIn("categories", message)
+        self.assertIn("Expected a list of integer IDs", message)
+        self.assertNotIn("Private test title", message)
+        self.assertNotIn("must not appear", message)
+        self.assertNotIn("test-token", message)
 
     @patch("scripts.figshare_dio_mf_preprint.api_request")
     def test_license_resolution_uses_v2_account_endpoint(self, api_mock):
