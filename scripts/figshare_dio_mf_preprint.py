@@ -201,3 +201,321 @@ def flatten_categories(nodes: list[dict[str, Any]]) -> dict[int, dict[str, Any]]
     for node in nodes:
         visit(node)
     return result
+
+
+def item_categories(item: dict[str, Any]) -> list[dict[str, Any]]:
+    fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
+    raw = fields.get("categories") or item.get("categories") or []
+    return [v for v in raw if isinstance(v, dict)] if isinstance(raw, list) else []
+
+
+def write_report(data: dict[str, Any]) -> None:
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    encoded = json.dumps(data, ensure_ascii=False, indent=2)
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write("## Figshare inspection / publisher result\n\n")
+            handle.write(encoded + "\n")
+    with open("figshare-result.json", "w", encoding="utf-8") as handle:
+        handle.write(encoded)
+
+
+def inspect_account() -> dict[str, Any]:
+    """Read-only authenticated inspection. No item or metadata is created or changed."""
+    types = as_list(api_request("GET", "item_types"))
+    categories = flatten_categories(as_list(api_request("GET", "categories")))
+    licenses = as_list(api_request("GET", "account/licenses"))
+    items = as_list(api_request("GET", "account/items", params={"limit": 100, "offset": 0}))
+
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}")
+    if author.get("id") != AUTHOR_ID:
+        raise RuntimeError("Figshare author profile ID did not resolve.")
+    author_name = " ".join(
+        part for part in (author.get("first_name"), author.get("last_name")) if part
+    ).strip()
+    if author_name and author_name.casefold() != AUTHOR_NAME.casefold():
+        raise RuntimeError("Figshare author profile name does not match the approved author.")
+    author_orcid = author.get("orcid_id") or author.get("orcid")
+    if author_orcid and author_orcid.replace("-", "") != ORCID.replace("-", ""):
+        raise RuntimeError("Figshare author profile ORCID does not match the approved ORCID.")
+
+    counts: Counter[int] = Counter()
+    used_by: dict[int, list[str]] = {}
+    item_rows = []
+    detail_requests = 0
+    for item in items[:100]:
+        detail = item
+        cats = item_categories(detail)
+        if not cats and item.get("id") is not None and detail_requests < 40:
+            time.sleep(1.05)
+            detail = api_request("GET", f"account/items/{item['id']}")
+            detail_requests += 1
+            cats = item_categories(detail)
+        fields = detail.get("fields") if isinstance(detail.get("fields"), dict) else {}
+        title = fields.get("title") or detail.get("title") or item.get("title") or ""
+        row_categories = []
+        for cat in cats:
+            cid = numeric_id(cat)
+            if cid is None:
+                continue
+            catalog = categories.get(cid, {})
+            info = {
+                "id": cid,
+                "title": cat.get("title") or catalog.get("title") or f"Category {cid}",
+                "path": cat.get("path") or catalog.get("path"),
+                "source_id": cat.get("source_id") or catalog.get("source_id"),
+                "taxonomy_id": cat.get("taxonomy_id") or catalog.get("taxonomy_id"),
+            }
+            row_categories.append(info)
+            counts[cid] += 1
+            used_by.setdefault(cid, []).append(str(title))
+        item_rows.append({
+            "id": detail.get("id") or item.get("id"),
+            "title": title,
+            "doi": detail.get("doi") or item.get("doi"),
+            "url": detail.get("url") or item.get("url"),
+            "item_type_name": detail.get("item_type_name") or item.get("item_type_name"),
+            "categories": row_categories,
+        })
+
+    usage = []
+    for cid, count in counts.most_common():
+        fallback = next(
+            (cat for row in item_rows for cat in row["categories"] if cat["id"] == cid), {}
+        )
+        usage.append({
+            "id": cid,
+            "uses": count,
+            "title": categories.get(cid, {}).get("title") or fallback.get("title"),
+            "path": categories.get(cid, {}).get("path") or fallback.get("path"),
+            "source_id": categories.get(cid, {}).get("source_id") or fallback.get("source_id"),
+            "used_by": used_by.get(cid, []),
+        })
+
+    report = {
+        "operation": "inspect",
+        "api": "Figshare API v3",
+        "authentication": "verified",
+        "author": {
+            "id": AUTHOR_ID,
+            "name": author_name or AUTHOR_NAME,
+            "orcid": author_orcid or ORCID,
+        },
+        "item_types": [
+            {
+                "id": item.get("id"),
+                "name": item.get("name") or item.get("title"),
+                "url_name": item.get("url_name"),
+                "is_selectable": item.get("is_selectable"),
+            }
+            for item in types
+        ],
+        "licenses": [
+            {
+                "id": item.get("id") or item.get("value"),
+                "name": item.get("name"),
+                "url": item.get("url"),
+            }
+            for item in licenses
+        ],
+        "items_examined": len(item_rows),
+        "category_details_loaded": detail_requests,
+        "category_usage": usage,
+        "recent_items": item_rows,
+        "category_catalog_size": len(categories),
+        "category_catalog": list(categories.values()),
+    }
+    write_report(report)
+    return report
+
+
+def resolve_category_ids(category_ids: list[int]) -> None:
+    if not category_ids:
+        raise ValueError("At least one Figshare category ID is required.")
+    categories = flatten_categories(as_list(api_request("GET", "categories")))
+    unknown = [cid for cid in category_ids if cid not in categories]
+    if unknown:
+        raise ValueError(f"Unknown category IDs {unknown}; run inspect before create-draft.")
+
+
+def resolve_item_type(item_type_id: int) -> None:
+    types = as_list(api_request("GET", "item_types"))
+    if not any(
+        numeric_id(item) == item_type_id and item.get("is_selectable", True)
+        for item in types
+    ):
+        raise ValueError("The selected Figshare item type is not available/selectable.")
+
+
+def resolve_license_id() -> int:
+    licenses = as_list(api_request("GET", "account/licenses"))
+    matches = [
+        item for item in licenses
+        if str(item.get("url", "")).rstrip("/") == CC_BY_URL.rstrip("/")
+        or str(item.get("name", "")).strip().casefold()
+        in {"cc by 4.0", "creative commons attribution 4.0"}
+    ]
+    ids = {numeric_id(item) for item in matches}
+    ids.discard(None)
+    if len(ids) != 1:
+        raise RuntimeError("Could not resolve exactly one CC BY 4.0 license in Figshare.")
+    return next(iter(ids))
+
+
+def validate_author() -> None:
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}")
+    if author.get("id") != AUTHOR_ID:
+        raise RuntimeError("Expected Figshare author could not be verified.")
+    name = " ".join(
+        part for part in (author.get("first_name"), author.get("last_name")) if part
+    ).strip()
+    if name and name.casefold() != AUTHOR_NAME.casefold():
+        raise RuntimeError("Figshare author name mismatch.")
+    orcid = author.get("orcid_id") or author.get("orcid")
+    if orcid and orcid.replace("-", "") != ORCID.replace("-", ""):
+        raise RuntimeError("Figshare author ORCID mismatch.")
+
+
+def exact_title_duplicates() -> list[dict[str, Any]]:
+    items = as_list(api_request("GET", "account/items", params={"limit": 1000, "offset": 0}))
+    return [
+        item for item in items
+        if str(item.get("title") or "").strip().casefold() == TITLE.casefold()
+    ]
+
+
+def find_pdf(root: Path) -> Path:
+    candidates = [root] if root.is_file() and root.name == PDF_NAME else (
+        sorted(root.rglob(PDF_NAME)) if root.is_dir() else []
+    )
+    if len(candidates) != 1:
+        raise ValueError(f"Expected exactly one {PDF_NAME} below {root}; found {len(candidates)}.")
+    file_hash(candidates[0])
+    return candidates[0]
+
+
+def file_hash(path: Path) -> tuple[str, int]:
+    digest = hashlib.md5()
+    size = 0
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            size += len(chunk)
+            digest.update(chunk)
+    if size == 0:
+        raise ValueError("The PDF is empty.")
+    return digest.hexdigest(), size
+
+
+def upload_pdf(item_id: int, pdf_path: Path) -> dict[str, Any]:
+    md5, size = file_hash(pdf_path)
+    initiated = api_request(
+        "POST",
+        f"account/items/{item_id}/files",
+        payload={"md5": md5, "name": PDF_NAME, "size": size},
+        expected=(201,),
+    )
+    location = initiated.get("location") or initiated.get("url")
+    file_id = initiated.get("id")
+    if not file_id and location:
+        file_id = location.rstrip("/").rsplit("/", 1)[-1]
+    if not file_id:
+        raise RuntimeError(
+            f"Upload initiation accepted for item {item_id}, but no file ID was returned; inspect before retrying."
+        )
+    upload_info = api_request("GET", location) if location else api_request(
+        "GET", f"account/items/{item_id}/files/{file_id}"
+    )
+    upload_url, parts = upload_info.get("upload_url"), upload_info.get("parts")
+    if not upload_url or not isinstance(parts, list):
+        raise RuntimeError("Figshare upload service did not return a valid part manifest.")
+
+    with pdf_path.open("rb") as handle:
+        for part in parts:
+            part_no = int(part["partNo"])
+            start, end = int(part["startOffset"]), int(part["endOffset"])
+            if end < start:
+                raise RuntimeError("Figshare returned an invalid upload byte range.")
+            handle.seek(start)
+            chunk = handle.read(end - start + 1)
+            if len(chunk) != end - start + 1:
+                raise RuntimeError("Unable to read the complete PDF chunk.")
+            response = requests.put(
+                f"{upload_url.rstrip('/')}/{part_no}",
+                data=chunk,
+                headers={"Content-Type": "application/octet-stream"},
+                timeout=120,
+            )
+            if response.status_code not in (200, 201, 202):
+                raise RuntimeError(
+                    f"Figshare upload service rejected PDF part {part_no} with HTTP {response.status_code}."
+                )
+
+    api_request("POST", f"account/items/{item_id}/files/{file_id}", expected=(200, 201, 205))
+    uploaded = as_list(api_request("GET", f"account/items/{item_id}/files"))
+    found = [
+        item for item in uploaded
+        if item.get("name") == PDF_NAME and int(item.get("size", -1)) == size
+        and str(item.get("supplied_md5") or item.get("md5") or "").lower() == md5.lower()
+    ]
+    if len(found) != 1:
+        raise RuntimeError("Uploaded PDF failed Figshare filename/size/MD5 read-back.")
+    return found[0]
+
+
+def build_fields(category_ids: list[int], license_id: int) -> dict[str, Any]:
+    return {
+        "title": TITLE,
+        "description": build_description(),
+        "keywords": KEYWORDS,
+        "references": bibliography(),
+        "related_materials": related_materials(),
+        "categories": [{"id": cid} for cid in category_ids],
+        "licence": {"id": license_id},
+        "authors": [{"id": AUTHOR_ID}],
+    }
+
+
+def create_draft(pdf_root: Path, item_type_id: int, category_ids: list[int]) -> dict[str, Any]:
+    """Create one private item, upload the single approved PDF, and verify metadata."""
+    pdf_path = find_pdf(pdf_root)
+    validate_author()
+    resolve_item_type(item_type_id)
+    resolve_category_ids(category_ids)
+    license_id = resolve_license_id()
+    duplicates = exact_title_duplicates()
+    if duplicates:
+        ids = [item.get("id") for item in duplicates]
+        raise RuntimeError(f"Exact-title Figshare item already exists (IDs: {ids}); refusing duplicate.")
+
+    payload = {
+        "item_type_id": item_type_id,
+        "is_metadata_record": False,
+        "fields": build_fields(category_ids, license_id),
+    }
+    created = api_request("POST", "account/items", payload=payload, expected=(201,))
+    location, item_id = created.get("location"), created.get("id")
+    if not item_id and location:
+        item_id = location.rstrip("/").rsplit("/", 1)[-1]
+    if not item_id:
+        raise RuntimeError(
+            "Figshare accepted item creation but returned no ID; inspect the account before retrying."
+        )
+    item_id = int(item_id)
+    uploaded = upload_pdf(item_id, pdf_path)
+    private_item = api_request("GET", f"account/items/{item_id}")
+    verify_item(private_item, category_ids, license_id, require_private=True)
+    result = {
+        "operation": "create_draft", "item_id": item_id, "title": TITLE,
+        "status": "private draft; not published",
+        "file": {
+            "name": uploaded.get("name"), "size": uploaded.get("size"),
+            "md5": uploaded.get("supplied_md5") or uploaded.get("md5"),
+        },
+        "category_ids": category_ids, "license": "CC BY 4.0",
+        "references_count": len(bibliography()),
+        "related_materials_count": len(related_materials()),
+        "canonical_archive": doi_url(ZENODO_DOI),
+        "item_url": private_item.get("url") or private_item.get("url_public_html"),
+    }
+    write_report(result)
+    return result
