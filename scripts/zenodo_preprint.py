@@ -8,6 +8,7 @@ Authorization: Bearer header recommended by Zenodo.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -18,17 +19,23 @@ from typing import Any
 from requests.sessions import Session
 from zenodo_client import Creator, Metadata, Zenodo
 
-TITLE = (
+PREVIOUS_TITLE = (
     "From Metric Values to Configurations: A Multi-Metric Methodology "
     "for Observing Digital Identity Representations"
 )
+TITLE = (
+    "From Metric Values to Configurations: A Multi-Metric Methodology "
+    "for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"
+)
 VERSION = "0.1.0"
 EXPECTED_PDF = "DIO-MF-v0.1.0-Full-Text.pdf"
+TEMP_PDF_NAME = "DIO-MF-v0.1.0-Full-Text-replacement.pdf"
 AUTHOR = "Beránek, Daniel"
 ORCID = "0009-0004-0050-0264"
 PROJECT_URL = "https://method.danielberanek.cz/"
 SOURCE_REPOSITORY_URL = "https://github.com/dan-beranek/dio-measurement-framework"
 REFERENCE_MODEL_DOI = "10.5281/zenodo.24085589"
+USER_AGENT = "DIO-MF Zenodo Publisher/0.1 (+https://method.danielberanek.cz/)"
 
 ABSTRACT = (
     "Digital entities are represented across multiple platforms, datasets, knowledge graphs, "
@@ -214,12 +221,15 @@ def find_pdf(root: Path) -> Path:
 
 
 def validate_deposition(
-    deposition: dict[str, Any], *, require_complete_metadata: bool = True
+    deposition: dict[str, Any],
+    *,
+    require_complete_metadata: bool = True,
+    allowed_titles: tuple[str, ...] | None = None,
+    allowed_file_names: tuple[str, ...] | None = None,
 ) -> None:
     """Reject any draft that is not the exact approved PDF-only CC BY deposit."""
     metadata = deposition.get("metadata") or {}
     expected_metadata = {
-        "title": TITLE,
         "upload_type": "publication",
         "publication_type": "preprint",
         "version": VERSION,
@@ -231,10 +241,16 @@ def validate_deposition(
         for key, expected in expected_metadata.items()
         if metadata.get(key) != expected
     ]
+    accepted_titles = allowed_titles if allowed_titles is not None else (TITLE,)
+    if metadata.get("title") not in accepted_titles:
+        mismatches.append(
+            f"title: expected one of {accepted_titles!r}, received {metadata.get('title')!r}"
+        )
     if require_complete_metadata:
         if metadata.get("references") != REFERENCES:
             mismatches.append("references: bibliography does not match the approved nine-item list")
         actual_relations = metadata.get("related_identifiers")
+
         def relation_pairs(items):
             if not isinstance(items, list):
                 return None
@@ -261,10 +277,127 @@ def validate_deposition(
             names.append(None)
             continue
         names.append(item.get("key") or item.get("filename") or item.get("name"))
-    if len(files) != 1 or names != [EXPECTED_PDF]:
-        raise ValueError(
-            f"Deposit must contain exactly {EXPECTED_PDF}; received {names!r}."
+    if allowed_file_names is None:
+        if len(files) != 1 or names != [EXPECTED_PDF]:
+            raise ValueError(
+                f"Deposit must contain exactly {EXPECTED_PDF}; received {names!r}."
+            )
+    else:
+        if (
+            len(files) > len(allowed_file_names)
+            or any(name not in allowed_file_names for name in names)
+            or len(names) != len(set(names))
+        ):
+            raise ValueError(
+                "Deposit is outside the permitted PDF replacement transition: "
+                f"received {names!r}."
+            )
+
+
+def _file_name(file_record: dict[str, Any]) -> str | None:
+    return (
+        file_record.get("key")
+        or file_record.get("filename")
+        or file_record.get("name")
+    )
+
+
+def _file_id(file_record: dict[str, Any]) -> str:
+    file_id = file_record.get("id")
+    if not file_id:
+        raise ValueError("Zenodo did not return a file ID needed for a safe replacement.")
+    return str(file_id)
+
+
+def _file_matches_local_pdf(file_record: dict[str, Any], pdf_size: int, pdf_md5: str) -> bool:
+    remote_size = file_record.get("filesize") or file_record.get("size")
+    remote_checksum = file_record.get("checksum")
+    if remote_size is None or remote_checksum is None:
+        return False
+    checksum = str(remote_checksum).removeprefix("md5:").lower()
+    return int(remote_size) == pdf_size and checksum == pdf_md5
+
+
+def _upload_temporary_pdf(draft_id: str, pdf_path: Path) -> None:
+    """Upload a temporary replacement while leaving the current PDF intact."""
+    url = f"https://zenodo.org/api/deposit/depositions/{draft_id}/files"
+    headers = build_bearer_headers(_token(), {"User-Agent": USER_AGENT})
+    with pdf_path.open("rb") as handle:
+        response = Session().post(
+            url,
+            data={"name": TEMP_PDF_NAME},
+            files={"file": (TEMP_PDF_NAME, handle, "application/pdf")},
+            headers=headers,
+            timeout=(15, 120),
         )
+    response.raise_for_status()
+
+
+def _delete_deposition_file(draft_id: str, file_id: str) -> None:
+    url = f"https://zenodo.org/api/deposit/depositions/{draft_id}/files/{file_id}"
+    response = Session().delete(
+        url,
+        headers=build_bearer_headers(_token(), {"User-Agent": USER_AGENT}),
+        timeout=30,
+    )
+    response.raise_for_status()
+
+
+def _rename_deposition_file(draft_id: str, file_id: str, filename: str) -> None:
+    url = f"https://zenodo.org/api/deposit/depositions/{draft_id}/files/{file_id}"
+    response = Session().put(
+        url,
+        json={"filename": filename},
+        headers=build_bearer_headers(
+            _token(),
+            {"Content-Type": "application/json", "User-Agent": USER_AGENT},
+        ),
+        timeout=30,
+    )
+    response.raise_for_status()
+
+
+def replace_draft_pdf(
+    client: Zenodo,
+    draft_id: str,
+    current: dict[str, Any],
+    pdf_path: Path,
+    pdf_md5: str,
+) -> None:
+    """Safely replace the PDF, supporting retries after partial file transitions.
+
+    A temporary file is uploaded before the old file is deleted. If a run fails
+    after deletion but before rename, the next run sees the temporary file and
+    completes the rename instead of attempting a second upload.
+    """
+    files = current.get("files") or []
+    expected = [item for item in files if _file_name(item) == EXPECTED_PDF]
+    temporary = [item for item in files if _file_name(item) == TEMP_PDF_NAME]
+    if len(expected) > 1 or len(temporary) > 1:
+        raise ValueError("The Zenodo draft contains duplicate PDF replacement candidates.")
+
+    if temporary:
+        replacement = temporary[0]
+    elif expected and _file_matches_local_pdf(expected[0], pdf_path.stat().st_size, pdf_md5):
+        return
+    else:
+        _upload_temporary_pdf(draft_id, pdf_path)
+        refreshed = client._get_deposition(draft_id).json()
+        files = refreshed.get("files") or []
+        temporary = [item for item in files if _file_name(item) == TEMP_PDF_NAME]
+        expected = [item for item in files if _file_name(item) == EXPECTED_PDF]
+        if len(temporary) != 1 or len(expected) > 1:
+            raise ValueError(
+                "Zenodo did not return exactly one temporary replacement PDF after upload."
+            )
+        replacement = temporary[0]
+
+    # Delete the old file only after the replacement has been uploaded and found.
+    if expected:
+        _delete_deposition_file(draft_id, _file_id(expected[0]))
+
+    # The next run can safely finish this rename if the current run is interrupted.
+    _rename_deposition_file(draft_id, _file_id(replacement), EXPECTED_PDF)
 
 
 def _token() -> str:
@@ -325,38 +458,66 @@ def create_draft(pdf_root: Path, source_ref: str) -> dict[str, Any]:
     return result
 
 
-def update_draft(draft_id: str) -> dict[str, Any]:
-    """Add the approved bibliography and related identifiers to an existing draft."""
+def update_draft(draft_id: str, pdf_root: Path) -> dict[str, Any]:
+    """Update an existing draft's PDF and complete bibliography/relationships."""
+    pdf_path = find_pdf(pdf_root)
+    pdf_bytes = pdf_path.read_bytes()
+    pdf_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
+    pdf_md5 = hashlib.md5(pdf_bytes).hexdigest()
+
     client = _client()
     current = client._get_deposition(draft_id).json()
-    validate_deposition(current, require_complete_metadata=False)
+    validate_deposition(
+        current,
+        require_complete_metadata=False,
+        allowed_titles=(TITLE, PREVIOUS_TITLE),
+        allowed_file_names=(EXPECTED_PDF, TEMP_PDF_NAME),
+    )
+
+    # Keep the current PDF until a temporary replacement is safely uploaded.
+    replace_draft_pdf(client, draft_id, current, pdf_path, pdf_md5)
 
     response = Session().put(
         f"{client.depositions_base}/{draft_id}",
         json=build_metadata_payload(),
-        timeout=15,
+        timeout=30,
         headers=build_bearer_headers(
-            _token(), {"Content-Type": "application/json"}
+            _token(),
+            {
+                "Content-Type": "application/json",
+                "User-Agent": USER_AGENT,
+            },
         ),
     )
     response.raise_for_status()
-    updated = response.json()
-    validate_deposition(updated)
+
+    # Re-read the deposit from Zenodo, then validate the exact metadata and
+    # one-file scope rather than relying only on the PUT response.
+    final = client._get_deposition(draft_id).json()
+    validate_deposition(final)
+
+    remote_file = final["files"][0]
+    if not _file_matches_local_pdf(remote_file, len(pdf_bytes), pdf_md5):
+        raise ValueError(
+            "Zenodo PDF size or checksum does not match the rebuilt artifact."
+        )
 
     result = {
         "operation": "update_draft",
         "draft_id": str(draft_id),
-        "doi": _doi(updated),
+        "doi": _doi(final),
         "references": len(REFERENCES),
         "related_identifiers": len(RELATED_IDENTIFIERS),
         "file": EXPECTED_PDF,
+        "file_size": len(pdf_bytes),
+        "file_sha256": pdf_sha256,
         "license": "cc-by-4.0",
         "status": "draft updated — not published",
     }
     _write_summary(
-        "Zenodo draft metadata completed — not published",
+        "Zenodo draft PDF and metadata updated — not published",
         result,
-        "Bibliographic references and related identifiers were added. Publication remains a separate manual operation.",
+        "The PDF was replaced in the existing draft; bibliographic references and related identifiers were verified. Publication remains a separate manual operation.",
     )
     return result
 
@@ -398,6 +559,7 @@ def parse_args() -> argparse.Namespace:
 
     update_parser = subparsers.add_parser("update-draft")
     update_parser.add_argument("--draft-id", required=True)
+    update_parser.add_argument("--pdf-root", type=Path, required=True)
 
     publish_parser = subparsers.add_parser("publish-draft")
     publish_parser.add_argument("--draft-id", required=True)
@@ -410,7 +572,7 @@ def main() -> int:
     if args.operation == "create-draft":
         result = create_draft(args.pdf_root, args.source_ref)
     elif args.operation == "update-draft":
-        result = update_draft(args.draft_id)
+        result = update_draft(args.draft_id, args.pdf_root)
     else:
         result = publish_draft(args.draft_id, args.confirm_publish)
     print(json.dumps(result, ensure_ascii=False, indent=2))
