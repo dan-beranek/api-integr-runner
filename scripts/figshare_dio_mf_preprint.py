@@ -1,0 +1,680 @@
+#!/usr/bin/env python3
+"""Read-only Figshare account inspection and controlled DIO-MF preprint publication."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import os
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+import requests
+
+API = "https://api.figshare.com/v3"
+AUTHOR_ID = 24574920
+AUTHOR_NAME = "Daniel Beránek"
+ORCID = "0009-0004-0050-0264"
+TITLE = (
+    "From Metric Values to Configurations: A Multi-Metric Methodology "
+    "for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"
+)
+VERSION = "0.1.0"
+PDF_NAME = "DIO-MF-v0.1.0-Full-Text.pdf"
+ZENODO_DOI = "10.5281/zenodo.25141904"
+REFERENCE_MODEL_DOI = "10.5281/zenodo.24085589"
+PROJECT_URL = "https://method.danielberanek.cz/"
+REPO_URL = "https://github.com/dan-beranek/dio-measurement-framework"
+OVERVIEW_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/"
+HTML_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/"
+CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/"
+
+ABSTRACT = (
+    "Digital entities are represented across multiple platforms, datasets, knowledge graphs, "
+    "documents, and information systems. These representations may overlap, diverge, omit "
+    "relevant elements, or connect to different surrounding entities. Aggregate metrics can "
+    "summarize selected properties, while disaggregated reports can expose component values and "
+    "provenance. The remaining methodological problem is how to connect those observations "
+    "reproducibly when they concern uncertain referent assignments, shared source lineages, and "
+    "claims with different periods of validity. This paper presents the DIO Measurement "
+    "Methodology (DIO-MF), a developing multi-metric methodology for observing, describing, "
+    "comparing, and researching metric configurations derived from observations of digital "
+    "identity representations. It distinguishes metric values, metric configurations, execution "
+    "configurations, and hypotheses that associate representations with referents. It organizes "
+    "observations across structural, narrative, and relational layers and specifies a provisional "
+    "Cross-Metric Pattern Analysis (CMPA) protocol based on explicit representation, assertion, "
+    "query, time, assignment, and source-lineage identifiers. A positive and negative synthetic "
+    "case involving two namesakes, a legitimate affiliation change, and duplicated copies of one "
+    "profile demonstrate evidence-sensitive diagnostic joins: a merge is supported when distinct "
+    "referents are independently established and remains unresolved when that evidence is removed. "
+    "The example is deterministic but is not an empirical validation study. The initial catalogue "
+    "contains twelve metric specifications at different maturity levels; none is classified as "
+    "operational or validated for a declared scope. The paper defines the scope and architecture of "
+    "the methodology, makes its interpretation boundaries explicit, and outlines a metric-specific "
+    "validation agenda."
+)
+
+KEYWORDS = [
+    "digital identity", "entity representation", "entity resolution",
+    "measurement methodology", "multi-metric analysis", "semantic alignment",
+    "knowledge graphs", "provenance", "temporal validity", "measurement validity",
+]
+REFERENCE_ITEMS = [
+    ("The anatomy of a large-scale hypertextual Web search engine", "10.1016/S0169-7552(98)00110-X", "DOI"),
+    ("Current concerns in validity theory", "10.1111/j.1745-3984.2001.tb01130.x", "DOI"),
+    ("Evaluation of entity resolution approaches on real-world match problems", "10.14778/1920841.1920904", "DOI"),
+    ("Validity of psychological assessment", "10.1037/0003-066X.50.9.741", "DOI"),
+    ("The PageRank citation ranking: Bringing order to the Web", "https://ilpubs.stanford.edu:8090/422/", "URL"),
+    ("A mathematical theory of communication", "10.1002/j.1538-7305.1948.tb01338.x", "DOI"),
+    ("The FAIR Guiding Principles for scientific data management and stewardship", "10.1038/sdata.2016.18", "DOI"),
+    ("Correlation coefficients and semantic textual similarity", "10.18653/v1/N19-1100", "DOI"),
+    ("DIO/ODI Reference Model (Version 0.9.0)", REFERENCE_MODEL_DOI, "DOI"),
+]
+
+
+def doi_url(doi: str) -> str:
+    return f"https://doi.org/{doi}"
+
+
+def bibliography() -> list[str]:
+    return [doi_url(identifier) if kind == "DOI" else identifier
+            for _, identifier, kind in REFERENCE_ITEMS]
+
+
+def related_materials() -> list[dict[str, Any]]:
+    """Figshare uses DataCite relation names for these typed external links."""
+    result = [
+        {"title": title, "identifier": identifier, "identifier_type": kind,
+         "relation": "Cites", "is_linkout": True}
+        for title, identifier, kind in REFERENCE_ITEMS
+    ]
+    result.extend([
+        {"title": "DIO/ODI Reference Model v0.9.0", "identifier": REFERENCE_MODEL_DOI,
+         "identifier_type": "DOI", "relation": "IsDerivedFrom", "is_linkout": True},
+        {"title": TITLE, "identifier": ZENODO_DOI, "identifier_type": "DOI",
+         "relation": "IsIdenticalTo", "is_linkout": True},
+        {"title": "DIO Measurement Methodology", "identifier": PROJECT_URL,
+         "identifier_type": "URL", "relation": "IsDocumentedBy", "is_linkout": True},
+        {"title": "DIO-MF source repository", "identifier": REPO_URL,
+         "identifier_type": "URL", "relation": "IsSupplementedBy", "is_linkout": True},
+        {"title": "DIO-MF 0.1.0 full-text HTML", "identifier": HTML_URL,
+         "identifier_type": "URL", "relation": "IsIdenticalTo", "is_linkout": True},
+        {"title": "DIO-MF 0.1.0 structured overview", "identifier": OVERVIEW_URL,
+         "identifier_type": "URL", "relation": "IsSupplementedBy", "is_linkout": True},
+    ])
+    return result
+
+
+def build_description() -> str:
+    return "\n".join([
+        f"<p><strong>Abstract.</strong> {html.escape(ABSTRACT)}</p>",
+        (
+            "<p><strong>Canonical archival version:</strong> The canonical archival version "
+            "of this preprint is deposited in Zenodo DOI "
+            f'<a href="{doi_url(ZENODO_DOI)}">{ZENODO_DOI}</a>.</p>'
+        ),
+        (
+            "<p><strong>Publication scope:</strong> This item contains exactly one file, "
+            f"<code>{PDF_NAME}</code>, the full-text PDF of DIO-MF version {VERSION}. "
+            "It excludes source code, standalone LaTeX, machine-readable specifications, "
+            "schemas, website bundles, and supplementary files.</p>"
+        ),
+        (
+            "<p><strong>Software and licensing:</strong> CC BY 4.0 applies to this scholarly "
+            "preprint and its PDF only, not the software implementation or build tooling. "
+            "This item does not grant a software reuse license. "
+            f'<a href="{CC_BY_URL}">CC BY 4.0 terms</a>. '
+            f'<a href="{REPO_URL}">The source repository</a> is a separate related resource.</p>'
+        ),
+        (
+            "<p><strong>Related resources:</strong> The "
+            f'<a href="{PROJECT_URL}">DIO Measurement Methodology website</a> provides '
+            "the structured overview and full-text HTML. The methodology builds on "
+            f'<a href="{doi_url(REFERENCE_MODEL_DOI)}">DIO/ODI Reference Model v0.9.0</a>.</p>'
+        ),
+    ])
+
+
+def api_token() -> str:
+    value = os.environ.get("FIGSHARE_API_KEY", "").strip()
+    if not value:
+        raise RuntimeError("FIGSHARE_API_KEY is not configured in api-integr-runner.")
+    return value
+
+
+def api_request(method: str, endpoint: str, *, payload: dict[str, Any] | None = None,
+                params: dict[str, Any] | None = None,
+                expected: tuple[int, ...] = (200,), timeout: int = 45) -> Any:
+    url = endpoint if endpoint.startswith("https://") else f"{API}/{endpoint.lstrip('/')}"
+    headers = {"Authorization": f"token {api_token()}", "Accept": "application/json",
+               "User-Agent": "DIO-MF Figshare Publisher/0.1"}
+    response = requests.request(method, url, headers=headers, json=payload,
+                                params=params, timeout=timeout)
+    if response.status_code not in expected:
+        # Never log headers, request content, or arbitrary API response bodies.
+        raise RuntimeError(
+            f"Figshare API {method} {urlparse(url).path} returned HTTP {response.status_code}."
+        )
+    return response.json() if response.content else {}
+
+
+def as_list(value: Any) -> list[dict[str, Any]]:
+    if isinstance(value, list):
+        return [v for v in value if isinstance(v, dict)]
+    if isinstance(value, dict):
+        for key in ("items", "data", "results", "categories", "item_types", "licenses"):
+            if isinstance(value.get(key), list):
+                return [v for v in value[key] if isinstance(v, dict)]
+    return []
+
+
+def numeric_id(value: dict[str, Any]) -> int | None:
+    try:
+        return int(value.get("id", value.get("value")))
+    except (TypeError, ValueError):
+        return None
+
+
+def flatten_categories(nodes: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
+    result: dict[int, dict[str, Any]] = {}
+
+    def visit(node: dict[str, Any], parents: tuple[str, ...] = ()) -> None:
+        cid = numeric_id(node)
+        title = str(node.get("title") or node.get("name") or "").strip()
+        if cid is not None:
+            result[cid] = {
+                "id": cid, "title": title,
+                "path": node.get("path") or " > ".join((*parents, title)).strip(" >"),
+                "source_id": node.get("source_id"), "taxonomy_id": node.get("taxonomy_id"),
+                "parent_id": node.get("parent_id"),
+                "is_selectable": node.get("is_selectable", True),
+            }
+        children = node.get("children") or node.get("subcategories") or []
+        if isinstance(children, list):
+            for child in children:
+                if isinstance(child, dict):
+                    visit(child, (*parents, title) if title else parents)
+
+    for node in nodes:
+        visit(node)
+
+    # Figshare's native category path may contain only ancestor IDs. Resolve
+    # those IDs to readable labels for the account-inspection report.
+    for cid, item in result.items():
+        chain = []
+        seen = set()
+        current = cid
+        while current in result and current not in seen:
+            seen.add(current)
+            current_item = result[current]
+            if current_item.get("title"):
+                chain.append(current_item["title"])
+            parent = current_item.get("parent_id")
+            if parent is None:
+                break
+            try:
+                current = int(parent)
+            except (TypeError, ValueError):
+                break
+        item["display_path"] = " > ".join(reversed(chain))
+    return result
+
+
+def item_categories(item: dict[str, Any]) -> list[dict[str, Any]]:
+    fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
+    raw = fields.get("categories") or item.get("categories") or []
+    return [v for v in raw if isinstance(v, dict)] if isinstance(raw, list) else []
+
+
+def write_report(data: dict[str, Any]) -> None:
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    encoded = json.dumps(data, ensure_ascii=False, indent=2)
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write("## Figshare inspection / publisher result\n\n")
+            handle.write(encoded + "\n")
+    with open("figshare-result.json", "w", encoding="utf-8") as handle:
+        handle.write(encoded)
+
+
+def inspect_account() -> dict[str, Any]:
+    """Read-only authenticated inspection. No item or metadata is created or changed."""
+    types = as_list(api_request("GET", "item_types"))
+    categories = flatten_categories(as_list(api_request("GET", "categories")))
+    licenses = as_list(api_request("GET", "account/licenses"))
+    items = as_list(api_request("GET", "account/items", params={"limit": 100, "offset": 0}))
+
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}")
+    if author.get("id") != AUTHOR_ID:
+        raise RuntimeError("Figshare author profile ID did not resolve.")
+    author_name = " ".join(
+        part for part in (author.get("first_name"), author.get("last_name")) if part
+    ).strip()
+    if author_name and author_name.casefold() != AUTHOR_NAME.casefold():
+        raise RuntimeError("Figshare author profile name does not match the approved author.")
+    author_orcid = author.get("orcid_id") or author.get("orcid")
+    if author_orcid and author_orcid.replace("-", "") != ORCID.replace("-", ""):
+        raise RuntimeError("Figshare author profile ORCID does not match the approved ORCID.")
+
+    counts: Counter[int] = Counter()
+    used_by: dict[int, list[str]] = {}
+    item_rows = []
+    detail_requests = 0
+    for item in items[:100]:
+        detail = item
+        cats = item_categories(detail)
+        if not cats and item.get("id") is not None and detail_requests < 40:
+            time.sleep(1.05)
+            detail = api_request("GET", f"account/items/{item['id']}")
+            detail_requests += 1
+            cats = item_categories(detail)
+        fields = detail.get("fields") if isinstance(detail.get("fields"), dict) else {}
+        title = fields.get("title") or detail.get("title") or item.get("title") or ""
+        row_categories = []
+        for cat in cats:
+            cid = numeric_id(cat)
+            if cid is None:
+                continue
+            catalog = categories.get(cid, {})
+            info = {
+                "id": cid,
+                "title": cat.get("title") or catalog.get("title") or f"Category {cid}",
+                "path": cat.get("path") or catalog.get("path"),
+                "display_path": catalog.get("display_path") or cat.get("title"),
+                "source_id": cat.get("source_id") or catalog.get("source_id"),
+                "taxonomy_id": cat.get("taxonomy_id") or catalog.get("taxonomy_id"),
+            }
+            row_categories.append(info)
+            counts[cid] += 1
+            used_by.setdefault(cid, []).append(str(title))
+        item_rows.append({
+            "id": detail.get("id") or item.get("id"),
+            "title": title,
+            "doi": detail.get("doi") or item.get("doi"),
+            "url": detail.get("url") or item.get("url"),
+            "item_type_name": detail.get("item_type_name") or item.get("item_type_name"),
+            "categories": row_categories,
+        })
+
+    usage = []
+    for cid, count in counts.most_common():
+        fallback = next(
+            (cat for row in item_rows for cat in row["categories"] if cat["id"] == cid), {}
+        )
+        usage.append({
+            "id": cid,
+            "uses": count,
+            "title": categories.get(cid, {}).get("title") or fallback.get("title"),
+            "path": categories.get(cid, {}).get("path") or fallback.get("path"),
+            "display_path": categories.get(cid, {}).get("display_path") or fallback.get("display_path"),
+            "source_id": categories.get(cid, {}).get("source_id") or fallback.get("source_id"),
+            "used_by": used_by.get(cid, []),
+        })
+
+    report = {
+        "operation": "inspect",
+        "api": "Figshare API v3",
+        "authentication": "verified",
+        "author": {
+            "id": AUTHOR_ID,
+            "name": author_name or AUTHOR_NAME,
+            "orcid": author_orcid or ORCID,
+        },
+        "item_types": [
+            {
+                "id": item.get("id"),
+                "name": item.get("name") or item.get("title"),
+                "url_name": item.get("url_name"),
+                "is_selectable": item.get("is_selectable"),
+            }
+            for item in types
+        ],
+        "licenses": [
+            {
+                "id": item.get("id") or item.get("value"),
+                "name": item.get("name"),
+                "url": item.get("url"),
+            }
+            for item in licenses
+        ],
+        "items_examined": len(item_rows),
+        "category_details_loaded": detail_requests,
+        "category_usage": usage,
+        "recent_items": item_rows,
+        "category_catalog_size": len(categories),
+        "category_catalog": list(categories.values()),
+    }
+    write_report(report)
+    return report
+
+
+def resolve_category_ids(category_ids: list[int]) -> None:
+    if not category_ids:
+        raise ValueError("At least one Figshare category ID is required.")
+    categories = flatten_categories(as_list(api_request("GET", "categories")))
+    unknown = [cid for cid in category_ids if cid not in categories]
+    not_selectable = [cid for cid in category_ids if cid in categories and not categories[cid].get("is_selectable", True)]
+    if unknown:
+        raise ValueError(f"Unknown category IDs {unknown}; run inspect before create-draft.")
+    if not_selectable:
+        raise ValueError(f"Figshare category IDs are not selectable: {not_selectable}.")
+
+
+def resolve_item_type(item_type_id: int) -> None:
+    types = as_list(api_request("GET", "item_types"))
+    if not any(
+        numeric_id(item) == item_type_id and item.get("is_selectable", True)
+        for item in types
+    ):
+        raise ValueError("The selected Figshare item type is not available/selectable.")
+
+
+def resolve_license_id() -> int:
+    licenses = as_list(api_request("GET", "account/licenses"))
+    matches = [
+        item for item in licenses
+        if str(item.get("url", "")).rstrip("/") == CC_BY_URL.rstrip("/")
+        or str(item.get("name", "")).strip().casefold()
+        in {"cc by 4.0", "creative commons attribution 4.0"}
+    ]
+    ids = {numeric_id(item) for item in matches}
+    ids.discard(None)
+    if len(ids) != 1:
+        raise RuntimeError("Could not resolve exactly one CC BY 4.0 license in Figshare.")
+    return next(iter(ids))
+
+
+def validate_author() -> None:
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}")
+    if author.get("id") != AUTHOR_ID:
+        raise RuntimeError("Expected Figshare author could not be verified.")
+    name = " ".join(
+        part for part in (author.get("first_name"), author.get("last_name")) if part
+    ).strip()
+    if name and name.casefold() != AUTHOR_NAME.casefold():
+        raise RuntimeError("Figshare author name mismatch.")
+    orcid = author.get("orcid_id") or author.get("orcid")
+    if orcid and orcid.replace("-", "") != ORCID.replace("-", ""):
+        raise RuntimeError("Figshare author ORCID mismatch.")
+
+
+def exact_title_duplicates() -> list[dict[str, Any]]:
+    items = as_list(api_request("GET", "account/items", params={"limit": 1000, "offset": 0}))
+    return [
+        item for item in items
+        if str(item.get("title") or "").strip().casefold() == TITLE.casefold()
+    ]
+
+
+def find_pdf(root: Path) -> Path:
+    candidates = [root] if root.is_file() and root.name == PDF_NAME else (
+        sorted(root.rglob(PDF_NAME)) if root.is_dir() else []
+    )
+    if len(candidates) != 1:
+        raise ValueError(f"Expected exactly one {PDF_NAME} below {root}; found {len(candidates)}.")
+    file_hash(candidates[0])
+    return candidates[0]
+
+
+def file_hash(path: Path) -> tuple[str, int]:
+    digest = hashlib.md5()
+    size = 0
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            size += len(chunk)
+            digest.update(chunk)
+    if size == 0:
+        raise ValueError("The PDF is empty.")
+    return digest.hexdigest(), size
+
+
+def upload_pdf(item_id: int, pdf_path: Path) -> dict[str, Any]:
+    md5, size = file_hash(pdf_path)
+    initiated = api_request(
+        "POST",
+        f"account/items/{item_id}/files",
+        payload={"md5": md5, "name": PDF_NAME, "size": size},
+        expected=(201,),
+    )
+    location = initiated.get("location") or initiated.get("url")
+    file_id = initiated.get("id")
+    if not file_id and location:
+        file_id = location.rstrip("/").rsplit("/", 1)[-1]
+    if not file_id:
+        raise RuntimeError(
+            f"Upload initiation accepted for item {item_id}, but no file ID was returned; inspect before retrying."
+        )
+    upload_info = api_request("GET", location) if location else api_request(
+        "GET", f"account/items/{item_id}/files/{file_id}"
+    )
+    upload_url, parts = upload_info.get("upload_url"), upload_info.get("parts")
+    if not upload_url or not isinstance(parts, list):
+        raise RuntimeError("Figshare upload service did not return a valid part manifest.")
+
+    with pdf_path.open("rb") as handle:
+        for part in parts:
+            part_no = int(part["partNo"])
+            start, end = int(part["startOffset"]), int(part["endOffset"])
+            if end < start:
+                raise RuntimeError("Figshare returned an invalid upload byte range.")
+            handle.seek(start)
+            chunk = handle.read(end - start + 1)
+            if len(chunk) != end - start + 1:
+                raise RuntimeError("Unable to read the complete PDF chunk.")
+            response = requests.put(
+                f"{upload_url.rstrip('/')}/{part_no}",
+                data=chunk,
+                headers={"Content-Type": "application/octet-stream"},
+                timeout=120,
+            )
+            if response.status_code not in (200, 201, 202):
+                raise RuntimeError(
+                    f"Figshare upload service rejected PDF part {part_no} with HTTP {response.status_code}."
+                )
+
+    api_request("POST", f"account/items/{item_id}/files/{file_id}", expected=(200, 201, 205))
+    uploaded = as_list(api_request("GET", f"account/items/{item_id}/files"))
+    found = [
+        item for item in uploaded
+        if item.get("name") == PDF_NAME and int(item.get("size", -1)) == size
+        and str(item.get("supplied_md5") or item.get("md5") or "").lower() == md5.lower()
+    ]
+    if len(found) != 1:
+        raise RuntimeError("Uploaded PDF failed Figshare filename/size/MD5 read-back.")
+    return found[0]
+
+
+def build_fields(category_ids: list[int], license_id: int) -> dict[str, Any]:
+    return {
+        "title": TITLE,
+        "description": build_description(),
+        "keywords": KEYWORDS,
+        "references": bibliography(),
+        "related_materials": related_materials(),
+        "categories": [{"id": cid} for cid in category_ids],
+        "licence": {"id": license_id},
+        "authors": [{"id": AUTHOR_ID}],
+    }
+
+
+def create_draft(pdf_root: Path, item_type_id: int, category_ids: list[int]) -> dict[str, Any]:
+    """Create one private item, upload the single approved PDF, and verify metadata."""
+    pdf_path = find_pdf(pdf_root)
+    validate_author()
+    resolve_item_type(item_type_id)
+    resolve_category_ids(category_ids)
+    license_id = resolve_license_id()
+    duplicates = exact_title_duplicates()
+    if duplicates:
+        ids = [item.get("id") for item in duplicates]
+        raise RuntimeError(f"Exact-title Figshare item already exists (IDs: {ids}); refusing duplicate.")
+
+    payload = {
+        "item_type_id": item_type_id,
+        "fields": build_fields(category_ids, license_id),
+    }
+    created = api_request("POST", "account/items", payload=payload, expected=(201,))
+    location, item_id = created.get("location"), created.get("id")
+    if not item_id and location:
+        item_id = location.rstrip("/").rsplit("/", 1)[-1]
+    if not item_id:
+        raise RuntimeError(
+            "Figshare accepted item creation but returned no ID; inspect the account before retrying."
+        )
+    item_id = int(item_id)
+    uploaded = upload_pdf(item_id, pdf_path)
+    private_item = api_request("GET", f"account/items/{item_id}")
+    verify_item(private_item, category_ids, license_id, require_private=True)
+    result = {
+        "operation": "create_draft", "item_id": item_id, "title": TITLE,
+        "status": "private draft; not published",
+        "file": {
+            "name": uploaded.get("name"), "size": uploaded.get("size"),
+            "md5": uploaded.get("supplied_md5") or uploaded.get("md5"),
+        },
+        "category_ids": category_ids, "license": "CC BY 4.0",
+        "references_count": len(bibliography()),
+        "related_materials_count": len(related_materials()),
+        "canonical_archive": doi_url(ZENODO_DOI),
+        "item_url": private_item.get("url") or private_item.get("url_public_html"),
+    }
+    write_report(result)
+    return result
+
+
+def normalize_materials(items: Any) -> set[tuple[str, str]]:
+    result: set[tuple[str, str]] = set()
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, dict) and item.get("identifier") and item.get("relation"):
+                result.add((str(item["identifier"]), str(item["relation"])))
+    return result
+
+
+def verify_item(item: dict[str, Any], category_ids: list[int], license_id: int,
+                *, require_private: bool) -> None:
+    fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
+    if fields.get("title", item.get("title")) != TITLE:
+        raise RuntimeError("Figshare item title failed exact read-back.")
+    cats = fields.get("categories") or item.get("categories") or []
+    actual_cats = sorted(
+        cid for cat in cats if isinstance(cat, dict) and (cid := numeric_id(cat)) is not None
+    )
+    if actual_cats != sorted(category_ids):
+        raise RuntimeError("Figshare category assignments failed exact read-back.")
+    license_data = fields.get("licence") or fields.get("license") or item.get("license")
+    actual_license = numeric_id(license_data) if isinstance(license_data, dict) else None
+    if actual_license != license_id:
+        raise RuntimeError("Figshare CC BY 4.0 license failed read-back.")
+    if fields.get("references") != bibliography():
+        raise RuntimeError("Figshare bibliography failed exact read-back.")
+    expected = {(m["identifier"], m["relation"]) for m in related_materials()}
+    if normalize_materials(fields.get("related_materials")) != expected:
+        raise RuntimeError("Figshare related-material relationships failed exact read-back.")
+    authors = fields.get("authors") or item.get("authors") or []
+    if not any(
+        isinstance(author, dict) and str(author.get("id")) == str(AUTHOR_ID)
+        for author in authors
+    ):
+        raise RuntimeError("Figshare author assignment failed read-back.")
+    if require_private and item.get("is_public") is True:
+        raise RuntimeError("Figshare item is already public; refusing a draft transition.")
+
+
+def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
+    """Publish only a fully verified private, PDF-only item after explicit approval."""
+    if not confirm_publish:
+        raise ValueError("Publishing requires explicit confirm_publish=true.")
+    private_item = api_request("GET", f"account/items/{item_id}")
+    fields = private_item.get("fields") if isinstance(private_item.get("fields"), dict) else {}
+    cats = fields.get("categories") or []
+    category_ids = sorted(
+        cid for cat in cats if isinstance(cat, dict) and (cid := numeric_id(cat)) is not None
+    )
+    licence = fields.get("licence") or fields.get("license") or {}
+    license_id = numeric_id(licence) if isinstance(licence, dict) else None
+    if not category_ids or license_id is None:
+        raise RuntimeError("Figshare draft lacks categories or license; refusing publication.")
+    verify_item(private_item, category_ids, license_id, require_private=True)
+
+    files = as_list(api_request("GET", f"account/items/{item_id}/files"))
+    if len(files) != 1 or files[0].get("name") != PDF_NAME:
+        raise RuntimeError("Figshare draft must contain exactly the approved DIO-MF PDF.")
+    md5 = str(files[0].get("supplied_md5") or files[0].get("md5") or "").lower()
+    computed = str(files[0].get("computed_md5") or "").lower()
+    if not md5 or (computed and computed != md5):
+        raise RuntimeError("Figshare draft PDF checksum is missing or inconsistent.")
+
+    # The v3 docs retain the legacy "articles" route for the publish action.
+    # A publish POST is never retried automatically: uncertain responses need read-back.
+    publish_response = api_request(
+        "POST", f"account/articles/{item_id}/publish", expected=(201,)
+    )
+    public_item = api_request("GET", f"items/{item_id}")
+    doi = public_item.get("doi")
+    if not doi:
+        raise RuntimeError(
+            "Figshare accepted publication but public read-back returned no DOI; inspect before retrying."
+        )
+    doi_value = str(doi).removeprefix("https://doi.org/").removeprefix("http://doi.org/")
+    result = {
+        "operation": "publish_draft",
+        "item_id": item_id,
+        "doi": doi_value,
+        "doi_url": doi_url(doi_value),
+        "item_url": public_item.get("url") or public_item.get("url_public_html"),
+        "canonical_archive": doi_url(ZENODO_DOI),
+        "status": "public item verified by read-back",
+        "publish_response": publish_response.get("message") if isinstance(publish_response, dict) else None,
+    }
+    write_report(result)
+    return result
+
+
+def parse_ids(value: str) -> list[int]:
+    try:
+        ids = [int(part.strip()) for part in value.split(",") if part.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("Use comma-separated integer IDs.") from exc
+    if not ids or len(ids) != len(set(ids)):
+        raise argparse.ArgumentTypeError("Provide one or more unique IDs.")
+    return ids
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="operation", required=True)
+    sub.add_parser("inspect", help="Read-only account, item-type, license, and category inspection.")
+    draft = sub.add_parser("create-draft")
+    draft.add_argument("--pdf-root", type=Path, required=True)
+    draft.add_argument("--item-type-id", type=int, required=True)
+    draft.add_argument("--category-ids", type=parse_ids, required=True)
+    publish = sub.add_parser("publish-draft")
+    publish.add_argument("--item-id", type=int, required=True)
+    publish.add_argument("--confirm-publish", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    if args.operation == "inspect":
+        result = inspect_account()
+    elif args.operation == "create-draft":
+        result = create_draft(args.pdf_root, args.item_type_id, args.category_ids)
+    else:
+        result = publish_draft(args.item_id, args.confirm_publish)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        print("Interrupted.", file=sys.stderr)
+        raise SystemExit(130)

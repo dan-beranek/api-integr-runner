@@ -19,7 +19,8 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Private repository | Set |
 | Central secret naming convention | Documented |
 | Secret-presence preflight | Implemented, including Zenodo secret presence |
-| DIO-MF Zenodo preprint publisher | Manual two-step draft creation and publication; PDF only |
+| DIO-MF Zenodo preprint publisher | Manual draft creation/update and separately confirmed publication; PDF only |
+| DIO-MF Figshare publisher | API v3 account inspection, private PDF-only draft, separately confirmed publication; own DOI and Zenodo canonical-source notice |
 | Live provider authentication checks | ecosyste.ms Science authenticated (HTTP 200); Google Knowledge Graph probe pending |
 | OpenAI adapter | Not implemented yet |
 | Geekflare adapter (Google AI Overviews) | Not implemented yet |
@@ -45,6 +46,7 @@ Add secrets under **Settings → Secrets and variables → Actions → Repositor
 | GOOGLE_KG_API_KEY | Google Knowledge Graph Search API (exact MID lookup) | Configured per repository owner; live authentication pending |
 | ECOSYSTEMS_API_KEY | ecosyste.ms Science API (research software metadata) | Authenticated by one read-only project lookup |
 | ZENODO_API_TOKEN | Zenodo Deposit API (DIO-MF preprint only) | User-reported configured; authentication not yet tested |
+| FIGSHARE_API_KEY | Figshare API v3 (DIO-MF preprint item only) | User-reported configured; authenticated inspection pending |
 
 Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
 
@@ -92,6 +94,19 @@ See:
 - Publication operation: requires the existing draft ID and `confirm_publish=true`; validates the draft title, version, `publication/preprint` type, `open` access, `cc-by-4.0` license, and exact single-file list before calling Zenodo's publish action.
 - The client is adapted to send the token through `Authorization: Bearer`, as recommended by Zenodo. The token is never passed to the DIO-MF repository or reusable build workflow.
 - No software archive, source snapshot, LaTeX source, Markdown source, JSON specification, or build tooling is deposited.
+
+
+## Figshare DIO-MF preprint publisher
+
+- Workflow: \`.github/workflows/figshare-dio-mf-preprint.yml\`
+- Credential: repository secret \`FIGSHARE_API_KEY\`; token values never enter source, workflow inputs, artifacts, or logs.
+- \`inspect\`: read-only authenticated inventory of selectable item types, category taxonomy, existing account items and their category assignments, licenses, and the configured author identity. This is the required first operation; choose the Figshare item type and categories from its returned data.
+- \`create_draft\`: rebuilds the approved DIO-MF v0.1.0 PDF and creates one private Figshare item containing exactly \`DIO-MF-v0.1.0-Full-Text.pdf\`. It validates the author, item type, selected categories, CC BY 4.0 license, exact title, bibliography, and typed related-material relationships.
+- \`publish_draft\`: requires an existing draft ID and \`confirm_publish=true\`; validates the private item, metadata, relations, and exact single-file scope before publishing. The returned Figshare DOI is read back from the public item.
+- The item description explicitly identifies Zenodo DOI \`10.5281/zenodo.25141904\` as the canonical archival version. Figshare receives its own DOI intentionally.
+- Bibliographic URLs are passed in \`references\`; DataCite-style typed relations (including \`Cites\`, \`IsDerivedFrom\`, \`IsIdenticalTo\`, \`IsDocumentedBy\`, and \`IsSupplementedBy\`) are represented in \`related_materials\`.
+- Account categories are not guessed or hard-coded. The publisher requires explicit IDs returned by the authenticated inspection. It does not create or publish an item during inspection.
+- This is separate from Figshare's native GitHub repository integration: importing a GitHub release is a repository snapshot/version workflow, not the DIO-MF preprint item's metadata publisher.
 
 ## IndexNow project dispatcher
 
