@@ -58,7 +58,13 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(payload["license"], 4)
         self.assertEqual(payload["authors"], [{"id": AUTHOR_ID}])
         self.assertEqual(payload["defined_type"], "preprint")
-        self.assertEqual(payload["references"], bibliography())
+        self.assertNotIn("references", payload)
+        self.assertIs(payload["is_metadata_record"], False)
+        cite_identifiers = {
+            item["identifier"] for item in payload["related_materials"]
+            if item["relation"] == "Cites"
+        }
+        self.assertEqual(cite_identifiers, set(bibliography()))
         self.assertEqual(
             len(normalize_materials(payload["related_materials"])),
             len(related_materials()),
