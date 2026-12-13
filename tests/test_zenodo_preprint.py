@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import hashlib
+import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
 
 from scripts.zenodo_preprint import (
     EXPECTED_PDF,
@@ -12,6 +17,8 @@ from scripts.zenodo_preprint import (
     build_metadata,
     build_metadata_payload,
     build_bearer_headers,
+    _upload_expected_pdf,
+    replace_draft_pdf,
     REFERENCES,
     RELATED_IDENTIFIERS,
     prepare_request_kwargs,
@@ -109,6 +116,145 @@ class ZenodoPreprintTests(unittest.TestCase):
             allowed_titles=(TITLE, PREVIOUS_TITLE),
             allowed_file_names=(EXPECTED_PDF, TEMP_PDF_NAME),
         )
+
+    def test_expected_pdf_upload_uses_the_final_filename_and_bearer_auth(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pdf_path = Path(directory) / EXPECTED_PDF
+            pdf_path.write_bytes(b"%PDF-1.7\\nminimal test fixture\\n")
+
+            response = Mock()
+            response.json.return_value = {"name": EXPECTED_PDF}
+            session = Mock()
+            session.post.return_value = response
+
+            with patch.dict(os.environ, {"ZENODO_API_TOKEN": "test-token"}):
+                with patch("scripts.zenodo_preprint.Session", return_value=session):
+                    result = _upload_expected_pdf("25141904", pdf_path)
+
+            self.assertEqual(result["name"], EXPECTED_PDF)
+            args, kwargs = session.post.call_args
+            self.assertEqual(
+                args[0],
+                "https://zenodo.org/api/deposit/depositions/25141904/files",
+            )
+            self.assertEqual(kwargs["data"], {"name": EXPECTED_PDF})
+            self.assertEqual(kwargs["files"]["file"][0], EXPECTED_PDF)
+            self.assertEqual(kwargs["headers"]["Authorization"], "Bearer test-token")
+            response.raise_for_status.assert_called_once()
+
+    def test_pdf_replacement_recovers_temp_only_deposit_without_rename(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pdf_path = Path(directory) / EXPECTED_PDF
+            pdf_bytes = b"%PDF-1.7\\nrebuilt paper fixture\\n"
+            pdf_path.write_bytes(pdf_bytes)
+            pdf_md5 = hashlib.md5(pdf_bytes).hexdigest()
+
+            current = {
+                "submitted": False,
+                "metadata": {
+                    "title": PREVIOUS_TITLE,
+                    "upload_type": "publication",
+                    "publication_type": "preprint",
+                    "version": VERSION,
+                    "license": "cc-by-4.0",
+                    "access_right": "open",
+                },
+                "files": [{"id": "temp-file-id", "key": TEMP_PDF_NAME}],
+            }
+            final = {
+                "submitted": False,
+                "metadata": {
+                    "title": PREVIOUS_TITLE,
+                    "upload_type": "publication",
+                    "publication_type": "preprint",
+                    "version": VERSION,
+                    "license": "cc-by-4.0",
+                    "access_right": "open",
+                },
+                "files": [{
+                    "id": "new-file-id",
+                    "key": EXPECTED_PDF,
+                    "filesize": len(pdf_bytes),
+                    "checksum": pdf_md5,
+                }],
+            }
+            client = Mock()
+            client._get_deposition.return_value.json.return_value = final
+            session = Mock()
+            post_response = Mock()
+            post_response.json.return_value = {"name": EXPECTED_PDF}
+            session.post.return_value = post_response
+
+            with patch.dict(os.environ, {"ZENODO_API_TOKEN": "test-token"}):
+                with patch("scripts.zenodo_preprint.Session", return_value=session):
+                    replace_draft_pdf(
+                        client, "25141904", current, pdf_path, pdf_md5
+                    )
+
+            session.delete.assert_called_once()
+            self.assertIn("/files/temp-file-id", session.delete.call_args.args[0])
+            session.post.assert_called_once()
+            _, upload_kwargs = session.post.call_args
+            self.assertEqual(upload_kwargs["data"], {"name": EXPECTED_PDF})
+            self.assertEqual(upload_kwargs["files"]["file"][0], EXPECTED_PDF)
+            self.assertEqual(session.put.call_count, 0)
+            client._get_deposition.assert_called_once_with("25141904")
+
+    def test_pdf_replacement_can_resume_when_no_file_remains(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pdf_path = Path(directory) / EXPECTED_PDF
+            pdf_bytes = b"%PDF-1.7\\nrecovery fixture\\n"
+            pdf_path.write_bytes(pdf_bytes)
+            pdf_md5 = hashlib.md5(pdf_bytes).hexdigest()
+
+            final = {
+                "submitted": False,
+                "metadata": {
+                    "title": PREVIOUS_TITLE,
+                    "upload_type": "publication",
+                    "publication_type": "preprint",
+                    "version": VERSION,
+                    "license": "cc-by-4.0",
+                    "access_right": "open",
+                },
+                "files": [{
+                    "id": "new-file-id",
+                    "key": EXPECTED_PDF,
+                    "filesize": len(pdf_bytes),
+                    "checksum": pdf_md5,
+                }],
+            }
+            client = Mock()
+            client._get_deposition.return_value.json.return_value = final
+            session = Mock()
+            post_response = Mock()
+            post_response.json.return_value = {"name": EXPECTED_PDF}
+            session.post.return_value = post_response
+
+            current = {
+                "submitted": False,
+                "metadata": {
+                    "title": PREVIOUS_TITLE,
+                    "upload_type": "publication",
+                    "publication_type": "preprint",
+                    "version": VERSION,
+                    "license": "cc-by-4.0",
+                    "access_right": "open",
+                },
+                "files": [],
+            }
+            with patch.dict(os.environ, {"ZENODO_API_TOKEN": "test-token"}):
+                with patch("scripts.zenodo_preprint.Session", return_value=session):
+                    replace_draft_pdf(
+                        client, "25141904", current, pdf_path, pdf_md5
+                    )
+
+            session.delete.assert_not_called()
+            session.post.assert_called_once()
+            self.assertEqual(
+                session.post.call_args.kwargs["data"],
+                {"name": EXPECTED_PDF},
+            )
 
     def test_description_excludes_software_from_the_deposit(self):
         description = build_description()

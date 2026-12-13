@@ -318,40 +318,41 @@ def _file_matches_local_pdf(file_record: dict[str, Any], pdf_size: int, pdf_md5:
     return int(remote_size) == pdf_size and checksum == pdf_md5
 
 
-def _upload_temporary_pdf(draft_id: str, pdf_path: Path) -> None:
-    """Upload a temporary replacement while leaving the current PDF intact."""
+def _upload_expected_pdf(draft_id: str, pdf_path: Path) -> dict[str, Any]:
+    """Upload the replacement directly under its final filename.
+
+    Zenodo's supported deposition-file API creates files with POST and the
+    multipart form field `name`; no rename request is required.
+    """
     url = f"https://zenodo.org/api/deposit/depositions/{draft_id}/files"
     headers = build_bearer_headers(_token(), {"User-Agent": USER_AGENT})
     with pdf_path.open("rb") as handle:
         response = Session().post(
             url,
-            data={"name": TEMP_PDF_NAME},
-            files={"file": (TEMP_PDF_NAME, handle, "application/pdf")},
+            data={"name": EXPECTED_PDF},
+            files={"file": (EXPECTED_PDF, handle, "application/pdf")},
             headers=headers,
             timeout=(15, 120),
         )
     response.raise_for_status()
+    try:
+        uploaded = response.json()
+    except ValueError:
+        uploaded = {}
+    uploaded_name = _file_name(uploaded) if isinstance(uploaded, dict) else None
+    if uploaded_name not in (None, EXPECTED_PDF):
+        raise ValueError(
+            f"Zenodo uploaded an unexpected filename: {uploaded_name!r}."
+        )
+    return uploaded
 
 
 def _delete_deposition_file(draft_id: str, file_id: str) -> None:
+    """Delete one file from an unpublished Zenodo deposition."""
     url = f"https://zenodo.org/api/deposit/depositions/{draft_id}/files/{file_id}"
     response = Session().delete(
         url,
         headers=build_bearer_headers(_token(), {"User-Agent": USER_AGENT}),
-        timeout=30,
-    )
-    response.raise_for_status()
-
-
-def _rename_deposition_file(draft_id: str, file_id: str, filename: str) -> None:
-    url = f"https://zenodo.org/api/deposit/depositions/{draft_id}/files/{file_id}"
-    response = Session().put(
-        url,
-        json={"filename": filename},
-        headers=build_bearer_headers(
-            _token(),
-            {"Content-Type": "application/json", "User-Agent": USER_AGENT},
-        ),
         timeout=30,
     )
     response.raise_for_status()
@@ -364,40 +365,44 @@ def replace_draft_pdf(
     pdf_path: Path,
     pdf_md5: str,
 ) -> None:
-    """Safely replace the PDF, supporting retries after partial file transitions.
+    """Replace the draft PDF using only supported create/delete operations.
 
-    A temporary file is uploaded before the old file is deleted. If a run fails
-    after deletion but before rename, the next run sees the temporary file and
-    completes the rename instead of attempting a second upload.
+    The draft is unpublished. Any existing expected or temporary replacement
+    file is removed, then the rebuilt PDF is uploaded directly under its final
+    filename. If upload fails after deletion, a retry sees an empty file list
+    and safely uploads the file again. If a previous run left the temporary
+    filename behind, that file is removed as part of the same recovery path.
     """
     files = current.get("files") or []
     expected = [item for item in files if _file_name(item) == EXPECTED_PDF]
     temporary = [item for item in files if _file_name(item) == TEMP_PDF_NAME]
-    if len(expected) > 1 or len(temporary) > 1:
-        raise ValueError("The Zenodo draft contains duplicate PDF replacement candidates.")
 
-    if temporary:
-        replacement = temporary[0]
-    elif expected and _file_matches_local_pdf(expected[0], pdf_path.stat().st_size, pdf_md5):
+    if (
+        len(files) == 1
+        and len(expected) == 1
+        and not temporary
+        and _file_matches_local_pdf(expected[0], pdf_path.stat().st_size, pdf_md5)
+    ):
         return
-    else:
-        _upload_temporary_pdf(draft_id, pdf_path)
-        refreshed = client._get_deposition(draft_id).json()
-        files = refreshed.get("files") or []
-        temporary = [item for item in files if _file_name(item) == TEMP_PDF_NAME]
-        expected = [item for item in files if _file_name(item) == EXPECTED_PDF]
-        if len(temporary) != 1 or len(expected) > 1:
-            raise ValueError(
-                "Zenodo did not return exactly one temporary replacement PDF after upload."
-            )
-        replacement = temporary[0]
 
-    # Delete the old file only after the replacement has been uploaded and found.
-    if expected:
-        _delete_deposition_file(draft_id, _file_id(expected[0]))
+    # validate_deposition has already constrained the file list to these names.
+    # Delete all old candidates before uploading the correctly named new PDF.
+    for item in files:
+        _delete_deposition_file(draft_id, _file_id(item))
 
-    # The next run can safely finish this rename if the current run is interrupted.
-    _rename_deposition_file(draft_id, _file_id(replacement), EXPECTED_PDF)
+    _upload_expected_pdf(draft_id, pdf_path)
+
+    refreshed = client._get_deposition(draft_id).json()
+    validate_deposition(
+        refreshed,
+        require_complete_metadata=False,
+        allowed_titles=(TITLE, PREVIOUS_TITLE),
+    )
+    remote_file = refreshed["files"][0]
+    if not _file_matches_local_pdf(remote_file, pdf_path.stat().st_size, pdf_md5):
+        raise ValueError(
+            "Zenodo's newly uploaded PDF does not match the rebuilt artifact."
+        )
 
 
 def _token() -> str:
