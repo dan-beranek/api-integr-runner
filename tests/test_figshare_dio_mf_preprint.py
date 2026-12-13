@@ -497,12 +497,12 @@ class FigshareDioMfTests(unittest.TestCase):
         relation_case = {
             "field_key": "related_materials",
             "verification": "related_materials",
-            "expected": ("https://doi.org/10.1016/S0169-7552(98)00110-X", "Cites"),
+            "expected": ("10.1016/S0169-7552(98)00110-X", "Cites"),
         }
         self.assertTrue(v3_field_readback_matches(
             relation_case,
             {"fields": {"related_materials": [{
-                "link": "https://doi.org/10.1016/S0169-7552(98)00110-X",
+                "identifier": "10.1016/S0169-7552(98)00110-X",
                 "relation": "Cites",
             }]}},
         ))
