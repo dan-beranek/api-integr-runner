@@ -20,6 +20,8 @@ Enter values directly in GitHub. Do not send them through chat or a GitHub issue
 | ECOSYSTEMS_API_KEY | ecosyste.ms Science API | Scientific software project metadata; authenticated project lookup |
 | ZENODO_API_TOKEN | Zenodo Deposit API | Create and upload the DIO-MF PDF-only preprint draft; publish only after explicit confirmation |
 
+The Zenodo personal access token should have only `deposit:write` and `deposit:actions`. The `user:email` scope is not required. The DIO-MF publisher keeps this credential in this private repository and never passes it to the DIO-MF source repository or its reusable build workflow. The token is user-reported as configured; the first live draft operation will verify authentication.
+
 Secrets are optional until the corresponding provider is approved and connected. `ECOSYSTEMS_API_KEY` was accepted by the Science API on 2026-12-11 in a single read-only lookup of project 1667772. This verifies authentication, not billing status or rights to redistribute the returned data. `GOOGLE_KG_API_KEY` remains a separate provider credential.
 
 ## Status meanings
