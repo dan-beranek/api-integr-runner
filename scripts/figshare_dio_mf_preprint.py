@@ -202,6 +202,26 @@ def flatten_categories(nodes: list[dict[str, Any]]) -> dict[int, dict[str, Any]]
 
     for node in nodes:
         visit(node)
+
+    # Figshare's native category path may contain only ancestor IDs. Resolve
+    # those IDs to readable labels for the account-inspection report.
+    for cid, item in result.items():
+        chain = []
+        seen = set()
+        current = cid
+        while current in result and current not in seen:
+            seen.add(current)
+            current_item = result[current]
+            if current_item.get("title"):
+                chain.append(current_item["title"])
+            parent = current_item.get("parent_id")
+            if parent is None:
+                break
+            try:
+                current = int(parent)
+            except (TypeError, ValueError):
+                break
+        item["display_path"] = " > ".join(reversed(chain))
     return result
 
 
@@ -265,6 +285,7 @@ def inspect_account() -> dict[str, Any]:
                 "id": cid,
                 "title": cat.get("title") or catalog.get("title") or f"Category {cid}",
                 "path": cat.get("path") or catalog.get("path"),
+                "display_path": catalog.get("display_path") or cat.get("title"),
                 "source_id": cat.get("source_id") or catalog.get("source_id"),
                 "taxonomy_id": cat.get("taxonomy_id") or catalog.get("taxonomy_id"),
             }
@@ -290,6 +311,7 @@ def inspect_account() -> dict[str, Any]:
             "uses": count,
             "title": categories.get(cid, {}).get("title") or fallback.get("title"),
             "path": categories.get(cid, {}).get("path") or fallback.get("path"),
+            "display_path": categories.get(cid, {}).get("display_path") or fallback.get("display_path"),
             "source_id": categories.get(cid, {}).get("source_id") or fallback.get("source_id"),
             "used_by": used_by.get(cid, []),
         })
