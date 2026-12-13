@@ -1,0 +1,43 @@
+name: Validate Figshare publisher
+
+on:
+  pull_request:
+    paths:
+      - scripts/figshare_dio_mf_preprint.py
+      - tests/test_figshare_dio_mf_preprint.py
+      - .github/workflows/figshare-dio-mf-preprint.yml
+      - .github/workflows/validate-figshare-publisher.yml
+  push:
+    branches:
+      - main
+    paths:
+      - scripts/figshare_dio_mf_preprint.py
+      - tests/test_figshare_dio_mf_preprint.py
+      - .github/workflows/figshare-dio-mf-preprint.yml
+      - .github/workflows/validate-figshare-publisher.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Python syntax and offline metadata tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install publisher dependency
+        run: python -m pip install "requests>=2.31,<3"
+
+      - name: Compile Figshare publisher
+        run: python -m py_compile scripts/figshare_dio_mf_preprint.py
+
+      - name: Test Figshare metadata and publication boundaries
+        run: python -m unittest discover -s tests -p "test_figshare_dio_mf_preprint.py" -v
