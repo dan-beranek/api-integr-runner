@@ -17,16 +17,11 @@ on:
         required: true
         type: string
         default: 385da4d85c8015eb0aa90190d6912a9a7d49661c
-      item_type_id:
-        description: Selectable Figshare item type ID returned by inspect
-        required: false
+      project_profile:
+        description: Configured project category profile; category IDs are resolved from stable ANZSRC source codes
+        required: true
         type: string
-        default: ""
-      category_ids:
-        description: Comma-separated Figshare category IDs selected from the account inspection
-        required: false
-        type: string
-        default: ""
+        default: "dio-mf"
       item_id:
         description: Existing private Figshare draft ID for publish_draft
         required: false
@@ -100,8 +95,7 @@ jobs:
         if: inputs.operation == 'create_draft'
         env:
           FIGSHARE_API_KEY: ${{ secrets.FIGSHARE_API_KEY }}
-          ITEM_TYPE_ID: ${{ inputs.item_type_id }}
-          CATEGORY_IDS: ${{ inputs.category_ids }}
+          PROJECT_PROFILE: ${{ inputs.project_profile }}
         shell: bash
         run: |
           set -euo pipefail
@@ -109,18 +103,13 @@ jobs:
             echo "FIGSHARE_API_KEY is not configured in api-integr-runner." >&2
             exit 1
           fi
-          if [[ ! "$ITEM_TYPE_ID" =~ ^[0-9]+$ ]]; then
-            echo "item_type_id must be selected from a successful inspect operation." >&2
-            exit 1
-          fi
-          if [[ -z "$CATEGORY_IDS" ]]; then
-            echo "category_ids must be selected from the account's existing Figshare categories." >&2
+          if [[ -z "$PROJECT_PROFILE" ]]; then
+            echo "project_profile is required." >&2
             exit 1
           fi
           python scripts/figshare_dio_mf_preprint.py create-draft \
             --pdf-root preprint-artifact \
-            --item-type-id "$ITEM_TYPE_ID" \
-            --category-ids "$CATEGORY_IDS"
+            --project-profile "$PROJECT_PROFILE"
 
       - name: Publish an explicitly approved private draft
         if: inputs.operation == 'publish_draft'
