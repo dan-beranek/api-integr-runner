@@ -129,15 +129,20 @@ class FigshareDioMfTests(unittest.TestCase):
 
         profile = project_profile("dio-mf")
         api_mock.return_value = [
+            {"id": 28864, "title": "Artificial intelligence not elsewhere classified", "source_id": "460299", "taxonomy_id": 100, "is_selectable": True},
+            {"id": 28963, "title": "Data management and data science not elsewhere classified", "source_id": "460599", "taxonomy_id": 100, "is_selectable": True},
+            {"id": 29113, "title": "Information systems not elsewhere classified", "source_id": "460999", "taxonomy_id": 100, "is_selectable": True},
             {"id": 29101, "title": "Information systems philosophy, research methods and theory", "source_id": "460909", "taxonomy_id": 100, "is_selectable": True},
             {"id": 29083, "title": "Information modelling, management and ontologies", "source_id": "460903", "taxonomy_id": 100, "is_selectable": True},
             {"id": 28843, "title": "Knowledge representation and reasoning", "source_id": "460206", "taxonomy_id": 100, "is_selectable": True},
-            {"id": 28963, "title": "Data management and data science not elsewhere classified", "source_id": "460599", "taxonomy_id": 100, "is_selectable": True},
-            {"id": 28864, "title": "Artificial intelligence not elsewhere classified", "source_id": "460299", "taxonomy_id": 100, "is_selectable": True},
         ]
 
-        self.assertEqual(resolve_category_ids("dio-mf"), [29101, 29083, 28843, 28963, 28864])
-        self.assertEqual(len(profile["categories"]), 5)
+        self.assertEqual(resolve_category_ids("dio-mf"), [28864, 28963, 29113, 29101, 29083, 28843])
+        self.assertEqual(len(profile["categories"]), 6)
+        self.assertEqual(
+            profile["selection_basis"]["continuity_categories"],
+            [{"source_id": "460299", "uses": 5}, {"source_id": "460599", "uses": 3}, {"source_id": "460999", "uses": 3}],
+        )
 
     @patch("scripts.figshare_dio_mf_preprint.api_request")
     def test_item_type_is_resolved_by_stable_slug_not_figshare_id(self, api_mock):
