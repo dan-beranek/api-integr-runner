@@ -4,7 +4,16 @@ This repository can be triggered from GitHub Actions or an external service thro
 
 ## Current safe entry point
 
-The implemented safe workflows currently include:
+The implemented workflows currently include:
+
+**DIO-MF Zenodo preprint publisher** (manual, two-stage publication):
+- Workflow: `.github/workflows/zenodo-dio-mf-preprint.yml`
+- `operation=create_draft` calls the public DIO-MF reusable PDF build workflow, then creates a Zenodo draft containing exactly one PDF.
+- `operation=publish_draft` requires a draft ID and `confirm_publish=true`; the script validates the draft scope and metadata before publishing.
+- Credential: `ZENODO_API_TOKEN`, available only to this central repository's workflow.
+- The API token is not passed to the DIO-MF repository or its reusable build workflow.
+- The Zenodo draft is not public until the separate publish operation succeeds.
+
 
 **Secret-presence preflight** (no network calls):
 
