@@ -9,6 +9,7 @@ from scripts.zenodo_preprint import (
     build_description,
     build_metadata,
     build_metadata_payload,
+    build_bearer_headers,
     REFERENCES,
     RELATED_IDENTIFIERS,
     prepare_request_kwargs,
@@ -39,6 +40,17 @@ class ZenodoPreprintTests(unittest.TestCase):
         self.assertIn(EXPECTED_PDF, description)
         self.assertIn("does not grant a software reuse license", description)
         self.assertIn("CC BY 4.0", description)
+
+    def test_direct_metadata_update_uses_bearer_authentication(self):
+        headers = build_bearer_headers(
+            "test-token", {"Content-Type": "application/json"}
+        )
+        self.assertEqual(headers["Authorization"], "Bearer test-token")
+        self.assertEqual(headers["Content-Type"], "application/json")
+
+    def test_bearer_header_requires_a_token(self):
+        with self.assertRaises(ValueError):
+            build_bearer_headers("")
 
     def test_auth_token_is_moved_from_query_to_bearer_header(self):
         original = {
