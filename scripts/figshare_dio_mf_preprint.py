@@ -203,9 +203,17 @@ def safe_error_details(response: requests.Response) -> dict[str, Any]:
         return {}
     if not isinstance(body, dict):
         return {}
+    # Figshare deployments do not always place validation information under
+    # "data". Preserve common structured-error containers as well, while the
+    # recursive sanitizer strips request bodies, credentials, submitted values,
+    # and other potentially sensitive fields.
+    diagnostic_keys = (
+        "message", "code", "data", "errors", "error", "details",
+        "field", "fields", "missing", "invalid_fields", "validation_errors",
+    )
     result = {
         key: safe_error_node(body[key])
-        for key in ("message", "code", "data")
+        for key in diagnostic_keys
         if key in body
     }
     return result
