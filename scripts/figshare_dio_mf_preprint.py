@@ -519,3 +519,135 @@ def create_draft(pdf_root: Path, item_type_id: int, category_ids: list[int]) -> 
     }
     write_report(result)
     return result
+
+
+def normalize_materials(items: Any) -> set[tuple[str, str]]:
+    result: set[tuple[str, str]] = set()
+    if isinstance(items, list):
+        for item in items:
+            if isinstance(item, dict) and item.get("identifier") and item.get("relation"):
+                result.add((str(item["identifier"]), str(item["relation"])))
+    return result
+
+
+def verify_item(item: dict[str, Any], category_ids: list[int], license_id: int,
+                *, require_private: bool) -> None:
+    fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
+    if fields.get("title", item.get("title")) != TITLE:
+        raise RuntimeError("Figshare item title failed exact read-back.")
+    cats = fields.get("categories") or item.get("categories") or []
+    actual_cats = sorted(
+        cid for cat in cats if isinstance(cat, dict) and (cid := numeric_id(cat)) is not None
+    )
+    if actual_cats != sorted(category_ids):
+        raise RuntimeError("Figshare category assignments failed exact read-back.")
+    license_data = fields.get("licence") or fields.get("license") or item.get("license")
+    actual_license = numeric_id(license_data) if isinstance(license_data, dict) else None
+    if actual_license != license_id:
+        raise RuntimeError("Figshare CC BY 4.0 license failed read-back.")
+    if fields.get("references") != bibliography():
+        raise RuntimeError("Figshare bibliography failed exact read-back.")
+    expected = {(m["identifier"], m["relation"]) for m in related_materials()}
+    if normalize_materials(fields.get("related_materials")) != expected:
+        raise RuntimeError("Figshare related-material relationships failed exact read-back.")
+    authors = fields.get("authors") or item.get("authors") or []
+    if not any(
+        isinstance(author, dict) and str(author.get("id")) == str(AUTHOR_ID)
+        for author in authors
+    ):
+        raise RuntimeError("Figshare author assignment failed read-back.")
+    if require_private and item.get("is_public") is True:
+        raise RuntimeError("Figshare item is already public; refusing a draft transition.")
+
+
+def publish_draft(item_id: int, confirm_publish: bool) -> dict[str, Any]:
+    """Publish only a fully verified private, PDF-only item after explicit approval."""
+    if not confirm_publish:
+        raise ValueError("Publishing requires explicit confirm_publish=true.")
+    private_item = api_request("GET", f"account/items/{item_id}")
+    fields = private_item.get("fields") if isinstance(private_item.get("fields"), dict) else {}
+    cats = fields.get("categories") or []
+    category_ids = sorted(
+        cid for cat in cats if isinstance(cat, dict) and (cid := numeric_id(cat)) is not None
+    )
+    licence = fields.get("licence") or fields.get("license") or {}
+    license_id = numeric_id(licence) if isinstance(licence, dict) else None
+    if not category_ids or license_id is None:
+        raise RuntimeError("Figshare draft lacks categories or license; refusing publication.")
+    verify_item(private_item, category_ids, license_id, require_private=True)
+
+    files = as_list(api_request("GET", f"account/items/{item_id}/files"))
+    if len(files) != 1 or files[0].get("name") != PDF_NAME:
+        raise RuntimeError("Figshare draft must contain exactly the approved DIO-MF PDF.")
+    md5 = str(files[0].get("supplied_md5") or files[0].get("md5") or "").lower()
+    computed = str(files[0].get("computed_md5") or "").lower()
+    if not md5 or (computed and computed != md5):
+        raise RuntimeError("Figshare draft PDF checksum is missing or inconsistent.")
+
+    # A publish POST is never retried automatically: uncertain responses need read-back.
+    publish_response = api_request(
+        "POST", f"account/items/{item_id}/publish", expected=(201,)
+    )
+    public_item = api_request("GET", f"items/{item_id}")
+    doi = public_item.get("doi")
+    if not doi:
+        raise RuntimeError(
+            "Figshare accepted publication but public read-back returned no DOI; inspect before retrying."
+        )
+    doi_value = str(doi).removeprefix("https://doi.org/").removeprefix("http://doi.org/")
+    result = {
+        "operation": "publish_draft",
+        "item_id": item_id,
+        "doi": doi_value,
+        "doi_url": doi_url(doi_value),
+        "item_url": public_item.get("url") or public_item.get("url_public_html"),
+        "canonical_archive": doi_url(ZENODO_DOI),
+        "status": "public item verified by read-back",
+        "publish_response": publish_response.get("message") if isinstance(publish_response, dict) else None,
+    }
+    write_report(result)
+    return result
+
+
+def parse_ids(value: str) -> list[int]:
+    try:
+        ids = [int(part.strip()) for part in value.split(",") if part.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("Use comma-separated integer IDs.") from exc
+    if not ids or len(ids) != len(set(ids)):
+        raise argparse.ArgumentTypeError("Provide one or more unique IDs.")
+    return ids
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="operation", required=True)
+    sub.add_parser("inspect", help="Read-only account, item-type, license, and category inspection.")
+    draft = sub.add_parser("create-draft")
+    draft.add_argument("--pdf-root", type=Path, required=True)
+    draft.add_argument("--item-type-id", type=int, required=True)
+    draft.add_argument("--category-ids", type=parse_ids, required=True)
+    publish = sub.add_parser("publish-draft")
+    publish.add_argument("--item-id", type=int, required=True)
+    publish.add_argument("--confirm-publish", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    if args.operation == "inspect":
+        result = inspect_account()
+    elif args.operation == "create-draft":
+        result = create_draft(args.pdf_root, args.item_type_id, args.category_ids)
+    else:
+        result = publish_draft(args.item_id, args.confirm_publish)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        print("Interrupted.", file=sys.stderr)
+        raise SystemExit(130)
