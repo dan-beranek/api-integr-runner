@@ -19,6 +19,7 @@ from scripts.figshare_dio_mf_preprint import (
     normalize_materials,
     parse_ids,
     probe_create_metadata,
+    probe_v3_item_create,
     related_materials,
     resolve_category_ids,
     resolve_item_type,
@@ -315,6 +316,62 @@ class FigshareDioMfTests(unittest.TestCase):
         )
         self.assertEqual(write_report_mock.call_count, 1)
         self.assertEqual(sleep_mock.call_count, 3)
+
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_v3_preprint_probe_creates_reads_and_deletes_minimal_private_item(
+        self, api_mock, write_report_mock
+    ):
+        api_mock.side_effect = [
+            [{"id": 12, "name": "Preprint", "url_name": "preprint", "is_selectable": True}],
+            {"location": "https://api.figshare.com/v3/account/items/9123"},
+            {"id": 9123, "is_public": False, "fields": {"title": "V3 probe"}},
+            {},
+        ]
+
+        report = probe_v3_item_create()
+
+        self.assertEqual(report["status"], "accepted_private_and_deleted")
+        self.assertEqual(report["item_type_id"], 12)
+        self.assertEqual(report["temporary_item_id"], 9123)
+        self.assertEqual(report["payload_keys"], ["item_type_id", "fields"])
+        self.assertEqual(report["field_keys"], ["title"])
+        self.assertEqual(api_mock.call_args_list[0].args, ("GET", "item_types"))
+        self.assertEqual(api_mock.call_args_list[0].kwargs["api_version"], "v3")
+        create_call = api_mock.call_args_list[1]
+        self.assertEqual(create_call.args, ("POST", "account/items"))
+        self.assertEqual(create_call.kwargs["api_version"], "v3")
+        self.assertEqual(create_call.kwargs["payload"]["item_type_id"], 12)
+        self.assertEqual(
+            list(create_call.kwargs["payload"]["fields"].keys()),
+            ["title"],
+        )
+        self.assertEqual(api_mock.call_args_list[2].args, ("GET", "account/items/9123"))
+        self.assertEqual(api_mock.call_args_list[2].kwargs["api_version"], "v3")
+        self.assertEqual(api_mock.call_args_list[3].args, ("DELETE", "account/items/9123"))
+        self.assertEqual(api_mock.call_args_list[3].kwargs["api_version"], "v3")
+        self.assertEqual(write_report_mock.call_count, 1)
+
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_v3_preprint_probe_reports_rejection_without_attempting_cleanup(
+        self, api_mock, write_report_mock
+    ):
+        api_mock.side_effect = [
+            [{"id": 12, "name": "Preprint", "url_name": "preprint", "is_selectable": True}],
+            RuntimeError("Figshare API POST /v3/account/items returned HTTP 422."),
+        ]
+
+        report = probe_v3_item_create()
+
+        self.assertEqual(report["status"], "rejected")
+        self.assertEqual(report["temporary_items_created_and_deleted"], 0)
+        self.assertIn("HTTP 422", report["error"])
+        self.assertEqual(
+            [call.args[0] for call in api_mock.call_args_list],
+            ["GET", "POST"],
+        )
+        self.assertEqual(write_report_mock.call_count, 1)
 
     def test_category_ids_parser_rejects_duplicates_and_empty_values(self):
         self.assertEqual(parse_ids("101, 202"), [101, 202])
