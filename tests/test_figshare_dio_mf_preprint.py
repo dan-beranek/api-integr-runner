@@ -677,5 +677,41 @@ class FigshareDioMfTests(unittest.TestCase):
 
 
 
+
+    @patch("scripts.figshare_dio_mf_preprint.probe_v3_metadata")
+    @patch("scripts.figshare_dio_mf_preprint.v3_field_probe_cases")
+    def test_v3_author_operation_filters_only_author_candidates(
+        self, cases_mock, metadata_probe_mock
+    ):
+        author_one = {
+            "label": "authors_name_type",
+            "field_key": "authors",
+            "field_value": [{"name": "Daniel Beránek", "type": 1}],
+            "verification": "authors",
+            "expected": {"name": "Daniel Beránek", "type": 1},
+        }
+        author_two = {
+            "label": "authors_name_orcid_type",
+            "field_key": "authors",
+            "field_value": [{"name": "Daniel Beránek", "orcid_id": ORCID, "type": 1}],
+            "verification": "authors",
+            "expected": {"name": "Daniel Beránek", "orcid_id": ORCID, "type": 1},
+        }
+        cases_mock.return_value = [
+            author_one,
+            {"label": "description", "field_key": "description"},
+            author_two,
+        ]
+        metadata_probe_mock.return_value = {"status": "partial_support"}
+
+        report = probe_v3_authors()
+
+        self.assertEqual(report, {"status": "partial_support"})
+        metadata_probe_mock.assert_called_once_with(
+            "dio-mf", cases_override=[author_one, author_two]
+        )
+
+
+
 if __name__ == "__main__":
     unittest.main()
