@@ -1,7 +1,6 @@
 """Offline contract tests for the DIO-MF ORKG Paper publisher."""
 from __future__ import annotations
 
-import copy
 import runpy
 import unittest
 
@@ -37,7 +36,7 @@ def valid_zenodo_record() -> dict:
     }
 
 
-class DIO MFZenodoValidationTests(unittest.TestCase):
+class DIOMFZenodoValidationTests(unittest.TestCase):
     def test_exact_published_zenodo_preprint_is_accepted(self) -> None:
         result = validate_zenodo_record(valid_zenodo_record())
         self.assertEqual(result["record_id"], 25141904)
@@ -75,7 +74,7 @@ class DIO MFZenodoValidationTests(unittest.TestCase):
             validate_zenodo_record(record)
 
 
-class DIO MFPaperPayloadTests(unittest.TestCase):
+class DIOMFPaperPayloadTests(unittest.TestCase):
     def test_paper_metadata_is_version_specific(self) -> None:
         payload = build_paper_payload()
         self.assertEqual(payload["title"], PAPER_TITLE)
