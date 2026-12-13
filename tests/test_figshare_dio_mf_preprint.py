@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from scripts.figshare_dio_mf_preprint import (
@@ -14,6 +17,7 @@ from scripts.figshare_dio_mf_preprint import (
     bibliography,
     build_description,
     build_fields,
+    create_draft,
     HTML_URL,
     doi_url,
     inspect_account,
@@ -31,6 +35,78 @@ from scripts.figshare_dio_mf_preprint import (
     validate_author,
     verify_item,
 )
+
+
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.requests.put")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    @patch("scripts.figshare_dio_mf_preprint.exact_title_duplicates_v3", return_value=[])
+    @patch("scripts.figshare_dio_mf_preprint.resolve_license_id", return_value=1)
+    @patch("scripts.figshare_dio_mf_preprint.resolve_category_ids", return_value=[101, 202])
+    @patch("scripts.figshare_dio_mf_preprint.resolve_item_type_id", return_value=12)
+    @patch("scripts.figshare_dio_mf_preprint.validate_author")
+    def test_create_draft_uses_v3_and_verifies_private_pdf_only_item(
+        self, _author, _type, _categories, _license, _duplicates,
+        api_mock, put_mock, _write_report
+    ):
+        from unittest.mock import Mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            pdf = Path(directory) / PDF_NAME
+            pdf.write_bytes(b"%PDF-1.7\\nDIO-MF test PDF\\n")
+            md5 = hashlib.md5(pdf.read_bytes()).hexdigest()
+            size = pdf.stat().st_size
+            metadata = {
+                "title": TITLE,
+                "description": build_description(),
+                "keywords": __import__(
+                    "scripts.figshare_dio_mf_preprint", fromlist=["KEYWORDS"]
+                ).KEYWORDS,
+                "categories": [{"id": 101}, {"id": 202}],
+                "licence": {"id": 1},
+                "related_materials": related_materials(),
+            }
+            item = {
+                "id": 987, "is_public": False, "fields": metadata,
+                "authors": [{
+                    "full_name": "Daniel Beránek",
+                    "orcid_id": ORCID,
+                    "type": 1,
+                }],
+            }
+            file_record = {
+                "id": 55, "name": PDF_NAME, "size": size,
+                "supplied_md5": md5, "md5": md5,
+            }
+            api_mock.side_effect = [
+                {"entity_id": 987},  # V3 item create
+                {"id": 55, "location": "https://api.figshare.com/v3/account/items/987/files/55"},
+                {"upload_url": "https://upload.example.test/file", "parts": [
+                    {"partNo": 1, "startOffset": 0, "endOffset": size - 1}
+                ]},
+                {},  # complete upload
+                [file_record],  # upload_pdf_v3 read-back
+                item,  # private item metadata read-back
+                [file_record],  # final one-file verification
+            ]
+            response = Mock(status_code=200)
+            put_mock.return_value = response
+
+            result = create_draft(Path(directory), "dio-mf")
+
+        self.assertEqual(result["item_id"], 987)
+        self.assertEqual(result["api_version"], "v3")
+        self.assertEqual(result["status"], "private draft; not published")
+        self.assertEqual(result["related_materials_count"], 15)
+        self.assertEqual(result["file"]["md5"], md5)
+        create_call = api_mock.call_args_list[0]
+        self.assertEqual(create_call.args, ("POST", "account/items"))
+        self.assertEqual(create_call.kwargs["api_version"], "v3")
+        self.assertEqual(create_call.kwargs["payload"]["item_type_id"], 12)
+        self.assertNotIn("authors", create_call.kwargs["payload"]["fields"])
+        self.assertEqual(api_mock.call_args_list[-2].args, ("GET", "account/items/987"))
+        self.assertTrue(all(call.kwargs.get("api_version") == "v3" for call in api_mock.call_args_list))
+        self.assertEqual(put_mock.call_count, 1)
 
 
 class FigshareDioMfTests(unittest.TestCase):
