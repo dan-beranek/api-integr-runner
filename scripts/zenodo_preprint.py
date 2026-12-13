@@ -8,6 +8,7 @@ Authorization: Bearer header recommended by Zenodo.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -18,9 +19,13 @@ from typing import Any
 from requests.sessions import Session
 from zenodo_client import Creator, Metadata, Zenodo
 
-TITLE = (
+PREVIOUS_TITLE = (
     "From Metric Values to Configurations: A Multi-Metric Methodology "
     "for Observing Digital Identity Representations"
+)
+TITLE = (
+    "From Metric Values to Configurations: A Multi-Metric Methodology "
+    "for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"
 )
 VERSION = "0.1.0"
 EXPECTED_PDF = "DIO-MF-v0.1.0-Full-Text.pdf"
@@ -29,6 +34,7 @@ ORCID = "0009-0004-0050-0264"
 PROJECT_URL = "https://method.danielberanek.cz/"
 SOURCE_REPOSITORY_URL = "https://github.com/dan-beranek/dio-measurement-framework"
 REFERENCE_MODEL_DOI = "10.5281/zenodo.24085589"
+USER_AGENT = "DIO-MF Zenodo Publisher/0.1 (+https://method.danielberanek.cz/)"
 
 ABSTRACT = (
     "Digital entities are represented across multiple platforms, datasets, knowledge graphs, "
@@ -214,12 +220,14 @@ def find_pdf(root: Path) -> Path:
 
 
 def validate_deposition(
-    deposition: dict[str, Any], *, require_complete_metadata: bool = True
+    deposition: dict[str, Any],
+    *,
+    require_complete_metadata: bool = True,
+    allowed_titles: tuple[str, ...] | None = None,
 ) -> None:
     """Reject any draft that is not the exact approved PDF-only CC BY deposit."""
     metadata = deposition.get("metadata") or {}
     expected_metadata = {
-        "title": TITLE,
         "upload_type": "publication",
         "publication_type": "preprint",
         "version": VERSION,
@@ -231,10 +239,16 @@ def validate_deposition(
         for key, expected in expected_metadata.items()
         if metadata.get(key) != expected
     ]
+    accepted_titles = allowed_titles if allowed_titles is not None else (TITLE,)
+    if metadata.get("title") not in accepted_titles:
+        mismatches.append(
+            f"title: expected one of {accepted_titles!r}, received {metadata.get('title')!r}"
+        )
     if require_complete_metadata:
         if metadata.get("references") != REFERENCES:
             mismatches.append("references: bibliography does not match the approved nine-item list")
         actual_relations = metadata.get("related_identifiers")
+
         def relation_pairs(items):
             if not isinstance(items, list):
                 return None
@@ -265,6 +279,49 @@ def validate_deposition(
         raise ValueError(
             f"Deposit must contain exactly {EXPECTED_PDF}; received {names!r}."
         )
+
+
+def build_bucket_file_url(bucket_url: str, filename: str = EXPECTED_PDF) -> str:
+    """Return the Zenodo file-bucket URL for one named file."""
+    if not bucket_url.startswith("https://zenodo.org/api/files/"):
+        raise ValueError("Unexpected Zenodo bucket URL; refusing to upload outside Zenodo.")
+    if "/" in filename or "\\" in filename or filename in {"", ".", ".."}:
+        raise ValueError("A plain filename is required for a Zenodo bucket upload.")
+    return f"{bucket_url.rstrip('/')}/{filename}"
+
+
+def upload_replacement_pdf(deposition: dict[str, Any], pdf_path: Path) -> dict[str, Any]:
+    """Replace the existing PDF in the same unpublished deposit through its file bucket."""
+    links = deposition.get("links") or {}
+    bucket_url = links.get("bucket")
+    if not isinstance(bucket_url, str) or not bucket_url:
+        raise ValueError("Zenodo did not provide a file-bucket URL for the existing draft.")
+    target_url = build_bucket_file_url(bucket_url)
+    token = _token()
+    headers = build_bearer_headers(
+        token,
+        {
+            "Content-Type": "application/pdf",
+            "User-Agent": USER_AGENT,
+        },
+    )
+    with pdf_path.open("rb") as handle:
+        response = Session().put(
+            target_url,
+            data=handle,
+            headers=headers,
+            timeout=(15, 120),
+        )
+    response.raise_for_status()
+    try:
+        uploaded = response.json()
+    except ValueError:
+        uploaded = {}
+    if uploaded.get("key") not in (None, EXPECTED_PDF):
+        raise ValueError(
+            f"Zenodo uploaded an unexpected filename: {uploaded.get('key')!r}."
+        )
+    return uploaded
 
 
 def _token() -> str:
@@ -325,38 +382,76 @@ def create_draft(pdf_root: Path, source_ref: str) -> dict[str, Any]:
     return result
 
 
-def update_draft(draft_id: str) -> dict[str, Any]:
-    """Add the approved bibliography and related identifiers to an existing draft."""
+def update_draft(draft_id: str, pdf_root: Path) -> dict[str, Any]:
+    """Update an existing draft's PDF and complete bibliography/relationships."""
+    pdf_path = find_pdf(pdf_root)
+    pdf_bytes = pdf_path.read_bytes()
+    pdf_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
+    pdf_md5 = hashlib.md5(pdf_bytes).hexdigest()
+
     client = _client()
     current = client._get_deposition(draft_id).json()
-    validate_deposition(current, require_complete_metadata=False)
+    validate_deposition(
+        current,
+        require_complete_metadata=False,
+        allowed_titles=(TITLE, PREVIOUS_TITLE),
+    )
+
+    # Replace the PDF first via Zenodo's file bucket. A repeated run is safe:
+    # uploading the same key creates the current file version for this draft.
+    uploaded = upload_replacement_pdf(current, pdf_path)
 
     response = Session().put(
         f"{client.depositions_base}/{draft_id}",
         json=build_metadata_payload(),
-        timeout=15,
+        timeout=30,
         headers=build_bearer_headers(
-            _token(), {"Content-Type": "application/json"}
+            _token(),
+            {
+                "Content-Type": "application/json",
+                "User-Agent": USER_AGENT,
+            },
         ),
     )
     response.raise_for_status()
-    updated = response.json()
-    validate_deposition(updated)
+
+    # Re-read the deposit from Zenodo, then validate the exact metadata and
+    # one-file scope rather than relying only on the PUT response.
+    final = client._get_deposition(draft_id).json()
+    validate_deposition(final)
+
+    remote_file = final["files"][0]
+    remote_size = remote_file.get("filesize") or remote_file.get("size")
+    if remote_size is not None and int(remote_size) != len(pdf_bytes):
+        raise ValueError(
+            "Zenodo PDF size does not match the rebuilt artifact: "
+            f"{remote_size!r} vs {len(pdf_bytes)}."
+        )
+    remote_checksum = remote_file.get("checksum") or uploaded.get("checksum")
+    if remote_checksum:
+        normalized_checksum = str(remote_checksum).removeprefix("md5:")
+        if normalized_checksum.lower() != pdf_md5:
+            raise ValueError(
+                "Zenodo PDF checksum does not match the rebuilt artifact: "
+                f"{remote_checksum!r} vs {pdf_md5}."
+            )
 
     result = {
         "operation": "update_draft",
         "draft_id": str(draft_id),
-        "doi": _doi(updated),
+        "doi": _doi(final),
         "references": len(REFERENCES),
         "related_identifiers": len(RELATED_IDENTIFIERS),
         "file": EXPECTED_PDF,
+        "file_size": len(pdf_bytes),
+        "file_sha256": pdf_sha256,
         "license": "cc-by-4.0",
         "status": "draft updated — not published",
     }
     _write_summary(
-        "Zenodo draft metadata completed — not published",
+        "Zenodo draft PDF and metadata updated — not published",
         result,
-        "Bibliographic references and related identifiers were added. Publication remains a separate manual operation.",
+        "The PDF was replaced in the existing draft; bibliographic references and related identifiers were verified. Publication remains a separate manual operation.",
     )
     return result
 
@@ -398,6 +493,7 @@ def parse_args() -> argparse.Namespace:
 
     update_parser = subparsers.add_parser("update-draft")
     update_parser.add_argument("--draft-id", required=True)
+    update_parser.add_argument("--pdf-root", type=Path, required=True)
 
     publish_parser = subparsers.add_parser("publish-draft")
     publish_parser.add_argument("--draft-id", required=True)
@@ -410,7 +506,7 @@ def main() -> int:
     if args.operation == "create-draft":
         result = create_draft(args.pdf_root, args.source_ref)
     elif args.operation == "update-draft":
-        result = update_draft(args.draft_id)
+        result = update_draft(args.draft_id, args.pdf_root)
     else:
         result = publish_draft(args.draft_id, args.confirm_publish)
     print(json.dumps(result, ensure_ascii=False, indent=2))
