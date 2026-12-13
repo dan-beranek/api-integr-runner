@@ -74,6 +74,9 @@ jobs:
           python -m pip install
           "git+https://github.com/cthoyt/zenodo-client.git@8cb107873a1e13eff255bc3c577a52a5347d2a4c"
 
+      - name: Run publisher metadata and scope tests
+        run: python -m unittest discover -s tests -p 'test_zenodo_preprint.py' -v
+
       - name: Create a Zenodo draft (not published)
         if: inputs.operation == 'create_draft'
         env:
