@@ -18,9 +18,10 @@ on:
         type: string
         default: d0e1de0526117e2720fee063a951991bd2c386c4
       draft_id:
-        description: Existing Zenodo draft ID (used for update_draft or publish_draft)
+        description: Existing Zenodo draft ID (defaults to the current DIO-MF 0.1.0 draft for update_draft)
         required: false
         type: string
+        default: "25141904"
       confirm_publish:
         description: Explicitly authorize publishing the reviewed Zenodo draft
         required: true
@@ -99,7 +100,7 @@ jobs:
         if: inputs.operation == 'update_draft'
         env:
           ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
-          DRAFT_ID: ${{ inputs.draft_id }}
+          DRAFT_ID: ${{ inputs.draft_id || '25141904' }}
         shell: bash
         run: |
           set -euo pipefail
