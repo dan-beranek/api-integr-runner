@@ -18,6 +18,8 @@ from scripts.figshare_dio_mf_preprint import (
     normalize_materials,
     parse_ids,
     related_materials,
+    resolve_license_id,
+    validate_author,
     verify_item,
 )
 
@@ -105,6 +107,19 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(calls[3].kwargs.get("api_version"), "v2")
         self.assertEqual(calls[4].args, ("GET", f"account/authors/{AUTHOR_ID}"))
         self.assertEqual(calls[4].kwargs.get("api_version"), "v2")
+
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_license_resolution_uses_v2_account_endpoint(self, api_mock):
+        api_mock.return_value = [{"id": 4, "name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"}]
+        self.assertEqual(resolve_license_id(), 4)
+        api_mock.assert_called_once_with("GET", "account/licenses", api_version="v2")
+
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_author_validation_uses_v2_account_endpoint(self, api_mock):
+        api_mock.return_value = {"id": AUTHOR_ID, "first_name": "Daniel", "last_name": "Beránek",
+                                 "orcid_id": "0009-0004-0050-0264"}
+        validate_author()
+        api_mock.assert_called_once_with("GET", f"account/authors/{AUTHOR_ID}", api_version="v2")
 
     def test_category_ids_parser_rejects_duplicates_and_empty_values(self):
         self.assertEqual(parse_ids("101, 202"), [101, 202])
