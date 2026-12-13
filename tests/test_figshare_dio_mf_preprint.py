@@ -184,6 +184,12 @@ class FigshareDioMfTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "confirm_publish=true"):
             publish_draft(42, False)
 
+    def test_publish_is_disabled_for_v3_preprint_drafts(self):
+        from scripts.figshare_dio_mf_preprint import publish_draft
+
+        with self.assertRaisesRegex(RuntimeError, "Publishing is disabled for V3 preprint drafts"):
+            publish_draft(42, True)
+
     @patch("scripts.figshare_dio_mf_preprint.write_report")
     @patch("scripts.figshare_dio_mf_preprint.api_request")
     def test_inspection_detects_personal_account_and_skips_institution_only_fields(self, api_mock, _write_report):
