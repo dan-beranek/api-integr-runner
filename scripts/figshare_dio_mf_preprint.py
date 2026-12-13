@@ -1462,7 +1462,15 @@ def verify_v3_metadata_bundle(
         "title": fields.get("title", item.get("title")) == expected_title,
         "authors": isinstance(authors, list) and any(
             isinstance(author, dict)
-            and str(author.get("id")) == str(AUTHOR_ID)
+            and str(
+                author.get("name") or author.get("full_name")
+                or " ".join(
+                    str(author.get(key) or "").strip()
+                    for key in ("first_name", "last_name")
+                ).strip()
+            ).casefold() == AUTHOR_NAME.casefold()
+            and str(author.get("orcid_id") or author.get("orcid") or "")
+                .replace("-", "") == ORCID.replace("-", "")
             and author.get("type") == 1
             for author in authors
         ),
@@ -1491,7 +1499,8 @@ def probe_v3_metadata_bundle(profile_id: str) -> dict[str, Any]:
 
     fields = {
         "title": title,
-        "authors": [{"id": AUTHOR_ID, "type": 1}],
+        # Figshare V3 injects the authenticated account as the item author.
+        # The author probe verified the resulting name, ORCID and person type.
         "description": build_description(),
         "keywords": KEYWORDS,
         "categories": [{"id": category_id} for category_id in category_ids],
