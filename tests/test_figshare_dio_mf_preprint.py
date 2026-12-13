@@ -52,30 +52,32 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertIn("exactly one file", description)
         self.assertIn("does not grant a software reuse license", description)
 
-    def test_build_fields_uses_object_ids_and_complete_relation_payload(self):
-        fields = build_fields([101, 202], 4)
-        self.assertEqual(fields["categories"], [{"id": 101}, {"id": 202}])
-        self.assertEqual(fields["licence"], {"id": 4})
-        self.assertEqual(fields["authors"], [{"id": AUTHOR_ID}])
-        self.assertEqual(fields["references"], bibliography())
+    def test_build_fields_uses_flat_v2_article_create_payload(self):
+        payload = build_fields("preprint", [101, 202], 4)
+        self.assertEqual(payload["categories"], [101, 202])
+        self.assertEqual(payload["license"], 4)
+        self.assertEqual(payload["authors"], [{"id": AUTHOR_ID}])
+        self.assertEqual(payload["defined_type"], "preprint")
+        self.assertEqual(payload["references"], bibliography())
         self.assertEqual(
-            len(normalize_materials(fields["related_materials"])),
+            len(normalize_materials(payload["related_materials"])),
             len(related_materials()),
         )
+        self.assertNotIn("fields", payload)
+        self.assertNotIn("item_type_id", payload)
 
     def test_verify_item_accepts_exact_private_payload(self):
-        fields = build_fields([101, 202], 4)
         item = {
             "id": 987,
             "is_public": False,
-            "fields": fields,
+            **build_fields("preprint", [101, 202], 4),
         }
         verify_item(item, [101, 202], 4, require_private=True)
 
     def test_verify_item_rejects_wrong_category_and_public_item(self):
         item = {
             "is_public": False,
-            "fields": build_fields([101], 4),
+            **build_fields("preprint", [101], 4),
         }
         with self.assertRaisesRegex(RuntimeError, "category assignments"):
             verify_item(item, [202], 4, require_private=True)
@@ -91,16 +93,15 @@ class FigshareDioMfTests(unittest.TestCase):
 
     @patch("scripts.figshare_dio_mf_preprint.write_report")
     @patch("scripts.figshare_dio_mf_preprint.api_request")
-    def test_inspection_uses_private_v3_items_and_v2_account_catalogs(self, api_mock, _write_report):
+    def test_inspection_detects_personal_account_and_skips_institution_only_fields(self, api_mock, _write_report):
         api_mock.side_effect = [
             [{"id": 12, "name": "preprint", "url_name": "preprint", "is_selectable": True}],
             [{"id": 101, "title": "Computer and information sciences"}],
-            [],  # Private account items: successful response authenticates the token.
+            [],  # Private v3 item list authenticates the token.
             [{"id": 4, "name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"}],
             {"id": AUTHOR_ID, "first_name": "Daniel", "last_name": "Beránek",
              "orcid_id": "0009-0004-0050-0264"},
-            [{"id": 31, "name": "title", "field_type": "legacy"}],
-            {"fields": [{"name": "title", "field_type": "legacy", "is_mandatory": True}]},
+            {"id": 24574920, "institution_id": None},
         ]
 
         report = inspect_account()
@@ -112,12 +113,11 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(calls[3].kwargs.get("api_version"), "v2")
         self.assertEqual(calls[4].args, ("GET", f"account/authors/{AUTHOR_ID}"))
         self.assertEqual(calls[4].kwargs.get("api_version"), "v2")
-        self.assertEqual(calls[5].args, ("GET", "account/items/fields"))
-        self.assertEqual(
-            calls[6].args, ("GET", "account/items/fields/configuration/12")
-        )
-        self.assertEqual(report["metadata_field_catalog_status"], "loaded")
-        self.assertEqual(report["item_type_configuration_status"], "loaded")
+        self.assertEqual(calls[5].args, ("GET", "account"))
+        self.assertEqual(calls[5].kwargs.get("api_version"), "v2")
+        self.assertEqual(report["account"]["mode"], "personal_or_non_institutional")
+        self.assertIn("personal-account v2 Article API", report["metadata_field_catalog_status"])
+        self.assertEqual(report["item_type_configuration"], None)
         self.assertEqual(report["selected_item_type_id"], 12)
 
     @patch("scripts.figshare_dio_mf_preprint.requests.request")
@@ -141,8 +141,9 @@ class FigshareDioMfTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "HTTP 422") as error:
             api_request(
-                "POST", "account/items",
+                "POST", "account/articles",
                 payload={"title": "Private test title"},
+                api_version="v2",
                 expected=(201,),
             )
 
@@ -194,7 +195,7 @@ class FigshareDioMfTests(unittest.TestCase):
             {"id": 12, "name": "preprint", "url_name": "preprint", "is_selectable": True},
             {"id": 6, "name": "journal contribution", "url_name": "journal_contribution", "is_selectable": True},
         ]
-        self.assertEqual(resolve_item_type(), 12)
+        self.assertEqual(resolve_item_type(), "preprint")
 
     def test_category_ids_parser_rejects_duplicates_and_empty_values(self):
         self.assertEqual(parse_ids("101, 202"), [101, 202])
