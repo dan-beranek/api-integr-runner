@@ -170,6 +170,13 @@ class FigshareDioMfTests(unittest.TestCase):
                 "related_materials": {"message": "Unknown relation type"},
                 "input": "must not appear",
             },
+            "errors": {
+                "defined_type": {"message": "Unsupported article type"}
+            },
+            "details": {
+                "missing_fields": ["license"],
+                "submitted": "must not appear",
+            },
         }
         from unittest.mock import Mock
         response.request = Mock()
@@ -192,6 +199,11 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertIn("ValidationError", message)
         self.assertIn("categories", message)
         self.assertIn("Expected a list of integer IDs", message)
+        self.assertIn("defined_type", message)
+        self.assertIn("Unsupported article type", message)
+        self.assertIn("missing_fields", message)
+        self.assertIn("license", message)
+        self.assertNotIn("must not appear", message)
         self.assertIn('"content_type": "application/json"', message)
         self.assertIn('"json_keys": ["title"]', message)
         self.assertIn('"body_bytes": 30', message)
