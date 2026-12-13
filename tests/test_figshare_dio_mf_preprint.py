@@ -20,6 +20,7 @@ from scripts.figshare_dio_mf_preprint import (
     parse_ids,
     probe_create_metadata,
     probe_v3_item_create,
+    probe_v3_metadata,
     related_materials,
     resolve_category_ids,
     resolve_item_type,
@@ -379,6 +380,132 @@ class FigshareDioMfTests(unittest.TestCase):
             parse_ids("101,101")
         with self.assertRaises(Exception):
             parse_ids("")
+
+
+
+    @patch("scripts.figshare_dio_mf_preprint.time.sleep")
+    @patch("scripts.figshare_dio_mf_preprint.v3_field_probe_cases")
+    @patch("scripts.figshare_dio_mf_preprint.resolve_item_type_id", return_value=12)
+    @patch("scripts.figshare_dio_mf_preprint.validate_author")
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_v3_metadata_probe_verifies_each_field_and_deletes_private_items(
+        self, api_mock, write_report_mock, _validate, _type_id, cases_mock, sleep_mock
+    ):
+        cases = [
+            {
+                "label": "authors",
+                "field_key": "authors",
+                "field_value": [{"id": AUTHOR_ID}],
+                "verification": "authors",
+                "expected": AUTHOR_ID,
+            },
+            {
+                "label": "keywords",
+                "field_key": "keywords",
+                "field_value": ["digital identity"],
+                "verification": "keywords",
+                "expected": ["digital identity"],
+            },
+        ]
+        cases_mock.return_value = cases
+        api_mock.side_effect = [
+            {"location": "https://api.figshare.com/v3/account/items/9201"},
+            {"id": 9201, "is_public": False, "fields": {"authors": [{"id": AUTHOR_ID}]}},
+            {},
+            {"location": "https://api.figshare.com/v3/account/items/9202"},
+            {"id": 9202, "is_public": False, "fields": {"keywords": ["digital identity"]}},
+            {},
+        ]
+
+        report = probe_v3_metadata("dio-mf")
+
+        self.assertEqual(report["status"], "all_candidates_verified")
+        self.assertEqual(report["candidates_verified_by_readback"], 2)
+        self.assertEqual(report["temporary_items_created_and_deleted"], 2)
+        self.assertEqual([item["outcome"] for item in report["probe_results"]],
+                         ["accepted_and_deleted", "accepted_and_deleted"])
+        self.assertEqual(
+            [call.args[:2] for call in api_mock.call_args_list],
+            [
+                ("POST", "account/items"), ("GET", "account/items/9201"),
+                ("DELETE", "account/items/9201"), ("POST", "account/items"),
+                ("GET", "account/items/9202"), ("DELETE", "account/items/9202"),
+            ],
+        )
+        self.assertEqual(api_mock.call_args_list[0].kwargs["api_version"], "v3")
+        self.assertEqual(api_mock.call_args_list[0].kwargs["payload"]["fields"]["authors"], [{"id": AUTHOR_ID}])
+        self.assertEqual(sleep_mock.call_count, 5)
+        self.assertEqual(write_report_mock.call_count, 1)
+
+    @patch("scripts.figshare_dio_mf_preprint.v3_field_probe_cases")
+    @patch("scripts.figshare_dio_mf_preprint.resolve_item_type_id", return_value=12)
+    @patch("scripts.figshare_dio_mf_preprint.validate_author")
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_v3_metadata_probe_continues_after_field_rejection(
+        self, api_mock, write_report_mock, _validate, _type_id, cases_mock
+    ):
+        cases_mock.return_value = [
+            {
+                "label": "license",
+                "field_key": "license",
+                "field_value": 1,
+                "verification": "license",
+                "expected": 1,
+            },
+            {
+                "label": "licence",
+                "field_key": "licence",
+                "field_value": 1,
+                "verification": "license",
+                "expected": 1,
+            },
+        ]
+        api_mock.side_effect = [
+            RuntimeError("Figshare API POST /v3/account/items returned HTTP 422."),
+            {"location": "https://api.figshare.com/v3/account/items/9302"},
+            {"id": 9302, "is_public": False, "fields": {"licence": {"id": 1}}},
+            {},
+        ]
+
+        report = probe_v3_metadata("dio-mf")
+
+        self.assertEqual(report["status"], "partial_support")
+        self.assertEqual(report["candidates_rejected"], 1)
+        self.assertEqual(report["candidates_verified_by_readback"], 1)
+        self.assertEqual(report["temporary_items_created_and_deleted"], 1)
+        self.assertEqual(report["probe_results"][0]["outcome"], "rejected")
+        self.assertEqual(report["probe_results"][1]["outcome"], "accepted_and_deleted")
+        self.assertEqual([call.args[0] for call in api_mock.call_args_list],
+                         ["POST", "POST", "GET", "DELETE"])
+        self.assertEqual(write_report_mock.call_count, 1)
+
+    def test_v3_field_readback_normalizes_category_and_related_material_values(self):
+        from scripts.figshare_dio_mf_preprint import v3_field_readback_matches
+
+        category_case = {
+            "field_key": "categories",
+            "verification": "categories",
+            "expected": [101, 202],
+        }
+        self.assertTrue(v3_field_readback_matches(
+            category_case,
+            {"fields": {"categories": [{"id": 101}, {"id": 202}]}},
+        ))
+        relation_case = {
+            "field_key": "related_materials",
+            "verification": "related_materials",
+            "expected": ("https://doi.org/10.1016/S0169-7552(98)00110-X", "Cites"),
+        }
+        self.assertTrue(v3_field_readback_matches(
+            relation_case,
+            {"fields": {"related_materials": [{
+                "link": "https://doi.org/10.1016/S0169-7552(98)00110-X",
+                "relation": "Cites",
+            }]}},
+        ))
+
 
 
 if __name__ == "__main__":
