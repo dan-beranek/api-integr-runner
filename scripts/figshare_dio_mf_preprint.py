@@ -1193,6 +1193,10 @@ def v3_field_readback_matches(case: dict[str, Any], item: dict[str, Any]) -> boo
     if actual is None and fields is not item:
         actual = item.get(key)
     mode = case["verification"]
+    if mode == "license" and actual is None:
+        actual = fields.get("license") or fields.get("licence")
+        if actual is None and fields is not item:
+            actual = item.get("license") or item.get("licence")
     expected = case["expected"]
 
     if mode == "authors":
@@ -1321,7 +1325,7 @@ def probe_v3_metadata(profile_id: str) -> dict[str, Any]:
             "temporary_item_id": item_id,
         })
 
-    accepted = sum(result["readback_matches"] is True for result in results)
+    accepted = sum(result.get("readback_matches") is True for result in results)
     rejected = sum(result["outcome"] == "rejected" for result in results)
     mismatched = sum(
         result["outcome"] == "accepted_readback_mismatch_and_deleted" for result in results
