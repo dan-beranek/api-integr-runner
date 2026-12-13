@@ -8,6 +8,9 @@ from scripts.zenodo_preprint import (
     VERSION,
     build_description,
     build_metadata,
+    build_metadata_payload,
+    REFERENCES,
+    RELATED_IDENTIFIERS,
     prepare_request_kwargs,
     validate_deposition,
 )
@@ -24,6 +27,11 @@ class ZenodoPreprintTests(unittest.TestCase):
         self.assertEqual(metadata.access_right, "open")
         self.assertEqual(len(metadata.creators), 1)
         self.assertEqual(metadata.creators[0].orcid, "0009-0004-0050-0264")
+        payload = build_metadata_payload()["metadata"]
+        self.assertEqual(payload["references"], REFERENCES)
+        self.assertEqual(len(payload["references"]), 9)
+        self.assertEqual(payload["related_identifiers"], RELATED_IDENTIFIERS)
+        self.assertEqual(len(payload["related_identifiers"]), 11)
 
     def test_description_excludes_software_from_the_deposit(self):
         description = build_description()
@@ -62,6 +70,8 @@ class ZenodoPreprintTests(unittest.TestCase):
                     "version": VERSION,
                     "license": "cc-by-4.0",
                     "access_right": "open",
+                    "references": REFERENCES,
+                    "related_identifiers": RELATED_IDENTIFIERS,
                 },
                 "files": [{"key": EXPECTED_PDF}],
             }
@@ -77,6 +87,8 @@ class ZenodoPreprintTests(unittest.TestCase):
                 "version": VERSION,
                 "license": "cc-by-4.0",
                 "access_right": "open",
+                "references": REFERENCES,
+                "related_identifiers": RELATED_IDENTIFIERS,
             },
             "files": [
                 {"key": EXPECTED_PDF},
@@ -96,6 +108,26 @@ class ZenodoPreprintTests(unittest.TestCase):
                 "version": VERSION,
                 "license": "CC0-1.0",
                 "access_right": "open",
+                "references": REFERENCES,
+                "related_identifiers": RELATED_IDENTIFIERS,
+            },
+            "files": [{"key": EXPECTED_PDF}],
+        }
+        with self.assertRaises(ValueError):
+            validate_deposition(deposit)
+
+    def test_missing_bibliography_or_relationships_are_rejected(self):
+        deposit = {
+            "submitted": False,
+            "metadata": {
+                "title": TITLE,
+                "upload_type": "publication",
+                "publication_type": "preprint",
+                "version": VERSION,
+                "license": "cc-by-4.0",
+                "access_right": "open",
+                "references": [],
+                "related_identifiers": [],
             },
             "files": [{"key": EXPECTED_PDF}],
         }
