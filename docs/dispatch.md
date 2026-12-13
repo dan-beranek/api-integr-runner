@@ -18,7 +18,7 @@ The implemented workflows currently include:
 **Secret-presence preflight** (no network calls):
 
 - Workflow: `.github/workflows/preflight.yml`
-- Allowed input: `provider` = `all`, `openai`, `geekflare`, `perplexity`, or `serper`
+- Allowed input: `provider` = `all`, `openai`, `geekflare`, `perplexity`, `serper`, `google_kg`, `ecosystems_science`, or `zenodo`
 - Side effects: reads whether selected GitHub secrets are non-empty
 - Provider API calls: none
 - Provider charges: none
