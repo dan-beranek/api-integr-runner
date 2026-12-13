@@ -1,0 +1,43 @@
+name: ORKG Publish DIO-MF Preprint
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/orkg-publish-dio-mf.yml
+      - scripts/orkg_publish_dio_mf.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-publish-dio-mf
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Create and verify the DIO-MF Paper
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate publisher syntax and tests
+        run: |
+          python -m py_compile scripts/orkg_publish_manifest_dataset.py scripts/orkg_publish_dio_mf.py
+          python -m unittest discover -s tests -p "test_orkg_publish_dio_mf.py" -v
+
+      - name: Publish and verify the DIO-MF Paper in production ORKG
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_publish_dio_mf.py
+        shell: bash
