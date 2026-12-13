@@ -134,6 +134,28 @@ class FigshareDioMfTests(unittest.TestCase):
 
     @patch("scripts.figshare_dio_mf_preprint.requests.request")
     @patch.dict("os.environ", {"FIGSHARE_API_KEY": "test-token"})
+    def test_v2_post_sends_explicit_utf8_json_body(self, request_mock):
+        from unittest.mock import Mock
+
+        response = Mock()
+        response.status_code = 201
+        response.content = b'{"location":"https://api.figshare.com/v2/account/articles/123"}'
+        response.json.return_value = {"location":"https://api.figshare.com/v2/account/articles/123"}
+        request_mock.return_value = response
+
+        result = api_request(
+            "POST", "account/articles", payload={"title": "DIO-MF test"},
+            api_version="v2", expected=(201,),
+        )
+
+        self.assertIn("/v2/account/articles/123", result["location"])
+        kwargs = request_mock.call_args.kwargs
+        self.assertEqual(kwargs["headers"]["Content-Type"], "application/json")
+        self.assertEqual(kwargs["data"], b'{"title":"DIO-MF test"}')
+        self.assertNotIn("json", kwargs)
+
+    @patch("scripts.figshare_dio_mf_preprint.requests.request")
+    @patch.dict("os.environ", {"FIGSHARE_API_KEY": "test-token"})
     def test_api_errors_include_structured_validation_details_without_request_values(self, request_mock):
         from unittest.mock import Mock
 
@@ -149,6 +171,13 @@ class FigshareDioMfTests(unittest.TestCase):
                 "input": "must not appear",
             },
         }
+        from unittest.mock import Mock
+        response.request = Mock()
+        response.request.headers = {
+            "Content-Type": "application/json",
+            "Content-Length": "30",
+        }
+        response.request.body = b'{"title":"Private test title"}'
         request_mock.return_value = response
 
         with self.assertRaisesRegex(RuntimeError, "HTTP 422") as error:
@@ -163,6 +192,9 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertIn("ValidationError", message)
         self.assertIn("categories", message)
         self.assertIn("Expected a list of integer IDs", message)
+        self.assertIn('"content_type": "application/json"', message)
+        self.assertIn('"json_keys": ["title"]', message)
+        self.assertIn('"body_bytes": 30', message)
         self.assertNotIn("Private test title", message)
         self.assertNotIn("must not appear", message)
         self.assertNotIn("test-token", message)
