@@ -534,7 +534,9 @@ class FigshareDioMfTests(unittest.TestCase):
             "is_public": False,
             "fields": {
                 "title": expected_title,
-                "authors": [{"id": AUTHOR_ID, "type": 1}],
+                "authors": [{
+                    "full_name": "Daniel Beránek", "orcid_id": ORCID, "type": 1
+                }],
                 "description": build_description(),
                 "keywords": [
                     "digital identity", "entity representation", "entity resolution",
@@ -563,7 +565,7 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(create_call.args, ("POST", "account/items"))
         self.assertEqual(create_call.kwargs["api_version"], "v3")
         payload_fields = create_call.kwargs["payload"]["fields"]
-        self.assertEqual(payload_fields["authors"], [{"id": AUTHOR_ID, "type": 1}])
+        self.assertNotIn("authors", payload_fields)
         self.assertEqual(payload_fields["categories"], [{"id": 101}, {"id": 202}])
         self.assertEqual(payload_fields["licence"], {"id": 1})
         self.assertEqual(len(payload_fields["related_materials"]), 15)
