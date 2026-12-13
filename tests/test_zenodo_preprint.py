@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+import unittest
+
+from scripts.zenodo_preprint import (
+    EXPECTED_PDF,
+    TITLE,
+    VERSION,
+    build_description,
+    build_metadata,
+    prepare_request_kwargs,
+    validate_deposition,
+)
+
+
+class ZenodoPreprintTests(unittest.TestCase):
+    def test_metadata_is_preprint_with_explicit_cc_by_license(self):
+        metadata = build_metadata()
+        self.assertEqual(metadata.title, TITLE)
+        self.assertEqual(metadata.upload_type, "publication")
+        self.assertEqual(metadata.publication_type, "preprint")
+        self.assertEqual(metadata.version, VERSION)
+        self.assertEqual(metadata.license, "cc-by-4.0")
+        self.assertEqual(metadata.access_right, "open")
+        self.assertEqual(len(metadata.creators), 1)
+        self.assertEqual(metadata.creators[0].orcid, "0009-0004-0050-0264")
+
+    def test_description_excludes_software_from_the_deposit(self):
+        description = build_description()
+        self.assertIn("exactly one file", description)
+        self.assertIn(EXPECTED_PDF, description)
+        self.assertIn("does not grant a software reuse license", description)
+        self.assertIn("CC BY 4.0", description)
+
+    def test_auth_token_is_moved_from_query_to_bearer_header(self):
+        original = {
+            "params": {"access_token": "do-not-log-this", "page": 2},
+            "headers": {"User-Agent": "test-client"},
+        }
+        prepared = prepare_request_kwargs(original)
+        self.assertEqual(prepared["params"], {"page": 2})
+        self.assertEqual(
+            prepared["headers"]["Authorization"],
+            "Bearer do-not-log-this",
+        )
+        self.assertNotIn("access_token", prepared["params"])
+        self.assertIn("access_token", original["params"])
+
+    def test_auth_token_is_not_left_as_an_empty_query_parameter(self):
+        prepared = prepare_request_kwargs({"params": {"access_token": "secret"}})
+        self.assertNotIn("params", prepared)
+        self.assertEqual(prepared["headers"]["Authorization"], "Bearer secret")
+
+    def test_exact_pdf_only_deposit_passes(self):
+        validate_deposition(
+            {
+                "submitted": False,
+                "metadata": {
+                    "title": TITLE,
+                    "upload_type": "publication",
+                    "publication_type": "preprint",
+                    "version": VERSION,
+                    "license": "cc-by-4.0",
+                    "access_right": "open",
+                },
+                "files": [{"key": EXPECTED_PDF}],
+            }
+        )
+
+    def test_extra_file_is_rejected(self):
+        deposit = {
+            "submitted": False,
+            "metadata": {
+                "title": TITLE,
+                "upload_type": "publication",
+                "publication_type": "preprint",
+                "version": VERSION,
+                "license": "cc-by-4.0",
+                "access_right": "open",
+            },
+            "files": [
+                {"key": EXPECTED_PDF},
+                {"key": "DIO-MF-v0.1.0-Full-Text.tex"},
+            ],
+        }
+        with self.assertRaises(ValueError):
+            validate_deposition(deposit)
+
+    def test_unapproved_license_is_rejected(self):
+        deposit = {
+            "submitted": False,
+            "metadata": {
+                "title": TITLE,
+                "upload_type": "publication",
+                "publication_type": "preprint",
+                "version": VERSION,
+                "license": "CC0-1.0",
+                "access_right": "open",
+            },
+            "files": [{"key": EXPECTED_PDF}],
+        }
+        with self.assertRaises(ValueError):
+            validate_deposition(deposit)
+
+
+if __name__ == "__main__":
+    unittest.main()

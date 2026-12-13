@@ -18,7 +18,8 @@ The repository is the **execution and integration layer**, not a public API-key 
 |---|---|
 | Private repository | Set |
 | Central secret naming convention | Documented |
-| Secret-presence preflight | Implemented |
+| Secret-presence preflight | Implemented, including Zenodo secret presence |
+| DIO-MF Zenodo preprint publisher | Manual two-step draft creation and publication; PDF only |
 | Live provider authentication checks | ecosyste.ms Science authenticated (HTTP 200); Google Knowledge Graph probe pending |
 | OpenAI adapter | Not implemented yet |
 | Geekflare adapter (Google AI Overviews) | Not implemented yet |
@@ -43,6 +44,7 @@ Add secrets under **Settings → Secrets and variables → Actions → Repositor
 | SERPER_API_KEY | Serper classic SERP API (not a confirmed AI Overview source) | Optional / migration decision |
 | GOOGLE_KG_API_KEY | Google Knowledge Graph Search API (exact MID lookup) | Configured per repository owner; live authentication pending |
 | ECOSYSTEMS_API_KEY | ecosyste.ms Science API (research software metadata) | Authenticated by one read-only project lookup |
+| ZENODO_API_TOKEN | Zenodo Deposit API (DIO-MF preprint only) | User-reported configured; authentication not yet tested |
 
 Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
 
@@ -54,7 +56,7 @@ Do not paste key values into chat, issues, pull requests, commits, workflow inpu
 4. Run the workflow.
 5. Read the result: CONFIGURED means only that the secret is present.
 
-The secret-presence workflow is intentionally manual-only and makes no provider calls. The ecosyste.ms Science metadata-refresh workflow is manual-only. It refreshes the Repos file inventory first, then queues the existing Science project sync; a read-only exact-URL lookup checks the MCP record without creating or changing it. Raw evidence is retained as a short-lived artifact. The separate Google Knowledge Graph probe is also manual-only; it performs one read-only entity lookup and saves a JSON-LD evidence snapshot.
+The secret-presence workflow is intentionally manual-only and makes no provider calls. The DIO-MF Zenodo publisher is separate: it calls the DIO-MF reusable PDF build workflow, creates a draft containing only the full-text PDF, and exposes publication as a separate explicitly confirmed operation. The ecosyste.ms Science metadata-refresh workflow is manual-only. It refreshes the Repos file inventory first, then queues the existing Science project sync; a read-only exact-URL lookup checks the MCP record without creating or changing it. Raw evidence is retained as a short-lived artifact. The separate Google Knowledge Graph probe is also manual-only; it performs one read-only entity lookup and saves a JSON-LD evidence snapshot.
 
 ## Architecture principles
 
@@ -81,6 +83,15 @@ See:
 - [Provider catalog](providers/catalog.yml)
 - [Google Knowledge Graph presence probe](docs/google-kg-presence-probe.md)
 - [Security policy](SECURITY.md)
+
+## Zenodo preprint publisher
+
+- Workflow: `.github/workflows/zenodo-dio-mf-preprint.yml`
+- Credential: repository secret `ZENODO_API_TOKEN`, retained only in this private repository.
+- Draft operation: rebuilds and verifies DIO-MF preprint `0.1.0`, then uploads exactly `DIO-MF-v0.1.0-Full-Text.pdf` using the pinned Hoyt `zenodo-client`.
+- Publication operation: requires the existing draft ID and `confirm_publish=true`; validates the draft title, version, `publication/preprint` type, `open` access, `cc-by-4.0` license, and exact single-file list before calling Zenodo's publish action.
+- The client is adapted to send the token through `Authorization: Bearer`, as recommended by Zenodo. The token is never passed to the DIO-MF repository or reusable build workflow.
+- No software archive, source snapshot, LaTeX source, Markdown source, JSON specification, or build tooling is deposited.
 
 ## IndexNow project dispatcher
 

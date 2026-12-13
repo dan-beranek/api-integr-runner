@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Create and publish the DIO-MF 0.1.0 PDF-only Zenodo preprint.
+
+Uses Charles Tapley Hoyt's zenodo-client. The client currently passes the
+access_token as a query parameter; this adapter moves it to the
+Authorization: Bearer header recommended by Zenodo.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+from requests.sessions import Session
+from zenodo_client import Creator, Metadata, Zenodo
+
+TITLE = (
+    "From Metric Values to Configurations: A Multi-Metric Methodology "
+    "for Observing Digital Identity Representations"
+)
+VERSION = "0.1.0"
+EXPECTED_PDF = "DIO-MF-v0.1.0-Full-Text.pdf"
+AUTHOR = "Beránek, Daniel"
+ORCID = "0009-0004-0050-0264"
+PROJECT_URL = "https://method.danielberanek.cz/"
+SOURCE_REPOSITORY_URL = "https://github.com/dan-beranek/dio-measurement-framework"
+REFERENCE_MODEL_DOI = "10.5281/zenodo.24085589"
+
+ABSTRACT = (
+    "Digital entities are represented across multiple platforms, datasets, knowledge graphs, "
+    "documents, and information systems. These representations may overlap, diverge, omit "
+    "relevant elements, or connect to different surrounding entities. Aggregate metrics can "
+    "summarize selected properties, while disaggregated reports can expose component values and "
+    "provenance. The remaining methodological problem is how to connect those observations "
+    "reproducibly when they concern uncertain referent assignments, shared source lineages, and "
+    "claims with different periods of validity. This paper presents the DIO Measurement "
+    "Methodology (DIO-MF), a developing multi-metric methodology for observing, describing, "
+    "comparing, and researching metric configurations derived from observations of digital "
+    "identity representations. It distinguishes metric values, metric configurations, execution "
+    "configurations, and hypotheses that associate representations with referents. It organizes "
+    "observations across structural, narrative, and relational layers and specifies a provisional "
+    "Cross-Metric Pattern Analysis (CMPA) protocol based on explicit representation, assertion, "
+    "query, time, assignment, and source-lineage identifiers. A positive and negative synthetic "
+    "case involving two namesakes, a legitimate affiliation change, and duplicated copies of one "
+    "profile demonstrate evidence-sensitive diagnostic joins: a merge is supported when distinct "
+    "referents are independently established and remains unresolved when that evidence is removed. "
+    "The example is deterministic but is not an empirical validation study. The initial catalogue "
+    "contains twelve metric specifications at different maturity levels; none is classified as "
+    "operational or validated for a declared scope. The paper defines the scope and architecture of "
+    "the methodology, makes its interpretation boundaries explicit, and outlines a metric-specific "
+    "validation agenda."
+)
+
+KEYWORDS = [
+    "digital identity",
+    "entity representation",
+    "entity resolution",
+    "measurement methodology",
+    "multi-metric analysis",
+    "semantic alignment",
+    "knowledge graphs",
+    "provenance",
+    "temporal validity",
+    "measurement validity",
+]
+
+
+def build_description() -> str:
+    """Return the Zenodo description for the paper-only deposit."""
+    return "\n".join(
+        [
+            f"<p><strong>Abstract.</strong> {html.escape(ABSTRACT)}</p>",
+            (
+                "<p><strong>Publication scope.</strong> This deposit contains exactly one file: "
+                f"<code>{EXPECTED_PDF}</code>, the full-text PDF of DIO-MF preprint version "
+                f"{VERSION}. It does not contain the manuscript source, standalone LaTeX, "
+                "machine-readable specifications, schemas, website bundle, or supplementary files.</p>"
+            ),
+            (
+                "<p><strong>Software availability and licensing.</strong> The DIO-MF software "
+                "implementation, source code, build tooling, automated tests, and source-repository "
+                "snapshot are not included in this deposit. The Creative Commons Attribution 4.0 "
+                "International (CC BY 4.0) license applies to this scholarly preprint and its "
+                "full-text PDF representation only. This record does not grant a software reuse "
+                "license. The associated public repository is available at "
+                f'<a href="{SOURCE_REPOSITORY_URL}">the DIO-MF source repository</a>; public '
+                "accessibility of that repository does not itself grant permission to reuse its "
+                "software or build components.</p>"
+            ),
+            (
+                "<p><strong>Related resources.</strong> The "
+                '<a href="https://method.danielberanek.cz/">DIO Measurement Methodology website</a> '
+                "provides the structured overview and web reading views. The paper builds on the "
+                f'<a href="https://doi.org/{REFERENCE_MODEL_DOI}">DIO/ODI Reference Model</a>.</p>'
+            ),
+        ]
+    )
+
+
+def build_metadata() -> Metadata:
+    """Build the exact metadata for the DIO-MF PDF-only preprint."""
+    return Metadata(
+        title=TITLE,
+        upload_type="publication",
+        publication_type="preprint",
+        description=build_description(),
+        creators=[Creator(name=AUTHOR, orcid=ORCID)],
+        access_right="open",
+        language="eng",
+        version=VERSION,
+        license="cc-by-4.0",
+        keywords=KEYWORDS,
+    )
+
+
+def prepare_request_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
+    """Move the access_token query parameter into a Bearer authorization header."""
+    prepared = dict(kwargs)
+    params = prepared.get("params")
+    token = None
+    if isinstance(params, dict):
+        params = dict(params)
+        token = params.pop("access_token", None)
+        if params:
+            prepared["params"] = params
+        else:
+            prepared.pop("params", None)
+
+    if token:
+        headers = dict(prepared.get("headers") or {})
+        headers["Authorization"] = f"Bearer {token}"
+        prepared["headers"] = headers
+    return prepared
+
+
+def install_bearer_auth_adapter() -> None:
+    """Adapt zenodo-client requests to Zenodo's recommended Bearer-header auth."""
+    original_request = Session.request
+    if getattr(original_request, "_zenodo_bearer_auth_adapter", False):
+        return
+
+    def request_with_bearer(self, method, url, **kwargs):
+        return original_request(
+            self, method, url, **prepare_request_kwargs(kwargs)
+        )
+
+    request_with_bearer._zenodo_bearer_auth_adapter = True
+    Session.request = request_with_bearer
+
+
+def find_pdf(root: Path) -> Path:
+    """Find exactly one expected PDF in a downloaded workflow artifact."""
+    if root.is_file():
+        candidates = [root] if root.name == EXPECTED_PDF else []
+    elif root.is_dir():
+        candidates = sorted(root.rglob(EXPECTED_PDF))
+    else:
+        candidates = []
+
+    if len(candidates) != 1:
+        raise ValueError(
+            f"Expected exactly one {EXPECTED_PDF} below {root}; found {len(candidates)}."
+        )
+    if candidates[0].stat().st_size == 0:
+        raise ValueError(f"The PDF is empty: {candidates[0]}")
+    return candidates[0]
+
+
+def validate_deposition(deposition: dict[str, Any]) -> None:
+    """Reject any draft that is not the exact approved PDF-only CC BY deposit."""
+    metadata = deposition.get("metadata") or {}
+    expected_metadata = {
+        "title": TITLE,
+        "upload_type": "publication",
+        "publication_type": "preprint",
+        "version": VERSION,
+        "license": "cc-by-4.0",
+        "access_right": "open",
+    }
+    mismatches = [
+        f"{key}: expected {expected!r}, received {metadata.get(key)!r}"
+        for key, expected in expected_metadata.items()
+        if metadata.get(key) != expected
+    ]
+    if mismatches:
+        raise ValueError(
+            "Zenodo draft metadata does not match the approved scope: " + "; ".join(mismatches)
+        )
+    if deposition.get("submitted") is True:
+        raise ValueError("The supplied Zenodo deposition is already published.")
+
+    files = deposition.get("files")
+    if not isinstance(files, list):
+        raise ValueError("Zenodo did not return a file list for this deposition.")
+    names = []
+    for item in files:
+        if not isinstance(item, dict):
+            names.append(None)
+            continue
+        names.append(item.get("key") or item.get("filename") or item.get("name"))
+    if len(files) != 1 or names != [EXPECTED_PDF]:
+        raise ValueError(
+            f"Deposit must contain exactly {EXPECTED_PDF}; received {names!r}."
+        )
+
+
+def _token() -> str:
+    token = os.environ.get("ZENODO_API_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("ZENODO_API_TOKEN is not configured in api-integr-runner.")
+    return token
+
+
+def _client() -> Zenodo:
+    install_bearer_auth_adapter()
+    return Zenodo(access_token=_token(), sandbox=False)
+
+
+def _doi(deposition: dict[str, Any]) -> str | None:
+    metadata = deposition.get("metadata") or {}
+    reserved = metadata.get("prereserve_doi") or {}
+    return reserved.get("doi") or metadata.get("doi") or deposition.get("doi")
+
+
+def _write_summary(heading: str, values: dict[str, Any], note: str) -> None:
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+    lines = [f"### {heading}", ""]
+    lines.extend(f"- **{key}:** {value!r}" for key, value in values.items() if value is not None)
+    lines.extend(["", note, ""])
+    with Path(summary_path).open("a", encoding="utf-8") as handle:
+        handle.write("\n".join(lines))
+
+
+def create_draft(pdf_root: Path, source_ref: str) -> dict[str, Any]:
+    """Create a non-public Zenodo draft containing exactly one PDF."""
+    pdf_path = find_pdf(pdf_root)
+    client = _client()
+    response = client.create(
+        data=build_metadata(),
+        paths=[pdf_path],
+        publish=False,
+    )
+    draft_id = str(response.json()["id"])
+    deposition = client._get_deposition(draft_id).json()
+    validate_deposition(deposition)
+
+    result = {
+        "operation": "create_draft",
+        "draft_id": draft_id,
+        "doi": _doi(deposition),
+        "file": EXPECTED_PDF,
+        "license": "cc-by-4.0",
+        "source_ref": source_ref,
+    }
+    _write_summary(
+        "Zenodo draft created — not published",
+        result,
+        "Review the draft in Zenodo. Publication is a separate manual workflow operation.",
+    )
+    return result
+
+
+def publish_draft(draft_id: str, confirm_publish: bool) -> dict[str, Any]:
+    """Validate and publish a reviewed, exact-scope Zenodo draft."""
+    if not confirm_publish:
+        raise ValueError("Publishing requires the explicit --confirm-publish flag.")
+
+    client = _client()
+    deposition = client._get_deposition(draft_id).json()
+    validate_deposition(deposition)
+
+    response = client.publish(draft_id)
+    published = response.json()
+    result = {
+        "operation": "publish_draft",
+        "draft_id": draft_id,
+        "doi": _doi(published) or _doi(deposition),
+        "file": EXPECTED_PDF,
+        "license": "cc-by-4.0",
+        "status": published.get("status") or published.get("state") or "publish accepted",
+    }
+    _write_summary(
+        "Zenodo preprint publication requested",
+        result,
+        "Zenodo accepted the publish action. Verify the public record and DOI in Zenodo before updating the DIO-MF website manifest.",
+    )
+    return result
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    subparsers = parser.add_subparsers(dest="operation", required=True)
+
+    draft_parser = subparsers.add_parser("create-draft")
+    draft_parser.add_argument("--pdf-root", type=Path, required=True)
+    draft_parser.add_argument("--source-ref", required=True)
+
+    publish_parser = subparsers.add_parser("publish-draft")
+    publish_parser.add_argument("--draft-id", required=True)
+    publish_parser.add_argument("--confirm-publish", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    if args.operation == "create-draft":
+        result = create_draft(args.pdf_root, args.source_ref)
+    else:
+        result = publish_draft(args.draft_id, args.confirm_publish)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        print("Interrupted.", file=sys.stderr)
+        raise SystemExit(130)

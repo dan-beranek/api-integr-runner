@@ -1,0 +1,119 @@
+name: Publish DIO-MF preprint to Zenodo
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Create a private draft, or publish a reviewed draft
+        required: true
+        type: choice
+        options:
+          - create_draft
+          - publish_draft
+        default: create_draft
+      source_ref:
+        description: DIO-MF source commit to build (used only for create_draft)
+        required: true
+        type: string
+        default: d0e1de0526117e2720fee063a951991bd2c386c4
+      draft_id:
+        description: Existing Zenodo draft ID (used only for publish_draft)
+        required: false
+        type: string
+      confirm_publish:
+        description: Explicitly authorize publishing the reviewed Zenodo draft
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: zenodo-dio-mf-preprint
+  cancel-in-progress: false
+
+jobs:
+  build_preprint:
+    if: inputs.operation == 'create_draft'
+    name: Build and verify the DIO-MF 0.1.0 PDF
+    uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@publication/zenodo-pdf-only
+    with:
+      source_ref: ${{ inputs.source_ref }}
+
+  zenodo:
+    name: Create or publish the PDF-only Zenodo deposit
+    needs: build_preprint
+    if: >-
+      always() &&
+      (
+        (inputs.operation == 'create_draft' && needs.build_preprint.result == 'success') ||
+        inputs.operation == 'publish_draft'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out central runner
+        uses: actions/checkout@v4
+
+      - name: Download the verified preprint PDF
+        if: inputs.operation == 'create_draft'
+        uses: actions/download-artifact@v4
+        with:
+          name: dio-mf-full-text-v0.1.0
+          path: preprint-artifact
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned Hoyt Zenodo client
+        run: >-
+          python -m pip install
+          "git+https://github.com/cthoyt/zenodo-client.git@8cb107873a1e13eff255bc3c577a52a5347d2a4c"
+
+      - name: Run publisher metadata and scope tests
+        run: python -m unittest discover -s tests -p 'test_zenodo_preprint.py' -v
+
+      - name: Create a Zenodo draft (not published)
+        if: inputs.operation == 'create_draft'
+        env:
+          ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
+          SOURCE_REF: ${{ inputs.source_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$ZENODO_API_TOKEN" ]]; then
+            echo "ZENODO_API_TOKEN is not configured in api-integr-runner." >&2
+            exit 1
+          fi
+          python scripts/zenodo_preprint.py create-draft \
+            --pdf-root preprint-artifact \
+            --source-ref "$SOURCE_REF"
+
+      - name: Publish an explicitly approved draft
+        if: inputs.operation == 'publish_draft'
+        env:
+          ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
+          DRAFT_ID: ${{ inputs.draft_id }}
+          CONFIRM_PUBLISH: ${{ inputs.confirm_publish }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$ZENODO_API_TOKEN" ]]; then
+            echo "ZENODO_API_TOKEN is not configured in api-integr-runner." >&2
+            exit 1
+          fi
+          if [[ -z "$DRAFT_ID" ]]; then
+            echo "draft_id is required for publish_draft." >&2
+            exit 1
+          fi
+          if [[ "$CONFIRM_PUBLISH" != "true" ]]; then
+            echo "Set confirm_publish=true only after reviewing the Zenodo draft." >&2
+            exit 1
+          fi
+          python scripts/zenodo_preprint.py publish-draft \
+            --draft-id "$DRAFT_ID" \
+            --confirm-publish

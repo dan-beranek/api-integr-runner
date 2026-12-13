@@ -55,6 +55,18 @@ providers:
       - The request used the X-API-Key header; the key is not logged or stored in artifacts.
       - Assess CC-BY-SA-4.0 data licensing and commercial-use terms before redistributing data.
 
+  zenodo:
+    secret: ZENODO_API_TOKEN
+    status: user_reported_configured
+    role: scholarly_preprint_deposit
+    live_auth_check: pending
+    billing_review: not_applicable
+    notes:
+      - Used only by the DIO-MF PDF-only preprint publisher; software and build tooling are excluded.
+      - Token scopes should be limited to deposit:write and deposit:actions; user:email is not required.
+      - Hoyt zenodo-client requests are adapted to use Authorization: Bearer rather than the less-secure access_token URL parameter.
+      - Draft creation and publication are separate manual operations; the publisher verifies one exact PDF and CC BY 4.0 before publication.
+
   google_knowledge_graph:
     secret: GOOGLE_KG_API_KEY
     status: user_reported_configured
