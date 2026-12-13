@@ -46,7 +46,7 @@ Add secrets under **Settings → Secrets and variables → Actions → Repositor
 | GOOGLE_KG_API_KEY | Google Knowledge Graph Search API (exact MID lookup) | Configured per repository owner; live authentication pending |
 | ECOSYSTEMS_API_KEY | ecosyste.ms Science API (research software metadata) | Authenticated by one read-only project lookup |
 | ZENODO_API_TOKEN | Zenodo Deposit API (DIO-MF preprint only) | User-reported configured; authentication not yet tested |
-| FIGSHARE_API_KEY | Figshare API v3 (scholarly preprint deposits) | Authenticated by read-only account inspection on 2026-12-13 |
+| FIGSHARE_API_KEY | Figshare personal-account API v2 (article deposits); v3 used for category/type catalogs | Authenticated by read-only account inspection on 2026-12-13 |
 
 Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
 
