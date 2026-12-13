@@ -64,7 +64,12 @@ class FigshareDioMfTests(unittest.TestCase):
             item["identifier"] for item in payload["related_materials"]
             if item["relation"] == "Cites"
         }
-        self.assertEqual(cite_identifiers, set(bibliography()))
+        expected_cite_identifiers = {
+            value.removeprefix("https://doi.org/")
+            if value.startswith("https://doi.org/") else value
+            for value in bibliography()
+        }
+        self.assertEqual(cite_identifiers, expected_cite_identifiers)
         self.assertEqual(
             len(normalize_materials(payload["related_materials"])),
             len(related_materials()),
