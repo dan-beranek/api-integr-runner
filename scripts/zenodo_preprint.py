@@ -81,17 +81,17 @@ REFERENCES = [
 ]
 
 RELATED_IDENTIFIERS = [
-    {"identifier": "10.1016/S0169-7552(98)00110-X", "relation": "cites"},
-    {"identifier": "10.1111/j.1745-3984.2001.tb01130.x", "relation": "cites"},
-    {"identifier": "10.14778/1920841.1920904", "relation": "cites"},
-    {"identifier": "10.1037/0003-066X.50.9.741", "relation": "cites"},
-    {"identifier": "https://ilpubs.stanford.edu:8090/422/", "relation": "cites"},
-    {"identifier": "10.1002/j.1538-7305.1948.tb01338.x", "relation": "cites"},
-    {"identifier": "10.1038/sdata.2016.18", "relation": "cites"},
-    {"identifier": "10.18653/v1/N19-1100", "relation": "cites"},
-    {"identifier": "10.5281/zenodo.24085589", "relation": "isDerivedFrom"},
-    {"identifier": PROJECT_URL, "relation": "isDocumentedBy"},
-    {"identifier": SOURCE_REPOSITORY_URL, "relation": "isSupplementedBy"},
+    {"identifier": "10.1016/S0169-7552(98)00110-X", "relation": "cites", "scheme": "doi"},
+    {"identifier": "10.1111/j.1745-3984.2001.tb01130.x", "relation": "cites", "scheme": "doi"},
+    {"identifier": "10.14778/1920841.1920904", "relation": "cites", "scheme": "doi"},
+    {"identifier": "10.1037/0003-066X.50.9.741", "relation": "cites", "scheme": "doi"},
+    {"identifier": "https://ilpubs.stanford.edu:8090/422/", "relation": "cites", "scheme": "url"},
+    {"identifier": "10.1002/j.1538-7305.1948.tb01338.x", "relation": "cites", "scheme": "doi"},
+    {"identifier": "10.1038/sdata.2016.18", "relation": "cites", "scheme": "doi"},
+    {"identifier": "10.18653/v1/N19-1100", "relation": "cites", "scheme": "doi"},
+    {"identifier": "10.5281/zenodo.24085589", "relation": "isDerivedFrom", "scheme": "doi"},
+    {"identifier": PROJECT_URL, "relation": "isDocumentedBy", "scheme": "url"},
+    {"identifier": SOURCE_REPOSITORY_URL, "relation": "isSupplementedBy", "scheme": "url"},
 ]
 
 
@@ -225,7 +225,16 @@ def validate_deposition(
     if require_complete_metadata:
         if metadata.get("references") != REFERENCES:
             mismatches.append("references: bibliography does not match the approved nine-item list")
-        if metadata.get("related_identifiers") != RELATED_IDENTIFIERS:
+        actual_relations = metadata.get("related_identifiers")
+        def relation_pairs(items):
+            if not isinstance(items, list):
+                return None
+            try:
+                return sorted((item["identifier"], item["relation"]) for item in items)
+            except (KeyError, TypeError):
+                return None
+
+        if relation_pairs(actual_relations) != relation_pairs(RELATED_IDENTIFIERS):
             mismatches.append("related_identifiers: relation set does not match the approved list")
     if mismatches:
         raise ValueError(
