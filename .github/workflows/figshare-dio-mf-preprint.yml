@@ -9,6 +9,7 @@ on:
         type: choice
         options:
           - inspect
+          - probe_metadata
           - create_draft
           - publish_draft
         default: inspect
@@ -56,6 +57,7 @@ jobs:
       always() &&
       (
         inputs.operation == 'inspect' ||
+        inputs.operation == 'probe_metadata' ||
         (inputs.operation == 'create_draft' && needs.build_preprint.result == 'success') ||
         inputs.operation == 'publish_draft'
       )
@@ -90,6 +92,21 @@ jobs:
         env:
           FIGSHARE_API_KEY: ${{ secrets.FIGSHARE_API_KEY }}
         run: python scripts/figshare_dio_mf_preprint.py inspect
+
+      - name: Probe Figshare create metadata fields (private items immediately deleted)
+        if: inputs.operation == 'probe_metadata'
+        env:
+          FIGSHARE_API_KEY: ${{ secrets.FIGSHARE_API_KEY }}
+          PROJECT_PROFILE: ${{ inputs.project_profile }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$FIGSHARE_API_KEY" ]]; then
+            echo "FIGSHARE_API_KEY is not configured in api-integr-runner." >&2
+            exit 1
+          fi
+          python scripts/figshare_dio_mf_preprint.py probe-metadata \
+            --project-profile "$PROJECT_PROFILE"
 
       - name: Create a private Figshare draft (not published)
         if: inputs.operation == 'create_draft'
