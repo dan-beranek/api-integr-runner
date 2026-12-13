@@ -72,12 +72,13 @@ providers:
     status: user_reported_configured
     role: scholarly_preprint_deposit
     api: v3
-    live_auth_check: pending
+    live_auth_check: verified_2026-12-13
     billing_review: not_applicable
     notes:
-      - Used for separate DIO-MF scholarly preprint items; repository snapshots remain a distinct Figshare GitHub integration.
-      - Read-only inspection verifies authentication, item types, account categories, prior item assignments, and licenses before metadata selection.
-      - Category IDs and item type IDs must be selected from authenticated Figshare account data; no generic fallback is allowed.
+      - Used for separate scholarly preprint items; repository snapshots remain a distinct Figshare GitHub integration.
+      - Read-only inspection on 2026-12-13 verified authentication, author identity and ORCID, item types, licenses, account items, and the ANZSRC FoR category tree.
+      - Account defaults are stored in config/figshare/account-profile.json; project classification profiles use ANZSRC source IDs, not account-specific numeric Figshare category IDs.
+      - The DIO-MF profile currently proposes five ANZSRC FoR codes; the actual Figshare category IDs are resolved and validated at runtime.
       - Private draft creation and explicit publication are separate manual operations.
       - The Figshare item receives its own DOI and declares Zenodo DOI 10.5281/zenodo.25141904 as the canonical archival version.
       - Bibliography and typed publication relationships are represented separately through references and related_materials.
