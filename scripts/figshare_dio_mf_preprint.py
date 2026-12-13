@@ -1093,6 +1093,260 @@ def probe_v3_item_create() -> dict[str, Any]:
     return report
 
 
+
+def v3_field_probe_cases(profile_id: str) -> list[dict[str, Any]]:
+    """Build isolated candidate payloads for standard Figshare V3 metadata fields."""
+    category_ids = resolve_category_ids(profile_id)
+    license_id = resolve_license_id()
+    first_reference = REFERENCE_ITEMS[0]
+    reference_title, reference_identifier, reference_kind = first_reference
+    reference_link = (
+        doi_url(reference_identifier) if reference_kind == "DOI" else reference_identifier
+    )
+    link_material = [{
+        "title": reference_title,
+        "link": reference_link,
+        "identifier_type": reference_kind,
+        "relation": "Cites",
+    }]
+    identifier_material = [related_materials()[0]]
+
+    return [
+        {
+            "label": "authors",
+            "field_key": "authors",
+            "field_value": [{"id": AUTHOR_ID}],
+            "verification": "authors",
+            "expected": AUTHOR_ID,
+        },
+        {
+            "label": "description",
+            "field_key": "description",
+            "field_value": build_description(),
+            "verification": "description",
+            "expected": ZENODO_DOI,
+        },
+        {
+            "label": "keywords",
+            "field_key": "keywords",
+            "field_value": KEYWORDS,
+            "verification": "keywords",
+            "expected": KEYWORDS,
+        },
+        {
+            "label": "categories_integer_ids",
+            "field_key": "categories",
+            "field_value": category_ids,
+            "verification": "categories",
+            "expected": category_ids,
+        },
+        {
+            "label": "categories_objects",
+            "field_key": "categories",
+            "field_value": [{"id": category_id} for category_id in category_ids],
+            "verification": "categories",
+            "expected": category_ids,
+        },
+        {
+            "label": "license",
+            "field_key": "license",
+            "field_value": license_id,
+            "verification": "license",
+            "expected": license_id,
+        },
+        {
+            "label": "licence",
+            "field_key": "licence",
+            "field_value": license_id,
+            "verification": "license",
+            "expected": license_id,
+        },
+        {
+            "label": "related_materials_link",
+            "field_key": "related_materials",
+            "field_value": link_material,
+            "verification": "related_materials",
+            "expected": (reference_link, "Cites"),
+        },
+        {
+            "label": "related_materials_identifier",
+            "field_key": "related_materials",
+            "field_value": identifier_material,
+            "verification": "related_materials",
+            "expected": (reference_identifier, "Cites"),
+        },
+        {
+            "label": "is_metadata_record_false",
+            "field_key": "is_metadata_record",
+            "field_value": False,
+            "verification": "boolean",
+            "expected": False,
+        },
+    ]
+
+
+def v3_field_readback_matches(case: dict[str, Any], item: dict[str, Any]) -> bool:
+    """Check that the requested field survived a V3 private-item read-back."""
+    fields = item.get("fields") if isinstance(item.get("fields"), dict) else item
+    key = str(case["field_key"])
+    actual = fields.get(key)
+    if actual is None and fields is not item:
+        actual = item.get(key)
+    mode = case["verification"]
+    expected = case["expected"]
+
+    if mode == "authors":
+        return isinstance(actual, list) and any(
+            isinstance(author, dict) and str(author.get("id")) == str(expected)
+            for author in actual
+        )
+    if mode == "description":
+        return isinstance(actual, str) and str(expected) in actual
+    if mode == "keywords":
+        return isinstance(actual, list) and set(map(str, actual)) == set(map(str, expected))
+    if mode == "categories":
+        return _category_ids(actual) == sorted(expected)
+    if mode == "license":
+        return _license_id(actual) == int(expected)
+    if mode == "related_materials":
+        if not isinstance(actual, list):
+            return False
+        expected_identifier, expected_relation = expected
+        for material in actual:
+            if not isinstance(material, dict) or material.get("relation") != expected_relation:
+                continue
+            candidates = [
+                str(material.get(name) or "")
+                for name in ("link", "identifier", "url")
+            ]
+            if any(
+                candidate == expected_identifier
+                or candidate.rstrip("/") == str(expected_identifier).rstrip("/")
+                or (
+                    expected_identifier.startswith("10.")
+                    and candidate.rstrip("/").endswith(expected_identifier)
+                )
+                for candidate in candidates if candidate
+            ):
+                return True
+        return False
+    if mode == "boolean":
+        return actual is expected
+    return False
+
+
+def probe_v3_metadata(profile_id: str) -> dict[str, Any]:
+    """Probe V3 standard metadata fields one at a time using disposable private items.
+
+    Each candidate is created with only the title plus one metadata field, read back,
+    and deleted after private status has been explicitly confirmed. No file is uploaded.
+    """
+    validate_author()
+    item_type_id = resolve_item_type_id()
+    cases = v3_field_probe_cases(profile_id)
+    prefix = f"DIO-MF Figshare V3 field probe {int(time.time())}"
+    results: list[dict[str, Any]] = []
+    request_count = 0
+    created_deleted = 0
+
+    def request(method: str, endpoint: str, **kwargs: Any) -> Any:
+        nonlocal request_count
+        if request_count:
+            time.sleep(1.05)
+        request_count += 1
+        return api_request(method, endpoint, api_version="v3", **kwargs)
+
+    for index, case in enumerate(cases, start=1):
+        field_key = str(case["field_key"])
+        title = f"{prefix} [{index:02d}-{case['label']}]"
+        payload = {
+            "item_type_id": item_type_id,
+            "fields": {
+                "title": title,
+                field_key: case["field_value"],
+            },
+        }
+        try:
+            created = request("POST", "account/items", payload=payload, expected=(201,))
+        except RuntimeError as exc:
+            results.append({
+                "candidate": case["label"],
+                "field_key": field_key,
+                "outcome": "rejected",
+                "error": str(exc),
+            })
+            continue
+
+        location = created.get("location")
+        item_id = created.get("entity_id") or created.get("id")
+        if not item_id and location:
+            tail = str(location).rstrip("/").rsplit("/", 1)[-1]
+            item_id = tail if tail.isdigit() else None
+        if not item_id:
+            raise RuntimeError(
+                f"Figshare accepted V3 candidate {case['label']} but returned no item ID; "
+                f"inspect and clean up the private item at {location!r}."
+            )
+        item_id = int(item_id)
+
+        try:
+            private_item = request("GET", f"account/items/{item_id}")
+        except RuntimeError as exc:
+            raise RuntimeError(
+                f"V3 metadata probe item {item_id} ({case['label']}) was created, "
+                f"but private read-back failed; manual cleanup is required. Details: {exc}"
+            ) from exc
+
+        if private_item.get("is_public") is not False:
+            raise RuntimeError(
+                f"V3 metadata probe item {item_id} ({case['label']}) was created but "
+                "private status was not explicitly verified; manual inspection and cleanup are required."
+            )
+
+        readback_matches = v3_field_readback_matches(case, private_item)
+        try:
+            request("DELETE", f"account/items/{item_id}", expected=(204,))
+        except RuntimeError as exc:
+            raise RuntimeError(
+                f"Could not delete V3 metadata probe item {item_id} ({case['label']}); "
+                f"manual cleanup is required. Details: {exc}"
+            ) from exc
+
+        created_deleted += 1
+        results.append({
+            "candidate": case["label"],
+            "field_key": field_key,
+            "outcome": "accepted_and_deleted" if readback_matches else "accepted_readback_mismatch_and_deleted",
+            "readback_matches": readback_matches,
+            "temporary_item_id": item_id,
+        })
+
+    accepted = sum(result["readback_matches"] is True for result in results)
+    rejected = sum(result["outcome"] == "rejected" for result in results)
+    mismatched = sum(
+        result["outcome"] == "accepted_readback_mismatch_and_deleted" for result in results
+    )
+    report = {
+        "operation": "probe_v3_metadata",
+        "api_version": "v3",
+        "item_type": DEFAULT_ITEM_TYPE_URL_NAME,
+        "item_type_id": item_type_id,
+        "status": "all_candidates_verified" if rejected == 0 and mismatched == 0 else "partial_support",
+        "candidates_tested": len(cases),
+        "candidates_verified_by_readback": accepted,
+        "candidates_rejected": rejected,
+        "candidates_with_readback_mismatch": mismatched,
+        "temporary_items_created_and_deleted": created_deleted,
+        "probe_results": results,
+        "safety": (
+            "Each accepted item was read back as private and immediately deleted. "
+            "Rejected creates produced no item. No files were uploaded and nothing was published."
+        ),
+    }
+    write_report(report)
+    return report
+
+
 def parse_ids(value: str) -> list[int]:
     try:
         ids = [int(part.strip()) for part in value.split(",") if part.strip()]
@@ -1116,6 +1370,11 @@ def parse_args() -> argparse.Namespace:
         "probe-v3-item-create",
         help="Create, privately read back, and immediately delete a title-only V3 preprint item.",
     )
+    v3_probe = sub.add_parser(
+        "probe-v3-metadata",
+        help="Probe V3 authors, description, keywords, categories, licence, and related materials individually.",
+    )
+    v3_probe.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
     draft = sub.add_parser("create-draft")
     draft.add_argument("--pdf-root", type=Path, required=True)
     draft.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
@@ -1133,6 +1392,8 @@ def main() -> int:
         result = probe_create_metadata(args.project_profile)
     elif args.operation == "probe-v3-item-create":
         result = probe_v3_item_create()
+    elif args.operation == "probe-v3-metadata":
+        result = probe_v3_metadata(args.project_profile)
     elif args.operation == "create-draft":
         result = create_draft(args.pdf_root, args.project_profile)
     else:
