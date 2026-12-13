@@ -200,6 +200,62 @@ class ZenodoPreprintTests(unittest.TestCase):
             self.assertEqual(session.put.call_count, 0)
             client._get_deposition.assert_called_once_with("25141904")
 
+    def test_pdf_replacement_can_resume_when_no_file_remains(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pdf_path = Path(directory) / EXPECTED_PDF
+            pdf_bytes = b"%PDF-1.7\\nrecovery fixture\\n"
+            pdf_path.write_bytes(pdf_bytes)
+            pdf_md5 = hashlib.md5(pdf_bytes).hexdigest()
+
+            final = {
+                "submitted": False,
+                "metadata": {
+                    "title": PREVIOUS_TITLE,
+                    "upload_type": "publication",
+                    "publication_type": "preprint",
+                    "version": VERSION,
+                    "license": "cc-by-4.0",
+                    "access_right": "open",
+                },
+                "files": [{
+                    "id": "new-file-id",
+                    "key": EXPECTED_PDF,
+                    "filesize": len(pdf_bytes),
+                    "checksum": pdf_md5,
+                }],
+            }
+            client = Mock()
+            client._get_deposition.return_value.json.return_value = final
+            session = Mock()
+            post_response = Mock()
+            post_response.json.return_value = {"name": EXPECTED_PDF}
+            session.post.return_value = post_response
+
+            current = {
+                "submitted": False,
+                "metadata": {
+                    "title": PREVIOUS_TITLE,
+                    "upload_type": "publication",
+                    "publication_type": "preprint",
+                    "version": VERSION,
+                    "license": "cc-by-4.0",
+                    "access_right": "open",
+                },
+                "files": [],
+            }
+            with patch.dict(os.environ, {"ZENODO_API_TOKEN": "test-token"}):
+                with patch("scripts.zenodo_preprint.Session", return_value=session):
+                    replace_draft_pdf(
+                        client, "25141904", current, pdf_path, pdf_md5
+                    )
+
+            session.delete.assert_not_called()
+            session.post.assert_called_once()
+            self.assertEqual(
+                session.post.call_args.kwargs["data"],
+                {"name": EXPECTED_PDF},
+            )
+
     def test_description_excludes_software_from_the_deposit(self):
         description = build_description()
         self.assertIn("exactly one file", description)
