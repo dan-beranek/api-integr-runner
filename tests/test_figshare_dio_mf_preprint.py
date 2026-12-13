@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 from scripts.figshare_dio_mf_preprint import (
     AUTHOR_ID,
@@ -13,6 +14,7 @@ from scripts.figshare_dio_mf_preprint import (
     build_fields,
     HTML_URL,
     doi_url,
+    inspect_account,
     normalize_materials,
     parse_ids,
     related_materials,
@@ -81,6 +83,28 @@ class FigshareDioMfTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "confirm_publish=true"):
             publish_draft(42, False)
+
+    @patch("scripts.figshare_dio_mf_preprint.write_report")
+    @patch("scripts.figshare_dio_mf_preprint.api_request")
+    def test_inspection_uses_private_v3_items_and_v2_account_catalogs(self, api_mock, _write_report):
+        api_mock.side_effect = [
+            [{"id": 1, "name": "Research Article", "is_selectable": True}],
+            [{"id": 101, "title": "Computer and information sciences"}],
+            [],  # Private account items: successful response authenticates the token.
+            [{"id": 4, "name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"}],
+            {"id": AUTHOR_ID, "first_name": "Daniel", "last_name": "Beránek",
+             "orcid_id": "0009-0004-0050-0264"},
+        ]
+
+        report = inspect_account()
+
+        self.assertEqual(report["authentication"], "verified")
+        calls = api_mock.call_args_list
+        self.assertEqual(calls[2].args, ("GET", "account/items"))
+        self.assertEqual(calls[3].args, ("GET", "account/licenses"))
+        self.assertEqual(calls[3].kwargs.get("api_version"), "v2")
+        self.assertEqual(calls[4].args, ("GET", f"account/authors/{AUTHOR_ID}"))
+        self.assertEqual(calls[4].kwargs.get("api_version"), "v2")
 
     def test_category_ids_parser_rejects_duplicates_and_empty_values(self):
         self.assertEqual(parse_ids("101, 202"), [101, 202])
