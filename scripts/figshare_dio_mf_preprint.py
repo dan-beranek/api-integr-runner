@@ -1300,7 +1300,11 @@ def v3_author_probe_cases() -> list[dict[str, Any]]:
     ]
 
 
-def probe_v3_metadata(profile_id: str) -> dict[str, Any]:
+def probe_v3_metadata(
+    profile_id: str,
+    *,
+    cases_override: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Probe V3 standard metadata fields one at a time using disposable private items.
 
     Each candidate is created with only the title plus one metadata field, read back,
@@ -1308,7 +1312,7 @@ def probe_v3_metadata(profile_id: str) -> dict[str, Any]:
     """
     validate_author()
     item_type_id = resolve_item_type_id()
-    cases = v3_field_probe_cases(profile_id)
+    cases = cases_override if cases_override is not None else v3_field_probe_cases(profile_id)
     prefix = f"DIO-MF Figshare V3 field probe {int(time.time())}"
     results: list[dict[str, Any]] = []
     request_count = 0
@@ -1415,20 +1419,11 @@ def probe_v3_metadata(profile_id: str) -> dict[str, Any]:
 
 def probe_v3_authors() -> dict[str, Any]:
     """Probe candidate V3 author shapes individually as disposable private items."""
-    # The general probe resolves the category and license catalogs too, so use the
-    # configured DIO-MF profile and filter its cases to the four author candidates.
-    original_cases = v3_field_probe_cases
-
-    def author_cases(profile_id: str) -> list[dict[str, Any]]:
-        return [case for case in original_cases(profile_id)
-                if str(case.get("label", "")).startswith("authors_")]
-
-    # Reuse the common create/read-back/delete loop while exposing only author candidates.
-    globals()["v3_field_probe_cases"] = author_cases
-    try:
-        return probe_v3_metadata("dio-mf")
-    finally:
-        globals()["v3_field_probe_cases"] = original_cases
+    cases = [
+        case for case in v3_field_probe_cases("dio-mf")
+        if str(case.get("label", "")).startswith("authors_")
+    ]
+    return probe_v3_metadata("dio-mf", cases_override=cases)
 
 
 def verify_v3_metadata_bundle(
