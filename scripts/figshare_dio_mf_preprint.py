@@ -381,7 +381,7 @@ def resolve_item_type(item_type_id: int) -> None:
 
 
 def resolve_license_id() -> int:
-    licenses = as_list(api_request("GET", "account/licenses"))
+    licenses = as_list(api_request("GET", "account/licenses", api_version="v2"))
     matches = [
         item for item in licenses
         if str(item.get("url", "")).rstrip("/") == CC_BY_URL.rstrip("/")
@@ -396,7 +396,7 @@ def resolve_license_id() -> int:
 
 
 def validate_author() -> None:
-    author = api_request("GET", f"account/authors/{AUTHOR_ID}")
+    author = api_request("GET", f"account/authors/{AUTHOR_ID}", api_version="v2")
     if author.get("id") != AUTHOR_ID:
         raise RuntimeError("Expected Figshare author could not be verified.")
     name = " ".join(
