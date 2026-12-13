@@ -489,7 +489,6 @@ def create_draft(pdf_root: Path, item_type_id: int, category_ids: list[int]) -> 
 
     payload = {
         "item_type_id": item_type_id,
-        "is_metadata_record": False,
         "fields": build_fields(category_ids, license_id),
     }
     created = api_request("POST", "account/items", payload=payload, expected=(201,))
