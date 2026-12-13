@@ -4,6 +4,7 @@ import unittest
 
 from scripts.zenodo_preprint import (
     EXPECTED_PDF,
+    TEMP_PDF_NAME,
     TITLE,
     PREVIOUS_TITLE,
     VERSION,
@@ -11,7 +12,6 @@ from scripts.zenodo_preprint import (
     build_metadata,
     build_metadata_payload,
     build_bearer_headers,
-    build_bucket_file_url,
     REFERENCES,
     RELATED_IDENTIFIERS,
     prepare_request_kwargs,
@@ -59,15 +59,56 @@ class ZenodoPreprintTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_deposition(deposit, require_complete_metadata=False)
 
-    def test_zenodo_bucket_upload_targets_expected_pdf_name(self):
-        self.assertEqual(
-            build_bucket_file_url("https://zenodo.org/api/files/abc-123"),
-            "https://zenodo.org/api/files/abc-123/" + EXPECTED_PDF,
+    def test_pdf_replacement_transition_allows_only_the_two_expected_names(self):
+        deposit = {
+            "submitted": False,
+            "metadata": {
+                "title": PREVIOUS_TITLE,
+                "upload_type": "publication",
+                "publication_type": "preprint",
+                "version": VERSION,
+                "license": "cc-by-4.0",
+                "access_right": "open",
+            },
+            "files": [
+                {"key": EXPECTED_PDF},
+                {"key": TEMP_PDF_NAME},
+            ],
+        }
+        validate_deposition(
+            deposit,
+            require_complete_metadata=False,
+            allowed_titles=(TITLE, PREVIOUS_TITLE),
+            allowed_file_names=(EXPECTED_PDF, TEMP_PDF_NAME),
         )
+        deposit["files"].append({"key": "unrelated.txt"})
         with self.assertRaises(ValueError):
-            build_bucket_file_url("https://example.com/api/files/abc")
-        with self.assertRaises(ValueError):
-            build_bucket_file_url("https://zenodo.org/api/files/abc", "../escape.pdf")
+            validate_deposition(
+                deposit,
+                require_complete_metadata=False,
+                allowed_titles=(TITLE, PREVIOUS_TITLE),
+                allowed_file_names=(EXPECTED_PDF, TEMP_PDF_NAME),
+            )
+
+    def test_pdf_replacement_transition_can_resume_after_old_file_deletion(self):
+        deposit = {
+            "submitted": False,
+            "metadata": {
+                "title": PREVIOUS_TITLE,
+                "upload_type": "publication",
+                "publication_type": "preprint",
+                "version": VERSION,
+                "license": "cc-by-4.0",
+                "access_right": "open",
+            },
+            "files": [{"key": TEMP_PDF_NAME}],
+        }
+        validate_deposition(
+            deposit,
+            require_complete_metadata=False,
+            allowed_titles=(TITLE, PREVIOUS_TITLE),
+            allowed_file_names=(EXPECTED_PDF, TEMP_PDF_NAME),
+        )
 
     def test_description_excludes_software_from_the_deposit(self):
         description = build_description()
