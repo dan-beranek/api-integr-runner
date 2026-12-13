@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "account": {
+    "author_id": 24574920,
+    "author_name": "Daniel Beránek",
+    "orcid": "0009-0004-0050-0264"
+  },
+  "defaults": {
+    "item_type_url_name": "preprint",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "category_taxonomy": {
+    "name": "Australian and New Zealand Standard Research Classification — Fields of Research",
+    "source": "ANZSRC FoR"
+  }
+}
