@@ -121,6 +121,31 @@ Proposed structural model:
 
 **Resource-class decision remains open.** The audit confirms the ORKG classes used for existing papers, contributions, software and vocabulary concepts, but it does not establish a suitable class for a metric specification. Do not create the twelve records until the resource class and property contract are checked against ORKG's current schema.
 
+## 5. ORKG schema assessment (documentation review)
+
+The public ORKG documentation confirms that the graph model supports user-defined classes and predicates, resource typing, and template-defined structures. A template can define a target class, the contribution-to-instance property, typed properties, cardinalities and nested resource-valued properties. This supports a dedicated Metric Specification model in principle.
+
+However, the documentation also labels the Python template functionality experimental; strict-template checks and input validation are listed as incomplete. Therefore a template should not be treated as the only validation layer for a production import.
+
+**Recommended modeling path:**
+
+1. Use a dedicated ORKG class for `Metric Specification` (with an external URI pointing to a stable DIO-MF identifier namespace, if appropriate), rather than reusing `Software`, `Paper` or `Contribution`.
+2. Define a reusable template for the metric specification fields, but keep the canonical JSON catalogue as the validation/source-of-truth layer.
+3. Represent each metric as an ORKG resource typed with that class; link it from `R2003156` using a dedicated, semantically clear predicate (e.g. `has metric specification`) rather than assuming generic `P17` is suitable.
+4. Use a distinct predicate for `uses method`; method resources may be shared across multiple metrics.
+5. Keep layer coverage and cross-metric relations explicit. Do not encode metric-to-metric association as causality.
+6. Confirm exact class/predicate availability and current IDs through live ORKG read-only lookups before creating anything. The public docs establish that lookup and creation are supported, but this review did not retrieve live search results for the proposed labels or IDs.
+
+**Predicate decision:** `P17` remains only a candidate pending a live label/ID lookup. Prefer a dedicated predicate if no existing property has the exact intended semantics. Do not create a new predicate until duplicate/near-duplicate properties have been searched.
+
+**Operational caution:** ORKG templates are documented as experimental, with some validation features incomplete. Canonical JSON validation must therefore remain authoritative for generated/imported metric records.
+
+Documentation reviewed:
+- ORKG classes: https://orkg.readthedocs.io/en/latest/client/classes.html
+- ORKG predicates: https://orkg.readthedocs.io/en/latest/client/predicates.html
+- ORKG templates: https://orkg.readthedocs.io/en/latest/client/templates.html
+- ORKG Academy template model: https://academy.orkg.org/courses/template-course.html
+
 ## 5. Priority order
 
 1. **Registry reconciliation:** add the three missing concept-mapping entries without creating ORKG duplicates.
