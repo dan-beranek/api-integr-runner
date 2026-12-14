@@ -121,9 +121,16 @@ def figshare_related_materials(bundle: dict[str, Any]) -> list[dict[str, Any]]:
     identifiers = bundle["related_identifiers"]
     priority = ("isDerivedFrom", "isDocumentedBy", "isSupplementedBy", "isIdenticalTo")
     for relation in priority:
-        for item in identifiers:
-            if str(item["relation"]).casefold() != relation.casefold():
-                continue
+        matches = [
+            item for item in identifiers
+            if str(item["relation"]).casefold() == relation.casefold()
+        ]
+        # Prefer the first explicitly ordered target for each relation type.
+        # This keeps the Figshare linkout selection deterministic and prevents
+        # lower-priority supplemental views from displacing the full text.
+        if relation == "isSupplementedBy":
+            matches = matches[:1]
+        for item in matches[:1]:
             identifier_type = str(item.get("identifier_type") or "").upper()
             if not identifier_type:
                 identifier_type = "DOI" if str(item["identifier"]).startswith("10.") else "URL"
