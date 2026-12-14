@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Read-only inventory of the DIO/ODI subgraph in production ORKG.
 
-The traversal starts from the established DIO hub and known DIO branch anchors.
-It preserves ORKG IDs and statement IDs; it never writes to ORKG.
+The traversal starts from established DIO hub and branch anchors. It preserves
+ORKG IDs and statement IDs, but does not recursively follow citations or broad
+related-to links into unrelated research graphs. It never writes to ORKG.
 """
 from __future__ import annotations
 
@@ -41,12 +42,14 @@ SEEDS = {
     "R2000530", "R2000531", "R2000532", "R2000533",
 }
 
-# Traverse domain-bearing nodes; retain but do not fan out through generic
-# authors, research fields, dates, and other shared infrastructure.
-EXPAND_CLASSES = {
-    "Paper", "Software", "Dataset", "CreativeWork", "Contribution",
-    "Problem", "C139003", "C123080",
+# These predicates express internal structure, not bibliographic discovery.
+# In particular, P121000 (Cites) and P15001 (related to) are retained as edges
+# but never used to expand arbitrary papers or their contribution trees.
+STRUCTURAL_EXPANSION_PREDICATES = {
+    "P31", "P32", "P17", "hasPublishedVersion", "SCHEMAORG:version",
+    "P104007", "P184097", "P20115",
 }
+DOMAIN_CLASSES = {"C139003", "C123080", "Contribution", "Problem"}
 DIO_URI_PREFIXES = (
     "https://vocab.danielberanek.cz/dio-odi/",
     "https://vocab.danielberanek.cz/mappings/",
@@ -54,7 +57,7 @@ DIO_URI_PREFIXES = (
 )
 
 def get_json(url: str) -> dict:
-    req = Request(url, headers={"Accept": "application/json", "User-Agent": "DIO-ORKG-Graph-Audit/0.1"})
+    req = Request(url, headers={"Accept": "application/json", "User-Agent": "DIO-ORKG-Graph-Audit/0.2"})
     try:
         with urlopen(req, timeout=40) as response:
             payload = json.loads(response.read().decode("utf-8"))
@@ -84,7 +87,6 @@ def all_statements(direction: str, resource_id: str) -> list[dict]:
         if total_pages is None and isinstance(page_info, dict):
             total_pages = page_info.get("totalPages")
         if total_pages is None:
-            # Stop safely if the API omits pagination metadata.
             if len(items) < PAGE_SIZE:
                 break
         elif page + 1 >= int(total_pages):
@@ -108,13 +110,18 @@ def node_snapshot(entity: dict | None) -> dict | None:
         "created_by": entity.get("created_by"),
     }
 
-def should_expand(node: dict) -> bool:
+def should_expand(node: dict, predicate_id: str | None) -> bool:
     if node["id"] in SEEDS:
         return True
-    if set(node.get("classes") or []) & EXPAND_CLASSES:
-        return True
     uri = node.get("uri") or ""
-    return any(uri.startswith(prefix) for prefix in DIO_URI_PREFIXES)
+    if any(uri.startswith(prefix) for prefix in DIO_URI_PREFIXES):
+        return True
+    classes = set(node.get("classes") or [])
+    if classes & {"C139003", "C123080"}:
+        return True
+    # Contributions/problems are part of the DIO graph only when reached
+    # through an explicit structural edge. Papers cited by DIO papers are not.
+    return bool(classes & {"Contribution", "Problem"}) and predicate_id in STRUCTURAL_EXPANSION_PREDICATES
 
 def main() -> int:
     nodes: dict[str, dict] = {}
@@ -138,12 +145,14 @@ def main() -> int:
                 if not isinstance(sid, str):
                     continue
                 statements[sid] = statement
+                predicate = node_snapshot(statement.get("predicate"))
+                predicate_id = predicate["id"] if predicate else None
                 for role in ("subject", "predicate", "object"):
                     snap = node_snapshot(statement.get(role))
                     if snap:
                         prior = nodes.get(snap["id"], {})
                         nodes[snap["id"]] = {**prior, **{k: v for k, v in snap.items() if v not in (None, [], "")}}
-                        if role != "predicate" and should_expand(nodes[snap["id"]]) and snap["id"] not in visited:
+                        if role != "predicate" and should_expand(nodes[snap["id"]], predicate_id) and snap["id"] not in visited:
                             queue.append(snap["id"])
                 if len(statements) >= MAX_STATEMENTS:
                     truncated = True
@@ -153,7 +162,6 @@ def main() -> int:
         if truncated:
             break
 
-    # Normalize statement payloads without discarding the original ORKG identifiers.
     edge_rows = []
     for sid, st in sorted(statements.items()):
         s, p, o = (node_snapshot(st.get(k)) for k in ("subject", "predicate", "object"))
@@ -172,15 +180,16 @@ def main() -> int:
             classes[cls] = classes.get(cls, 0) + 1
 
     graph = {
-        "schema": "dio-orkg-subgraph-inventory/0.1.0",
+        "schema": "dio-orkg-subgraph-inventory/0.2.0",
         "source": "https://orkg.org/",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "seed_ids": sorted(SEEDS),
         "traversal": {
             "directions": ["subject", "object"],
             "page_size": PAGE_SIZE,
-            "expand_classes": sorted(EXPAND_CLASSES),
-            "excluded_fanout": ["Author", "ResearchField", "generic literals"],
+            "structural_expansion_predicates": sorted(STRUCTURAL_EXPANSION_PREDICATES),
+            "domain_classes_expanded": sorted(DOMAIN_CLASSES),
+            "excluded_fanout_predicates": ["P121000 (Cites)", "P15001 (related to)"],
             "max_nodes": MAX_NODES,
             "max_statements": MAX_STATEMENTS,
             "truncated": truncated,
@@ -190,7 +199,7 @@ def main() -> int:
         "raw_statements": [statements[k] for k in sorted(statements)],
     }
     summary = {
-        "schema": "dio-orkg-subgraph-summary/0.1.0",
+        "schema": "dio-orkg-subgraph-summary/0.2.0",
         "generated_at": graph["generated_at"],
         "seed_count": len(SEEDS),
         "visited_resource_ids": len(visited),
@@ -198,7 +207,7 @@ def main() -> int:
         "statement_count": len(statements),
         "class_counts": dict(sorted(classes.items())),
         "truncated": truncated,
-        "note": "Inventory is a bounded DIO-focused traversal, not a full ORKG dump. Generic author/research-field fan-out is retained as edges but not traversed.",
+        "note": "DIO-focused structural traversal. Citations and broad related-to links are retained as edges but are not recursively expanded.",
     }
     os.makedirs("orkg-graph-audit", exist_ok=True)
     with open("orkg-graph-audit/graph.json", "w", encoding="utf-8") as f:
