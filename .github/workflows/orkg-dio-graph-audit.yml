@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - orkg-dio-graph-audit
+      - main
     paths:
       - "scripts/orkg_dio_graph_audit.py"
       - ".github/workflows/orkg-dio-graph-audit.yml"
