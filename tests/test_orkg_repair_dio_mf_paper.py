@@ -45,12 +45,33 @@ class DIOMFPaperRepairTests(unittest.TestCase):
             "10.5281/zenodo.24085589",
         )
 
+    def test_reference_paper_creation_accepts_204_and_extracts_location_id(self):
+        from unittest.mock import patch
+
+        spec = MODULE["REFERENCE_PAPERS"][0]
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            return_value=(204, {"Location": "/api/papers/R7654321"}, b""),
+        ) as request:
+            paper_id = MODULE["create_reference_paper"]("token", spec)
+
+        self.assertEqual(paper_id, "R7654321")
+        self.assertEqual(request.call_count, 1)
+        self.assertIn("/api/papers", request.call_args.args[0])
+
     def test_reference_payload_preserves_authors_venue_year_and_identifiers(self):
         spec = MODULE["REFERENCE_PAPERS"][2]
         payload = MODULE["create_reference_payload"](spec)
         self.assertEqual(payload["title"], spec["title"])
-        self.assertEqual(payload["research_fields"], [])
-        self.assertEqual(payload["identifiers"]["doi"], [spec["doi"]])
+        self.assertEqual(
+            payload["research_fields"],
+            [MODULE["REFERENCE_RESEARCH_FIELD_ID"]],
+        )
+        self.assertEqual(payload["identifiers"]["doi"], spec["doi"])
+        self.assertIsInstance(payload["identifiers"]["doi"], str)
+        self.assertNotIn("contents", payload)
+        self.assertNotIn("sdgs", payload)
         self.assertEqual(payload["publication_info"]["published_year"], 2010)
         self.assertEqual(payload["publication_info"]["published_in"], "Proceedings of the VLDB Endowment")
         self.assertEqual(
@@ -58,7 +79,8 @@ class DIOMFPaperRepairTests(unittest.TestCase):
             spec["authors"],
         )
         self.assertFalse(any("et al." in author["name"] for author in payload["authors"]))
-        self.assertEqual(payload["contents"], {"contributions": []})
+        self.assertNotIn("contents", payload)
+        self.assertNotIn("sdgs", payload)
         self.assertEqual(payload["extraction_method"], "MANUAL")
 
     def test_non_doi_technical_report_is_still_a_resolvable_reference(self):
@@ -68,6 +90,10 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         )
         payload = MODULE["create_reference_payload"](spec)
         self.assertNotIn("doi", payload["identifiers"])
+        self.assertEqual(
+            payload["research_fields"],
+            [MODULE["REFERENCE_RESEARCH_FIELD_ID"]],
+        )
         self.assertEqual(payload["publication_info"]["url"], spec["url"])
         self.assertEqual(payload["publication_info"]["published_year"], 1999)
 
