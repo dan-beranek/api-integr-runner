@@ -19,8 +19,6 @@ def load_publication_bundle(path: str | Path | None = None) -> dict[str, Any]:
     if path is None:
         configured = os.environ.get("PUBLICATION_METADATA_PATH")
         candidate = Path(configured) if configured else ARTIFACT_BUNDLE
-        if not candidate.is_file():
-            candidate = TEST_FIXTURE
     else:
         candidate = Path(path)
     if not candidate.is_file():
