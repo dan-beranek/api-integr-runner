@@ -51,7 +51,7 @@ def configure_publication_bundle(path: str | Path | None = None) -> None:
     EXPECTED_PDF = PUBLICATION["pdf"]["filename"]
     TEMP_PDF_NAME = EXPECTED_PDF[:-4] + "-replacement.pdf"
     authors = PUBLICATION["authors"]
-    AUTHOR = str(authors[0].get("citation_name") or authors[0]["name"])
+    AUTHOR = str(authors[0]["citation_name"])
     ORCID = str(authors[0]["orcid"])
     PROJECT_URL = PUBLICATION["urls"]["project"]
     SOURCE_REPOSITORY_URL = PUBLICATION["urls"]["repository"]
@@ -76,7 +76,7 @@ def build_description() -> str:
 def build_metadata() -> Metadata:
     """Build Zenodo metadata from the canonical publication bundle."""
     creators = [
-        Creator(name=str(author.get("citation_name") or author["name"]),
+        Creator(name=str(author["citation_name"]),
                 orcid=str(author["orcid"]))
         for author in PUBLICATION["authors"]
     ]
