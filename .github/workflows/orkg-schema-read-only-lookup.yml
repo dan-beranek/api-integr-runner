@@ -118,6 +118,19 @@ jobs:
               except Exception as exc:
                   output["queries"][f"resources:{label}"] = {"error": str(exc)}
 
+          candidate_resource_ids = [
+              "R182151", "R325619", "R691945", "R691943", "R205032",
+              "R285709", "R371149", "R583892", "R155190", "R582005",
+              "R143882", "R602949",
+          ]
+          for resource_id in candidate_resource_ids:
+              try:
+                  output["queries"][f"resource_id:{resource_id}"] = get(
+                      f"/resources/{resource_id}"
+                  )
+              except Exception as exc:
+                  output["queries"][f"resource_id:{resource_id}"] = {"error": str(exc)}
+
           with open("orkg-schema-lookup.json", "w", encoding="utf-8") as f:
               json.dump(output, f, ensure_ascii=False, indent=2)
 
