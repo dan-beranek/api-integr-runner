@@ -163,6 +163,48 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         ):
             self.assertIn(expected, predicates)
 
+    def test_predicate_id_404_falls_back_to_exact_label_lookup(self):
+        from json import dumps
+        from unittest.mock import patch
+
+        predicate = {"id": "P26", "label": "doi"}
+        lookup = {"content": [predicate]}
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[
+                (404, {}, b""),
+                (200, {}, dumps(lookup).encode("utf-8")),
+            ],
+        ) as request:
+            result = MODULE["verify_predicate"]("token", "P26", "doi")
+
+        self.assertEqual(result, predicate)
+        self.assertEqual(request.call_count, 2)
+        self.assertIn("/api/predicates/P26", request.call_args_list[0].args[0])
+        self.assertIn(
+            "/api/predicates?q=doi&exact=true",
+            request.call_args_list[1].args[0],
+        )
+
+    def test_predicate_fallback_does_not_substitute_a_different_id(self):
+        from json import dumps
+        from unittest.mock import patch
+
+        lookup = {"content": [{"id": "P999", "label": "doi"}]}
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[
+                (404, {}, b""),
+                (200, {}, dumps(lookup).encode("utf-8")),
+            ],
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError, "resolved to ID 'P999', expected P26"
+            ):
+                MODULE["verify_predicate"]("token", "P26", "doi")
+
     def test_reference_model_release_is_cited_and_based_on(self):
         self.assertEqual(MODULE["REFERENCE_MODEL_ID"], "R2001055")
         self.assertEqual(
