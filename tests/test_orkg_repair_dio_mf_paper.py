@@ -68,8 +68,9 @@ class DIOMFPaperRepairTests(unittest.TestCase):
             payload["research_fields"],
             [MODULE["REFERENCE_RESEARCH_FIELD_ID"]],
         )
-        self.assertEqual(payload["identifiers"]["doi"], spec["doi"])
-        self.assertIsInstance(payload["identifiers"]["doi"], str)
+        self.assertEqual(payload["identifiers"]["doi"], [spec["doi"]])
+        self.assertIsInstance(payload["identifiers"]["doi"], list)
+        self.assertTrue(all(isinstance(value, str) for value in payload["identifiers"]["doi"]))
         self.assertNotIn("contents", payload)
         self.assertNotIn("sdgs", payload)
         self.assertEqual(payload["publication_info"]["published_year"], 2010)
