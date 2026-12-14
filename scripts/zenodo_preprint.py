@@ -45,6 +45,10 @@ def configure_publication_bundle(path: str | Path | None = None) -> None:
     global FULL_TEXT_URL, REFERENCE_MODEL_DOI, USER_AGENT, ABSTRACT, KEYWORDS
     global REFERENCES, RELATED_IDENTIFIERS
     PUBLICATION = load_publication_bundle(path)
+    if PUBLICATION["rights_review"]["deposit_provider"] != "zenodo":
+        raise ValueError(
+            "Publication metadata bundle is not approved for the zenodo adapter."
+        )
     PREVIOUS_TITLE = PUBLICATION.get("legacy_title")
     TITLE = PUBLICATION["title"]
     VERSION = PUBLICATION["version"]
