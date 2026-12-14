@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 os.environ.setdefault(
     "PUBLICATION_METADATA_PATH",
-    str(Path(__file__).resolve().parent / "fixtures" / "publication-metadata-dio-mf.json"),
+    str(Path(__file__).resolve().parent / "fixtures" / "publication-metadata-dio-mf-figshare.json"),
 )
 
 from scripts.figshare_dio_mf_preprint import (
