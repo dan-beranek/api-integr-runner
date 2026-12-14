@@ -1,6 +1,8 @@
 name: ORKG schema read-only lookup
 
 on:
+  push:
+    branches: [orkg-dio-graph-diff-proposal]
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
