@@ -1680,25 +1680,34 @@ def verify_v3_metadata_bundle(
     }
     actual_pairs = normalize_materials(actual_materials)
 
+    def normalize_author(author: dict[str, Any]) -> tuple[str, str, int | None]:
+        name = (
+            author.get("name") or author.get("full_name")
+            or " ".join(
+                str(author.get(key) or "").strip()
+                for key in ("first_name", "last_name")
+            ).strip()
+        )
+        orcid = str(author.get("orcid_id") or author.get("orcid") or "").replace("-", "")
+        return str(name).strip().casefold(), orcid, author.get("type")
+
+    expected_authors = [normalize_author(author) for author in figshare_authors(PUBLICATION)]
+    actual_authors = (
+        [normalize_author(author) for author in authors if isinstance(author, dict)]
+        if isinstance(authors, list) else []
+    )
+    description = fields.get("description")
+    expected_references = bibliography()
+
     return {
         "title": fields.get("title", item.get("title")) == expected_title,
-        "authors": isinstance(authors, list) and any(
-            isinstance(author, dict)
-            and str(
-                author.get("name") or author.get("full_name")
-                or " ".join(
-                    str(author.get(key) or "").strip()
-                    for key in ("first_name", "last_name")
-                ).strip()
-            ).casefold() == AUTHOR_NAME.casefold()
-            and str(author.get("orcid_id") or author.get("orcid") or "")
-                .replace("-", "") == ORCID.replace("-", "")
-            and author.get("type") == 1
-            for author in authors
-        ),
+        "authors": actual_authors == expected_authors,
         "description": (
-            isinstance(fields.get("description"), str)
-            and ZENODO_DOI in fields["description"]
+            isinstance(description, str)
+            and PUBLICATION["abstract"] in html.unescape(description)
+            and "References." in description
+            and all(reference in html.unescape(description) for reference in expected_references)
+            and (not ZENODO_DOI or ZENODO_DOI in description)
         ),
         "keywords": (
             isinstance(fields.get("keywords"), list)
