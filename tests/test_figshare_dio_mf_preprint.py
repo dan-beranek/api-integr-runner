@@ -82,7 +82,8 @@ class FigshareDioMfTests(unittest.TestCase):
             }
             api_mock.side_effect = [
                 {"entity_id": 987},  # V3 item create
-                {"id": 55, "upload_url": "https://upload.example.test/file"},
+                {"location": "https://api.figshare.com/v3/account/items/987/files/55"},  # initiate file
+                {"id": 55, "upload_url": "https://upload.example.test/file"},  # file detail
                 {},  # complete upload
                 [file_record],  # upload_pdf_v3 read-back
                 item,  # private item metadata read-back
