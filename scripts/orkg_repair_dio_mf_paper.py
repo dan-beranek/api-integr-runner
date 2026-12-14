@@ -148,7 +148,7 @@ REFERENCE_PAPERS = (
         "authors": [
             "Mark D. Wilkinson",
             "Michel Dumontier",
-            "IJsbrand Jan Aalbersberg et al.",
+            "IJsbrand Jan Aalbersberg",
         ],
         "year": 2016,
         "published_in": "Scientific Data",

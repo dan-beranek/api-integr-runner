@@ -52,6 +52,7 @@ class DIOMFPaperRepairTests(unittest.TestCase):
             [author["name"] for author in payload["authors"]],
             spec["authors"],
         )
+        self.assertFalse(any("et al." in author["name"] for author in payload["authors"]))
         self.assertEqual(payload["contents"], {"contributions": []})
         self.assertEqual(payload["extraction_method"], "MANUAL")
 
