@@ -14,7 +14,11 @@ TEST_FIXTURE = REPOSITORY_ROOT / "tests" / "fixtures" / "publication-metadata-di
 ARTIFACT_BUNDLE = Path("preprint-artifact") / "publication-metadata.json"
 
 
-def load_publication_bundle(path: str | Path | None = None) -> dict[str, Any]:
+def load_publication_bundle(
+    path: str | Path | None = None,
+    *,
+    expected_provider: str | None = None,
+) -> dict[str, Any]:
     """Load and validate the metadata bundle exported by the DIO-MF build."""
     if path is None:
         configured = os.environ.get("PUBLICATION_METADATA_PATH")
@@ -24,11 +28,15 @@ def load_publication_bundle(path: str | Path | None = None) -> dict[str, Any]:
     if not candidate.is_file():
         raise FileNotFoundError(f"Publication metadata bundle not found: {candidate}")
     bundle = json.loads(candidate.read_text(encoding="utf-8"))
-    validate_publication_bundle(bundle)
+    validate_publication_bundle(bundle, expected_provider=expected_provider)
     return bundle
 
 
-def validate_publication_bundle(bundle: dict[str, Any]) -> None:
+def validate_publication_bundle(
+    bundle: dict[str, Any],
+    *,
+    expected_provider: str | None = None,
+) -> None:
     if not isinstance(bundle, dict) or bundle.get("schema_version") != "1.0.0":
         raise ValueError("Unsupported publication metadata bundle schema.")
     required = ("publication_id", "version", "title", "abstract", "authors", "pdf",
@@ -74,9 +82,15 @@ def validate_publication_bundle(bundle: dict[str, Any]) -> None:
     if not profile.get("id") or not profile.get("registry_version") or not profile.get("registry_sha256"):
         raise ValueError("Keyword profile provenance is incomplete.")
     rights_review = bundle["rights_review"]
+    provider = rights_review.get("deposit_provider")
+    if provider not in {"zenodo", "figshare"}:
+        raise ValueError("Publication metadata names an unsupported deposit provider.")
+    if expected_provider is not None and provider != expected_provider:
+        raise ValueError(
+            f"Publication metadata bundle is not approved for the {expected_provider} adapter."
+        )
     if (
-        rights_review.get("deposit_provider") not in {"zenodo", "figshare"}
-        or not rights_review.get("target_id")
+        not rights_review.get("target_id")
         or rights_review.get("status") != "approved"
         or not isinstance(rights_review.get("required_assets"), list)
         or not rights_review["required_assets"]
