@@ -1022,8 +1022,8 @@
     {
       "source_id": "cosine-similarity",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
-      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
-      "orkg_resource_id": null,
+      "operation": "reuse_existing_method_candidate_pending_final_mapping_approval",
+      "orkg_resource_id": "R182151",
       "class_label": "DIO-MF Method",
       "label": "Cosine Similarity",
       "properties": {
@@ -1050,15 +1050,20 @@
           "classes": [
             "Method"
           ],
-          "decision": "candidate_reuse_requires_detail_review"
+          "decision": "context_reviewed_reuse_candidate"
         },
         {
           "id": "R143882",
           "label": "Cosine similarity",
           "classes": [],
-          "decision": "untyped_duplicate_candidate"
+          "decision": "alternative_not_preferred"
         }
-      ]
+      ],
+      "context_review": {
+        "chosen": "R182151",
+        "status": "context_reviewed_reuse_candidate",
+        "note": "Seven inbound statements use this Method resource as a method in contribution records; generic cosine similarity use, no conflicting scope observed in sampled context. Retain as candidate pending final DIO-MF method mapping approval."
+      }
     },
     {
       "source_id": "euclidean-distance",
@@ -1097,13 +1102,17 @@
           ],
           "decision": "evaluation_metric_not_method"
         }
-      ]
+      ],
+      "context_review": {
+        "status": "not_approved_domain_mismatch",
+        "note": "R155190 is untyped and its sampled context is a GIS distance-raster definition/remote-sensing techniques record; R1585509 is typed as Evaluation metric."
+      }
     },
     {
       "source_id": "shannon-entropy",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
-      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
-      "orkg_resource_id": null,
+      "operation": "reuse_existing_method_candidate_pending_final_mapping_approval",
+      "orkg_resource_id": "R325619",
       "class_label": "DIO-MF Method",
       "label": "Shannon Entropy",
       "properties": {
@@ -1128,15 +1137,20 @@
           "classes": [
             "Method"
           ],
-          "decision": "candidate_reuse_requires_detail_review"
+          "decision": "context_reviewed_reuse_candidate"
         },
         {
           "id": "R6062",
           "label": "Shannon entropy",
           "classes": [],
-          "decision": "untyped_duplicate_candidate"
+          "decision": "alternative_not_preferred"
         }
-      ]
+      ],
+      "context_review": {
+        "chosen": "R325619",
+        "status": "context_reviewed_reuse_candidate",
+        "note": "One inbound contribution statement uses this Method resource as a method; label and class align. Retain as candidate pending final mapping approval."
+      }
     },
     {
       "source_id": "eigenvector-centrality",
@@ -1176,7 +1190,11 @@
           ],
           "decision": "broader_method_candidate"
         }
-      ]
+      ],
+      "context_review": {
+        "status": "not_approved_broader_or_unreferenced",
+        "note": "R691945 has no sampled inbound/outbound statements; R691943 appears only inside a broader combined centrality-method label. Neither supports exact reuse."
+      }
     },
     {
       "source_id": "personalized-pagerank",
@@ -1214,7 +1232,11 @@
           ],
           "decision": "broader_method_candidate"
         }
-      ]
+      ],
+      "context_review": {
+        "status": "not_approved_untyped",
+        "note": "R205032 has one inbound use under a domain-specific Techniques/Methods predicate but is untyped; R582005 is a broader combined algorithm/embedding method."
+      }
     },
     {
       "source_id": "gnn-message-passing",
@@ -1289,8 +1311,8 @@
     {
       "source_id": "clustering",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
-      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
-      "orkg_resource_id": null,
+      "operation": "reuse_existing_method_candidate_pending_final_mapping_approval",
+      "orkg_resource_id": "R285709",
       "class_label": "DIO-MF Method",
       "label": "Clustering",
       "properties": {
@@ -1315,9 +1337,14 @@
           "classes": [
             "Method"
           ],
-          "decision": "candidate_reuse_requires_detail_review"
+          "decision": "context_reviewed_reuse_candidate"
         }
-      ]
+      ],
+      "context_review": {
+        "chosen": "R285709",
+        "status": "context_reviewed_reuse_candidate",
+        "note": "One inbound analysis statement uses this Method resource as a method. Generic clustering method; candidate pending scope confirmation."
+      }
     },
     {
       "source_id": "statistical-association",
@@ -1370,8 +1397,8 @@
     {
       "source_id": "sensitivity-analysis",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
-      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
-      "orkg_resource_id": null,
+      "operation": "reuse_existing_method_candidate_pending_final_mapping_approval",
+      "orkg_resource_id": "R371149",
       "class_label": "DIO-MF Method",
       "label": "Sensitivity Analysis",
       "properties": {
@@ -1396,7 +1423,7 @@
           "classes": [
             "Method"
           ],
-          "decision": "candidate_reuse_requires_detail_review"
+          "decision": "context_reviewed_reuse_candidate"
         },
         {
           "id": "R583892",
@@ -1404,9 +1431,14 @@
           "classes": [
             "Method"
           ],
-          "decision": "candidate_reuse_requires_detail_review"
+          "decision": "alternative_not_preferred"
         }
-      ]
+      ],
+      "context_review": {
+        "chosen": "R371149",
+        "status": "context_reviewed_reuse_candidate",
+        "note": "Two inbound analysis statements use this Method resource as a method. R583892 has no inbound or outbound statements in the inspected sample; prefer R371149 as the only evidenced candidate."
+      }
     }
   ],
   "edges": {
@@ -1922,7 +1954,27 @@
           }
         ]
       },
-      "decision": "Reuse only after record-level semantic review; do not auto-create duplicates or assume a matching label establishes method equivalence."
+      "decision": "Reuse only after record-level semantic review; do not auto-create duplicates or assume a matching label establishes method equivalence.",
+      "context_review_run": "49423016065",
+      "context_reviewed_at": "2026-12-14",
+      "context_review_summary": {
+        "context_reviewed_reuse_candidates": [
+          "R182151",
+          "R325619",
+          "R285709",
+          "R371149"
+        ],
+        "not_approved": [
+          "R691945",
+          "R691943",
+          "R205032",
+          "R582005",
+          "R155190",
+          "R1585509",
+          "R583892"
+        ],
+        "note": "These are reuse candidates, not final approvals; method-to-resource equivalence and exact DIO-MF scope remain subject to final mapping approval."
+      }
     },
     "schema_class_and_predicate_creation": "not_authorized",
     "orkg_writes": "not_performed"
