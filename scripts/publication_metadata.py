@@ -221,6 +221,7 @@ def build_figshare_description(bundle: dict[str, Any]) -> str:
     repository = html.escape(bundle["urls"]["repository"], quote=True)
     project = html.escape(bundle["urls"]["project"], quote=True)
     license_name = html.escape(bundle["license"].get("name") or bundle["license"]["identifier"])
+    license_identifier = html.escape(bundle["license"]["identifier"])
     return "\n".join([
         f"<p><strong>Abstract.</strong> {abstract}</p>",
         archive_html,
