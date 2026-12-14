@@ -7,6 +7,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+os.environ.setdefault(
+    "PUBLICATION_METADATA_PATH",
+    str(Path(__file__).resolve().parent / "fixtures" / "publication-metadata-dio-mf.json"),
+)
+
 from scripts.zenodo_preprint import (
     EXPECTED_PDF,
     TEMP_PDF_NAME,
