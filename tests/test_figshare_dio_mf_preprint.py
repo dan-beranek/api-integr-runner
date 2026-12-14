@@ -1,10 +1,16 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+os.environ.setdefault(
+    "PUBLICATION_METADATA_PATH",
+    str(Path(__file__).resolve().parent / "fixtures" / "publication-metadata-dio-mf.json"),
+)
 
 from scripts.figshare_dio_mf_preprint import (
     AUTHOR_ID,
