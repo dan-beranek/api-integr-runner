@@ -29,10 +29,10 @@ on:
         type: string
         default: "dio-mf"
       item_id:
-        description: Existing private Figshare draft ID for publish_draft
+        description: Existing Figshare draft ID for inspect_item or publish_draft
         required: false
         type: string
-        default: ""
+        default: "35308921"
       confirm_publish:
         description: Explicitly authorize publication of the reviewed Figshare draft
         required: true
