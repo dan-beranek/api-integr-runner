@@ -1,0 +1,94 @@
+name: ORKG schema read-only lookup
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query ORKG classes and predicates (read-only)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.parse
+          import urllib.request
+          from datetime import datetime, timezone
+
+          BASE = "https://orkg.org/api"
+          queries = {
+              "classes": [
+                  "Metric Specification",
+                  "Measurement Metric",
+                  "Research Method",
+              ],
+              "predicates": [
+                  "has metric specification",
+                  "uses method",
+                  "has method",
+                  "has measurement",
+                  "is part of",
+              ],
+          }
+
+          def get(path, params=None):
+              url = BASE + path
+              if params:
+                  url += "?" + urllib.parse.urlencode(params)
+              req = urllib.request.Request(
+                  url,
+                  headers={"Accept": "application/json", "User-Agent": "DIO-ODI-read-only-schema-audit"},
+              )
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  return json.loads(response.read().decode("utf-8"))
+
+          output = {
+              "retrieved_at": datetime.now(timezone.utc).isoformat(),
+              "base": BASE,
+              "mode": "read-only; no ORKG writes",
+              "queries": {},
+          }
+
+          for kind, labels in queries.items():
+              for label in labels:
+                  try:
+                      output["queries"][f"{kind}:{label}"] = get(
+                          f"/{kind}", {"q": label, "exact": "false", "size": 100}
+                      )
+                  except Exception as exc:
+                      output["queries"][f"{kind}:{label}"] = {"error": str(exc)}
+
+          try:
+              output["queries"]["predicate_id:P17"] = get("/predicates/P17")
+          except Exception as exc:
+              output["queries"]["predicate_id:P17"] = {"error": str(exc)}
+
+          with open("orkg-schema-lookup.json", "w", encoding="utf-8") as f:
+              json.dump(output, f, ensure_ascii=False, indent=2)
+
+          failures = [
+              key for key, value in output["queries"].items()
+              if isinstance(value, dict) and "error" in value
+          ]
+          print(json.dumps({
+              "retrieved_at": output["retrieved_at"],
+              "query_count": len(output["queries"]),
+              "failed_queries": failures,
+              "output": "orkg-schema-lookup.json",
+          }, ensure_ascii=False, indent=2))
+          if len(failures) == len(output["queries"]):
+              raise SystemExit("All ORKG read-only queries failed")
+          PY
+      - name: Upload lookup results
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-schema-read-only-lookup
+          path: orkg-schema-lookup.json
+          if-no-files-found: error
+          retention-days: 14
