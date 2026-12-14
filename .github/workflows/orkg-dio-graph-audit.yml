@@ -1,0 +1,41 @@
+name: ORKG DIO Graph Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - orkg-dio-graph-audit
+    paths:
+      - "scripts/orkg_dio_graph_audit.py"
+      - ".github/workflows/orkg-dio-graph-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-dio-graph-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Inventory the DIO/ODI ORKG subgraph
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile audit script
+        run: python -m py_compile scripts/orkg_dio_graph_audit.py
+      - name: Extract bounded DIO/ODI subgraph
+        run: python scripts/orkg_dio_graph_audit.py
+      - name: Upload graph inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-graph-audit
+          path: orkg-graph-audit/
+          if-no-files-found: error
+          retention-days: 30
