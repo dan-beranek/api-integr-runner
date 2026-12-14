@@ -110,6 +110,7 @@ class DIOHubPublisherTests(unittest.TestCase):
         self.assertIn(("R2001062", "P15001", "R2000441"), edges)
         self.assertIn(("R2000526", "P15001", "R2000441"), edges)
         self.assertIn(("R2001055", "P15001", "R2000441"), edges)
+        self.assertIn(("R2003153", "P15001", "R2000441"), edges)
         for record_id in (
             "R2000440",
             "R2001066", "R2001067",
