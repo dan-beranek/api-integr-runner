@@ -229,9 +229,7 @@ jobs:
             echo "item_id is required for resume_upload." >&2
             exit 1
           fi
-          python scripts/figshare_dio_mf_preprint.py resume-upload \\
-            --item-id "$ITEM_ID" \\
-            --pdf-root preprint-artifact
+          python scripts/figshare_dio_mf_preprint.py resume-upload --item-id "$ITEM_ID" --pdf-root preprint-artifact
 
       - name: Publish an explicitly approved private draft
         if: inputs.operation == 'publish_draft'
