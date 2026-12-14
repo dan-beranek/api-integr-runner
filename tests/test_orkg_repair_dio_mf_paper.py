@@ -45,6 +45,21 @@ class DIOMFPaperRepairTests(unittest.TestCase):
             "10.5281/zenodo.24085589",
         )
 
+    def test_reference_paper_creation_accepts_204_and_extracts_location_id(self):
+        from unittest.mock import patch
+
+        spec = MODULE["REFERENCE_PAPERS"][0]
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            return_value=(204, {"Location": "/api/papers/R7654321"}, b""),
+        ) as request:
+            paper_id = MODULE["create_reference_paper"]("token", spec)
+
+        self.assertEqual(paper_id, "R7654321")
+        self.assertEqual(request.call_count, 1)
+        self.assertIn("/api/papers", request.call_args.args[0])
+
     def test_reference_payload_preserves_authors_venue_year_and_identifiers(self):
         spec = MODULE["REFERENCE_PAPERS"][2]
         payload = MODULE["create_reference_payload"](spec)
