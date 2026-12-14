@@ -125,13 +125,13 @@ class FigshareDioMfTests(unittest.TestCase):
         relations = related_materials()
         self.assertEqual(len(relations), 5)
         self.assertTrue(all(item["is_linkout"] for item in relations))
-        relation_pairs = {(item["identifier"], item["relation"]) for item in relations}
-        self.assertNotIn(("10.1016/S0169-7552(98)00110-X", "Cites"), relation_pairs)
-        self.assertIn((REFERENCE_MODEL_DOI, "IsDerivedFrom"), relation_pairs)
-        self.assertIn((ZENODO_DOI, "IsIdenticalTo"), relation_pairs)
-        self.assertIn(("https://method.danielberanek.cz/", "IsDocumentedBy"), relation_pairs)
-        self.assertIn((HTML_URL, "IsIdenticalTo"), relation_pairs)
-        self.assertIn(("https://github.com/dan-beranek/dio-measurement-framework", "IsSupplementedBy"), relation_pairs)
+        relation_pairs = {(item["identifier"], item["relation"].casefold()) for item in relations}
+        self.assertNotIn(("10.1016/S0169-7552(98)00110-X", "cites"), relation_pairs)
+        self.assertIn((REFERENCE_MODEL_DOI, "isderivedfrom"), relation_pairs)
+        self.assertIn((ZENODO_DOI, "isidenticalto"), relation_pairs)
+        self.assertIn(("https://method.danielberanek.cz/", "isdocumentedby"), relation_pairs)
+        self.assertIn((HTML_URL, "isidenticalto"), relation_pairs)
+        self.assertIn(("https://github.com/dan-beranek/dio-measurement-framework", "issupplementedby"), relation_pairs)
 
     def test_description_declares_canonical_zenodo_archive_and_pdf_scope(self):
         description = build_description()
