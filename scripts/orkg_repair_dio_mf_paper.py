@@ -440,6 +440,77 @@ def resolve_reference_paper(token: str, spec: dict) -> tuple[str, bool]:
     return paper_id, True
 
 
+def verify_predicate(token: str, predicate_id: str, label: str) -> dict:
+    """Verify a predicate by ID, falling back to an exact label lookup on 404.
+
+    The public ORKG predicate collection supports exact-label lookup. This
+    fallback handles deployments where the predicate is discoverable in the
+    collection but its individual /api/predicates/{id} route returns 404.
+    It never creates a predicate or silently adopts a different identifier.
+    """
+    predicate_url = f"{ORKG_BASE}/api/predicates/{predicate_id}"
+    status, _, body = common.request_bytes(
+        predicate_url,
+        headers=common.api_headers(token),
+    )
+    if status == 200:
+        predicate = common.parse_json(body, "ORKG predicate lookup")
+    elif status == 404:
+        params = urlencode({
+            "q": label,
+            "exact": "true",
+            "page": 0,
+            "size": 100,
+        })
+        lookup_url = f"{ORKG_BASE}/api/predicates?{params}"
+        lookup_status, _, lookup_body = common.request_bytes(
+            lookup_url,
+            headers=common.api_headers(token),
+        )
+        if lookup_status != 200:
+            fail(
+                f"ORKG predicate {predicate_id} lookup returned HTTP 404 and "
+                f"exact-label lookup for {label!r} returned HTTP {lookup_status}."
+            )
+        payload = common.parse_json(
+            lookup_body, "ORKG exact-label predicate lookup"
+        )
+        if isinstance(payload, list):
+            candidates = payload
+        elif isinstance(payload, dict) and isinstance(payload.get("content"), list):
+            candidates = payload["content"]
+        else:
+            fail("ORKG exact-label predicate lookup returned an unexpected collection.")
+        matches = [
+            item for item in candidates
+            if isinstance(item, dict) and item.get("label") == label
+        ]
+        if len(matches) != 1:
+            fail(
+                f"ORKG predicate ID {predicate_id} returned 404 and exact label "
+                f"{label!r} resolved to {len(matches)} predicates; no predicate "
+                "was created or substituted."
+            )
+        predicate = matches[0]
+        if predicate.get("id") != predicate_id:
+            fail(
+                f"ORKG predicate label {label!r} resolved to ID "
+                f"{predicate.get('id')!r}, expected {predicate_id}; "
+                "no predicate was created or substituted."
+            )
+        print(
+            f"PREDICATE_LOOKUP_FALLBACK: {predicate_id} — {label}"
+        )
+    else:
+        fail(f"ORKG predicate {predicate_id} lookup returned HTTP {status}.")
+
+    if predicate.get("id") != predicate_id or predicate.get("label") != label:
+        fail(
+            f"ORKG predicate {predicate_id} did not match expected label {label!r}."
+        )
+    return predicate
+
+
 def verify_target_paper(token: str) -> dict:
     paper = common.get_json(
         f"{ORKG_BASE}/api/papers/{PAPER_ID}",
@@ -691,7 +762,7 @@ def main() -> int:
             fail("Authenticated ORKG profile could not be verified.")
 
         for predicate_id, label in PREDICATES:
-            common.verify_entity(token, "predicates", predicate_id, label)
+            verify_predicate(token, predicate_id, label)
         common.verify_entity(
             token, "classes", "Paper", "Paper"
         )
