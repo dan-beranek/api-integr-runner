@@ -19,6 +19,11 @@ on:
           - resume_upload
           - publish_draft
         default: inspect
+      publication_id:
+        description: Registered publication ID from DIO-MF data/publications.json
+        required: true
+        type: string
+        default: "dio-mf-preprint"
       source_ref:
         description: DIO-MF source commit used to build the preprint PDF
         required: true
@@ -54,6 +59,7 @@ jobs:
     name: Build and verify the DIO-MF 0.1.0 PDF
     uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@main
     with:
+      publication_id: ${{ inputs.publication_id }}
       source_ref: ${{ inputs.source_ref }}
 
   figshare:
