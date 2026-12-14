@@ -74,10 +74,23 @@ jobs:
                   except Exception as exc:
                       output["queries"][f"{kind}:{label}"] = {"error": str(exc)}
 
-          try:
-              output["queries"]["predicate_id:P17"] = get("/predicates/P17")
-          except Exception as exc:
-              output["queries"]["predicate_id:P17"] = {"error": str(exc)}
+          for entity_type, ids in {
+              "classes": ["C14024", "Metric", "C121048", "C14003"],
+              "predicates": ["P174441", "P35217", "P43004", "P4009", "P44012", "P17"],
+          }.items():
+              for entity_id in ids:
+                  try:
+                      output["queries"][f"{entity_type}_id:{entity_id}"] = get(f"/{entity_type}/{urllib.parse.quote(entity_id, safe='')}")
+                  except Exception as exc:
+                      output["queries"][f"{entity_type}_id:{entity_id}"] = {"error": str(exc)}
+
+          for class_id in ["C14024", "Metric", "C121048", "C14003"]:
+              try:
+                  output["queries"][f"class_resources:{class_id}"] = get(
+                      f"/classes/{urllib.parse.quote(class_id, safe='')}/resources", {"size": 20}
+                  )
+              except Exception as exc:
+                  output["queries"][f"class_resources:{class_id}"] = {"error": str(exc)}
 
           with open("orkg-schema-lookup.json", "w", encoding="utf-8") as f:
               json.dump(output, f, ensure_ascii=False, indent=2)
