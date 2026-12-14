@@ -511,6 +511,27 @@ def verify_predicate(token: str, predicate_id: str, label: str) -> dict:
     return predicate
 
 
+def publication_venue_label(value: object) -> str | None:
+    """Return the venue label in either Paper API write or read representation.
+
+    ORKG accepts published_in as a string on writes but returns it as a
+    resource object with id and label on Paper reads.
+    """
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        label = value.get("label")
+        if isinstance(label, str):
+            return label
+    return None
+
+
+def publication_info_value_matches(key: str, actual: object, expected: object) -> bool:
+    if key == "published_in":
+        return publication_venue_label(actual) == expected
+    return actual == expected
+
+
 def verify_target_paper(token: str) -> dict:
     paper = common.get_json(
         f"{ORKG_BASE}/api/papers/{PAPER_ID}",
@@ -547,7 +568,8 @@ def repair_native_paper_metadata(token: str) -> dict:
     for key in ("published_month", "published_year", "url"):
         if current_info.get(key) not in (None, PUBLICATION_INFO[key]):
             fail(f"ORKG publication metadata has a conflicting {key!r} value.")
-    if current_info.get("published_in") not in (None, "", "Zenodo"):
+    current_venue = current_info.get("published_in")
+    if current_venue not in (None, "") and publication_venue_label(current_venue) != "Zenodo":
         fail("ORKG publication venue conflicts with the verified Zenodo preprint record.")
 
     updated_info = dict(current_info)
@@ -557,7 +579,10 @@ def repair_native_paper_metadata(token: str) -> dict:
             item.get("id") for item in fields
             if isinstance(item, dict) and isinstance(item.get("id"), str)
         ]
-        or any(current_info.get(k) != v for k, v in PUBLICATION_INFO.items())
+        or any(
+            not publication_info_value_matches(k, current_info.get(k), v)
+            for k, v in PUBLICATION_INFO.items()
+        )
     )
     if needs_update:
         payload = {
@@ -581,7 +606,7 @@ def repair_native_paper_metadata(token: str) -> dict:
     paper = verify_target_paper(token)
     verified_info = paper.get("publication_info") or {}
     for key, value in PUBLICATION_INFO.items():
-        if verified_info.get(key) != value:
+        if not publication_info_value_matches(key, verified_info.get(key), value):
             fail(f"ORKG native Paper publication metadata did not verify for {key!r}.")
     verified_field_ids = {
         item.get("id") for item in (paper.get("research_fields") or [])
