@@ -345,9 +345,10 @@ def lookup_paper(token: str, parameter: str, value: str) -> str | None:
 
 def create_reference_payload(spec: dict) -> dict:
     """Build a Paper v2 create request matching ORKG's POST-specific DTO."""
-    # Unlike Paper read-back/update representations, the create DTO declares
-    # identifiers as Map<String, String>; its DOI value must be scalar here.
-    identifiers = {"doi": spec["doi"]} if spec.get("doi") else {}
+    # The current ORKG Paper API uses a list of strings for each identifier
+    # namespace, including DOI. Keep this aligned with Paper v2 read-back and
+    # the current official client documentation.
+    identifiers = {"doi": [spec["doi"]]} if spec.get("doi") else {}
     publication_info = {
         "published_year": spec["year"],
         "published_in": spec["published_in"],
