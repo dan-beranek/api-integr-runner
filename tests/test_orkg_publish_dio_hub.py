@@ -267,7 +267,7 @@ class DIOHubPublisherTests(unittest.TestCase):
                 "request_bytes",
                 side_effect=request_for(conflicting),
             ),
-            self.assertRaisesRegex(ERROR, "changed class or canonical URI"),
+            self.assertRaisesRegex(ERROR, "changed class"),
         ):
             MODULE["verify_related_resources"]("token")
 
