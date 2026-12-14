@@ -7,6 +7,7 @@ import unittest
 from scripts.publication_metadata import (
     build_figshare_description,
     default_publication_bundle,
+    figshare_authors,
     figshare_related_materials,
     validate_publication_bundle,
     zenodo_related_identifiers,
@@ -30,6 +31,22 @@ class PublicationMetadataTests(unittest.TestCase):
         expanded["keywords"].extend(f"Additional controlled term {index}" for index in range(20))
         validate_publication_bundle(expanded)
         self.assertEqual(len(expanded["keywords"]), 39)
+
+    def test_figshare_author_projection_supports_multiple_named_orcid_authors(self):
+        expanded = copy.deepcopy(self.bundle)
+        expanded["authors"].append({
+            "name": "Second Researcher",
+            "citation_name": "Researcher, Second",
+            "orcid": "0000-0002-1234-5678",
+        })
+        validate_publication_bundle(expanded)
+        self.assertEqual(
+            figshare_authors(expanded),
+            [
+                {"name": "Daniel Beránek", "orcid_id": "0009-0004-0050-0264", "type": 1},
+                {"name": "Second Researcher", "orcid_id": "0000-0002-1234-5678", "type": 1},
+            ],
+        )
 
     def test_zenodo_receives_all_manifest_relationships(self):
         related = zenodo_related_identifiers(self.bundle)
