@@ -23,7 +23,7 @@ on:
         description: DIO-MF source commit used to build the preprint PDF
         required: true
         type: string
-        default: 385da4d85c8015eb0aa90190d6912a9a7d49661c
+        default: main
       project_profile:
         description: Configured project category profile; category IDs are resolved from stable ANZSRC source codes
         required: true
@@ -50,9 +50,9 @@ concurrency:
 
 jobs:
   build_preprint:
-    if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload'
+    if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload' || inputs.operation == 'publish_draft'
     name: Build and verify the DIO-MF 0.1.0 PDF
-    uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@publication/zenodo-pdf-only
+    uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@main
     with:
       source_ref: ${{ inputs.source_ref }}
 
@@ -69,8 +69,7 @@ jobs:
         inputs.operation == 'probe_v3_metadata' ||
         inputs.operation == 'probe_v3_authors' ||
         inputs.operation == 'probe_v3_metadata_bundle' ||
-        ((inputs.operation == 'create_draft' || inputs.operation == 'resume_upload') && needs.build_preprint.result == 'success') ||
-        inputs.operation == 'publish_draft'
+        ((inputs.operation == 'create_draft' || inputs.operation == 'resume_upload' || inputs.operation == 'publish_draft') && needs.build_preprint.result == 'success')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -79,7 +78,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download the verified preprint PDF
-        if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload'
+        if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload' || inputs.operation == 'publish_draft'
         uses: actions/download-artifact@v4
         with:
           name: dio-mf-full-text-v0.1.0
