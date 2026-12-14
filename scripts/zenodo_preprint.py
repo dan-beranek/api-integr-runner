@@ -392,6 +392,19 @@ def create_draft(pdf_root: Path, source_ref: str) -> dict[str, Any]:
         publish=False,
     )
     draft_id = str(response.json()["id"])
+    metadata_response = Session().put(
+        f"{client.depositions_base}/{draft_id}",
+        json=build_metadata_payload(),
+        timeout=30,
+        headers=build_bearer_headers(
+            _token(),
+            {
+                "Content-Type": "application/json",
+                "User-Agent": USER_AGENT,
+            },
+        ),
+    )
+    metadata_response.raise_for_status()
     deposition = client._get_deposition(draft_id).json()
     validate_deposition(deposition)
 
