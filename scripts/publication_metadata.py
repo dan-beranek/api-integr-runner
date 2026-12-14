@@ -46,8 +46,13 @@ def validate_publication_bundle(bundle: dict[str, Any]) -> None:
     if not isinstance(authors, list) or not authors:
         raise ValueError("Publication metadata must contain at least one author.")
     for author in authors:
-        if not isinstance(author, dict) or not author.get("name") or not author.get("orcid"):
-            raise ValueError("Every publication author must have a name and ORCID.")
+        if (
+            not isinstance(author, dict)
+            or not author.get("name")
+            or not author.get("citation_name")
+            or not author.get("orcid")
+        ):
+            raise ValueError("Every publication author must have a display name, citation name, and ORCID.")
     filename = (bundle.get("pdf") or {}).get("filename")
     if not isinstance(filename, str) or not filename.lower().endswith(".pdf"):
         raise ValueError("Publication metadata must identify a PDF artifact.")
@@ -79,6 +84,18 @@ def validate_publication_bundle(bundle: dict[str, Any]) -> None:
     limit = (bundle.get("figshare") or {}).get("related_materials_linkout_limit")
     if not isinstance(limit, int) or limit < 1:
         raise ValueError("Figshare related-material linkout limit must be a positive integer.")
+
+
+def figshare_authors(bundle: dict[str, Any]) -> list[dict[str, Any]]:
+    """Project manifest authors into Figshare V3's person-author fields."""
+    return [
+        {
+            "name": str(author["name"]),
+            "orcid_id": str(author["orcid"]),
+            "type": 1,
+        }
+        for author in bundle["authors"]
+    ]
 
 
 def zenodo_related_identifiers(bundle: dict[str, Any]) -> list[dict[str, str]]:
