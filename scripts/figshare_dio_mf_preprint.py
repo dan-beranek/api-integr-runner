@@ -870,6 +870,105 @@ def upload_pdf_v3(item_id: int, pdf_path: Path) -> dict[str, Any]:
     return found[0]
 
 
+def resume_upload(item_id: int, pdf_root: Path) -> dict[str, Any]:
+    """Resume the one approved PDF upload on an existing private draft; never create or publish."""
+    pdf_path = find_pdf(pdf_root)
+    expected_md5, expected_size = file_hash(pdf_path)
+    item = api_request("GET", f"account/items/{item_id}", api_version="v3")
+    if item.get("is_public") is not False:
+        raise RuntimeError("Existing Figshare item is not verified private; refusing upload.")
+    files = as_list(api_request(
+        "GET", f"account/items/{item_id}/files", api_version="v3"
+    ))
+    if len(files) != 1:
+        raise RuntimeError(
+            f"Expected exactly one pre-existing PDF file on draft {item_id}; found {len(files)}."
+        )
+    file_info = files[0]
+    file_id = file_info.get("id")
+    supplied_md5 = str(file_info.get("supplied_md5") or file_info.get("md5") or "").lower()
+    if (
+        not file_id or file_info.get("name") != PDF_NAME
+        or int(file_info.get("size", -1)) != expected_size
+        or supplied_md5 != expected_md5.lower()
+    ):
+        raise RuntimeError("Existing Figshare file does not exactly match the approved PDF; refusing to overwrite.")
+    upload_url = file_info.get("upload_url")
+    if not upload_url:
+        raise RuntimeError("Existing file has no upload_url; refusing to guess the uploader endpoint.")
+    manifest_response = requests.get(
+        upload_url, headers={"Accept": "application/json"}, timeout=45
+    )
+    if manifest_response.status_code != 200:
+        raise RuntimeError(
+            f"Figshare uploader service returned HTTP {manifest_response.status_code} while fetching the part manifest."
+        )
+    manifest = manifest_response.json()
+    parts = manifest.get("parts") if isinstance(manifest, dict) else None
+    if not isinstance(parts, list) or not parts:
+        raise RuntimeError("Figshare uploader service did not return a valid part manifest.")
+    pending = [
+        part for part in parts
+        if str(part.get("status", "")).upper() not in {"COMPLETE", "COMPLETED"}
+    ]
+    with pdf_path.open("rb") as handle:
+        for part in pending:
+            part_no = int(part["partNo"])
+            start, end = int(part["startOffset"]), int(part["endOffset"])
+            if end < start:
+                raise RuntimeError("Figshare returned an invalid V3 upload byte range.")
+            handle.seek(start)
+            chunk = handle.read(end - start + 1)
+            if len(chunk) != end - start + 1:
+                raise RuntimeError("Unable to read the complete PDF chunk.")
+            response = requests.put(
+                f"{upload_url.rstrip('/')}/{part_no}", data=chunk,
+                headers={"Content-Type": "application/octet-stream"}, timeout=120,
+            )
+            if response.status_code not in (200, 201, 202):
+                raise RuntimeError(
+                    f"Figshare upload service rejected PDF part {part_no} with HTTP {response.status_code}."
+                )
+    api_request(
+        "POST", f"account/items/{item_id}/files/{file_id}",
+        api_version="v3", expected=(200, 201, 205),
+    )
+    verified_files = as_list(api_request(
+        "GET", f"account/items/{item_id}/files", api_version="v3"
+    ))
+    if len(verified_files) != 1:
+        raise RuntimeError("Figshare draft no longer contains exactly one file after upload.")
+    verified = verified_files[0]
+    computed_md5 = str(verified.get("computed_md5") or "").lower()
+    final_supplied = str(verified.get("supplied_md5") or verified.get("md5") or "").lower()
+    if (
+        verified.get("name") != PDF_NAME
+        or int(verified.get("size", -1)) != expected_size
+        or final_supplied != expected_md5.lower()
+        or computed_md5 != expected_md5.lower()
+    ):
+        raise RuntimeError(
+            "Figshare upload finalization did not verify the exact PDF by filename, size, supplied MD5, and computed MD5."
+        )
+    final_item = api_request("GET", f"account/items/{item_id}", api_version="v3")
+    if final_item.get("is_public") is not False:
+        raise RuntimeError("Figshare draft privacy could not be re-verified after upload.")
+    result = {
+        "operation": "resume_upload", "item_id": item_id,
+        "title": final_item.get("title"),
+        "status": "private draft; upload finalized and verified; not published",
+        "file": {
+            "id": verified.get("id"), "name": verified.get("name"),
+            "size": expected_size, "supplied_md5": final_supplied,
+            "computed_md5": computed_md5,
+            "pending_parts_uploaded": len(pending),
+        },
+        "safety": "Reused the exact existing file record; no new item or file was created and no publication request was sent.",
+    }
+    write_report(result)
+    return result
+
+
 def exact_title_duplicates_v3() -> list[dict[str, Any]]:
     """Refuse duplicate creation using the authenticated V3 private-item collection."""
     items = as_list(api_request(
@@ -1766,6 +1865,9 @@ def parse_args() -> argparse.Namespace:
     draft = sub.add_parser("create-draft")
     draft.add_argument("--pdf-root", type=Path, required=True)
     draft.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    resume = sub.add_parser("resume-upload", help="Resume the exact existing PDF upload on a private V3 draft.")
+    resume.add_argument("--item-id", type=int, required=True)
+    resume.add_argument("--pdf-root", type=Path, required=True)
     publish = sub.add_parser("publish-draft")
     publish.add_argument("--item-id", type=int, required=True)
     publish.add_argument("--confirm-publish", action="store_true")
@@ -1790,6 +1892,8 @@ def main() -> int:
         result = probe_v3_metadata_bundle(args.project_profile)
     elif args.operation == "create-draft":
         result = create_draft(args.pdf_root, args.project_profile)
+    elif args.operation == "resume-upload":
+        result = resume_upload(args.item_id, args.pdf_root)
     else:
         result = publish_draft(args.item_id, args.confirm_publish)
     print(json.dumps(result, ensure_ascii=False, indent=2))
