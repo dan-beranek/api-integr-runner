@@ -45,7 +45,7 @@ class FigshareDioMfTests(unittest.TestCase):
     @patch("scripts.figshare_dio_mf_preprint.resolve_license_id", return_value=1)
     @patch("scripts.figshare_dio_mf_preprint.resolve_category_ids", return_value=[101, 202])
     @patch("scripts.figshare_dio_mf_preprint.resolve_item_type_id", return_value=12)
-        @patch("scripts.figshare_dio_mf_preprint.requests.get")
+    @patch("scripts.figshare_dio_mf_preprint.requests.get")
     @patch("scripts.figshare_dio_mf_preprint.validate_author")
     def test_create_draft_uses_v3_and_verifies_private_pdf_only_item(
         self, _author, uploader_get_mock, _type, _categories, _license, _duplicates,
