@@ -62,6 +62,25 @@ class ZenodoPreprintTests(unittest.TestCase):
             ],
         )
 
+    def test_zenodo_creator_projection_supports_multiple_authors(self):
+        from scripts.publication_metadata import default_publication_bundle
+
+        bundle = default_publication_bundle()
+        bundle["authors"].append({
+            "name": "Second Researcher",
+            "citation_name": "Researcher, Second",
+            "orcid": "0000-0002-1234-5678",
+        })
+        with patch("scripts.zenodo_preprint.PUBLICATION", bundle):
+            metadata = build_metadata()
+        self.assertEqual(
+            [(creator.name, creator.orcid) for creator in metadata.creators],
+            [
+                ("Beránek, Daniel", "0009-0004-0050-0264"),
+                ("Researcher, Second", "0000-0002-1234-5678"),
+            ],
+        )
+
     def test_new_title_explicitly_positions_paper_within_dio(self):
         self.assertIn("within Digital Identity Optimization (DIO)", TITLE)
         self.assertNotEqual(TITLE, PREVIOUS_TITLE)
