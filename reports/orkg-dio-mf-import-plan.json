@@ -1042,6 +1042,22 @@
         "NMC",
         "IC",
         "CLC"
+      ],
+      "existing_resource_candidates": [
+        {
+          "id": "R182151",
+          "label": "Cosine similarity",
+          "classes": [
+            "Method"
+          ],
+          "decision": "candidate_reuse_requires_detail_review"
+        },
+        {
+          "id": "R143882",
+          "label": "Cosine similarity",
+          "classes": [],
+          "decision": "untyped_duplicate_candidate"
+        }
       ]
     },
     {
@@ -1065,6 +1081,22 @@
       "used_by_metric_ids": [
         "IC",
         "LCD"
+      ],
+      "existing_resource_candidates": [
+        {
+          "id": "R155190",
+          "label": "Euclidean Distance (ED)",
+          "classes": [],
+          "decision": "untyped_candidate"
+        },
+        {
+          "id": "R1585509",
+          "label": "Euclidean distance",
+          "classes": [
+            "C20129"
+          ],
+          "decision": "evaluation_metric_not_method"
+        }
       ]
     },
     {
@@ -1088,6 +1120,22 @@
       "used_by_metric_ids": [
         "DE",
         "NME"
+      ],
+      "existing_resource_candidates": [
+        {
+          "id": "R325619",
+          "label": "Shannon Entropy",
+          "classes": [
+            "Method"
+          ],
+          "decision": "candidate_reuse_requires_detail_review"
+        },
+        {
+          "id": "R6062",
+          "label": "Shannon entropy",
+          "classes": [],
+          "decision": "untyped_duplicate_candidate"
+        }
       ]
     },
     {
@@ -1110,6 +1158,24 @@
       },
       "used_by_metric_ids": [
         "GAS"
+      ],
+      "existing_resource_candidates": [
+        {
+          "id": "R691945",
+          "label": "Eigenvector centrality measurements",
+          "classes": [
+            "Method"
+          ],
+          "decision": "candidate_reuse_requires_detail_review"
+        },
+        {
+          "id": "R691943",
+          "label": "Centrality measurements (betweeness centrality, degree centrality, Eigenvector centrality)",
+          "classes": [
+            "Method"
+          ],
+          "decision": "broader_method_candidate"
+        }
       ]
     },
     {
@@ -1132,6 +1198,22 @@
       },
       "used_by_metric_ids": [
         "PPR"
+      ],
+      "existing_resource_candidates": [
+        {
+          "id": "R205032",
+          "label": "Personalized PageRank",
+          "classes": [],
+          "decision": "untyped_duplicate_candidate"
+        },
+        {
+          "id": "R582005",
+          "label": "Candidate selection, candidate scoring, and candidate ranking using a combination of theme-weighted personalized PageRank algorithm and neural phrase embeddings",
+          "classes": [
+            "Method"
+          ],
+          "decision": "broader_method_candidate"
+        }
       ]
     },
     {
@@ -1155,7 +1237,8 @@
       "used_by_metric_ids": [
         "GAS",
         "NMC"
-      ]
+      ],
+      "existing_resource_candidates": []
     },
     {
       "source_id": "graph-density",
@@ -1177,7 +1260,8 @@
       },
       "used_by_metric_ids": [
         "LCD"
-      ]
+      ],
+      "existing_resource_candidates": []
     },
     {
       "source_id": "hnsw-nearest-neighbor-search",
@@ -1199,7 +1283,8 @@
       },
       "used_by_metric_ids": [
         "ERQ"
-      ]
+      ],
+      "existing_resource_candidates": []
     },
     {
       "source_id": "clustering",
@@ -1222,6 +1307,16 @@
       "used_by_metric_ids": [
         "SCI",
         "LCD"
+      ],
+      "existing_resource_candidates": [
+        {
+          "id": "R285709",
+          "label": "clustering",
+          "classes": [
+            "Method"
+          ],
+          "decision": "candidate_reuse_requires_detail_review"
+        }
       ]
     },
     {
@@ -1246,7 +1341,8 @@
         "ERQ",
         "CLC",
         "LCov"
-      ]
+      ],
+      "existing_resource_candidates": []
     },
     {
       "source_id": "attention-weight-extraction",
@@ -1268,7 +1364,8 @@
       },
       "used_by_metric_ids": [
         "ABI"
-      ]
+      ],
+      "existing_resource_candidates": []
     },
     {
       "source_id": "sensitivity-analysis",
@@ -1291,6 +1388,24 @@
       "used_by_metric_ids": [
         "IC",
         "ABI"
+      ],
+      "existing_resource_candidates": [
+        {
+          "id": "R371149",
+          "label": "sensitivity analysis",
+          "classes": [
+            "Method"
+          ],
+          "decision": "candidate_reuse_requires_detail_review"
+        },
+        {
+          "id": "R583892",
+          "label": "sensitivity analysis",
+          "classes": [
+            "Method"
+          ],
+          "decision": "candidate_reuse_requires_detail_review"
+        }
       ]
     }
   ],
@@ -1680,7 +1795,135 @@
     "Do not create method resources before duplicate checks against ORKG."
   ],
   "preflight": {
-    "duplicate_resource_lookup": "in_progress",
+    "duplicate_resource_lookup": "completed_label_search",
+    "metric_resources": {
+      "exact_matches": 0,
+      "near_or_fuzzy_hits": [
+        "Local Cluster Density query: R192229 (paper on density-based clustering)",
+        "Layer Coverage query: three unrelated thin-film papers"
+      ],
+      "decision": "No metric-specification resources identified by exact-label search; 12 metric resources remain proposed creations after class/template approval."
+    },
+    "method_resources": {
+      "exact_or_related_candidates": {
+        "cosine-similarity": [
+          {
+            "id": "R182151",
+            "label": "Cosine similarity",
+            "classes": [
+              "Method"
+            ],
+            "decision": "candidate_reuse_requires_detail_review"
+          },
+          {
+            "id": "R143882",
+            "label": "Cosine similarity",
+            "classes": [],
+            "decision": "untyped_duplicate_candidate"
+          }
+        ],
+        "euclidean-distance": [
+          {
+            "id": "R155190",
+            "label": "Euclidean Distance (ED)",
+            "classes": [],
+            "decision": "untyped_candidate"
+          },
+          {
+            "id": "R1585509",
+            "label": "Euclidean distance",
+            "classes": [
+              "C20129"
+            ],
+            "decision": "evaluation_metric_not_method"
+          }
+        ],
+        "shannon-entropy": [
+          {
+            "id": "R325619",
+            "label": "Shannon Entropy",
+            "classes": [
+              "Method"
+            ],
+            "decision": "candidate_reuse_requires_detail_review"
+          },
+          {
+            "id": "R6062",
+            "label": "Shannon entropy",
+            "classes": [],
+            "decision": "untyped_duplicate_candidate"
+          }
+        ],
+        "eigenvector-centrality": [
+          {
+            "id": "R691945",
+            "label": "Eigenvector centrality measurements",
+            "classes": [
+              "Method"
+            ],
+            "decision": "candidate_reuse_requires_detail_review"
+          },
+          {
+            "id": "R691943",
+            "label": "Centrality measurements (betweeness centrality, degree centrality, Eigenvector centrality)",
+            "classes": [
+              "Method"
+            ],
+            "decision": "broader_method_candidate"
+          }
+        ],
+        "personalized-pagerank": [
+          {
+            "id": "R205032",
+            "label": "Personalized PageRank",
+            "classes": [],
+            "decision": "untyped_duplicate_candidate"
+          },
+          {
+            "id": "R582005",
+            "label": "Candidate selection, candidate scoring, and candidate ranking using a combination of theme-weighted personalized PageRank algorithm and neural phrase embeddings",
+            "classes": [
+              "Method"
+            ],
+            "decision": "broader_method_candidate"
+          }
+        ],
+        "gnn-message-passing": [],
+        "graph-density": [],
+        "hnsw-nearest-neighbor-search": [],
+        "clustering": [
+          {
+            "id": "R285709",
+            "label": "clustering",
+            "classes": [
+              "Method"
+            ],
+            "decision": "candidate_reuse_requires_detail_review"
+          }
+        ],
+        "statistical-association": [],
+        "attention-weight-extraction": [],
+        "sensitivity-analysis": [
+          {
+            "id": "R371149",
+            "label": "sensitivity analysis",
+            "classes": [
+              "Method"
+            ],
+            "decision": "candidate_reuse_requires_detail_review"
+          },
+          {
+            "id": "R583892",
+            "label": "sensitivity analysis",
+            "classes": [
+              "Method"
+            ],
+            "decision": "candidate_reuse_requires_detail_review"
+          }
+        ]
+      },
+      "decision": "Reuse only after record-level semantic review; do not auto-create duplicates or assume a matching label establishes method equivalence."
+    },
     "schema_class_and_predicate_creation": "not_authorized",
     "orkg_writes": "not_performed"
   }
