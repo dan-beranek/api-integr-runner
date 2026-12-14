@@ -1,0 +1,13 @@
+# ORKG schema lookup
+
+The read-only schema probe is implemented in
+`.github/workflows/orkg-schema-read-only-lookup.yml`.
+
+It queries ORKG class and predicate labels through the public API, checks
+predicate `P17` by ID, and stores the complete response as a workflow
+artifact. The probe performs GET requests only; it does not create or modify
+ORKG entities.
+
+The initial execution completed all nine requests without transport or API
+errors. The detailed response is retained in the workflow artifact; a
+follow-up run emits the response payload in the job log for direct review.
