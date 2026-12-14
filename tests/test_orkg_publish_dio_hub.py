@@ -119,6 +119,43 @@ class DIOHubPublisherTests(unittest.TestCase):
         ):
             self.assertIn((record_id, "P15001", "R2000441"), edges)
 
+    def test_paper_related_resource_falls_back_to_native_paper_endpoint(self):
+        spec = {
+            "id": "R2000524",
+            "label": "Taxonomic Note",
+            "classes": ["Paper"],
+            "uri": None,
+        }
+        paper = {"id": spec["id"], "title": spec["label"]}
+        import json
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[
+                (404, {}, b""),
+                (200, {}, json.dumps(paper).encode("utf-8")),
+            ],
+        ) as request:
+            result = MODULE["verify_related_resource"]("token", spec)
+        self.assertEqual(result["id"], spec["id"])
+        self.assertEqual(request.call_count, 2)
+        self.assertIn("/api/resources/R2000524", request.call_args_list[0].args[0])
+        self.assertIn("/api/papers/R2000524", request.call_args_list[1].args[0])
+
+    def test_non_paper_related_resource_does_not_use_paper_fallback(self):
+        spec = {
+            "id": "R2000441",
+            "label": "Digital Identity Optimization (DIO)",
+            "classes": ["C123080"],
+            "uri": "https://doi.org/10.5281/zenodo.21839422",
+        }
+        with (
+            patch.object(MODULE["common"], "request_bytes", return_value=(404, {}, b"")) as request,
+            self.assertRaisesRegex(ERROR, "lookup returned HTTP 404"),
+        ):
+            MODULE["verify_related_resource"]("token", spec)
+        request.assert_called_once()
+
     def test_taxonomy_leaves_are_not_flattened_into_direct_hub_links(self):
         direct_targets = {spec["id"] for spec in MODULE["RELATED_RESOURCES"]}
         self.assertIn("R2000526", direct_targets)
@@ -181,6 +218,8 @@ class DIOHubPublisherTests(unittest.TestCase):
             )
 
     def test_resource_identity_preflight_is_strict(self):
+        import json
+
         expected = {
             spec["id"]: {
                 "id": spec["id"],
@@ -190,9 +229,32 @@ class DIOHubPublisherTests(unittest.TestCase):
             }
             for spec in MODULE["RELATED_RESOURCES"]
         }
-        with patch.dict(
-            GLOBALS,
-            fetch_resource=Mock(side_effect=lambda token, resource_id: expected[resource_id]),
+        expected["R2000438"] = {
+            "id": "R2000438",
+            "label": "Daniel Beránek",
+            "classes": ["Author"],
+            "uri": None,
+        }
+        expected["R278"] = {
+            "id": "R278",
+            "label": "Information Science",
+            "classes": ["ResearchField"],
+            "uri": None,
+        }
+
+        def request_for(records):
+            def fake_request(url, **kwargs):
+                resource_id = url.rstrip("/").rsplit("/", 1)[-1]
+                record = records.get(resource_id)
+                if record is None:
+                    return (404, {}, b"")
+                return (200, {}, json.dumps(record).encode("utf-8"))
+            return fake_request
+
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=request_for(expected),
         ):
             MODULE["verify_related_resources"]("token")
 
@@ -200,11 +262,12 @@ class DIOHubPublisherTests(unittest.TestCase):
         conflicting = dict(expected)
         conflicting[first_id] = dict(expected[first_id], classes=[])
         with (
-            patch.dict(
-                GLOBALS,
-                fetch_resource=Mock(side_effect=lambda token, resource_id: conflicting[resource_id]),
+            patch.object(
+                MODULE["common"],
+                "request_bytes",
+                side_effect=request_for(conflicting),
             ),
-            self.assertRaisesRegex(ERROR, "changed identity"),
+            self.assertRaisesRegex(ERROR, "changed class"),
         ):
             MODULE["verify_related_resources"]("token")
 
