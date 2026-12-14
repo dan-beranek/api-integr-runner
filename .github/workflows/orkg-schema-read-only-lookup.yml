@@ -92,6 +92,14 @@ jobs:
               except Exception as exc:
                   output["queries"][f"class_resources:{class_id}"] = {"error": str(exc)}
 
+          for predicate_id in ["P174441", "P35217", "P44012", "P17"]:
+              try:
+                  output["queries"][f"predicate_statements:{predicate_id}"] = get(
+                      "/statements", {"predicate_id": predicate_id, "size": 20, "sort": "id", "desc": "false"}
+                  )
+              except Exception as exc:
+                  output["queries"][f"predicate_statements:{predicate_id}"] = {"error": str(exc)}
+
           with open("orkg-schema-lookup.json", "w", encoding="utf-8") as f:
               json.dump(output, f, ensure_ascii=False, indent=2)
 
