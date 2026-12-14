@@ -45,9 +45,10 @@ class FigshareDioMfTests(unittest.TestCase):
     @patch("scripts.figshare_dio_mf_preprint.resolve_license_id", return_value=1)
     @patch("scripts.figshare_dio_mf_preprint.resolve_category_ids", return_value=[101, 202])
     @patch("scripts.figshare_dio_mf_preprint.resolve_item_type_id", return_value=12)
+    @patch("scripts.figshare_dio_mf_preprint.requests.get")
     @patch("scripts.figshare_dio_mf_preprint.validate_author")
     def test_create_draft_uses_v3_and_verifies_private_pdf_only_item(
-        self, _author, _type, _categories, _license, _duplicates,
+        self, _author, uploader_get_mock, _type, _categories, _license, _duplicates,
         api_mock, put_mock, _write_report
     ):
         from unittest.mock import Mock
@@ -81,15 +82,18 @@ class FigshareDioMfTests(unittest.TestCase):
             }
             api_mock.side_effect = [
                 {"entity_id": 987},  # V3 item create
-                {"id": 55, "location": "https://api.figshare.com/v3/account/items/987/files/55"},
-                {"upload_url": "https://upload.example.test/file", "parts": [
-                    {"partNo": 1, "startOffset": 0, "endOffset": size - 1}
-                ]},
+                {"location": "https://api.figshare.com/v3/account/items/987/files/55"},  # initiate file
+                {"id": 55, "upload_url": "https://upload.example.test/file"},  # file detail
                 {},  # complete upload
                 [file_record],  # upload_pdf_v3 read-back
                 item,  # private item metadata read-back
                 [file_record],  # final one-file verification
             ]
+            uploader_response = Mock(status_code=200)
+            uploader_response.json.return_value = {"status": "PENDING", "parts": [
+                {"partNo": 1, "startOffset": 0, "endOffset": size - 1}
+            ]}
+            uploader_get_mock.return_value = uploader_response
             response = Mock(status_code=200)
             put_mock.return_value = response
 

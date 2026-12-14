@@ -357,6 +357,59 @@ def write_report(data: dict[str, Any]) -> None:
         handle.write(encoded)
 
 
+def inspect_item(item_id: int) -> dict[str, Any]:
+    """Read-only inspection of one private V3 item and any pending file upload."""
+    item = api_request("GET", f"account/items/{item_id}", api_version="v3")
+    files = as_list(api_request(
+        "GET", f"account/items/{item_id}/files", api_version="v3"
+    ))
+    file_rows = []
+    for file_info in files:
+        row = {
+            "id": file_info.get("id"),
+            "name": file_info.get("name"),
+            "size": file_info.get("size"),
+            "status": file_info.get("status"),
+            "supplied_md5": file_info.get("supplied_md5"),
+            "computed_md5": file_info.get("computed_md5"),
+            "has_upload_url": bool(file_info.get("upload_url")),
+        }
+        upload_url = file_info.get("upload_url")
+        if upload_url:
+            response = requests.get(
+                upload_url, headers={"Accept": "application/json"}, timeout=45
+            )
+            row["manifest_http_status"] = response.status_code
+            if response.status_code == 200:
+                try:
+                    manifest = response.json()
+                except ValueError:
+                    manifest = {}
+                parts = manifest.get("parts") if isinstance(manifest, dict) else None
+                if isinstance(parts, list):
+                    row["part_count"] = len(parts)
+                    row["part_status_counts"] = dict(Counter(
+                        str(part.get("status", "unknown"))
+                        for part in parts if isinstance(part, dict)
+                    ))
+                    row["upload_status"] = manifest.get("status")
+        file_rows.append(row)
+    fields = item.get("fields") if isinstance(item.get("fields"), dict) else item
+    result = {
+        "operation": "inspect_item",
+        "item_id": item.get("id", item_id),
+        "title": fields.get("title", item.get("title")),
+        "item_type_name": item.get("item_type_name"),
+        "is_public": item.get("is_public"),
+        "doi": item.get("doi"),
+        "file_count": len(files),
+        "files": file_rows,
+        "safety": "Read-only inspection; no item, metadata, or file state was changed.",
+    }
+    write_report(result)
+    return result
+
+
 def inspect_account() -> dict[str, Any]:
     """Read-only authenticated inspection. No item or metadata is created or changed."""
     types = as_list(api_request("GET", "item_types"))
@@ -755,14 +808,34 @@ def upload_pdf_v3(item_id: int, pdf_path: Path) -> dict[str, Any]:
         file_id = str(location).rstrip("/").rsplit("/", 1)[-1]
     if not file_id:
         raise RuntimeError(f"V3 upload initiation accepted for item {item_id}, but no file ID was returned.")
-    upload_info = api_request(
+    file_info = api_request(
         "GET", location, api_version="v3"
     ) if location else api_request(
         "GET", f"account/items/{item_id}/files/{file_id}", api_version="v3"
     )
-    upload_url, parts = upload_info.get("upload_url"), upload_info.get("parts")
-    if not upload_url or not isinstance(parts, list) or not parts:
-        raise RuntimeError("Figshare V3 upload service did not return a valid part manifest.")
+    # The file endpoint returns upload_url/upload_token. The multipart manifest
+    # lives on the separate uploader service and must be fetched from upload_url.
+    upload_url = file_info.get("upload_url")
+    if not upload_url:
+        raise RuntimeError(
+            "Figshare file record did not return an upload_url; refusing to guess the uploader endpoint."
+        )
+    manifest_response = requests.get(upload_url, headers={"Accept": "application/json"}, timeout=45)
+    if manifest_response.status_code != 200:
+        raise RuntimeError(
+            f"Figshare uploader service returned HTTP {manifest_response.status_code} while fetching the part manifest."
+        )
+    try:
+        manifest = manifest_response.json()
+    except ValueError as exc:
+        raise RuntimeError("Figshare uploader service returned a non-JSON part manifest.") from exc
+    parts = manifest.get("parts") if isinstance(manifest, dict) else None
+    if not isinstance(parts, list) or not parts:
+        raise RuntimeError("Figshare uploader service did not return a valid part manifest.")
+    if not file_id:
+        file_id = file_info.get("id")
+    if not file_id:
+        raise RuntimeError("Figshare file record did not return a file ID.")
     with pdf_path.open("rb") as handle:
         for part in parts:
             part_no = int(part["partNo"])
@@ -1665,6 +1738,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
     sub.add_parser("inspect", help="Read-only account, item-type, license, and category inspection.")
+    inspect_one = sub.add_parser("inspect-item", help="Read-only inspection of one existing V3 item and its file upload state.")
+    inspect_one.add_argument("--item-id", type=int, required=True)
     probe = sub.add_parser(
         "probe-metadata",
         help="Create and immediately delete disposable private articles to isolate ArticleCreate validation.",
@@ -1701,6 +1776,8 @@ def main() -> int:
     args = parse_args()
     if args.operation == "inspect":
         result = inspect_account()
+    elif args.operation == "inspect-item":
+        result = inspect_item(args.item_id)
     elif args.operation == "probe-metadata":
         result = probe_create_metadata(args.project_profile)
     elif args.operation == "probe-v3-item-create":
