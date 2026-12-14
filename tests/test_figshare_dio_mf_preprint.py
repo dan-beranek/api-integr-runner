@@ -69,6 +69,11 @@ class FigshareDioMfTests(unittest.TestCase):
                 "licence": {"id": 1},
                 "related_materials": related_materials(),
             }
+            from scripts.publication_metadata import figshare_authors
+            metadata["authors"] = figshare_authors(
+                __import__("scripts.publication_metadata", fromlist=["default_publication_bundle"])
+                .default_publication_bundle()
+            )
             item = {
                 "id": 987, "is_public": False, "fields": metadata,
                 "authors": [{
@@ -109,7 +114,11 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(create_call.args, ("POST", "account/items"))
         self.assertEqual(create_call.kwargs["api_version"], "v3")
         self.assertEqual(create_call.kwargs["payload"]["item_type_id"], 12)
-        self.assertNotIn("authors", create_call.kwargs["payload"]["fields"])
+        from scripts.publication_metadata import figshare_authors, default_publication_bundle
+        self.assertEqual(
+            create_call.kwargs["payload"]["fields"]["authors"],
+            figshare_authors(default_publication_bundle()),
+        )
         self.assertEqual(api_mock.call_args_list[-2].args, ("GET", "account/items/987"))
         self.assertTrue(all(call.kwargs.get("api_version") == "v3" for call in api_mock.call_args_list))
         self.assertEqual(put_mock.call_count, 1)
