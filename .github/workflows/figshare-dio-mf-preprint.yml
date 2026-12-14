@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Inspect account, create a private draft, or publish a reviewed draft
+        description: Inspect account, create a private V3 draft, or resume its PDF upload
         required: true
         type: choice
         options:
@@ -17,7 +17,6 @@ on:
           - probe_v3_metadata_bundle
           - create_draft
           - resume_upload
-          - publish_draft
         default: inspect
       publication_id:
         description: Registered publication ID from DIO-MF data/publications.json
@@ -55,7 +54,7 @@ concurrency:
 
 jobs:
   build_preprint:
-    if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload' || inputs.operation == 'publish_draft'
+    if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload'
     name: Build and verify the DIO-MF 0.1.0 PDF
     uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@main
     with:
@@ -231,31 +230,6 @@ jobs:
             exit 1
           fi
           python scripts/figshare_dio_mf_preprint.py resume-upload --item-id "$ITEM_ID" --pdf-root preprint-artifact
-
-      - name: Publish an explicitly approved private draft
-        if: inputs.operation == 'publish_draft'
-        env:
-          FIGSHARE_API_KEY: ${{ secrets.FIGSHARE_API_KEY }}
-          ITEM_ID: ${{ inputs.item_id }}
-          CONFIRM_PUBLISH: ${{ inputs.confirm_publish }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -z "$FIGSHARE_API_KEY" ]]; then
-            echo "FIGSHARE_API_KEY is not configured in api-integr-runner." >&2
-            exit 1
-          fi
-          if [[ ! "$ITEM_ID" =~ ^[0-9]+$ ]]; then
-            echo "item_id is required for publish_draft." >&2
-            exit 1
-          fi
-          if [[ "$CONFIRM_PUBLISH" != "true" ]]; then
-            echo "Set confirm_publish=true only after reviewing the private Figshare draft." >&2
-            exit 1
-          fi
-          python scripts/figshare_dio_mf_preprint.py publish-draft \
-            --item-id "$ITEM_ID" \
-            --confirm-publish
 
       - name: Retain structured Figshare result
         if: always() && hashFiles('figshare-result.json') != ''
