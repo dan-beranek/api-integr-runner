@@ -11,3 +11,5 @@ ORKG entities.
 The initial execution completed all nine requests without transport or API
 errors. The detailed response is retained in the workflow artifact; a
 follow-up run emits the response payload in the job log for direct review.
+
+The probe was expanded to search generic metric, measurement, measure, and indicator classes and additional metric/method predicates.
