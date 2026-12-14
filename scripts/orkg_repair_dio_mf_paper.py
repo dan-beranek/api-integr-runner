@@ -553,18 +553,64 @@ def verify_contribution_and_method(token: str, paper: dict) -> str:
     return contribution_id
 
 
+def verify_related_resource(token: str, spec: dict) -> dict:
+    """Verify a related node, using the native Paper API when resource lookup is absent.
+
+    ORKG Paper v2 records are resources in the graph, but some deployments or
+    migrated records may not be returned by /api/resources/{id}. The native
+    /api/papers/{id} endpoint is the fallback for Paper-class records only.
+    Identity remains pinned to the exact ID and title; no label-only adoption
+    or replacement is permitted.
+    """
+    resource_url = f"{ORKG_BASE}/api/resources/{spec['id']}"
+    status, _, body = common.request_bytes(
+        resource_url,
+        headers=common.api_headers(token),
+    )
+    if status == 200:
+        resource = common.parse_json(body, "ORKG related resource lookup")
+    elif status == 404 and spec["classes"] == ["Paper"]:
+        paper_status, _, paper_body = common.request_bytes(
+            f"{ORKG_BASE}/api/papers/{spec['id']}",
+            headers=paper_headers(token),
+        )
+        if paper_status != 200:
+            fail(
+                f"ORKG Paper {spec['id']} was absent from /api/resources and "
+                f"native Paper lookup returned HTTP {paper_status}."
+            )
+        resource = common.parse_json(paper_body, "ORKG native Paper lookup")
+    else:
+        fail(
+            f"ORKG related resource {spec['id']} lookup returned HTTP {status}."
+        )
+
+    if (
+        resource.get("id") != spec["id"]
+        or resource.get("label", resource.get("title")) != spec["label"]
+    ):
+        fail(
+            f"Pinned related resource {spec['id']} did not match its exact ID and title."
+        )
+    if spec["classes"] == ["Paper"]:
+        returned_classes = resource.get("classes")
+        if returned_classes is not None and returned_classes != spec["classes"]:
+            fail(f"ORKG Paper {spec['id']} has an unexpected class set.")
+        if resource.get("uri") not in (None, spec["uri"]):
+            fail(f"ORKG Paper {spec['id']} has an unexpected canonical URI.")
+    elif (
+        resource.get("classes") != spec["classes"]
+        or resource.get("uri") != spec["uri"]
+    ):
+        fail(
+            f"Pinned related resource {spec['id']} changed class or canonical URI."
+        )
+    return resource
+
+
 def verify_related_resources(token: str) -> None:
     for spec in RELATED_RESOURCES:
-        resource = common.verify_entity(
-            token,
-            "resources",
-            spec["id"],
-            spec["label"],
-        )
-        if resource.get("classes") != spec["classes"] or resource.get("uri") != spec["uri"]:
-            fail(
-                f"Pinned related resource {spec['id']} changed class or canonical URI."
-            )
+        verify_related_resource(token, spec)
     common.verify_entity(
         token, "resources", AUTHOR_ID, AUTHOR_LABEL, expected_class="Author"
     )

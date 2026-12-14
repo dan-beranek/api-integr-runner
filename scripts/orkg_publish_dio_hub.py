@@ -347,19 +347,61 @@ def verify_predicates(token: str) -> None:
         common.verify_entity(token, "predicates", predicate_id, label)
 
 
+def verify_related_resource(token: str, spec: dict) -> dict:
+    """Verify graph resources; use the native Paper endpoint for Paper records."""
+    status, _, body = common.request_bytes(
+        f"{ORKG_BASE}/api/resources/{spec['id']}",
+        headers=common.api_headers(token),
+    )
+    if status == 200:
+        resource = common.parse_json(body, "ORKG related resource lookup")
+    elif status == 404 and spec["classes"] == ["Paper"]:
+        status, _, body = common.request_bytes(
+            f"{ORKG_BASE}/api/papers/{spec['id']}",
+            headers={
+                "Accept": "application/vnd.orkg.paper.v2+json",
+                "Authorization": f"Bearer {token}",
+            },
+        )
+        if status != 200:
+            fail(
+                f"ORKG Paper {spec['id']} was absent from /api/resources and "
+                f"native Paper lookup returned HTTP {status}; no graph writes were made."
+            )
+        resource = common.parse_json(body, "ORKG native Paper lookup")
+    else:
+        fail(
+            f"ORKG resource {spec['id']} lookup returned HTTP {status}; "
+            "no graph writes were made."
+        )
+
+    if (
+        resource.get("id") != spec["id"]
+        or resource.get("label", resource.get("title")) != spec["label"]
+    ):
+        fail(
+            f"Pinned ORKG resource {spec['id']} changed identity; "
+            "no graph writes were made."
+        )
+    if spec["classes"] == ["Paper"]:
+        if resource.get("classes") not in (None, spec["classes"]):
+            fail(f"ORKG Paper {spec['id']} changed class; no graph writes were made.")
+        if resource.get("uri") not in (None, spec["uri"]):
+            fail(f"ORKG Paper {spec['id']} changed URI; no graph writes were made.")
+    elif (
+        resource.get("classes") != spec["classes"]
+        or resource.get("uri") != spec["uri"]
+    ):
+        fail(
+            f"Pinned ORKG resource {spec['id']} changed class or URI; "
+            "no graph writes were made."
+        )
+    return resource
+
+
 def verify_related_resources(token: str) -> None:
     for spec in RELATED_RESOURCES:
-        resource = fetch_resource(token, spec["id"])
-        if (
-            resource.get("id") != spec["id"]
-            or resource.get("label") != spec["label"]
-            or resource.get("classes") != spec["classes"]
-            or resource.get("uri") != spec["uri"]
-        ):
-            fail(
-                f"Pinned ORKG resource {spec['id']} changed identity, class or URI; "
-                "no graph writes were made."
-            )
+        verify_related_resource(token, spec)
 
 
 def object_key(statement: dict) -> tuple:

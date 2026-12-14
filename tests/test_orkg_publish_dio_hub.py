@@ -119,6 +119,43 @@ class DIOHubPublisherTests(unittest.TestCase):
         ):
             self.assertIn((record_id, "P15001", "R2000441"), edges)
 
+    def test_paper_related_resource_falls_back_to_native_paper_endpoint(self):
+        spec = {
+            "id": "R2000524",
+            "label": "Taxonomic Note",
+            "classes": ["Paper"],
+            "uri": None,
+        }
+        paper = {"id": spec["id"], "title": spec["label"]}
+        import json
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[
+                (404, {}, b""),
+                (200, {}, json.dumps(paper).encode("utf-8")),
+            ],
+        ) as request:
+            result = MODULE["verify_related_resource"]("token", spec)
+        self.assertEqual(result["id"], spec["id"])
+        self.assertEqual(request.call_count, 2)
+        self.assertIn("/api/resources/R2000524", request.call_args_list[0].args[0])
+        self.assertIn("/api/papers/R2000524", request.call_args_list[1].args[0])
+
+    def test_non_paper_related_resource_does_not_use_paper_fallback(self):
+        spec = {
+            "id": "R2000441",
+            "label": "Digital Identity Optimization (DIO)",
+            "classes": ["C123080"],
+            "uri": "https://doi.org/10.5281/zenodo.21839422",
+        }
+        with (
+            patch.object(MODULE["common"], "request_bytes", return_value=(404, {}, b"")) as request,
+            self.assertRaisesRegex(ERROR, "lookup returned HTTP 404"),
+        ):
+            MODULE["verify_related_resource"]("token", spec)
+        request.assert_called_once()
+
     def test_taxonomy_leaves_are_not_flattened_into_direct_hub_links(self):
         direct_targets = {spec["id"] for spec in MODULE["RELATED_RESOURCES"]}
         self.assertIn("R2000526", direct_targets)

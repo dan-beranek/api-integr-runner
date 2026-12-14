@@ -107,6 +107,51 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         )
         self.assertIn(("description", MODULE["ABSTRACT"], "xsd:string"), specs)
 
+    def test_paper_related_resource_falls_back_to_native_paper_endpoint(self):
+        spec = {
+            "id": "R2000524",
+            "label": "From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)",
+            "classes": ["Paper"],
+            "uri": None,
+        }
+        paper = {
+            "id": spec["id"],
+            "title": spec["label"],
+            "identifiers": {"doi": ["10.5281/zenodo.23269323"]},
+        }
+        from unittest.mock import patch
+        from json import dumps
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[
+                (404, {}, b""),
+                (200, {}, dumps(paper).encode("utf-8")),
+            ],
+        ) as request:
+            result = MODULE["verify_related_resource"]("token", spec)
+        self.assertEqual(result["id"], spec["id"])
+        self.assertEqual(result["title"], spec["label"])
+        self.assertEqual(request.call_count, 2)
+        self.assertIn("/api/resources/R2000524", request.call_args_list[0].args[0])
+        self.assertIn("/api/papers/R2000524", request.call_args_list[1].args[0])
+
+    def test_paper_related_resource_fails_closed_if_both_endpoints_miss(self):
+        spec = {
+            "id": "R2000524",
+            "label": "Taxonomic Note",
+            "classes": ["Paper"],
+            "uri": None,
+        }
+        from unittest.mock import patch
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[(404, {}, b""), (404, {}, b"")],
+        ):
+            with self.assertRaisesRegex(RuntimeError, "native Paper lookup returned HTTP 404"):
+                MODULE["verify_related_resource"]("token", spec)
+
     def test_graph_predicates_cover_author_field_citation_and_provenance(self):
         predicates = set(MODULE["PREDICATES"])
         for expected in (
