@@ -9,6 +9,7 @@ on:
         type: choice
         options:
           - inspect
+          - inspect_item
           - probe_metadata
           - probe_v3_item_create
           - probe_v3_metadata
@@ -61,6 +62,7 @@ jobs:
       always() &&
       (
         inputs.operation == 'inspect' ||
+        inputs.operation == 'inspect_item' ||
         inputs.operation == 'probe_metadata' ||
         inputs.operation == 'probe_v3_item_create' ||
         inputs.operation == 'probe_v3_metadata' ||
@@ -100,6 +102,24 @@ jobs:
         env:
           FIGSHARE_API_KEY: ${{ secrets.FIGSHARE_API_KEY }}
         run: python scripts/figshare_dio_mf_preprint.py inspect
+
+      - name: Inspect one existing Figshare item and file upload state (read-only)
+        if: inputs.operation == 'inspect_item'
+        env:
+          FIGSHARE_API_KEY: ${{ secrets.FIGSHARE_API_KEY }}
+          ITEM_ID: ${{ inputs.item_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$FIGSHARE_API_KEY" ]]; then
+            echo "FIGSHARE_API_KEY is not configured in api-integr-runner." >&2
+            exit 1
+          fi
+          if [[ ! "$ITEM_ID" =~ ^[0-9]+$ ]]; then
+            echo "item_id is required for inspect_item." >&2
+            exit 1
+          fi
+          python scripts/figshare_dio_mf_preprint.py inspect-item --item-id "$ITEM_ID"
 
       - name: Probe Figshare create metadata fields (private items immediately deleted)
         if: inputs.operation == 'probe_metadata'
