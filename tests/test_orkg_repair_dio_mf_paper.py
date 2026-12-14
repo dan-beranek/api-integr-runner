@@ -15,6 +15,11 @@ class DIOMFPaperRepairTests(unittest.TestCase):
     def test_target_identity_and_native_author_are_pinned(self):
         self.assertEqual(MODULE["PAPER_ID"], "R2003153")
         self.assertEqual(MODULE["PAPER_DOI"], "10.5281/zenodo.25141904")
+        self.assertEqual(MODULE["PAPER_DOIS"], (
+            "10.5281/zenodo.25141904",
+            "10.6084/m9.figshare.35308921",
+            "10.13140/RG.2.2.13999.37285",
+        ))
         self.assertEqual(MODULE["AUTHOR_ID"], "R2000438")
         self.assertEqual(MODULE["AUTHOR_METADATA"]["identifiers"]["orcid"], [
             "0009-0004-0050-0264"
@@ -97,9 +102,45 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         )
         self.assertFalse(any(edge[1] == "P15001" for edge in edges))
 
+    def test_native_doi_merge_is_additive_and_idempotent(self):
+        merge = MODULE["merge_required_doi_identifiers"]
+        original = {
+            "doi": ["10.5281/zenodo.25141904"],
+            "arxiv": ["2610.37407"],
+        }
+        merged, changed = merge(original)
+        self.assertTrue(changed)
+        self.assertEqual(merged["doi"], list(MODULE["PAPER_DOIS"]))
+        self.assertEqual(merged["arxiv"], ["2610.37407"])
+
+        repeated, changed_again = merge(merged)
+        self.assertFalse(changed_again)
+        self.assertEqual(repeated, merged)
+
+    def test_paper_doi_values_accepts_native_list_and_legacy_string(self):
+        read_dois = MODULE["paper_doi_values"]
+        self.assertEqual(
+            read_dois({"doi": list(MODULE["PAPER_DOIS"])}),
+            list(MODULE["PAPER_DOIS"]),
+        )
+        self.assertEqual(
+            read_dois({"doi": "10.5281/zenodo.25141904"}),
+            ["10.5281/zenodo.25141904"],
+        )
+
     def test_all_expected_metadata_graph_fields_are_present(self):
         specs = MODULE["metadata_literal_specs"]()
-        self.assertIn(("P26", "10.5281/zenodo.25141904", "xsd:string"), specs)
+        for doi in MODULE["PAPER_DOIS"]:
+            self.assertIn(("P26", doi, "xsd:string"), specs)
+            self.assertIn(("url", f"https://doi.org/{doi}", "xsd:anyURI"), specs)
+        self.assertEqual(
+            sum(1 for predicate, _, _ in specs if predicate == "P26"),
+            3,
+        )
+        self.assertEqual(
+            sum(1 for predicate, _, _ in specs if predicate == "url"),
+            5,
+        )
         self.assertIn(("wikidata:P577", "2026-12-13", "xsd:date"), specs)
         self.assertIn(
             ("url", "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/", "xsd:anyURI"),
