@@ -34,15 +34,10 @@ on:
         type: string
         default: ""
       item_id:
-        description: Existing Figshare draft ID for inspect_item, resume_upload, or publish_draft
+        description: Existing Figshare draft ID for inspect_item or resume_upload
         required: false
         type: string
         default: ""
-      confirm_publish:
-        description: Explicitly authorize publication of the reviewed Figshare draft
-        required: true
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -75,7 +70,7 @@ jobs:
         inputs.operation == 'probe_v3_metadata' ||
         inputs.operation == 'probe_v3_authors' ||
         inputs.operation == 'probe_v3_metadata_bundle' ||
-        ((inputs.operation == 'create_draft' || inputs.operation == 'resume_upload' || inputs.operation == 'publish_draft') && needs.build_preprint.result == 'success')
+        ((inputs.operation == 'create_draft' || inputs.operation == 'resume_upload') && needs.build_preprint.result == 'success')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 20
