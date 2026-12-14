@@ -1,0 +1,504 @@
+{
+  "schema": "orkg-dio-mf-extension-proposal/0.1.0",
+  "status": "proposed_not_written_to_orkg",
+  "source": {
+    "repository": "dan-beranek/dio-measurement-framework",
+    "framework": "data/framework.json",
+    "metric_catalogue": "data/metrics.json",
+    "method_catalogue": "data/methods.json",
+    "version": "0.1.0",
+    "existing_orkg_paper": "R2003153",
+    "existing_orkg_contribution": "R2003155",
+    "existing_orkg_methodology": "R2003156"
+  },
+  "modeling_guardrails": [
+    "Metric specifications are DIO-MF components, not new canonical DIO/ODI SKOS concepts.",
+    "A metric's catalogue status is not evidence of empirical validation or operational readiness.",
+    "Cross-metric relations are analytical associations, not causal claims.",
+    "CMPA is a distinct analytical layer, not a thirteenth metric or composite score.",
+    "Resource class and property IDs must be confirmed against the current ORKG schema before any write."
+  ],
+  "proposed_parent": {
+    "orkg_resource_id": "R2003156",
+    "label": "DIO Measurement Methodology (DIO-MF), version 0.1.0"
+  },
+  "proposed_component_relation": {
+    "candidate_orkg_predicate_id": "P17",
+    "label": "has part",
+    "status": "candidate_requires_schema_confirmation"
+  },
+  "metric_nodes": [
+    {
+      "source_id": "SCI",
+      "label": "Semantic Coherence Index",
+      "status": "candidate",
+      "layers": [
+        "narrative",
+        "structural"
+      ],
+      "methods": [
+        "cosine-similarity"
+      ],
+      "source_path": "data/metrics/semantic-coherence-index.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "DE",
+      "label": "Disambiguation Entropy",
+      "status": "candidate",
+      "layers": [
+        "structural",
+        "narrative"
+      ],
+      "methods": [
+        "shannon-entropy"
+      ],
+      "source_path": "data/metrics/disambiguation-entropy.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "GAS",
+      "label": "Graph Authority Score",
+      "status": "operationalization_required",
+      "layers": [
+        "relational",
+        "structural"
+      ],
+      "methods": [
+        "eigenvector-centrality",
+        "gnn-message-passing"
+      ],
+      "source_path": "data/metrics/graph-authority-score.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "IC",
+      "label": "Invariance Coefficient",
+      "status": "operationalization_required",
+      "layers": [
+        "narrative",
+        "structural"
+      ],
+      "methods": [
+        "sensitivity-analysis",
+        "euclidean-distance",
+        "cosine-similarity"
+      ],
+      "source_path": "data/metrics/invariance-coefficient.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "LCD",
+      "label": "Local Cluster Density",
+      "status": "operationalization_required",
+      "layers": [
+        "narrative",
+        "relational"
+      ],
+      "methods": [
+        "euclidean-distance",
+        "graph-density",
+        "clustering"
+      ],
+      "source_path": "data/metrics/local-cluster-density.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "PPR",
+      "label": "Personalized PageRank Reachability",
+      "status": "candidate",
+      "layers": [
+        "relational"
+      ],
+      "methods": [
+        "personalized-pagerank"
+      ],
+      "source_path": "data/metrics/personalized-pagerank-reachability.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "NMC",
+      "label": "Neighborhood Message Coherence",
+      "status": "candidate",
+      "layers": [
+        "relational",
+        "narrative"
+      ],
+      "methods": [
+        "cosine-similarity",
+        "gnn-message-passing"
+      ],
+      "source_path": "data/metrics/neighborhood-message-coherence.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "ERQ",
+      "label": "Entity Retrieval Quality",
+      "status": "candidate",
+      "layers": [
+        "structural",
+        "narrative",
+        "relational"
+      ],
+      "methods": [
+        "hnsw-nearest-neighbor-search",
+        "statistical-association"
+      ],
+      "source_path": "data/metrics/entity-retrieval-quality.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "CLC",
+      "label": "Cross-Layer Consistency",
+      "status": "operationalization_required",
+      "layers": [
+        "structural",
+        "narrative",
+        "relational"
+      ],
+      "methods": [
+        "cosine-similarity",
+        "statistical-association"
+      ],
+      "source_path": "data/metrics/cross-layer-consistency.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "ABI",
+      "label": "Attention Binding Indicator",
+      "status": "experimental",
+      "layers": [
+        "narrative",
+        "structural"
+      ],
+      "methods": [
+        "attention-weight-extraction",
+        "sensitivity-analysis"
+      ],
+      "source_path": "data/metrics/attention-binding-indicator.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "NME",
+      "label": "Neighborhood Message Entropy",
+      "status": "candidate",
+      "layers": [
+        "relational"
+      ],
+      "methods": [
+        "shannon-entropy"
+      ],
+      "source_path": "data/metrics/neighborhood-message-entropy.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    },
+    {
+      "source_id": "LCov",
+      "label": "Layer Coverage",
+      "status": "operationalization_required",
+      "layers": [
+        "structural",
+        "narrative",
+        "relational"
+      ],
+      "methods": [
+        "statistical-association"
+      ],
+      "source_path": "data/metrics/layer-coverage.json",
+      "proposed_orkg_resource_class": null,
+      "class_decision": "unresolved"
+    }
+  ],
+  "cross_metric_relations": [
+    {
+      "source_metric_id": "SCI",
+      "target_metric_id": "CLC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "SCI",
+      "target_metric_id": "NMC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "SCI",
+      "target_metric_id": "IC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "DE",
+      "target_metric_id": "ERQ",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "DE",
+      "target_metric_id": "SCI",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "DE",
+      "target_metric_id": "NME",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "GAS",
+      "target_metric_id": "PPR",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "GAS",
+      "target_metric_id": "NMC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "GAS",
+      "target_metric_id": "LCD",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "GAS",
+      "target_metric_id": "NME",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "IC",
+      "target_metric_id": "SCI",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "IC",
+      "target_metric_id": "CLC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "IC",
+      "target_metric_id": "ERQ",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "LCD",
+      "target_metric_id": "GAS",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "LCD",
+      "target_metric_id": "PPR",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "LCD",
+      "target_metric_id": "NMC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "LCD",
+      "target_metric_id": "SCI",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "PPR",
+      "target_metric_id": "GAS",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "PPR",
+      "target_metric_id": "NMC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "PPR",
+      "target_metric_id": "NME",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "PPR",
+      "target_metric_id": "LCD",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NMC",
+      "target_metric_id": "GAS",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NMC",
+      "target_metric_id": "PPR",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NMC",
+      "target_metric_id": "NME",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NMC",
+      "target_metric_id": "SCI",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NMC",
+      "target_metric_id": "CLC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "ERQ",
+      "target_metric_id": "DE",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "ERQ",
+      "target_metric_id": "SCI",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "ERQ",
+      "target_metric_id": "IC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "ERQ",
+      "target_metric_id": "CLC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "CLC",
+      "target_metric_id": "SCI",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "CLC",
+      "target_metric_id": "IC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "CLC",
+      "target_metric_id": "ERQ",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "CLC",
+      "target_metric_id": "LCov",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "ABI",
+      "target_metric_id": "IC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "ABI",
+      "target_metric_id": "SCI",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NME",
+      "target_metric_id": "GAS",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NME",
+      "target_metric_id": "PPR",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NME",
+      "target_metric_id": "NMC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NME",
+      "target_metric_id": "LCD",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "NME",
+      "target_metric_id": "DE",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "LCov",
+      "target_metric_id": "CLC",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "LCov",
+      "target_metric_id": "SCI",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    },
+    {
+      "source_metric_id": "LCov",
+      "target_metric_id": "ERQ",
+      "relation": "related_metrics_from_source_catalogue",
+      "causal": false
+    }
+  ],
+  "cmpa_component": {
+    "label": "Cross-Metric Pattern Analysis",
+    "role": "analytical_layer",
+    "is_metric": false,
+    "is_composite_score": false,
+    "source_section": "data/framework.json#cross-metric",
+    "summary": "Examines recurring or interacting configurations across metric outputs, including co-occurring elements, combinations, associations, clusters, deviations, bridging elements and temporal patterns."
+  },
+  "implementation_sequence": [
+    "Confirm ORKG resource class for metric specifications.",
+    "Confirm property for methodology-to-component relation and property for metric-to-method relation.",
+    "Create metric specification resources with source identifiers and source links.",
+    "Create parent-to-component relations.",
+    "Create catalogue-declared cross-metric relations without causal semantics.",
+    "Add CMPA as a separate methodological component."
+  ]
+}
