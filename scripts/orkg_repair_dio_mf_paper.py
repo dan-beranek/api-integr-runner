@@ -179,6 +179,13 @@ REFERENCE_PAPERS = (
     },
 )
 
+# The ORKG create-paper endpoint requires exactly one ResearchField. All
+# bibliography entries are scholarly works from different disciplines; use the
+# common root field rather than incorrectly assigning every cited work to the
+# target paper's narrower Information Science field.
+REFERENCE_RESEARCH_FIELD_ID = "R11"
+REFERENCE_RESEARCH_FIELD_LABEL = "Science"
+
 REFERENCE_MODEL_ID = "R2001055"
 REFERENCE_MODEL_LABEL = (
     "Daniel Beránek (2026) — DIO/ODI Reference Model "
@@ -337,8 +344,10 @@ def lookup_paper(token: str, parameter: str, value: str) -> str | None:
 
 
 def create_reference_payload(spec: dict) -> dict:
-    """Build a minimal but bibliographically complete Paper v2 record."""
-    identifiers = {"doi": [spec["doi"]]} if spec.get("doi") else {}
+    """Build a Paper v2 create request matching ORKG's POST-specific DTO."""
+    # Unlike Paper read-back/update representations, the create DTO declares
+    # identifiers as Map<String, String>; its DOI value must be scalar here.
+    identifiers = {"doi": spec["doi"]} if spec.get("doi") else {}
     publication_info = {
         "published_year": spec["year"],
         "published_in": spec["published_in"],
@@ -350,14 +359,15 @@ def create_reference_payload(spec: dict) -> dict:
     ]
     return {
         "title": spec["title"],
-        "research_fields": [],
+        # CreatePaperRequest validates exactly one research field. The broad
+        # Science root avoids assigning a false discipline to heterogeneous
+        # bibliography entries.
+        "research_fields": [REFERENCE_RESEARCH_FIELD_ID],
         "identifiers": identifiers,
         "publication_info": publication_info,
         "authors": authors,
-        "contents": {"contributions": []},
         "organizations": [],
         "observatories": [],
-        "sdgs": [],
         "extraction_method": "MANUAL",
     }
 
@@ -868,6 +878,13 @@ def main() -> int:
             verify_predicate(token, predicate_id, label)
         common.verify_entity(
             token, "classes", "Paper", "Paper"
+        )
+        common.verify_entity(
+            token,
+            "resources",
+            REFERENCE_RESEARCH_FIELD_ID,
+            REFERENCE_RESEARCH_FIELD_LABEL,
+            expected_class="ResearchField",
         )
         verify_related_resources(token)
 
