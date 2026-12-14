@@ -21,7 +21,7 @@ on:
         description: Existing Zenodo draft ID (defaults to the current DIO-MF 0.1.0 draft for update_draft)
         required: false
         type: string
-        default: "25141904"
+        default: ""
       confirm_publish:
         description: Explicitly authorize publishing the reviewed Zenodo draft
         required: true
@@ -60,7 +60,7 @@ jobs:
       - name: Download the verified preprint PDF
         uses: actions/download-artifact@v4
         with:
-          name: dio-mf-full-text-v0.1.0
+          name: dio-mf-publication-bundle
           path: preprint-artifact
 
       - name: Set up Python
