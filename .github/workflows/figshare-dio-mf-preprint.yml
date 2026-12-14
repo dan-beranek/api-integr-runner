@@ -59,6 +59,7 @@ jobs:
     uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@main
     with:
       publication_id: ${{ inputs.publication_id }}
+      deposit_provider: figshare
       source_ref: ${{ inputs.source_ref }}
 
   figshare:
