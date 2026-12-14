@@ -64,7 +64,8 @@ class DIOMFPaperRepairTests(unittest.TestCase):
             spec["authors"],
         )
         self.assertFalse(any("et al." in author["name"] for author in payload["authors"]))
-        self.assertEqual(payload["contents"], {"contributions": []})
+        self.assertNotIn("contents", payload)
+        self.assertNotIn("sdgs", payload)
         self.assertEqual(payload["extraction_method"], "MANUAL")
 
     def test_non_doi_technical_report_is_still_a_resolvable_reference(self):
