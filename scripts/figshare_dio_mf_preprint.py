@@ -56,6 +56,10 @@ def configure_publication_bundle(path: str | Path | None = None) -> None:
     global REFERENCE_MODEL_DOI, PROJECT_URL, REPO_URL, OVERVIEW_URL, HTML_URL
     global ABSTRACT, KEYWORDS, PREVIOUS_TITLE
     PUBLICATION = load_publication_bundle(path)
+    if PUBLICATION["rights_review"]["deposit_provider"] != "figshare":
+        raise ValueError(
+            "Publication metadata bundle is not approved for the figshare adapter."
+        )
     TITLE = PUBLICATION["title"]
     VERSION = PUBLICATION["version"]
     PDF_NAME = PUBLICATION["pdf"]["filename"]
