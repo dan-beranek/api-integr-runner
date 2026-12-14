@@ -38,7 +38,7 @@ The distinction between `R2000441` and `R2000483` is intentional in the current 
 - Six dimension resources: Entity `R2000487`, Representation `R2000488`, Interpretation `R2000489`, Trust `R2000490`, Relationship `R2000491`, Reconstruction `R2000492`.
 - Existing `has part` statements connect `R2000486` to those six dimensions.
 
-**Naming guardrail:** the current SKOS vocabulary uses preferred label “K6 Semantic Connectome” and altLabel “Semantic Connectome”; the ORKG mapping registry maps the canonical `#K6` URI to `R2000486`. Therefore the previous suggestion to rename the ORKG resource to “Semantic Connectome” is premature and is withdrawn. Do not relabel or mint a replacement unless the canonical vocabulary is first deliberately revised.
+**Terminology correction:** the established project rule is to use “Semantic Connectome” as the general concept name and retain “K6” only for the complete six-vertex graph/geometric representation. Keep the stable canonical URI `#K6` and the existing ORKG resource ID `R2000486`; do not mint a replacement resource. The current SKOS preferred label (“K6 Semantic Connectome”) and ORKG label are stale relative to that decision and should be updated to “Semantic Connectome” when the vocabulary/registry change is prepared. Preserve “K6” as a historical/technical designation where the full graph representation is explicitly meant.
 
 ### Entity Resolution Crisis and Reconstruction Failure Modes
 
