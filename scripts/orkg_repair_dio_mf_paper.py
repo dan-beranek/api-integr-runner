@@ -651,6 +651,24 @@ def verify_related_resource(token: str, spec: dict) -> dict:
                 f"native Paper lookup returned HTTP {paper_status}."
             )
         resource = common.parse_json(paper_body, "ORKG native Paper lookup")
+    elif status == 404 and spec["classes"] == ["Dataset"]:
+        # Dataset is a normal ORKG Resource class, not a Paper-like content type.
+        # If the ID route misses, search by exact label to distinguish an
+        # inaccessible/deleted record from a stale pinned ID. This is read-only:
+        # only the original ID is accepted, and no replacement is adopted.
+        matches = common.find_resources_by_exact_label(token, spec["label"])
+        if len(matches) != 1:
+            fail(
+                f"ORKG Dataset {spec['id']} was absent from /api/resources and "
+                f"exact-label lookup returned {len(matches)} matches."
+            )
+        resource = matches[0]
+        if resource.get("id") != spec["id"]:
+            fail(
+                f"ORKG Dataset label {spec['label']!r} resolved to ID "
+                f"{resource.get('id')!r}, expected {spec['id']}; "
+                "no replacement was adopted and no graph writes were made."
+            )
     else:
         fail(
             f"ORKG related resource {spec['id']} lookup returned HTTP {status}."

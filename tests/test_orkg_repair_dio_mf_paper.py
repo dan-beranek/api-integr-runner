@@ -136,6 +136,95 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         self.assertIn("/api/resources/R2000524", request.call_args_list[0].args[0])
         self.assertIn("/api/papers/R2000524", request.call_args_list[1].args[0])
 
+    def test_dataset_404_falls_back_to_exact_label_and_pinned_id(self):
+        from json import dumps
+        from unittest.mock import patch
+
+        spec = {
+            "id": "R2000442",
+            "label": "Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition",
+            "classes": ["Dataset"],
+            "uri": None,
+        }
+        dataset = {
+            "id": spec["id"],
+            "label": spec["label"],
+            "classes": ["Dataset"],
+            "uri": None,
+        }
+        lookup = {"content": [dataset]}
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[
+                (404, {}, b""),
+                (200, {}, dumps(lookup).encode("utf-8")),
+            ],
+        ) as request:
+            result = MODULE["verify_related_resource"]("token", spec)
+
+        self.assertEqual(result["id"], spec["id"])
+        self.assertEqual(result["classes"], ["Dataset"])
+        self.assertEqual(request.call_count, 2)
+        self.assertIn("/api/resources/R2000442", request.call_args_list[0].args[0])
+        self.assertIn("/api/resources?q=", request.call_args_list[1].args[0])
+
+    def test_dataset_exact_label_fallback_does_not_adopt_different_id(self):
+        from json import dumps
+        from unittest.mock import patch
+
+        spec = {
+            "id": "R2000442",
+            "label": "Manifest",
+            "classes": ["Dataset"],
+            "uri": None,
+        }
+        lookup = {
+            "content": [{
+                "id": "R9999999",
+                "label": "Manifest",
+                "classes": ["Dataset"],
+                "uri": None,
+            }]
+        }
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[
+                (404, {}, b""),
+                (200, {}, dumps(lookup).encode("utf-8")),
+            ],
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError, "resolved to ID 'R9999999', expected R2000442"
+            ):
+                MODULE["verify_related_resource"]("token", spec)
+
+    def test_dataset_exact_label_fallback_fails_if_missing_or_ambiguous(self):
+        from json import dumps
+        from unittest.mock import patch
+
+        spec = {
+            "id": "R2000442",
+            "label": "Manifest",
+            "classes": ["Dataset"],
+            "uri": None,
+        }
+        for content in ([], [
+            {"id": "R2000442", "label": "Manifest", "classes": ["Dataset"]},
+            {"id": "R9999999", "label": "Manifest", "classes": ["Dataset"]},
+        ]):
+            with patch.object(
+                MODULE["common"],
+                "request_bytes",
+                side_effect=[
+                    (404, {}, b""),
+                    (200, {}, dumps({"content": content}).encode("utf-8")),
+                ],
+            ):
+                with self.assertRaises(RuntimeError):
+                    MODULE["verify_related_resource"]("token", spec)
+
     def test_paper_related_resource_fails_closed_if_both_endpoints_miss(self):
         spec = {
             "id": "R2000524",
