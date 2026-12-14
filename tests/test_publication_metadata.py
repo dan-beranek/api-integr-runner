@@ -2,7 +2,14 @@ from __future__ import annotations
 
 import copy
 import html
+import os
 import unittest
+from pathlib import Path
+
+os.environ.setdefault(
+    "PUBLICATION_METADATA_PATH",
+    str(Path(__file__).resolve().parent / "fixtures" / "publication-metadata-dio-mf.json"),
+)
 
 from scripts.publication_metadata import (
     build_figshare_description,
