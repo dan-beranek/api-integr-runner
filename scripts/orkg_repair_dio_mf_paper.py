@@ -380,7 +380,10 @@ def create_reference_paper(token: str, spec: dict) -> str:
         headers=paper_headers(token),
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
     )
-    if status != 201:
+    # The current ORKG Paper controller returns 204 No Content with the
+    # created Paper ID in Location; tolerate 201 as documented by older API
+    # descriptions and use the same verified Location/ID extraction.
+    if status not in (200, 201, 204):
         problem = {}
         try:
             candidate = json.loads(body.decode("utf-8"))
