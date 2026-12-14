@@ -962,10 +962,26 @@ def exact_title_duplicates_v3() -> list[dict[str, Any]]:
     ]
 
 
+def validate_publication_authors() -> None:
+    """Require the authenticated Figshare account owner to be listed as a paper author."""
+    owner_name = AUTHOR_NAME.casefold()
+    owner_orcid = ORCID.replace("-", "")
+    matches = [
+        author for author in PUBLICATION["authors"]
+        if str(author.get("name", "")).casefold() == owner_name
+        and str(author.get("orcid", "")).replace("-", "") == owner_orcid
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            "The authenticated Figshare account owner must appear exactly once in the publication author list."
+        )
+
+
 def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
     """Create a V3 private preprint, upload exactly one PDF, and verify all metadata."""
     pdf_path = find_pdf(pdf_root)
     validate_author()
+    validate_publication_authors()
     item_type_id = resolve_item_type_id()
     category_ids = resolve_category_ids(profile_id)
     license_id = resolve_license_id()
