@@ -235,6 +235,16 @@ RELATED_RESOURCES = (
         "classes": ["Problem"],
         "uri": None,
     },
+    {
+        "id": "R2003153",
+        "label": (
+            "From Metric Values to Configurations: A Multi-Metric Methodology for "
+            "Observing Digital Identity Representations within Digital Identity "
+            "Optimization (DIO)"
+        ),
+        "classes": ["Paper"],
+        "uri": None,
+    },
 )
 
 # These are software work/release records. The version records already carry
