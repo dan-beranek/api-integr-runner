@@ -60,6 +60,57 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         self.assertEqual(request.call_count, 1)
         self.assertIn("/api/papers", request.call_args.args[0])
 
+    def test_literal_lookup_falls_back_to_typed_things_endpoint_on_404(self):
+        from json import dumps
+        from urllib.parse import urlparse, parse_qs
+        from unittest.mock import patch
+
+        label = "https://doi.org/10.5281/zenodo.25141904"
+        literal = {
+            "id": "L7654321",
+            "label": label,
+            "datatype": "xsd:anyURI",
+            "_class": "literal",
+        }
+        page = {"content": [literal]}
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[
+                (404, {}, b""),
+                (200, {}, dumps(page).encode("utf-8")),
+            ],
+        ) as request:
+            matches = MODULE["common"].find_literals_by_exact_label(
+                "token", label, "xsd:anyURI"
+            )
+
+        self.assertEqual(matches, [literal])
+        self.assertEqual(request.call_count, 2)
+        self.assertIn("/api/literals?", request.call_args_list[0].args[0])
+        fallback_url = request.call_args_list[1].args[0]
+        self.assertIn("/api/things?", fallback_url)
+        fallback_params = parse_qs(urlparse(fallback_url).query)
+        self.assertEqual(fallback_params.get("include"), ["Literal"])
+        self.assertEqual(fallback_params.get("q"), [label])
+        self.assertEqual(fallback_params.get("exact"), ["true"])
+
+    def test_literal_lookup_fails_closed_when_both_collection_routes_fail(self):
+        from unittest.mock import patch
+
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=[
+                (404, {}, b""),
+                (404, {}, b""),
+            ],
+        ):
+            with self.assertRaisesRegex(RuntimeError, r"HTTP 404 for https://orkg.org/api/things"):
+                MODULE["common"].find_literals_by_exact_label(
+                    "token", "a value", "xsd:string"
+                )
+
     def test_reference_payload_preserves_authors_venue_year_and_identifiers(self):
         spec = MODULE["REFERENCE_PAPERS"][2]
         payload = MODULE["create_reference_payload"](spec)

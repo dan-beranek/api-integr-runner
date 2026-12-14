@@ -428,16 +428,39 @@ def find_literals_by_exact_label(
     label: str,
     datatype: str,
 ) -> list[dict]:
-    query = urlencode({
+    params = {
         "q": label,
         "exact": "true",
         "page": 0,
         "size": 100,
-    })
-    result = get_json(
-        f"{ORKG_BASE}/api/literals?{query}",
+    }
+    query = urlencode(params)
+    lookup_url = f"{ORKG_BASE}/api/literals?{query}"
+    status, _, body = request_bytes(
+        lookup_url,
         headers=api_headers(token),
     )
+
+    if status == 404:
+        # Some ORKG deployments do not expose the paged literal collection
+        # route even though literal-by-ID and literal creation are available.
+        # The generic Things collection supports the equivalent type filter.
+        things_params = {**params, "include": "Literal"}
+        things_query = urlencode(things_params)
+        lookup_url = f"{ORKG_BASE}/api/things?{things_query}"
+        status, _, body = request_bytes(
+            lookup_url,
+            headers=api_headers(token),
+        )
+
+    if status != 200:
+        raise SafeFailure(
+            f"GET failed with HTTP {status} for {lookup_url.split('?')[0]}."
+        )
+    result = parse_json(body, "ORKG literal lookup")
+    if not isinstance(result, dict):
+        raise SafeFailure("ORKG literal lookup returned an unexpected JSON structure.")
+
     matches = [
         item for item in page_content(result, "ORKG literal lookup")
         if item.get("label") == label
