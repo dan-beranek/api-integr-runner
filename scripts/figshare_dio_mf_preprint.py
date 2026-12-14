@@ -871,7 +871,7 @@ def upload_pdf_v3(item_id: int, pdf_path: Path) -> dict[str, Any]:
 
 
 def resume_upload(item_id: int, pdf_root: Path) -> dict[str, Any]:
-    """Resume the one approved PDF upload on an existing private draft; never create or publish."""
+    """Resume a matching upload or replace one strictly verified abandoned pending file."""
     pdf_path = find_pdf(pdf_root)
     expected_md5, expected_size = file_hash(pdf_path)
     item = api_request("GET", f"account/items/{item_id}", api_version="v3")
@@ -886,59 +886,94 @@ def resume_upload(item_id: int, pdf_root: Path) -> dict[str, Any]:
         )
     file_info = files[0]
     file_id = file_info.get("id")
+    if not file_id or file_info.get("name") != PDF_NAME:
+        raise RuntimeError("Existing file identity is not the expected PDF; refusing replacement.")
     supplied_md5 = str(file_info.get("supplied_md5") or file_info.get("md5") or "").lower()
+    replacement_performed = False
     if (
-        not file_id or file_info.get("name") != PDF_NAME
-        or int(file_info.get("size", -1)) != expected_size
+        int(file_info.get("size", -1)) != expected_size
         or supplied_md5 != expected_md5.lower()
     ):
-        raise RuntimeError("Existing Figshare file does not exactly match the approved PDF; refusing to overwrite.")
-    upload_url = file_info.get("upload_url")
-    if not upload_url:
-        raise RuntimeError("Existing file has no upload_url; refusing to guess the uploader endpoint.")
-    manifest_response = requests.get(
-        upload_url, headers={"Accept": "application/json"}, timeout=45
-    )
-    if manifest_response.status_code != 200:
-        raise RuntimeError(
-            f"Figshare uploader service returned HTTP {manifest_response.status_code} while fetching the part manifest."
+        # Replacement is limited to the exact abandoned state observed on this draft:
+        # a created file record with every multipart part still pending.
+        if str(file_info.get("status", "")).lower() != "created":
+            raise RuntimeError("Mismatched Figshare file is not in created state; refusing replacement.")
+        upload_url = file_info.get("upload_url")
+        if not upload_url:
+            raise RuntimeError("Mismatched pending file has no upload_url; refusing replacement.")
+        manifest_response = requests.get(
+            upload_url, headers={"Accept": "application/json"}, timeout=45
         )
-    manifest = manifest_response.json()
-    parts = manifest.get("parts") if isinstance(manifest, dict) else None
-    if not isinstance(parts, list) or not parts:
-        raise RuntimeError("Figshare uploader service did not return a valid part manifest.")
-    pending = [
-        part for part in parts
-        if str(part.get("status", "")).upper() not in {"COMPLETE", "COMPLETED"}
-    ]
-    with pdf_path.open("rb") as handle:
-        for part in pending:
-            part_no = int(part["partNo"])
-            start, end = int(part["startOffset"]), int(part["endOffset"])
-            if end < start:
-                raise RuntimeError("Figshare returned an invalid V3 upload byte range.")
-            handle.seek(start)
-            chunk = handle.read(end - start + 1)
-            if len(chunk) != end - start + 1:
-                raise RuntimeError("Unable to read the complete PDF chunk.")
-            response = requests.put(
-                f"{upload_url.rstrip('/')}/{part_no}", data=chunk,
-                headers={"Content-Type": "application/octet-stream"}, timeout=120,
+        if manifest_response.status_code != 200:
+            raise RuntimeError(
+                f"Figshare uploader service returned HTTP {manifest_response.status_code} while checking replacement safety."
             )
-            if response.status_code not in (200, 201, 202):
-                raise RuntimeError(
-                    f"Figshare upload service rejected PDF part {part_no} with HTTP {response.status_code}."
+        manifest = manifest_response.json()
+        parts = manifest.get("parts") if isinstance(manifest, dict) else None
+        if not isinstance(parts, list) or not parts or any(
+            str(part.get("status", "")).upper() not in {"PENDING"}
+            for part in parts if isinstance(part, dict)
+        ) or len([part for part in parts if isinstance(part, dict)]) != len(parts):
+            raise RuntimeError("Existing upload is not entirely pending; refusing file replacement.")
+        api_request(
+            "DELETE", f"account/items/{item_id}/files/{file_id}",
+            api_version="v3", expected=(200, 204, 205),
+        )
+        remaining = as_list(api_request(
+            "GET", f"account/items/{item_id}/files", api_version="v3"
+        ))
+        if remaining:
+            raise RuntimeError("Old pending file was not removed cleanly; refusing to create another file.")
+        replacement_performed = True
+        verified = upload_pdf_v3(item_id, pdf_path)
+        pending = parts
+    else:
+        upload_url = file_info.get("upload_url")
+        if not upload_url:
+            raise RuntimeError("Existing file has no upload_url; refusing to guess the uploader endpoint.")
+        manifest_response = requests.get(
+            upload_url, headers={"Accept": "application/json"}, timeout=45
+        )
+        if manifest_response.status_code != 200:
+            raise RuntimeError(
+                f"Figshare uploader service returned HTTP {manifest_response.status_code} while fetching the part manifest."
+            )
+        manifest = manifest_response.json()
+        parts = manifest.get("parts") if isinstance(manifest, dict) else None
+        if not isinstance(parts, list) or not parts:
+            raise RuntimeError("Figshare uploader service did not return a valid part manifest.")
+        pending = [
+            part for part in parts
+            if str(part.get("status", "")).upper() not in {"COMPLETE", "COMPLETED"}
+        ]
+        with pdf_path.open("rb") as handle:
+            for part in pending:
+                part_no = int(part["partNo"])
+                start, end = int(part["startOffset"]), int(part["endOffset"])
+                if end < start:
+                    raise RuntimeError("Figshare returned an invalid V3 upload byte range.")
+                handle.seek(start)
+                chunk = handle.read(end - start + 1)
+                if len(chunk) != end - start + 1:
+                    raise RuntimeError("Unable to read the complete PDF chunk.")
+                response = requests.put(
+                    f"{upload_url.rstrip('/')}/{part_no}", data=chunk,
+                    headers={"Content-Type": "application/octet-stream"}, timeout=120,
                 )
-    api_request(
-        "POST", f"account/items/{item_id}/files/{file_id}",
-        api_version="v3", expected=(200, 201, 205),
-    )
-    verified_files = as_list(api_request(
-        "GET", f"account/items/{item_id}/files", api_version="v3"
-    ))
-    if len(verified_files) != 1:
-        raise RuntimeError("Figshare draft no longer contains exactly one file after upload.")
-    verified = verified_files[0]
+                if response.status_code not in (200, 201, 202):
+                    raise RuntimeError(
+                        f"Figshare upload service rejected PDF part {part_no} with HTTP {response.status_code}."
+                    )
+        api_request(
+            "POST", f"account/items/{item_id}/files/{file_id}",
+            api_version="v3", expected=(200, 201, 205),
+        )
+        verified_files = as_list(api_request(
+            "GET", f"account/items/{item_id}/files", api_version="v3"
+        ))
+        if len(verified_files) != 1:
+            raise RuntimeError("Figshare draft no longer contains exactly one file after upload.")
+        verified = verified_files[0]
     computed_md5 = str(verified.get("computed_md5") or "").lower()
     final_supplied = str(verified.get("supplied_md5") or verified.get("md5") or "").lower()
     if (
@@ -962,8 +997,9 @@ def resume_upload(item_id: int, pdf_root: Path) -> dict[str, Any]:
             "size": expected_size, "supplied_md5": final_supplied,
             "computed_md5": computed_md5,
             "pending_parts_uploaded": len(pending),
+            "replaced_abandoned_pending_file": replacement_performed,
         },
-        "safety": "Reused the exact existing file record; no new item or file was created and no publication request was sent.",
+        "safety": "Reused the private draft; replaced only a created file whose multipart parts were all pending; no new item and no publication request.",
     }
     write_report(result)
     return result
