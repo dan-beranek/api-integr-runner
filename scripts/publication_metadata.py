@@ -169,6 +169,8 @@ def build_zenodo_description(bundle: dict[str, Any]) -> str:
     repository = html.escape(bundle["urls"]["repository"], quote=True)
     project = html.escape(bundle["urls"]["project"], quote=True)
     foundation = _reference_model(bundle)
+    license_name = html.escape(bundle["license"].get("name") or bundle["license"]["identifier"])
+    license_identifier = html.escape(bundle["license"]["identifier"])
     foundation_html = ""
     if foundation:
         foundation_url = str(foundation["identifier"])
@@ -187,8 +189,8 @@ def build_zenodo_description(bundle: dict[str, Any]) -> str:
             "build tooling, or supplementary files.</p>"
         ),
         (
-            "<p><strong>Software availability and licensing.</strong> The stated Creative "
-            "Commons license applies to the scholarly preprint and its full-text representation "
+            "<p><strong>Software availability and licensing.</strong> "
+            f"{license_name} ({license_identifier}) applies to the scholarly preprint and its full-text representation "
             "as identified in the publication manifest. It does not grant a software reuse "
             f'license. The associated source repository is available at <a href="{repository}">'
             "the project repository</a>.</p>"
@@ -230,7 +232,7 @@ def build_figshare_description(bundle: dict[str, Any]) -> str:
         ),
         (
             "<p><strong>Licensing:</strong> "
-            f"{license_name} applies to the scholarly preprint and its full-text representation, "
+            f"{license_name} ({license_identifier}) applies to the scholarly preprint and its full-text representation, "
             "not to software source code or build tooling. This record does not grant a software reuse license. "
             f'<a href="{html.escape(bundle["license"]["url"], quote=True)}">License terms</a>. '
             f'<a href="{repository}">Source repository</a>.</p>'
