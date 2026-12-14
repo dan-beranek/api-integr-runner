@@ -23,3 +23,5 @@ Predicate candidate statement-usage probes are included in the latest run.
 The read-only probe now checks existing ORKG resources for all 12 DIO-MF metric labels and all 12 method labels to prevent duplicates in the proposed import.
 
 The duplicate check now fetches full records for likely reusable method resources to validate labels, types, descriptions and provenance before assigning ORKG IDs in the import plan.
+
+The final read-only preflight retrieves inbound/outbound statement context for candidate existing method resources before deciding reuse versus creation.
