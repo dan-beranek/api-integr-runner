@@ -23,9 +23,9 @@
     "label": "DIO Measurement Methodology (DIO-MF), version 0.1.0"
   },
   "proposed_component_relation": {
-    "candidate_orkg_predicate_id": "P17",
-    "label": "has part",
-    "status": "candidate_requires_schema_confirmation"
+    "preferred_label": "has metric specification",
+    "candidate_orkg_predicate_id": null,
+    "status": "no_exact_existing_predicate_found; proposed_custom_predicate"
   },
   "metric_nodes": [
     {
@@ -40,8 +40,8 @@
         "cosine-similarity"
       ],
       "source_path": "data/metrics/semantic-coherence-index.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "DE",
@@ -55,8 +55,8 @@
         "shannon-entropy"
       ],
       "source_path": "data/metrics/disambiguation-entropy.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "GAS",
@@ -71,8 +71,8 @@
         "gnn-message-passing"
       ],
       "source_path": "data/metrics/graph-authority-score.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "IC",
@@ -88,8 +88,8 @@
         "cosine-similarity"
       ],
       "source_path": "data/metrics/invariance-coefficient.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "LCD",
@@ -105,8 +105,8 @@
         "clustering"
       ],
       "source_path": "data/metrics/local-cluster-density.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "PPR",
@@ -119,8 +119,8 @@
         "personalized-pagerank"
       ],
       "source_path": "data/metrics/personalized-pagerank-reachability.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "NMC",
@@ -135,8 +135,8 @@
         "gnn-message-passing"
       ],
       "source_path": "data/metrics/neighborhood-message-coherence.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "ERQ",
@@ -152,8 +152,8 @@
         "statistical-association"
       ],
       "source_path": "data/metrics/entity-retrieval-quality.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "CLC",
@@ -169,8 +169,8 @@
         "statistical-association"
       ],
       "source_path": "data/metrics/cross-layer-consistency.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "ABI",
@@ -185,8 +185,8 @@
         "sensitivity-analysis"
       ],
       "source_path": "data/metrics/attention-binding-indicator.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "NME",
@@ -199,8 +199,8 @@
         "shannon-entropy"
       ],
       "source_path": "data/metrics/neighborhood-message-entropy.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     },
     {
       "source_id": "LCov",
@@ -215,8 +215,8 @@
         "statistical-association"
       ],
       "source_path": "data/metrics/layer-coverage.json",
-      "proposed_orkg_resource_class": null,
-      "class_decision": "unresolved"
+      "proposed_orkg_resource_class": "Metric Specification",
+      "class_decision": "proposed_custom_class_not_created"
     }
   ],
   "cross_metric_relations": [
@@ -535,8 +535,59 @@
       "status": "unverified_candidate_not_approved"
     },
     "live_api_lookup": {
-      "status": "not_completed",
-      "reason": "Public documentation was reviewed, but live ORKG class/predicate search results were not retrievable in this run."
+      "status": "completed_read_only",
+      "workflow_run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49420705472",
+      "findings": {
+        "metric_specification_class": "not_found",
+        "exact_has_metric_specification_predicate": "not_found",
+        "generic_metric_classes": [
+          "C14024",
+          "Metric",
+          "C121048"
+        ],
+        "p17": "has part; not approved for metric specification",
+        "uses_research_method": "P174441; four existing statements with literal objects"
+      },
+      "writes_performed": false
     }
+  },
+  "method_relation": {
+    "preferred_label": "uses method",
+    "candidate_orkg_predicate_id": "P174441",
+    "status": "not_approved",
+    "evidence": "Four existing statements; all observed objects are literals. Not sufficient for typed method-resource linkage."
+  },
+  "resource_deduplication": {
+    "status": "completed_label_search",
+    "workflow_run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49422526618",
+    "detailed_record_lookup": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49422703814",
+    "metric_specification_exact_matches": 0,
+    "method_reuse_candidates": {
+      "cosine-similarity": [
+        "R182151"
+      ],
+      "shannon-entropy": [
+        "R325619"
+      ],
+      "eigenvector-centrality": [
+        "R691945",
+        "R691943"
+      ],
+      "personalized-pagerank": [
+        "R205032",
+        "R582005"
+      ],
+      "clustering": [
+        "R285709"
+      ],
+      "sensitivity-analysis": [
+        "R371149",
+        "R583892"
+      ],
+      "euclidean-distance": [
+        "R155190"
+      ]
+    },
+    "method_reuse_status": "candidates_only; semantic and statement-context review required"
   }
 }
