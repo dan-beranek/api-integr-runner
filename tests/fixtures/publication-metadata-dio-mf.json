@@ -170,5 +170,13 @@
     "category_profile_id": "dio-mf",
     "related_materials_linkout_limit": 5
   },
-  "legacy_title": "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations"
+  "legacy_title": "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations",
+  "rights_review": {
+    "deposit_provider": "zenodo",
+    "target_id": "zenodo-preprint",
+    "status": "approved",
+    "required_assets": [
+      "scholarly-publication-text"
+    ]
+  }
 }
