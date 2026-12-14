@@ -18,6 +18,7 @@ from scripts.zenodo_preprint import (
     build_metadata,
     build_metadata_payload,
     build_bearer_headers,
+    create_draft,
     _upload_expected_pdf,
     replace_draft_pdf,
     REFERENCES,
@@ -28,6 +29,50 @@ from scripts.zenodo_preprint import (
 
 
 class ZenodoPreprintTests(unittest.TestCase):
+    def test_create_draft_writes_complete_manifest_metadata_before_readback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pdf_path = Path(directory) / EXPECTED_PDF
+            pdf_path.write_bytes(b"%PDF-1.7\\nminimal test fixture\\n")
+
+            metadata = build_metadata_payload()["metadata"]
+            deposition = {
+                "submitted": False,
+                "metadata": metadata,
+                "files": [{"key": EXPECTED_PDF}],
+            }
+            client = Mock()
+            create_response = Mock()
+            create_response.json.return_value = {"id": "test-draft-123"}
+            client.create.return_value = create_response
+            client.depositions_base = "https://zenodo.org/api/deposit/depositions"
+            client._get_deposition.return_value.json.return_value = deposition
+
+            session = Mock()
+            update_response = Mock()
+            session.put.return_value = update_response
+
+            with patch.dict(os.environ, {"ZENODO_API_TOKEN": "test-token"}):
+                with patch("scripts.zenodo_preprint.find_pdf", return_value=pdf_path):
+                    with patch("scripts.zenodo_preprint._client", return_value=client):
+                        with patch("scripts.zenodo_preprint.Session", return_value=session):
+                            result = create_draft(Path(directory), "test-source-ref")
+
+            self.assertEqual(result["draft_id"], "test-draft-123")
+            self.assertEqual(result["file"], EXPECTED_PDF)
+            self.assertEqual(metadata["keywords"], KEYWORDS)
+            self.assertEqual(metadata["references"], REFERENCES)
+            self.assertEqual(metadata["related_identifiers"], RELATED_IDENTIFIERS)
+            session.put.assert_called_once()
+            args, kwargs = session.put.call_args
+            self.assertEqual(
+                args[0],
+                "https://zenodo.org/api/deposit/depositions/test-draft-123",
+            )
+            self.assertEqual(kwargs["json"], {"metadata": metadata})
+            self.assertEqual(kwargs["headers"]["Authorization"], "Bearer test-token")
+            update_response.raise_for_status.assert_called_once()
+            client._get_deposition.assert_called_once_with("test-draft-123")
+
     def test_metadata_is_preprint_with_explicit_cc_by_license(self):
         metadata = build_metadata()
         self.assertEqual(metadata.title, TITLE)
