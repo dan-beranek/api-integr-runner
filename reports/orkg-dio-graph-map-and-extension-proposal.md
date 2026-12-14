@@ -111,7 +111,7 @@ The current DIO-MF source catalogue contains twelve metric specifications. They 
 
 Proposed structural model:
 
-1. Link `R2003156` to the twelve metric-specification resources using an ORKG relation whose semantics are confirmed as “has part” (candidate existing predicate `P17`).
+1. Link `R2003156` to the twelve metric-specification resources using a dedicated relation whose semantics are explicitly “has metric specification”. The live lookup found no matching existing predicate; `P17` is `has part` and is not an exact semantic match.
 2. Preserve each metric's stable catalogue ID, canonical source JSON path, name, status, definition, inputs/outputs and maturity limitations as structured metadata or source-linked description.
 3. Represent each metric's layer coverage (structural, narrative, relational) as explicit qualified relations only if ORKG can preserve the relation type and provenance without flattening the semantics.
 4. Represent `related_metrics` as pairwise cross-metric relations, retaining the source metric IDs and directionality/reciprocity as given in the catalogue. Do not interpret these as causal relations.
@@ -119,7 +119,7 @@ Proposed structural model:
 6. Add the CMPA protocol as a distinct methodological component under DIO-MF. It is an analytical layer, not a thirteenth metric and not a composite score.
 7. Add the three identity layers and the two research orientations as controlled resources or typed values only if they materially improve queryability; do not inflate the graph with every prose section or commitment.
 
-**Resource-class decision remains open.** The audit confirms the ORKG classes used for existing papers, contributions, software and vocabulary concepts, but it does not establish a suitable class for a metric specification. Do not create the twelve records until the resource class and property contract are checked against ORKG's current schema.
+**Resource-class decision:** the live lookup found generic `Metric` classes (`C14024` and `Metric`) but no `Metric Specification` or `Measurement Metric` class. These generic classes do not express the distinction between a metric as a concept and a versioned DIO-MF metric specification. A dedicated class remains the semantically clean option; do not treat the generic classes as a drop-in substitute.
 
 ## 5. ORKG schema assessment (documentation review)
 
@@ -134,9 +134,9 @@ However, the documentation also labels the Python template functionality experim
 3. Represent each metric as an ORKG resource typed with that class; link it from `R2003156` using a dedicated, semantically clear predicate (e.g. `has metric specification`) rather than assuming generic `P17` is suitable.
 4. Use a distinct predicate for `uses method`; method resources may be shared across multiple metrics.
 5. Keep layer coverage and cross-metric relations explicit. Do not encode metric-to-metric association as causality.
-6. Confirm exact class/predicate availability and current IDs through live ORKG read-only lookups before creating anything. The public docs establish that lookup and creation are supported, but this review did not retrieve live search results for the proposed labels or IDs.
+6. Live ORKG lookup has now been completed for the principal class and predicate candidates. The exact results and their modeling implications are recorded below. No ORKG writes were performed.
 
-**Predicate decision:** `P17` remains only a candidate pending a live label/ID lookup. Prefer a dedicated predicate if no existing property has the exact intended semantics. Do not create a new predicate until duplicate/near-duplicate properties have been searched.
+**Predicate decision:** live lookup confirms `P17` = `has part`, not a metric-specification predicate. No existing exact match for `has metric specification` was found. `P174441` (`uses_research_method`) is a candidate for linking a metric specification to a method resource, but its API record has no description; it needs a domain/range and usage review before adoption. `P35217` (`Has evaluation metrics`) is specifically described as linking a contribution to evaluation metrics used to assess that contribution, so it is not an exact fit for DIO-MF's metric specifications. `P44012` (`Has measurement method`) denotes a method, not the metric specification itself. `P4009` (`has value specification`) and `P43004` (`has SCOR Metrics`) are likewise not exact matches.
 
 **Operational caution:** ORKG templates are documented as experimental, with some validation features incomplete. Canonical JSON validation must therefore remain authoritative for generated/imported metric records.
 
@@ -170,3 +170,43 @@ Documentation reviewed:
 - DIO-MF framework source: https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/framework.json
 - DIO-MF metric catalogue: https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics.json
 - DIO-MF methods catalogue: https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json
+
+
+## 6. Live ORKG schema lookup (read-only)
+
+**Execution:** workflow run https://github.com/dan-beranek/api-integr-runner/actions/runs/49420705472  
+**Mode:** unauthenticated public API GET requests only; no ORKG resources, classes or predicates were created or changed.
+
+### Classes
+
+| Lookup result | ORKG ID | Assessment |
+|---|---:|---|
+| Metric | `C14024` | Generic class; no description or external URI in the returned record. |
+| Metric | `Metric` | Second generic class with the same label; no description or external URI. |
+| Metric | `C121048` | Has a Wikidata URI and a generic definition; do not use as the DIO-MF canonical class. |
+| Evaluation metric | `C20129` | Domain is evaluation metrics, not general metric specifications. |
+| Research Methods | `C14003` | Existing class with NCIT URI; possible method-resource type, subject to range/usage review. |
+
+No results were returned for exact proposed class labels **Metric Specification** or **Measurement Metric**. The broader Metric search returned multiple domain-specific classes, but no existing class with the precise DIO-MF specification semantics. Read-only class-resource lookups for the candidate class IDs did not return instance lists in this probe; this is not evidence that the classes are unused, because the endpoint may return a different representation or apply visibility filters.
+
+### Predicates
+
+| ORKG ID | Label | Assessment |
+|---|---|---|
+| `P17` | has part | Structural part relation; not an exact “has metric specification” predicate. |
+| `P174441` | uses_research_method | Candidate for a metric-specification-to-method link; API description is empty. |
+| `P35217` | Has evaluation metrics | Specifically links a contribution to evaluation metrics used to assess it; not an exact fit for the DIO-MF specification relation. |
+| `P44012` | Has measurement method | Describes a method, not a metric specification. |
+| `P4009` | has value specification | Value-specification semantics; not an exact fit. |
+| `P43004` | has SCOR Metrics | Domain-specific SCOR relation; not reusable for DIO-MF. |
+
+No existing predicate matching **has metric specification** was found. The search also returned generic method predicates (`P33025`, `P190003`, `P37523`, `P4056`), but their labels/descriptions are broad or domain-specific and do not justify selecting one without inspecting actual usage.
+
+### Updated modeling recommendation
+
+1. Retain the proposed dedicated **Metric Specification** class; generic `Metric` classes do not capture the required distinction.
+2. Retain a dedicated **has metric specification** predicate unless a deeper usage review identifies an exact reusable property.
+3. Treat `P174441` as the leading existing candidate for **uses method**, not as approved. Check its actual statement usage and expected object class before adopting it.
+4. Keep `C14003` (Research Methods) as a candidate method type only; do not assume that every DIO-MF method maps cleanly to that external class.
+5. Keep the canonical DIO-MF JSON as the source of truth and retain the no-write boundary until the proposed schema is reviewed.
+
