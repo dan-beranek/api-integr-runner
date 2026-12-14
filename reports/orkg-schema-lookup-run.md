@@ -19,3 +19,5 @@ Expanded term list is now included in the live API probe.
 The probe now inspects candidate metric classes, class instances, and relevant predicate definitions by ID.
 
 Predicate candidate statement-usage probes are included in the latest run.
+
+The read-only probe now checks existing ORKG resources for all 12 DIO-MF metric labels and all 12 method labels to prevent duplicates in the proposed import.
