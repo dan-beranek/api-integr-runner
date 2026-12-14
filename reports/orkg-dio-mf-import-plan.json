@@ -1,0 +1,1687 @@
+{
+  "schema": "orkg-dio-mf-import-plan/0.1.0",
+  "status": "proposed_not_written_to_orkg",
+  "generated_from": {
+    "framework_repository": "dan-beranek/dio-measurement-framework",
+    "framework_version": "0.1.0",
+    "metric_catalogue_path": "data/metrics.json",
+    "method_catalogue_path": "data/methods.json",
+    "metric_count": 12,
+    "method_count": 12,
+    "source_relation_assertion_count": 44
+  },
+  "existing_parent": {
+    "orkg_resource_id": "R2003156",
+    "label": "DIO Measurement Methodology (DIO-MF), version 0.1.0"
+  },
+  "schema_requirements": {
+    "resource_class": {
+      "label": "Metric Specification",
+      "external_uri_namespace": "https://vocab.danielberanek.cz/dio-mf/#",
+      "operation": "create_class_after_review",
+      "orkg_id": null
+    },
+    "component_predicate": {
+      "label": "has metric specification",
+      "operation": "create_predicate_after_review",
+      "orkg_id": null,
+      "reason": "No exact existing predicate found; P17 is generic has part."
+    },
+    "method_predicate": {
+      "label": "uses method",
+      "operation": "create_or_select_after_usage_review",
+      "orkg_id": null,
+      "candidate_existing_id": "P174441",
+      "candidate_status": "not_approved",
+      "reason": "Four observed uses all have literal objects; not suitable evidence for typed method-resource linkage."
+    },
+    "method_class": {
+      "label": "DIO-MF Method",
+      "operation": "create_class_or_map_existing_after_deduplication",
+      "orkg_id": null
+    }
+  },
+  "metric_resources": [
+    {
+      "source_id": "SCI",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/semantic-coherence-index.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Semantic Coherence Index",
+      "properties": {
+        "metric_id": "SCI",
+        "slug": "semantic-coherence-index",
+        "status": "candidate",
+        "area": "Semantic alignment",
+        "summary": "Estimates semantic alignment among multiple representations of the same identity using their embedding vectors.",
+        "phenomenon": "Pairwise semantic similarity among a declared set of identity representations.",
+        "research_questions": [
+          "How semantically aligned are the selected representations of the same entity?",
+          "Which representation pairs account for low or high overall alignment?"
+        ],
+        "equation": {
+          "type": "candidate",
+          "latex": "SCI=\\frac{2}{n(n-1)}\\sum_{i<j}\\operatorname{cosim}(z_i,z_j)",
+          "plain": "Mean pairwise cosine similarity across n representation embeddings.",
+          "legend": [
+            {
+              "symbol": "n",
+              "description": "Number of included identity representations."
+            },
+            {
+              "symbol": "z_i, z_j",
+              "description": "Embedding vectors for representations i and j in a declared compatible vector space."
+            },
+            {
+              "symbol": "cosim(z_i,z_j)",
+              "description": "Cosine similarity between the two embedding vectors."
+            }
+          ],
+          "notes": [
+            "Candidate operational definition, not an empirically validated standard.",
+            "The complete pairwise matrix is a primary observation output; the mean is an aggregate description."
+          ]
+        },
+        "inputs": [
+          "A declared set of representations associated with the same entity.",
+          "An embedding for each included representation.",
+          "Embedding model/version, language, preprocessing, and normalization metadata."
+        ],
+        "calculation": [
+          "Select and identify the representations in scope.",
+          "Apply a documented text preparation procedure.",
+          "Generate embeddings using a declared model and version.",
+          "Calculate cosine similarity for every included pair.",
+          "Retain the complete pairwise matrix and calculate the mean."
+        ],
+        "outputs": [
+          "Aggregate mean pairwise similarity.",
+          "Complete pairwise cosine-similarity matrix.",
+          "Representation identifiers and source links.",
+          "Embedding model/version and preprocessing details.",
+          "Included and excluded pairs."
+        ],
+        "interpretation": {
+          "may_indicate": "Relative semantic alignment among selected representations under the declared embedding procedure; pair-level outliers and subgroups.",
+          "must_not_establish": "Truth, factual correctness, completeness, authority, or legitimacy of a representation; universal identity coherence independent of model, language, or source set."
+        },
+        "context": "The pairwise matrix is richer than the average alone: it can reveal subgroups, outliers, and asymmetric patterns hidden by aggregation. Cross-language and cross-model comparisons require explicit compatibility evidence.",
+        "layers": [
+          "narrative",
+          "structural"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "cosine-similarity"
+      ],
+      "related_metric_ids": [
+        "CLC",
+        "NMC",
+        "IC"
+      ]
+    },
+    {
+      "source_id": "DE",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/disambiguation-entropy.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Disambiguation Entropy",
+      "properties": {
+        "metric_id": "DE",
+        "slug": "disambiguation-entropy",
+        "status": "candidate",
+        "area": "Disambiguation",
+        "summary": "Describes uncertainty in a candidate-entity probability distribution produced by a disambiguation process.",
+        "phenomenon": "Uncertainty or concentration in the probability distribution over candidate entities.",
+        "research_questions": [
+          "How concentrated or dispersed is the candidate-entity distribution?",
+          "How does ambiguity change under alternative query or context conditions?"
+        ],
+        "equation": {
+          "type": "candidate",
+          "latex": "H(X)=-\\sum_{i=1}^{k}p(x_i)\\log_2p(x_i),\\quad DE_{\\mathrm{norm}}=\\frac{H(X)}{\\log_2 k}",
+          "plain": "Shannon entropy of the candidate distribution, optionally normalized by log2(k) when k > 1.",
+          "legend": [
+            {
+              "symbol": "p(x_i)",
+              "description": "Probability assigned to candidate entity i."
+            },
+            {
+              "symbol": "k",
+              "description": "Number of candidates with defined probabilities."
+            },
+            {
+              "symbol": "H(X)",
+              "description": "Raw entropy in bits."
+            },
+            {
+              "symbol": "DE_norm",
+              "description": "Entropy normalized to [0,1] when k > 1."
+            }
+          ],
+          "notes": [
+            "Candidates with probability zero contribute zero to the entropy sum.",
+            "Normalized entropy is undefined for a single-candidate set; represent this case explicitly.",
+            "Entropy describes distribution shape, not candidate correctness."
+          ]
+        },
+        "inputs": [
+          "A query or identity-bearing input.",
+          "A candidate-entity set generated by a declared process.",
+          "A normalized probability distribution over the candidates."
+        ],
+        "calculation": [
+          "Generate the candidate set using a declared procedure.",
+          "Obtain or calibrate candidate probabilities.",
+          "Verify normalization and retain the original distribution.",
+          "Calculate raw Shannon entropy.",
+          "Optionally calculate normalized entropy when candidate count exceeds one."
+        ],
+        "outputs": [
+          "Raw entropy and, where defined, normalized entropy.",
+          "Candidate identifiers, ranks, and full probability distribution.",
+          "Candidate-generation and calibration details.",
+          "Query/context and source information."
+        ],
+        "interpretation": {
+          "may_indicate": "How concentrated or dispersed the candidate probability mass is under the declared candidate-generation process.",
+          "must_not_establish": "Correctness of the top candidate without ground truth; probability calibration quality from entropy alone; ambiguity independent of candidate-generation design."
+        },
+        "context": "A concentrated distribution can still be wrong, while a diffuse distribution may reflect limited context or genuine ambiguity. DE describes candidate-distribution shape; ERQ assesses retrieval performance against relevance judgments.",
+        "layers": [
+          "structural",
+          "narrative"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "shannon-entropy"
+      ],
+      "related_metric_ids": [
+        "ERQ",
+        "SCI",
+        "NME"
+      ]
+    },
+    {
+      "source_id": "GAS",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/graph-authority-score.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Graph Authority Score",
+      "properties": {
+        "metric_id": "GAS",
+        "slug": "graph-authority-score",
+        "status": "operationalization_required",
+        "area": "Graph position and influence",
+        "summary": "A candidate family of measures for describing an entity's structural position in a graph through the importance and relevance of connected nodes and relations.",
+        "phenomenon": "Graph-relative structural position and influence of an identity node in a declared graph.",
+        "research_questions": [
+          "How does the identity node relate to important or well-connected nodes?",
+          "How does its graph position change under different relation types, weights, or graph scopes?"
+        ],
+        "equation": {
+          "type": "conceptual",
+          "latex": null,
+          "plain": "No single operational formula is fixed for GAS in this version.",
+          "legend": [],
+          "notes": [
+            "Eigenvector centrality and graph neural network message passing are candidate approaches, not a single agreed GAS formula.",
+            "GAS may ultimately be a family of graph-position measurements rather than one scalar."
+          ]
+        },
+        "inputs": [
+          "A graph snapshot with typed nodes and edges.",
+          "A declared target identity node.",
+          "Edge direction, relation type, weights, and source provenance."
+        ],
+        "calculation": [
+          "Define graph boundary and target node.",
+          "Document included relation types and edge weights.",
+          "Select and justify a graph-position algorithm.",
+          "Calculate node-level outputs and retain algorithm parameters.",
+          "Evaluate whether source relevance and provenance should affect edge weights."
+        ],
+        "outputs": [
+          "No single aggregate is fixed in this version.",
+          "Node- and edge-level graph snapshot.",
+          "Edge semantics, weights, and provenance.",
+          "Algorithm outputs, parameters, and neighborhood boundary."
+        ],
+        "interpretation": {
+          "may_indicate": "Relative graph position under a declared graph construction and algorithm; connections to structurally influential nodes within the observed graph.",
+          "must_not_establish": "Intrinsic authority, trustworthiness, truth, or social legitimacy; a stable cross-domain property independent of graph scope and edge semantics."
+        },
+        "context": "Graph centrality and neighborhood aggregation can reveal relational structure not visible in text-only comparisons. Their meaning is conditional on which relations and sources are represented. GAS requires an operational contract before numerical comparison is defensible.",
+        "layers": [
+          "relational",
+          "structural"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "eigenvector-centrality",
+        "gnn-message-passing"
+      ],
+      "related_metric_ids": [
+        "PPR",
+        "NMC",
+        "LCD",
+        "NME"
+      ]
+    },
+    {
+      "source_id": "IC",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/invariance-coefficient.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Invariance Coefficient",
+      "properties": {
+        "metric_id": "IC",
+        "slug": "invariance-coefficient",
+        "status": "operationalization_required",
+        "area": "Semantic invariance",
+        "summary": "Examines the stability of identity interpretation across semantically equivalent prompt or query variants.",
+        "phenomenon": "Stability of extracted identity facts or elements under controlled semantic-preserving input variation.",
+        "research_questions": [
+          "Which identity elements remain stable across equivalent query formulations?",
+          "Which changes in input wording or context alter the extracted identity representation?"
+        ],
+        "equation": {
+          "type": "candidate",
+          "latex": "IC=\\frac{1}{1+D_{\\mathrm{out}}}",
+          "plain": "A possible bounded transformation of an explicitly defined output-distance aggregate; D_out is not operationally fixed.",
+          "legend": [
+            {
+              "symbol": "D_out",
+              "description": "Aggregate distance between outputs from equivalent variants; its metric and aggregation must be specified."
+            },
+            {
+              "symbol": "IC",
+              "description": "Candidate transformation that decreases as D_out increases."
+            }
+          ],
+          "notes": [
+            "Illustrative candidate transformation only.",
+            "Primary evidence should include extracted outputs and pairwise comparisons; the scalar is secondary.",
+            "Lipschitz continuity is a theoretical lens for sensitivity, not a replacement for an operational protocol."
+          ]
+        },
+        "inputs": [
+          "A set of semantically equivalent prompt or query variants.",
+          "A controlled model/system and version.",
+          "Extracted identity facts or canonical identity elements for each variant."
+        ],
+        "calculation": [
+          "Define a base query and meaning-preserving variants.",
+          "Document the semantic-equivalence rationale.",
+          "Run each variant under controlled system conditions.",
+          "Extract and normalize identity-bearing outputs.",
+          "Calculate pairwise output differences and report their distribution before any aggregate transformation."
+        ],
+        "outputs": [
+          "Candidate invariance coefficient only after protocol specification.",
+          "All prompt/query variants and raw/normalized outputs.",
+          "Extracted identity elements and pairwise distance matrix.",
+          "Model and execution metadata."
+        ],
+        "interpretation": {
+          "may_indicate": "Sensitivity of the extracted identity representation to controlled input variation; identity elements that remain stable or vary across tested variants.",
+          "must_not_establish": "Universal model robustness from one prompt set; truth or correctness of stable outputs; comparability across model versions without a controlled protocol."
+        },
+        "context": "Invariance research asks which properties persist under transformations that should preserve meaning. The input transformation, equivalence rationale, extraction protocol, and distance function define the measurement.",
+        "layers": [
+          "narrative",
+          "structural"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "sensitivity-analysis",
+        "euclidean-distance",
+        "cosine-similarity"
+      ],
+      "related_metric_ids": [
+        "SCI",
+        "CLC",
+        "ERQ"
+      ]
+    },
+    {
+      "source_id": "LCD",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/local-cluster-density.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Local Cluster Density",
+      "properties": {
+        "metric_id": "LCD",
+        "slug": "local-cluster-density",
+        "status": "operationalization_required",
+        "area": "Local structure",
+        "summary": "Examines local compactness using two distinct views: geometric compactness in embedding space and topological density in a graph.",
+        "phenomenon": "Concentration of observations within a local cluster, described geometrically and topologically.",
+        "research_questions": [
+          "How compact are representations assigned to a local cluster?",
+          "How densely connected are the corresponding graph nodes?"
+        ],
+        "equation": {
+          "type": "multiple_candidate_formulas",
+          "latex": "D_{\\mathrm{geo}}(C)=\\frac{2}{m(m-1)}\\sum_{i<j}d(z_i,z_j),\\quad \\rho(C)=\\frac{2|E_C|}{m(m-1)}",
+          "plain": "Mean pairwise within-cluster distance and undirected simple-graph density, reported separately.",
+          "legend": [
+            {
+              "symbol": "C",
+              "description": "Declared local cluster."
+            },
+            {
+              "symbol": "m",
+              "description": "Number of members in the cluster."
+            },
+            {
+              "symbol": "d(z_i,z_j)",
+              "description": "Declared vector-space distance between members."
+            },
+            {
+              "symbol": "E_C",
+              "description": "Edges among members in the induced undirected simple graph."
+            },
+            {
+              "symbol": "rho(C)",
+              "description": "Proportion of possible within-cluster edges that are present."
+            }
+          ],
+          "notes": [
+            "Geometric compactness and graph density are different properties and must not be blended silently.",
+            "Graph-density formula assumes an undirected simple graph without self-loops."
+          ]
+        },
+        "inputs": [
+          "A defined cluster and membership assignment.",
+          "Embeddings for the cluster members, if geometric compactness is calculated.",
+          "A graph snapshot and induced subgraph, if topological density is calculated."
+        ],
+        "calculation": [
+          "Define cluster membership and local boundary.",
+          "Calculate geometric pairwise distances where applicable.",
+          "Construct the induced graph on cluster members.",
+          "Calculate graph density under the declared convention.",
+          "Report geometric and topological results separately."
+        ],
+        "outputs": [
+          "Separate geometric compactness and topological density values; no blended LCD value is fixed.",
+          "Cluster membership and pairwise distance matrix or summary.",
+          "Induced subgraph, edge set, clustering method, and parameters.",
+          "Within-cluster distance and node-degree distributions."
+        ],
+        "interpretation": {
+          "may_indicate": "Geometric concentration of representations and relational connectedness among cluster members, reported as separate properties.",
+          "must_not_establish": "That geometric similarity implies graph connectivity or vice versa; intrinsic quality or completeness of a cluster."
+        },
+        "context": "A local cluster can be geometrically compact but sparsely connected, or graph-dense while semantically heterogeneous. Separating these dimensions preserves meaningful structural variation and avoids an arbitrary composite measure.",
+        "layers": [
+          "narrative",
+          "relational"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "euclidean-distance",
+        "graph-density",
+        "clustering"
+      ],
+      "related_metric_ids": [
+        "GAS",
+        "PPR",
+        "NMC",
+        "SCI"
+      ]
+    },
+    {
+      "source_id": "PPR",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/personalized-pagerank-reachability.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Personalized PageRank Reachability",
+      "properties": {
+        "metric_id": "PPR",
+        "slug": "personalized-pagerank-reachability",
+        "status": "candidate",
+        "area": "Graph reachability",
+        "summary": "Describes graph reachability from an explicitly defined set of trusted or relevant seed nodes using Personalized PageRank.",
+        "phenomenon": "Distribution of PageRank probability mass in a graph relative to a declared seed distribution.",
+        "research_questions": [
+          "How strongly is an identity node reached from a specified seed set?",
+          "How does the reachability profile change when seed sets or graph relations change?"
+        ],
+        "equation": {
+          "type": "candidate",
+          "latex": "r=\\alpha P^{\\mathsf T}r+(1-\\alpha)v",
+          "plain": "Personalized PageRank stationary distribution with restart distribution v and damping parameter alpha.",
+          "legend": [
+            {
+              "symbol": "r",
+              "description": "Stationary PageRank score vector."
+            },
+            {
+              "symbol": "P",
+              "description": "Transition matrix derived from the declared graph and edge-weight convention."
+            },
+            {
+              "symbol": "alpha",
+              "description": "Damping parameter controlling continuation through graph transitions."
+            },
+            {
+              "symbol": "v",
+              "description": "Personalized restart/seed distribution over graph nodes."
+            }
+          ],
+          "notes": [
+            "The score is conditional on graph snapshot, transition rules, and seed distribution.",
+            "Reachability is graph-relative probability mass, not evidence of factual truth or trustworthiness."
+          ]
+        },
+        "inputs": [
+          "A graph snapshot with declared transition rules.",
+          "A seed set or restart distribution with documented rationale.",
+          "A target identity node or set of target nodes."
+        ],
+        "calculation": [
+          "Build the graph snapshot and transition matrix.",
+          "Define and normalize the personalized seed distribution.",
+          "Run Personalized PageRank with documented parameters and convergence criteria.",
+          "Extract target node scores and retain graph context."
+        ],
+        "outputs": [
+          "PageRank score for the target identity node under a declared graph and seed distribution.",
+          "Seed set and rationale; graph snapshot and edge weights.",
+          "Transition matrix conventions, score vector, and algorithm parameters.",
+          "Node-level score distribution."
+        ],
+        "interpretation": {
+          "may_indicate": "Relative graph reachability from the selected seed distribution and the target node's position relative to a declared starting set.",
+          "must_not_establish": "Intrinsic trustworthiness or authority of the target entity; reachability independent of seed-set selection or graph coverage."
+        },
+        "context": "Personalized PageRank provides a graph-relative view of reachability from a selected starting distribution. A change in seeds can change the result even when the graph is unchanged; seed definition and provenance belong in every result record.",
+        "layers": [
+          "relational"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "personalized-pagerank"
+      ],
+      "related_metric_ids": [
+        "GAS",
+        "NMC",
+        "NME",
+        "LCD"
+      ]
+    },
+    {
+      "source_id": "NMC",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/neighborhood-message-coherence.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Neighborhood Message Coherence",
+      "properties": {
+        "metric_id": "NMC",
+        "slug": "neighborhood-message-coherence",
+        "status": "candidate",
+        "area": "Relational semantics",
+        "summary": "Estimates semantic compatibility between a canonical identity representation and an aggregated representation of its graph neighborhood.",
+        "phenomenon": "Semantic compatibility between an identity representation and messages or representations contributed by its neighborhood.",
+        "research_questions": [
+          "How semantically compatible is the local neighborhood with the canonical identity representation?",
+          "Which neighboring nodes or relation types contribute to local alignment or divergence?"
+        ],
+        "equation": {
+          "type": "candidate",
+          "latex": "NMC=\\operatorname{cosim}\\left(z_e,\\operatorname{Agg}\\{w_jz_j:j\\in N(e)\\}\\right)",
+          "plain": "Cosine similarity between a canonical entity embedding and a declared aggregation of weighted neighborhood embeddings.",
+          "legend": [
+            {
+              "symbol": "z_e",
+              "description": "Canonical embedding for the target identity representation."
+            },
+            {
+              "symbol": "N(e)",
+              "description": "Declared neighborhood of target entity e."
+            },
+            {
+              "symbol": "z_j",
+              "description": "Embedding of neighboring node j."
+            },
+            {
+              "symbol": "w_j",
+              "description": "Documented weight assigned to neighbor j."
+            },
+            {
+              "symbol": "Agg",
+              "description": "Declared aggregation function for weighted neighborhood embeddings."
+            },
+            {
+              "symbol": "cosim",
+              "description": "Cosine similarity between target and aggregated neighborhood vectors."
+            }
+          ],
+          "notes": [
+            "Neighborhood boundary, relation types, weights, and aggregation function are part of the metric definition.",
+            "Alternative aggregation functions may yield materially different outputs and must be versioned."
+          ]
+        },
+        "inputs": [
+          "A canonical identity embedding.",
+          "A graph neighborhood with neighbor embeddings.",
+          "Relation types and optional source/relevance weights.",
+          "A declared neighborhood aggregation function."
+        ],
+        "calculation": [
+          "Select the target identity representation and canonical embedding.",
+          "Extract the declared graph neighborhood.",
+          "Resolve and document neighbor embeddings, relation types, and weights.",
+          "Aggregate neighborhood embeddings.",
+          "Calculate cosine similarity and preserve the contribution profile."
+        ],
+        "outputs": [
+          "Cosine compatibility between canonical identity embedding and aggregated neighborhood representation.",
+          "Neighborhood node and relation identifiers.",
+          "Embeddings or reproducible references, weights, and aggregation procedure.",
+          "Contribution-level similarity distributions."
+        ],
+        "interpretation": {
+          "may_indicate": "Semantic compatibility between the target representation and its declared neighborhood; neighbor or relation categories contributing to local alignment.",
+          "must_not_establish": "Neighborhood agreement as proof of identity truth; equal relevance or quality of all neighbors."
+        },
+        "context": "Identity representations are embedded in relational environments. NMC treats neighboring entities and relations as contextual signals while making neighborhood definition and aggregation transparent. Preserving node-level contributions helps identify bridges and outliers.",
+        "layers": [
+          "relational",
+          "narrative"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "cosine-similarity",
+        "gnn-message-passing"
+      ],
+      "related_metric_ids": [
+        "GAS",
+        "PPR",
+        "NME",
+        "SCI",
+        "CLC"
+      ]
+    },
+    {
+      "source_id": "ERQ",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/entity-retrieval-quality.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Entity Retrieval Quality",
+      "properties": {
+        "metric_id": "ERQ",
+        "slug": "entity-retrieval-quality",
+        "status": "candidate",
+        "area": "Retrieval and resolution",
+        "summary": "Evaluates whether a retrieval process returns the correct or relevant entity within a ranked result list using explicit relevance judgments.",
+        "phenomenon": "Retrieval performance against a declared ground-truth or relevance-judgment set.",
+        "research_questions": [
+          "Does the retrieval system return a relevant entity within the first k results?",
+          "How highly is the first relevant entity ranked across a query set?"
+        ],
+        "equation": {
+          "type": "multiple_candidate_formulas",
+          "latex": "\\operatorname{Hit@k}(q)=\\mathbb{1}[\\operatorname{rank}_q\\leq k],\\quad \\operatorname{MRR}=\\frac{1}{|Q|}\\sum_{q\\in Q}\\frac{1}{\\operatorname{rank}_q}",
+          "plain": "Hit@k and Mean Reciprocal Rank over a declared query set.",
+          "legend": [
+            {
+              "symbol": "q",
+              "description": "A query or retrieval task."
+            },
+            {
+              "symbol": "k",
+              "description": "Cut-off rank for Hit@k."
+            },
+            {
+              "symbol": "rank_q",
+              "description": "Rank of the first relevant result; handling of no-hit queries must be specified."
+            },
+            {
+              "symbol": "Q",
+              "description": "Declared evaluation query set."
+            }
+          ],
+          "notes": [
+            "A relevance or ground-truth judgment is required; confidence scores alone do not establish correctness.",
+            "The handling of queries with no relevant result must be explicitly specified for MRR and aggregate reporting."
+          ]
+        },
+        "inputs": [
+          "A declared query/evaluation set.",
+          "Ranked retrieval result lists.",
+          "Relevance judgments or ground-truth entity labels.",
+          "Retrieval system and configuration metadata."
+        ],
+        "calculation": [
+          "Define the evaluation query set and relevance judgments.",
+          "Run the retrieval system and retain full ranked lists.",
+          "Identify the first relevant result for each query.",
+          "Calculate Hit@k for declared cut-offs and reciprocal rank for MRR.",
+          "Report per-query outcomes and aggregate values."
+        ],
+        "outputs": [
+          "Hit@k and MRR for declared query set and cut-offs.",
+          "Per-query ranked result lists and relevance judgments.",
+          "Ground-truth identifiers/version and retrieval/index configuration.",
+          "Per-query reciprocal-rank and hit/miss distributions."
+        ],
+        "interpretation": {
+          "may_indicate": "How effectively a declared retrieval system surfaces relevant entities within the evaluation scope.",
+          "must_not_establish": "Quality outside the declared query/relevance scope; correctness where ground truth is incomplete or disputed; disambiguation certainty from ranking alone."
+        },
+        "context": "Entity retrieval is a system-level task evaluated against explicit relevance judgments. ERQ separates retrieval effectiveness from candidate uncertainty and semantic similarity. Per-query evidence must remain available for re-evaluation.",
+        "layers": [
+          "structural",
+          "narrative",
+          "relational"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "hnsw-nearest-neighbor-search",
+        "statistical-association"
+      ],
+      "related_metric_ids": [
+        "DE",
+        "SCI",
+        "IC",
+        "CLC"
+      ]
+    },
+    {
+      "source_id": "CLC",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/cross-layer-consistency.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Cross-Layer Consistency",
+      "properties": {
+        "metric_id": "CLC",
+        "slug": "cross-layer-consistency",
+        "status": "operationalization_required",
+        "area": "Cross-layer relations",
+        "summary": "Examines consistency of identity assertions across structural, narrative, and relational layers.",
+        "phenomenon": "Agreement, complementarity, conflict, or unresolved mismatch among corresponding identity assertions across layers.",
+        "research_questions": [
+          "Which identity assertions are consistent across layers?",
+          "Where do cross-layer contradictions or unresolved correspondences appear?"
+        ],
+        "equation": {
+          "type": "candidate",
+          "latex": "CLC=\\frac{\\sum_{(i,j)\\in A}w_{ij}I(c_{ij})}{\\sum_{(i,j)\\in A}w_{ij}}",
+          "plain": "Candidate weighted aggregate over corresponding assertion pairs; correspondence and consistency rules remain to be specified.",
+          "legend": [
+            {
+              "symbol": "A",
+              "description": "Set of assertion pairs judged to correspond across layers."
+            },
+            {
+              "symbol": "w_ij",
+              "description": "Documented weight assigned to assertion pair (i,j)."
+            },
+            {
+              "symbol": "I(c_ij)",
+              "description": "Indicator or score assigned by declared consistency classification."
+            }
+          ],
+          "notes": [
+            "Candidate aggregation shape, not an operational definition.",
+            "Assertion matching, conflict taxonomy, partial consistency, and missing evidence must be specified.",
+            "Consequential contradictions must not be hidden by a high aggregate value."
+          ]
+        },
+        "inputs": [
+          "Identity assertions/elements assigned to representation layers.",
+          "A correspondence procedure linking related assertions across layers.",
+          "A consistency/conflict classification scheme.",
+          "Optional weights with documented rationale."
+        ],
+        "calculation": [
+          "Extract assertions and assign analytical layer annotations.",
+          "Identify candidate correspondences across structural, narrative, and relational layers.",
+          "Classify pairs as consistent, complementary, conflicting, or unresolved.",
+          "Retain pair-level evidence and optionally calculate a transparent aggregate.",
+          "Report consequential conflicts separately."
+        ],
+        "outputs": [
+          "Candidate consistency aggregate only after operational rules are fixed.",
+          "Original assertions and source locations; layer assignments.",
+          "Pairwise correspondences; conflict labels and evidence.",
+          "Weights, unresolved and ambiguous cases; conflict distributions."
+        ],
+        "interpretation": {
+          "may_indicate": "Patterns of agreement or conflict among corresponding identity assertions across layers.",
+          "must_not_establish": "Factual truth; that every difference across layers is a contradiction; that unresolved evidence equals inconsistency."
+        },
+        "context": "Digital identity is expressed through different representational layers. Cross-layer analysis can reveal whether attributes, narrative descriptions, and relational context align, complement, or conflict. A scalar cannot replace the underlying conflict map.",
+        "layers": [
+          "structural",
+          "narrative",
+          "relational"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "cosine-similarity",
+        "statistical-association"
+      ],
+      "related_metric_ids": [
+        "SCI",
+        "IC",
+        "ERQ",
+        "LCov"
+      ]
+    },
+    {
+      "source_id": "ABI",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/attention-binding-indicator.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Attention Binding Indicator",
+      "properties": {
+        "metric_id": "ABI",
+        "slug": "attention-binding-indicator",
+        "status": "experimental",
+        "area": "Experimental model-internal signals",
+        "summary": "A theoretical candidate concerning attention-weight patterns associated with identity elements or identity-bearing context within a model.",
+        "phenomenon": "Distribution of model-internal attention signals associated with declared identity-bearing tokens or spans.",
+        "research_questions": [
+          "Can attention distributions provide a reproducible signal related to identity-bearing context?",
+          "How stable are extracted signals across model layers, heads, and input conditions?"
+        ],
+        "equation": {
+          "type": "conceptual",
+          "latex": null,
+          "plain": "No general-purpose operational equation is defined for ABI in this version.",
+          "legend": [],
+          "notes": [
+            "Attention weights are model-internal signals and their interpretation is architecture- and implementation-dependent.",
+            "ABI is experimental and must not be treated as a general measure of identity importance, truth, or model understanding."
+          ]
+        },
+        "inputs": [
+          "A model with documented access to attention outputs.",
+          "A controlled input containing declared identity-bearing tokens or spans.",
+          "Model architecture, layer/head indexing, tokenizer, and execution metadata."
+        ],
+        "calculation": [
+          "Define the experimental task and identity-bearing spans.",
+          "Extract attention tensors using a documented model-specific interface.",
+          "Map tokens and attention distributions to declared spans.",
+          "Analyze distributions under controlled perturbations and baselines.",
+          "Report raw signals without asserting semantic causality."
+        ],
+        "outputs": [
+          "No standardized aggregate is defined.",
+          "Attention tensors, token/span mappings, model metadata, prompts, and controls.",
+          "Extraction code and parameters; per-layer, per-head, and token-level distributions."
+        ],
+        "interpretation": {
+          "may_indicate": "Patterns in model-internal attention distributions under the declared experiment.",
+          "must_not_establish": "Attention weight as causal importance, understanding, truth, or identity salience; cross-model comparability without validation."
+        },
+        "context": "Attention mechanisms expose internal computational weights that can be inspected experimentally. Their explanatory meaning depends on architecture and task. ABI is retained as a research direction, not an operational metric.",
+        "layers": [
+          "narrative",
+          "structural"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "attention-weight-extraction",
+        "sensitivity-analysis"
+      ],
+      "related_metric_ids": [
+        "IC",
+        "SCI"
+      ]
+    },
+    {
+      "source_id": "NME",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/neighborhood-message-entropy.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Neighborhood Message Entropy",
+      "properties": {
+        "metric_id": "NME",
+        "slug": "neighborhood-message-entropy",
+        "status": "candidate",
+        "area": "Relational diversity",
+        "summary": "Describes the entropy of semantic or relation categories represented in an identity node's declared neighborhood.",
+        "phenomenon": "Diversity or concentration of category assignments among neighboring nodes or messages.",
+        "research_questions": [
+          "How diverse are categories represented in the target identity's neighborhood?",
+          "Which categories contribute most to neighborhood diversity or concentration?"
+        ],
+        "equation": {
+          "type": "candidate",
+          "latex": "NME=-\\sum_{i=1}^{k}p(c_i)\\log_2p(c_i)",
+          "plain": "Shannon entropy over a declared distribution of neighbor or relation categories.",
+          "legend": [
+            {
+              "symbol": "c_i",
+              "description": "A category in the declared neighbor/message taxonomy."
+            },
+            {
+              "symbol": "p(c_i)",
+              "description": "Relative frequency or probability of category i."
+            },
+            {
+              "symbol": "k",
+              "description": "Number of categories with non-zero probability."
+            }
+          ],
+          "notes": [
+            "The category taxonomy, assignment procedure, and neighborhood boundary are part of the metric definition.",
+            "Raw and normalized entropy answer different questions and should be identified explicitly."
+          ]
+        },
+        "inputs": [
+          "A target identity node and declared neighborhood.",
+          "A category taxonomy for neighbor nodes, messages, or relation types.",
+          "A category assignment and counting procedure."
+        ],
+        "calculation": [
+          "Define target node and neighborhood boundary.",
+          "Assign neighbor nodes or messages to categories under a declared taxonomy.",
+          "Calculate the category probability/frequency distribution.",
+          "Calculate Shannon entropy and optionally a normalized value.",
+          "Retain the complete distribution and contributing nodes."
+        ],
+        "outputs": [
+          "Shannon entropy over the category distribution; optional normalized entropy where appropriate.",
+          "Category taxonomy and assignments; neighborhood node/message identifiers.",
+          "Frequency/probability distribution and graph snapshot.",
+          "Category frequencies and per-category entropy contributions."
+        ],
+        "interpretation": {
+          "may_indicate": "Diversity or concentration of categories represented in the declared neighborhood.",
+          "must_not_establish": "That higher diversity is universally better; that entropy captures neighbor relevance or quality; comparability across different taxonomies without mapping."
+        },
+        "context": "Neighborhood diversity complements graph position and neighborhood coherence: diversity, centrality, and semantic compatibility are distinct relational properties.",
+        "layers": [
+          "relational"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "shannon-entropy"
+      ],
+      "related_metric_ids": [
+        "GAS",
+        "PPR",
+        "NMC",
+        "LCD",
+        "DE"
+      ]
+    },
+    {
+      "source_id": "LCov",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics/layer-coverage.json",
+      "operation": "create_resource_after_class_and_template_review",
+      "orkg_resource_id": null,
+      "class_label": "Metric Specification",
+      "label": "Layer Coverage",
+      "properties": {
+        "metric_id": "LCov",
+        "slug": "layer-coverage",
+        "status": "operationalization_required",
+        "area": "Identity-element coverage",
+        "summary": "Describes observed coverage of a declared reference set of identity elements across structural, narrative, and relational layers.",
+        "phenomenon": "Presence and distribution of declared identity elements across selected representation layers.",
+        "research_questions": [
+          "Which elements from a declared study-specific reference set are observed?",
+          "How is observed coverage distributed across the structural, narrative, and relational layers?"
+        ],
+        "equation": {
+          "type": "candidate",
+          "latex": "LCov=\\frac{\\sum_{i=1}^{n}w_iI_i}{\\sum_{i=1}^{n}w_i}",
+          "plain": "Weighted coverage of a declared reference set, scoped to a research design.",
+          "legend": [
+            {
+              "symbol": "n",
+              "description": "Number of elements in the declared reference set."
+            },
+            {
+              "symbol": "w_i",
+              "description": "Documented weight assigned to element i."
+            },
+            {
+              "symbol": "I_i",
+              "description": "Observation indicator under the declared evidence rule."
+            }
+          ],
+          "notes": [
+            "The reference set must be scoped to a research question, entity type, or comparison design; it is not universal.",
+            "Absent, unknown, not applicable, and not observed must remain distinct.",
+            "Layer-specific coverage must remain inspectable."
+          ]
+        },
+        "inputs": [
+          "A declared reference set of identity elements.",
+          "Evidence sources and observed representations.",
+          "Layer assignment rules.",
+          "Observation indicators and optional documented weights."
+        ],
+        "calculation": [
+          "Define and version the reference set for the research scope.",
+          "Collect relevant representations and source evidence.",
+          "Classify each element as observed, absent, unknown, or not applicable.",
+          "Assign layer annotations and documented weights where required.",
+          "Calculate coverage and report layer-specific and element-level detail."
+        ],
+        "outputs": [
+          "Weighted or unweighted coverage over the declared reference set.",
+          "Reference-set definition/version, element evidence, and source links.",
+          "Layer assignments, weights, observation states, and missingness distinctions.",
+          "Coverage distributions by layer and element type."
+        ],
+        "interpretation": {
+          "may_indicate": "Which elements from a declared study-specific reference set are represented and how coverage is distributed across identity layers.",
+          "must_not_establish": "Universal identity deficiency; accuracy, authority, or quality; equivalence of unknown evidence and absence."
+        },
+        "context": "Coverage relates observed material to a declared reference set. The set is a research instrument, not a universal definition of what an identity should contain. Absent, unknown, not applicable, and not observed must remain distinct.",
+        "layers": [
+          "structural",
+          "narrative",
+          "relational"
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "method_ids": [
+        "statistical-association"
+      ],
+      "related_metric_ids": [
+        "CLC",
+        "SCI",
+        "ERQ"
+      ]
+    }
+  ],
+  "method_resources": [
+    {
+      "source_id": "cosine-similarity",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Cosine Similarity",
+      "properties": {
+        "method_id": "cosine-similarity",
+        "category": "Vector comparison",
+        "description": "Compares the orientation of two non-zero vectors using their normalized dot product.",
+        "formula": "\\operatorname{cosim}(x,y)=\\frac{x\\cdot y}{\\|x\\|\\|y\\|}",
+        "considerations": [
+          "Conditional on embedding space and representation procedure.",
+          "High similarity does not establish factual agreement."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "SCI",
+        "NMC",
+        "IC",
+        "CLC"
+      ]
+    },
+    {
+      "source_id": "euclidean-distance",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Euclidean Distance",
+      "properties": {
+        "method_id": "euclidean-distance",
+        "category": "Vector comparison",
+        "description": "Measures straight-line distance between points in a declared vector space.",
+        "formula": "d(x,y)=\\sqrt{\\sum_{i=1}^{d}(x_i-y_i)^2}",
+        "considerations": [
+          "Depends on scale and geometry of the representation space.",
+          "Not directly comparable across incompatible embeddings."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "IC",
+        "LCD"
+      ]
+    },
+    {
+      "source_id": "shannon-entropy",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Shannon Entropy",
+      "properties": {
+        "method_id": "shannon-entropy",
+        "category": "Information theory",
+        "description": "Describes uncertainty or diversity in a declared probability distribution.",
+        "formula": "H(X)=-\\sum_i p(x_i)\\log_2p(x_i)",
+        "considerations": [
+          "Describes distribution shape, not correctness or relevance.",
+          "Candidate/category construction defines the observed distribution."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "DE",
+        "NME"
+      ]
+    },
+    {
+      "source_id": "eigenvector-centrality",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Eigenvector Centrality",
+      "properties": {
+        "method_id": "eigenvector-centrality",
+        "category": "Graph analysis",
+        "description": "Assigns node importance recursively from the importance of connected nodes.",
+        "formula": "Ax=\\lambda x",
+        "considerations": [
+          "Graph-relative and dependent on graph construction.",
+          "Directed edges and disconnected components require explicit treatment."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "GAS"
+      ]
+    },
+    {
+      "source_id": "personalized-pagerank",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Personalized PageRank",
+      "properties": {
+        "method_id": "personalized-pagerank",
+        "category": "Graph analysis",
+        "description": "Computes a stationary graph-walk distribution biased toward a declared restart/seed distribution.",
+        "formula": "r=\\alpha P^{\\mathsf T}r+(1-\\alpha)v",
+        "considerations": [
+          "Seed distribution is part of measurement context.",
+          "Does not establish intrinsic trustworthiness."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "PPR"
+      ]
+    },
+    {
+      "source_id": "gnn-message-passing",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Graph Neural Network Message Passing",
+      "properties": {
+        "method_id": "gnn-message-passing",
+        "category": "Graph learning",
+        "description": "Aggregates information from graph neighborhoods through repeated node-update operations.",
+        "formula": "h_v^{(t+1)}=\\operatorname{UPDATE}(h_v^{(t)},\\operatorname{AGG}\\{h_u^{(t)}:u\\in N(v)\\})",
+        "considerations": [
+          "Depends on architecture, training data, and objective.",
+          "Can mix heterogeneous relation types unless modelled separately."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "GAS",
+        "NMC"
+      ]
+    },
+    {
+      "source_id": "graph-density",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Graph Density",
+      "properties": {
+        "method_id": "graph-density",
+        "category": "Graph analysis",
+        "description": "Measures the proportion of possible edges present under a declared graph convention.",
+        "formula": "\\rho=\\frac{2|E|}{n(n-1)}",
+        "considerations": [
+          "This formula assumes an undirected simple graph without self-loops.",
+          "Affected by graph size and boundary selection."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "LCD"
+      ]
+    },
+    {
+      "source_id": "hnsw-nearest-neighbor-search",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Nearest-Neighbor Search / HNSW",
+      "properties": {
+        "method_id": "hnsw-nearest-neighbor-search",
+        "category": "Information retrieval",
+        "description": "Retrieves approximate nearest vectors; HNSW is a graph-based approximate nearest-neighbor indexing approach.",
+        "formula": null,
+        "considerations": [
+          "Approximate retrieval introduces index/search trade-offs.",
+          "Evaluation requires explicit relevance judgments."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "ERQ"
+      ]
+    },
+    {
+      "source_id": "clustering",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Clustering",
+      "properties": {
+        "method_id": "clustering",
+        "category": "Unsupervised analysis",
+        "description": "Groups observations under a declared distance, similarity, density, or graph-based procedure.",
+        "formula": null,
+        "considerations": [
+          "Cluster assignments depend on method and parameters.",
+          "Clusters are descriptive groupings, not automatically natural identity categories."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "SCI",
+        "LCD"
+      ]
+    },
+    {
+      "source_id": "statistical-association",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Statistical Association",
+      "properties": {
+        "method_id": "statistical-association",
+        "category": "Statistical analysis",
+        "description": "Quantifies relationships among variables or metric outputs under an explicitly selected statistical design.",
+        "formula": null,
+        "considerations": [
+          "Association does not imply causation.",
+          "Confounding and multiple comparisons should be considered."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "ERQ",
+        "CLC",
+        "LCov"
+      ]
+    },
+    {
+      "source_id": "attention-weight-extraction",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Attention-Weight Extraction",
+      "properties": {
+        "method_id": "attention-weight-extraction",
+        "category": "Model-internal analysis",
+        "description": "Extracts attention tensors/distributions from a model-specific execution interface for controlled analysis.",
+        "formula": null,
+        "considerations": [
+          "Architecture-specific.",
+          "Attention weights are not synonymous with causal importance or model understanding."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "ABI"
+      ]
+    },
+    {
+      "source_id": "sensitivity-analysis",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
+      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "orkg_resource_id": null,
+      "class_label": "DIO-MF Method",
+      "label": "Sensitivity Analysis",
+      "properties": {
+        "method_id": "sensitivity-analysis",
+        "category": "Robustness analysis",
+        "description": "Examines output changes under controlled perturbations of inputs, parameters, or model conditions.",
+        "formula": null,
+        "considerations": [
+          "Perturbations should preserve or explicitly alter the property under study.",
+          "Findings are conditional on the perturbation family."
+        ],
+        "source_catalogue_version": "1.0.0"
+      },
+      "used_by_metric_ids": [
+        "IC",
+        "ABI"
+      ]
+    }
+  ],
+  "edges": {
+    "methodology_to_metric": {
+      "count": 12,
+      "predicate_label": "has metric specification",
+      "predicate_id": null,
+      "direction": "R2003156 -> metric resource"
+    },
+    "metric_to_method": {
+      "count": 21,
+      "predicate_label": "uses method",
+      "predicate_id": null,
+      "direction": "metric resource -> method resource"
+    },
+    "cross_metric": [
+      {
+        "source_metric_id": "SCI",
+        "target_metric_id": "CLC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "SCI",
+        "target_metric_id": "NMC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "SCI",
+        "target_metric_id": "IC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "DE",
+        "target_metric_id": "ERQ",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "DE",
+        "target_metric_id": "SCI",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "DE",
+        "target_metric_id": "NME",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "GAS",
+        "target_metric_id": "PPR",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "GAS",
+        "target_metric_id": "NMC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "GAS",
+        "target_metric_id": "LCD",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "GAS",
+        "target_metric_id": "NME",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "IC",
+        "target_metric_id": "SCI",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "IC",
+        "target_metric_id": "CLC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "IC",
+        "target_metric_id": "ERQ",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "LCD",
+        "target_metric_id": "GAS",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "LCD",
+        "target_metric_id": "PPR",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "LCD",
+        "target_metric_id": "NMC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "LCD",
+        "target_metric_id": "SCI",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "PPR",
+        "target_metric_id": "GAS",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "PPR",
+        "target_metric_id": "NMC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "PPR",
+        "target_metric_id": "NME",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "PPR",
+        "target_metric_id": "LCD",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NMC",
+        "target_metric_id": "GAS",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NMC",
+        "target_metric_id": "PPR",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NMC",
+        "target_metric_id": "NME",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NMC",
+        "target_metric_id": "SCI",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NMC",
+        "target_metric_id": "CLC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "ERQ",
+        "target_metric_id": "DE",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "ERQ",
+        "target_metric_id": "SCI",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "ERQ",
+        "target_metric_id": "IC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "ERQ",
+        "target_metric_id": "CLC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "CLC",
+        "target_metric_id": "SCI",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "CLC",
+        "target_metric_id": "IC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "CLC",
+        "target_metric_id": "ERQ",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "CLC",
+        "target_metric_id": "LCov",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "ABI",
+        "target_metric_id": "IC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "ABI",
+        "target_metric_id": "SCI",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NME",
+        "target_metric_id": "GAS",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NME",
+        "target_metric_id": "PPR",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NME",
+        "target_metric_id": "NMC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NME",
+        "target_metric_id": "LCD",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "NME",
+        "target_metric_id": "DE",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "LCov",
+        "target_metric_id": "CLC",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "LCov",
+        "target_metric_id": "SCI",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      },
+      {
+        "source_metric_id": "LCov",
+        "target_metric_id": "ERQ",
+        "predicate_label": "related metric",
+        "predicate_id": null,
+        "semantics": "source-catalogue association; non-causal",
+        "causal": false
+      }
+    ]
+  },
+  "cmpa": {
+    "label": "Cross-Metric Pattern Analysis",
+    "role": "analytical_layer",
+    "is_metric": false,
+    "is_composite_score": false,
+    "operation": "create_component_after_schema_review",
+    "parent": "R2003156",
+    "source_section": "data/framework.json#cross-metric",
+    "summary": "Examines recurring or interacting configurations across metric outputs, including co-occurring elements, combinations, associations, clusters, deviations, bridging elements and temporal patterns."
+  },
+  "exclusions": [
+    "Do not create canonical DIO/ODI SKOS concepts for the twelve metrics.",
+    "Do not create a thirteenth metric for CMPA.",
+    "Do not infer causal relationships from related_metrics.",
+    "Do not reuse P17 as the methodology-to-metric predicate.",
+    "Do not create method resources before duplicate checks against ORKG."
+  ],
+  "preflight": {
+    "duplicate_resource_lookup": "in_progress",
+    "schema_class_and_predicate_creation": "not_authorized",
+    "orkg_writes": "not_performed"
+  }
+}
