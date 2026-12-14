@@ -73,7 +73,8 @@ configure_publication_bundle()
 
 
 
-def project_profile(profile_id: str) -> dict[str, Any]:
+def project_profile(profile_id: str | None = None) -> dict[str, Any]:
+    profile_id = profile_id or PUBLICATION["figshare"]["category_profile_id"]
     if not profile_id or not profile_id.replace("-", "").replace("_", "").isalnum():
         raise ValueError("Invalid Figshare project profile identifier.")
     path = PROJECT_PROFILE_DIR / f"{profile_id}.json"
@@ -1834,7 +1835,7 @@ def parse_args() -> argparse.Namespace:
         "probe-metadata",
         help="Create and immediately delete disposable private articles to isolate ArticleCreate validation.",
     )
-    probe.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    probe.add_argument("--project-profile", required=False, default="", help="Configured project profile, e.g. dio-mf.")
     sub.add_parser(
         "probe-v3-item-create",
         help="Create, privately read back, and immediately delete a title-only V3 preprint item.",
@@ -1843,7 +1844,7 @@ def parse_args() -> argparse.Namespace:
         "probe-v3-metadata",
         help="Probe V3 authors, description, keywords, categories, licence, and related materials individually.",
     )
-    v3_probe.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    v3_probe.add_argument("--project-profile", required=False, default="", help="Configured project profile, e.g. dio-mf.")
     sub.add_parser(
         "probe-v3-authors",
         help="Probe id-free V3 author shapes using name, ORCID, and person type.",
@@ -1852,10 +1853,10 @@ def parse_args() -> argparse.Namespace:
         "probe-v3-metadata-bundle",
         help="Create, read back, and delete one complete private V3 DIO-MF metadata bundle.",
     )
-    v3_bundle.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    v3_bundle.add_argument("--project-profile", required=False, default="", help="Configured project profile, e.g. dio-mf.")
     draft = sub.add_parser("create-draft")
     draft.add_argument("--pdf-root", type=Path, required=True)
-    draft.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    draft.add_argument("--project-profile", required=False, default="", help="Configured project profile, e.g. dio-mf.")
     resume = sub.add_parser("resume-upload", help="Resume the exact existing PDF upload on a private V3 draft.")
     resume.add_argument("--item-id", type=int, required=True)
     resume.add_argument("--pdf-root", type=Path, required=True)
