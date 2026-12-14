@@ -210,3 +210,32 @@ No existing predicate matching **has metric specification** was found. The searc
 4. Keep `C14003` (Research Methods) as a candidate method type only; do not assume that every DIO-MF method maps cleanly to that external class.
 5. Keep the canonical DIO-MF JSON as the source of truth and retain the no-write boundary until the proposed schema is reviewed.
 
+
+
+## 7. Resource duplicate check and import plan
+
+**Read-only lookup:** workflow run https://github.com/dan-beranek/api-integr-runner/actions/runs/49422526618  
+**Detailed candidate-record lookup:** workflow run https://github.com/dan-beranek/api-integr-runner/actions/runs/49422703814
+
+The resource-label search found no exact matches for the twelve DIO-MF metric names. Two fuzzy hits were unrelated papers: `R192229` for “Local Cluster Density” and three thin-film papers for “Layer Coverage”. They are explicitly excluded from reuse.
+
+The method catalogue contains twelve methods. Existing ORKG resources were found for several exact or related method labels:
+- Cosine Similarity: `R182151` (class `Method`), plus untyped duplicates.
+- Shannon Entropy: `R325619` (class `Method`).
+- Eigenvector Centrality: `R691945` and `R691943` (class `Method`, broader labels).
+- Personalized PageRank: `R205032` (untyped); `R582005` is a broader combined method.
+- Clustering: `R285709` (class `Method`).
+- Sensitivity Analysis: `R371149` and `R583892` (both class `Method`).
+- Euclidean Distance: `R155190` (untyped).
+
+The live resource records returned labels, classes and creation timestamps, but no descriptions. Therefore these are **reuse candidates, not approved mappings**. The import plan leaves their final IDs unresolved pending statement-context and semantic review. No method is automatically reused solely because its label matches.
+
+The machine-readable import plan is `reports/orkg-dio-mf-import-plan.json`. It is generated from the DIO-MF v0.1.0 metric and method catalogues and currently specifies:
+- 12 metric specification resource candidates;
+- 12 method resources, with potential existing ORKG matches recorded;
+- 12 methodology-to-metric edges;
+- 21 metric-to-method edges;
+- 44 directed catalogue-declared cross-metric relation assertions;
+- one separate CMPA analytical-layer component.
+
+The plan contains no assigned ORKG IDs for new resources and no approved class/predicate IDs. It explicitly excludes causal interpretations, duplicate metric concepts, and CMPA as a thirteenth metric. No ORKG writes were performed.
