@@ -78,6 +78,9 @@ jobs:
               key for key, value in output["queries"].items()
               if isinstance(value, dict) and "error" in value
           ]
+          print("ORKG_SCHEMA_LOOKUP_RESULT_BEGIN")
+          print(json.dumps(output["queries"], ensure_ascii=False, indent=2))
+          print("ORKG_SCHEMA_LOOKUP_RESULT_END")
           print(json.dumps({
               "retrieved_at": output["retrieved_at"],
               "query_count": len(output["queries"]),
