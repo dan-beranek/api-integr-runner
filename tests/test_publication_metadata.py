@@ -33,6 +33,17 @@ class PublicationMetadataTests(unittest.TestCase):
         self.assertEqual(self.bundle["keywords"][-1], "provenance")
         validate_publication_bundle(self.bundle)
 
+    def test_unapproved_or_wrong_provider_rights_target_is_rejected(self):
+        pending = copy.deepcopy(self.bundle)
+        pending["rights_review"]["status"] = "pending"
+        with self.assertRaisesRegex(ValueError, "approved Rights Review target"):
+            validate_publication_bundle(pending)
+
+        mismatched = copy.deepcopy(self.bundle)
+        mismatched["rights_review"]["deposit_provider"] = "figshare"
+        with self.assertRaisesRegex(ValueError, "approved Rights Review target"):
+            validate_publication_bundle(mismatched)
+
     def test_keyword_validation_has_no_arbitrary_ten_term_ceiling(self):
         expanded = copy.deepcopy(self.bundle)
         expanded["keywords"].extend(f"Additional controlled term {index}" for index in range(20))
