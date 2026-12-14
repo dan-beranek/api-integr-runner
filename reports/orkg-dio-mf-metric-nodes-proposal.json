@@ -500,5 +500,43 @@
     "Create parent-to-component relations.",
     "Create catalogue-declared cross-metric relations without causal semantics.",
     "Add CMPA as a separate methodological component."
-  ]
+  ],
+  "schema_assessment": {
+    "public_documentation_confirms": [
+      "custom_resource_classes",
+      "custom_predicates",
+      "typed_resources",
+      "templates_with_target_class_and_typed_properties",
+      "template_cardinality"
+    ],
+    "proposed_resource_class": {
+      "label": "Metric Specification",
+      "external_uri_namespace": "https://vocab.danielberanek.cz/dio-mf/#",
+      "status": "proposed_not_created"
+    },
+    "template": {
+      "label": "DIO-MF Metric Specification",
+      "status": "proposed_not_created",
+      "validation_authority": "canonical DIO-MF JSON catalogue",
+      "caveat": "ORKG template tooling is documented as experimental; strict-template checks and input validation are listed as incomplete."
+    },
+    "methodology_relation": {
+      "preferred_label": "has metric specification",
+      "existing_predicate_id": null,
+      "status": "requires_live_lookup"
+    },
+    "method_relation": {
+      "preferred_label": "uses method",
+      "existing_predicate_id": null,
+      "status": "requires_live_lookup"
+    },
+    "generic_has_part_predicate": {
+      "id": "P17",
+      "status": "unverified_candidate_not_approved"
+    },
+    "live_api_lookup": {
+      "status": "not_completed",
+      "reason": "Public documentation was reviewed, but live ORKG class/predicate search results were not retrievable in this run."
+    }
+  }
 }
