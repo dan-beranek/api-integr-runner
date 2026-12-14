@@ -218,6 +218,8 @@ class DIOHubPublisherTests(unittest.TestCase):
             )
 
     def test_resource_identity_preflight_is_strict(self):
+        import json
+
         expected = {
             spec["id"]: {
                 "id": spec["id"],
@@ -227,9 +229,32 @@ class DIOHubPublisherTests(unittest.TestCase):
             }
             for spec in MODULE["RELATED_RESOURCES"]
         }
-        with patch.dict(
-            GLOBALS,
-            fetch_resource=Mock(side_effect=lambda token, resource_id: expected[resource_id]),
+        expected["R2000438"] = {
+            "id": "R2000438",
+            "label": "Daniel Beránek",
+            "classes": ["Author"],
+            "uri": None,
+        }
+        expected["R278"] = {
+            "id": "R278",
+            "label": "Information Science",
+            "classes": ["ResearchField"],
+            "uri": None,
+        }
+
+        def request_for(records):
+            def fake_request(url, **kwargs):
+                resource_id = url.rstrip("/").rsplit("/", 1)[-1]
+                record = records.get(resource_id)
+                if record is None:
+                    return (404, {}, b"")
+                return (200, {}, json.dumps(record).encode("utf-8"))
+            return fake_request
+
+        with patch.object(
+            MODULE["common"],
+            "request_bytes",
+            side_effect=request_for(expected),
         ):
             MODULE["verify_related_resources"]("token")
 
@@ -237,11 +262,12 @@ class DIOHubPublisherTests(unittest.TestCase):
         conflicting = dict(expected)
         conflicting[first_id] = dict(expected[first_id], classes=[])
         with (
-            patch.dict(
-                GLOBALS,
-                fetch_resource=Mock(side_effect=lambda token, resource_id: conflicting[resource_id]),
+            patch.object(
+                MODULE["common"],
+                "request_bytes",
+                side_effect=request_for(conflicting),
             ),
-            self.assertRaisesRegex(ERROR, "changed identity"),
+            self.assertRaisesRegex(ERROR, "changed class or canonical URI"),
         ):
             MODULE["verify_related_resources"]("token")
 
