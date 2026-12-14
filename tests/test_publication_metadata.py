@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import html
 import unittest
 
 from scripts.publication_metadata import (
@@ -49,7 +50,7 @@ class PublicationMetadataTests(unittest.TestCase):
         description = build_figshare_description(self.bundle)
         self.assertIn("References.", description)
         for reference in self.bundle["references"]:
-            self.assertIn(reference, description)
+            self.assertIn(html.escape(reference), description)
         self.assertIn(self.bundle["zenodo_doi"], description)
 
 
