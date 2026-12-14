@@ -294,6 +294,36 @@ class DIOMFPaperRepairTests(unittest.TestCase):
             ):
                 MODULE["verify_predicate"]("token", "P26", "doi")
 
+    def test_publication_venue_accepts_string_write_and_resource_read_shapes(self):
+        normalize = MODULE["publication_venue_label"]
+        self.assertEqual(normalize("Zenodo"), "Zenodo")
+        self.assertEqual(
+            normalize({"id": "R12345", "label": "Zenodo"}),
+            "Zenodo",
+        )
+        self.assertIsNone(normalize({"id": "R12345", "label": "Figshare"}))
+        self.assertIsNone(normalize({"id": "R12345"}))
+        self.assertIsNone(normalize(None))
+
+    def test_publication_info_value_matching_normalizes_venue_resource(self):
+        matches = MODULE["publication_info_value_matches"]
+        self.assertTrue(
+            matches(
+                "published_in",
+                {"id": "R12345", "label": "Zenodo"},
+                "Zenodo",
+            )
+        )
+        self.assertFalse(
+            matches(
+                "published_in",
+                {"id": "R12345", "label": "Figshare"},
+                "Zenodo",
+            )
+        )
+        self.assertTrue(matches("published_year", 2026, 2026))
+        self.assertFalse(matches("published_year", 2025, 2026))
+
     def test_reference_model_release_is_cited_and_based_on(self):
         self.assertEqual(MODULE["REFERENCE_MODEL_ID"], "R2001055")
         self.assertEqual(
