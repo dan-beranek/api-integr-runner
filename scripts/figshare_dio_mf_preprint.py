@@ -19,6 +19,7 @@ import requests
 from scripts.publication_metadata import (
     build_figshare_description,
     default_publication_bundle,
+    figshare_authors,
     figshare_related_materials,
     load_publication_bundle,
 )
@@ -980,6 +981,7 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
         "categories": [{"id": category_id} for category_id in category_ids],
         "licence": {"id": license_id},
         "related_materials": related_materials(),
+        "authors": figshare_authors(PUBLICATION),
     }
     created = api_request(
         "POST", "account/items",
@@ -1031,7 +1033,7 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
         "category_ids": category_ids, "license": "CC BY 4.0",
         "references_count": len(bibliography()),
         "related_materials_count": len(related_materials()),
-        "canonical_archive": doi_url(ZENODO_DOI),
+        "canonical_archive": doi_url(ZENODO_DOI) if ZENODO_DOI else None,
         "verification": verification,
         "item_url": private_item.get("url_private_html") or private_item.get("url"),
         "safety": "V3 item read back as private; exactly one approved PDF verified; no publish request was sent.",
