@@ -26,14 +26,14 @@ on:
         default: main
       project_profile:
         description: Configured project category profile; category IDs are resolved from stable ANZSRC source codes
-        required: true
+        required: false
         type: string
-        default: "dio-mf"
+        default: ""
       item_id:
         description: Existing Figshare draft ID for inspect_item, resume_upload, or publish_draft
         required: false
         type: string
-        default: "35308921"
+        default: ""
       confirm_publish:
         description: Explicitly authorize publication of the reviewed Figshare draft
         required: true
@@ -81,7 +81,7 @@ jobs:
         if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload' || inputs.operation == 'publish_draft'
         uses: actions/download-artifact@v4
         with:
-          name: dio-mf-full-text-v0.1.0
+          name: dio-mf-publication-bundle
           path: preprint-artifact
 
       - name: Set up Python
@@ -202,10 +202,6 @@ jobs:
           set -euo pipefail
           if [[ -z "$FIGSHARE_API_KEY" ]]; then
             echo "FIGSHARE_API_KEY is not configured in api-integr-runner." >&2
-            exit 1
-          fi
-          if [[ -z "$PROJECT_PROFILE" ]]; then
-            echo "project_profile is required." >&2
             exit 1
           fi
           python scripts/figshare_dio_mf_preprint.py create-draft \
