@@ -12,6 +12,7 @@ from scripts.zenodo_preprint import (
     TEMP_PDF_NAME,
     TITLE,
     PREVIOUS_TITLE,
+    KEYWORDS,
     VERSION,
     build_description,
     build_metadata,
@@ -35,6 +36,8 @@ class ZenodoPreprintTests(unittest.TestCase):
         self.assertEqual(metadata.version, VERSION)
         self.assertEqual(metadata.license, "cc-by-4.0")
         self.assertEqual(metadata.access_right, "open")
+        self.assertEqual(metadata.keywords, KEYWORDS)
+        self.assertEqual(len(metadata.keywords), 19)
         self.assertEqual(len(metadata.creators), 1)
         self.assertEqual(metadata.creators[0].orcid, "0009-0004-0050-0264")
         payload = build_metadata_payload()["metadata"]
@@ -321,6 +324,7 @@ class ZenodoPreprintTests(unittest.TestCase):
                     "license": "cc-by-4.0",
                     "access_right": "open",
                     "references": REFERENCES,
+                    "keywords": KEYWORDS,
                     "related_identifiers": RELATED_IDENTIFIERS,
                 },
                 "files": [{"key": EXPECTED_PDF}],
