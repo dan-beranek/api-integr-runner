@@ -41,8 +41,8 @@ class PublicationMetadataTests(unittest.TestCase):
 
         mismatched = copy.deepcopy(self.bundle)
         mismatched["rights_review"]["deposit_provider"] = "figshare"
-        with self.assertRaisesRegex(ValueError, "approved Rights Review target"):
-            validate_publication_bundle(mismatched)
+        with self.assertRaisesRegex(ValueError, "not approved for the zenodo adapter"):
+            validate_publication_bundle(mismatched, expected_provider="zenodo")
 
     def test_keyword_validation_has_no_arbitrary_ten_term_ceiling(self):
         expanded = copy.deepcopy(self.bundle)
