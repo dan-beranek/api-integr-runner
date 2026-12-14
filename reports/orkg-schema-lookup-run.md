@@ -17,3 +17,5 @@ The probe was expanded to search generic metric, measurement, measure, and indic
 Expanded term list is now included in the live API probe.
 
 The probe now inspects candidate metric classes, class instances, and relevant predicate definitions by ID.
+
+Predicate candidate statement-usage probes are included in the latest run.
