@@ -1,0 +1,147 @@
+# ORKG DIO/ODI graph map and proposed extension
+
+**Status:** analysis artifact only; no ORKG writes performed.  
+**Audit snapshot:** 2026-12-14, extractor schema 0.2.0.  
+**Source inventory:** 286 nodes, 431 statements, 78 visited resource IDs, 67 seeds; not truncated.  
+**Source artifact:** workflow run https://github.com/dan-beranek/api-integr-runner/actions/runs/49414250390
+
+## 1. Scope and evidence
+
+This proposal combines the read-only ORKG inventory with the current source-of-truth files in:
+
+- `dan-beranek/dio-odi-reference-model/integrations/orkg/concept-mapping.json` (registry 0.4.0, reviewed 2026-12-13);
+- `dan-beranek/dio-odi-reference-model/vocabulary/dio-odi-skos.ttl` (Reference Vocabulary 0.2.2);
+- `dan-beranek/dio-measurement-framework/data/framework.json`;
+- `dan-beranek/dio-measurement-framework/data/metrics.json` and `data/metrics/*.json`;
+- `dan-beranek/dio-measurement-framework/data/methods.json`.
+
+The inventory retains original ORKG resource and statement IDs, literals, timestamps and creator metadata. This document proposes changes; it does not create, edit or delete ORKG records.
+
+## 2. Current graph map
+
+### Core and manifesto
+
+- DIO hub concept: `R2000441`.
+- Canonical SKOS DIO concept: `R2000483`.
+- Canonical SKOS ODI concept: `R2001034`.
+- Manifest canonical multilingual dataset: `R2000442`.
+- DIO conceptual-framework paper and contribution: `R2000437` → `R2000440`.
+- DIO's related-work spine is connected to the hub by explicit `related to` statements.
+
+The distinction between `R2000441` and `R2000483` is intentional in the current data: the former is the project-level DIO resource, the latter is the mapped vocabulary concept. They should not be merged merely because their labels are similar.
+
+### MVDIO and Semantic Connectome
+
+- MVDIO paper: `R2000482`; its contribution/problem resources include `R2001066` and `R2001067`.
+- Semantic Field: `R2000485`.
+- K6 Semantic Connectome: `R2000486`.
+- Six dimension resources: Entity `R2000487`, Representation `R2000488`, Interpretation `R2000489`, Trust `R2000490`, Relationship `R2000491`, Reconstruction `R2000492`.
+- Existing `has part` statements connect `R2000486` to those six dimensions.
+
+**Naming guardrail:** the current SKOS vocabulary uses preferred label “K6 Semantic Connectome” and altLabel “Semantic Connectome”; the ORKG mapping registry maps the canonical `#K6` URI to `R2000486`. Therefore the previous suggestion to rename the ORKG resource to “Semantic Connectome” is premature and is withdrawn. Do not relabel or mint a replacement unless the canonical vocabulary is first deliberately revised.
+
+### Entity Resolution Crisis and Reconstruction Failure Modes
+
+- Crisis paper: `R2000463`; anomaly concept: `R2000525`.
+- Taxonomy paper: `R2000524`; root concept: `R2000526`.
+- Four top-level branches: Referential `R2000527`, Semantic Coherence `R2000528`, Temporal `R2000529`, Contextual Adequacy `R2000530`.
+- Leaf concepts include Entity Substitution `R2000531`, Entity Omission `R2000532`, Merge Failure `R2000504`, Split Failure `R2000505`, Semantic Fragmentation `R2000506`, Temporal Discontinuity `R2000507`, Temporal Misalignment `R2000508`, Contextual Displacement `R2000509`.
+- Identity Collapse `R2000510`, Semantic Vulnerability `R2000511`, Semantic Robustness `R2000533`, and Reconstruction Capture `R2000512` remain related/adjacent concepts, not additional children of the failure taxonomy.
+- The ORKG `has subcategory` hierarchy is present through the four branches and their leaves. No missing hierarchy edge was identified in this audit snapshot.
+
+### Agentic ER and commit-boundary branch
+
+- Paper: `R2001008`.
+- Architecture mapping: `R2001010` (CreativeWork).
+- Authorization problem: `R2001045`.
+- Guardrail contribution: `R2001046`.
+- Related vocabulary concepts are represented in the existing commit-boundary statements.
+- The source mapping is a much richer independent artifact (120 local architecture concepts and 206 qualified relation assertions in mapping v0.3.1). ORKG currently represents the mapping at artifact level, not as the full internal 120-node/206-edge architecture graph. Treat a full import as a separate scoped project, not as an automatic consequence of this audit.
+
+### Reference Model, vocabulary and MCP
+
+- Reference Model concept DOI resource: `R2001013`.
+- Historical software release: `R2001014` (v0.5.0).
+- Vocabulary ConceptScheme: `R2001050`; versioned vocabulary records include `R2001051`–`R2001053`.
+- Reference Model software releases include `R2001054` (v0.8.0) and `R2001055` (v0.9.0).
+- MCP concept DOI: `R2001062`; releases `R2001063`, `R2001064`, `R2001065` (v0.1.1, 0.1.5, 0.1.6).
+- This layer is present, but its version history is not fully represented in the concept-mapping registry's publication list.
+
+### DIO Measurement Framework
+
+- Paper: `R2003153`.
+- Contribution: `R2003155`.
+- Methodology v0.1.0 resource: `R2003156`.
+- The paper already carries DOI identifiers for Zenodo, Figshare and ResearchGate, plus the method landing page and full-text URL.
+- The paper is related to the wider DIO corpus and based on Reference Model v0.9.0.
+- The current ORKG graph does **not** yet expose the twelve metric specifications, their statuses, their layer coverage, their methods, or their cross-metric relations as separate graph resources.
+
+## 3. Registry reconciliation
+
+The current ORKG concept-mapping registry contains 37 mappings, while the current SKOS vocabulary contains 40 concepts. Three concepts are present in ORKG but absent from the mapping registry:
+
+| Canonical concept | Existing ORKG resource | Action |
+|---|---:|---|
+| Ontology of Digital Identity (`#ODI`) | `R2001034` | Add verified mapping entry after confirming its URI and definition against current SKOS. |
+| Entity Resolution Anomaly (`#EntityResolutionAnomaly`) | `R2000525` | Add verified mapping entry. |
+| Semantic Robustness (`#SemanticRobustness`) | `R2000533` | Add verified mapping entry. |
+
+This is a registry completeness issue, not a request to create duplicate ORKG resources.
+
+The publication-mapping list contains five records. The inventory additionally contains the Reconstruction Failure Modes paper, commit-boundary paper and architecture mapping, Reference Model releases, vocabulary releases, and MCP concept/release records. The registry should distinguish **concept mappings**, **publication mappings**, and **software/artifact mappings** rather than treating every ORKG resource as a publication.
+
+## 4. Proposed DIO-MF graph expansion
+
+The current DIO-MF source catalogue contains twelve metric specifications. They are not canonical SKOS vocabulary concepts; they are versioned methodological specifications. Model them as metric/specification resources under DIO-MF, not as new top-level DIO/ODI vocabulary concepts.
+
+| ID | Metric specification | Current source status |
+|---|---|---|
+| SCI | Semantic Coherence Index | candidate |
+| DE | Disambiguation Entropy | candidate |
+| GAS | Graph Authority Score | operationalization_required |
+| IC | Invariance Coefficient | operationalization_required |
+| LCD | Local Cluster Density | operationalization_required |
+| PPR | Personalized PageRank Reachability | candidate |
+| NMC | Neighborhood Message Coherence | candidate |
+| ERQ | Entity Retrieval Quality | candidate |
+| CLC | Cross-Layer Consistency | operationalization_required |
+| ABI | Attention Binding Indicator | experimental |
+| NME | Neighborhood Message Entropy | candidate |
+| LCov | Layer Coverage | operationalization_required |
+
+Proposed structural model:
+
+1. Link `R2003156` to the twelve metric-specification resources using an ORKG relation whose semantics are confirmed as “has part” (candidate existing predicate `P17`).
+2. Preserve each metric's stable catalogue ID, canonical source JSON path, name, status, definition, inputs/outputs and maturity limitations as structured metadata or source-linked description.
+3. Represent each metric's layer coverage (structural, narrative, relational) as explicit qualified relations only if ORKG can preserve the relation type and provenance without flattening the semantics.
+4. Represent `related_metrics` as pairwise cross-metric relations, retaining the source metric IDs and directionality/reciprocity as given in the catalogue. Do not interpret these as causal relations.
+5. Link metric specifications to method resources only after confirming the ORKG property for “uses method”; do not overload `related to`.
+6. Add the CMPA protocol as a distinct methodological component under DIO-MF. It is an analytical layer, not a thirteenth metric and not a composite score.
+7. Add the three identity layers and the two research orientations as controlled resources or typed values only if they materially improve queryability; do not inflate the graph with every prose section or commitment.
+
+**Resource-class decision remains open.** The audit confirms the ORKG classes used for existing papers, contributions, software and vocabulary concepts, but it does not establish a suitable class for a metric specification. Do not create the twelve records until the resource class and property contract are checked against ORKG's current schema.
+
+## 5. Priority order
+
+1. **Registry reconciliation:** add the three missing concept-mapping entries without creating ORKG duplicates.
+2. **DIO-MF specification layer:** model twelve metric specifications, CMPA, source paths and cross-metric relations.
+3. **Artifact lineage:** reconcile publication/software mappings for the taxonomy, commit-boundary, Reference Model, vocabulary and MCP branches.
+4. **Agentic architecture expansion:** assess whether the 120-node/206-relation mapping merits a full ORKG projection or should remain a linked external artifact.
+5. **Graph export:** preserve all resource IDs, statement IDs, predicate IDs, literals, provenance, source URIs and version lineage for downstream graph transfer.
+
+## 6. Explicit non-actions
+
+- No ORKG writes, relabels, merges, deletions or duplicate resource creation.
+- No conversion of candidate metric definitions into claims of validated or operational metrics.
+- No inference that related-to links imply causality, equivalence or taxonomic hierarchy.
+- No automatic import of cited papers or their unrelated contribution graphs.
+- No change to canonical vocabulary based solely on a local ORKG label.
+
+## 7. Source pointers
+
+- Audit run: https://github.com/dan-beranek/api-integr-runner/actions/runs/49414250390
+- Reference vocabulary: https://github.com/dan-beranek/dio-odi-reference-model/blob/main/vocabulary/dio-odi-skos.ttl
+- ORKG mapping registry: https://github.com/dan-beranek/dio-odi-reference-model/blob/main/integrations/orkg/concept-mapping.json
+- DIO-MF framework source: https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/framework.json
+- DIO-MF metric catalogue: https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics.json
+- DIO-MF methods catalogue: https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json
