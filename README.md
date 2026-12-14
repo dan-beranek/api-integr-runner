@@ -128,8 +128,8 @@ GitHub Pages DNS records remain DNS-only; no Cloudflare proxy changes are part o
 
 - Workflow: `.github/workflows/orkg-repair-dio-mf-paper.yml`
 - Target: ORKG Paper `R2003153`, DIO-MF preprint v0.1.0.
-- Repairs and verifies native Paper metadata (author identity, ORCID and profile identifiers, research field, DOI, Zenodo publication information).
-- Projects graph statements for DOI, resolver and publication URLs, abstract, author, research field, publication date, and the explicit `based on` relationship to the cited DIO/ODI Reference Model release.
+- Repairs and verifies native Paper metadata (author identity, ORCID and profile identifiers, research field, all three DOI identifiers, and Zenodo as the primary publication record).
+- Projects all three DOI identifiers and resolver URLs as separate graph literals, alongside methodology/publication URLs, abstract, author, research field, publication date, and the explicit `based on` relationship to the cited DIO/ODI Reference Model release.
 - Resolves all eight external bibliography entries and the ninth Reference Model citation. Existing Paper records are reused by DOI/title; only missing records are created from the exact published bibliography.
 - Adds `Cites` links to the nine bibliographic targets and a curated `related to` projection for the DIO/ODI corpus.
 - The repair is manual-only, identity-pinned, idempotent, and verifies all expected edges by read-back. Conflicting identities stop the run; no source publication is modified.
