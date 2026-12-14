@@ -33,6 +33,7 @@ jobs:
                   "Measurement",
                   "Measure",
                   "Indicator",
+                  "Method",
               ],
               "predicates": [
                   "has metric specification",
@@ -76,7 +77,7 @@ jobs:
 
           for entity_type, ids in {
               "classes": ["C14024", "Metric", "C121048", "C14003"],
-              "predicates": ["P174441", "P35217", "P43004", "P4009", "P44012", "P17"],
+              "predicates": ["P174441", "P35217", "P43004", "P4009", "P44012", "P17", "P37523"],
           }.items():
               for entity_id in ids:
                   try:
@@ -84,7 +85,7 @@ jobs:
                   except Exception as exc:
                       output["queries"][f"{entity_type}_id:{entity_id}"] = {"error": str(exc)}
 
-          for class_id in ["C14024", "Metric", "C121048", "C14003"]:
+          for class_id in ["C14024", "Metric", "C121048", "C14003", "Method"]:
               try:
                   output["queries"][f"class_resources:{class_id}"] = get(
                       f"/classes/{urllib.parse.quote(class_id, safe='')}/resources", {"size": 20}
@@ -92,7 +93,7 @@ jobs:
               except Exception as exc:
                   output["queries"][f"class_resources:{class_id}"] = {"error": str(exc)}
 
-          for predicate_id in ["P174441", "P35217", "P44012", "P17"]:
+          for predicate_id in ["P174441", "P35217", "P44012", "P17", "P37523"]:
               try:
                   output["queries"][f"predicate_statements:{predicate_id}"] = get(
                       "/statements", {"predicate_id": predicate_id, "size": 20, "sort": "id", "desc": "false"}
