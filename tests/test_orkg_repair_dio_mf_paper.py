@@ -301,7 +301,7 @@ class DIOMFPaperRepairTests(unittest.TestCase):
             normalize({"id": "R12345", "label": "Zenodo"}),
             "Zenodo",
         )
-        self.assertIsNone(normalize({"id": "R12345", "label": "Figshare"}))
+        self.assertEqual(normalize({"id": "R12345", "label": "Figshare"}), "Figshare")
         self.assertIsNone(normalize({"id": "R12345"}))
         self.assertIsNone(normalize(None))
 
