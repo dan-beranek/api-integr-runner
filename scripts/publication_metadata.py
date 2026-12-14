@@ -33,7 +33,7 @@ def validate_publication_bundle(bundle: dict[str, Any]) -> None:
         raise ValueError("Unsupported publication metadata bundle schema.")
     required = ("publication_id", "version", "title", "abstract", "authors", "pdf",
                 "license", "deposit", "keywords", "keyword_profile", "references",
-                "related_identifiers", "urls", "figshare")
+                "related_identifiers", "urls", "figshare", "rights_review")
     missing = [key for key in required if key not in bundle]
     if missing:
         raise ValueError(f"Publication metadata bundle is missing fields: {', '.join(missing)}.")
@@ -73,6 +73,15 @@ def validate_publication_bundle(bundle: dict[str, Any]) -> None:
     profile = bundle["keyword_profile"]
     if not profile.get("id") or not profile.get("registry_version") or not profile.get("registry_sha256"):
         raise ValueError("Keyword profile provenance is incomplete.")
+    rights_review = bundle["rights_review"]
+    if (
+        rights_review.get("deposit_provider") not in {"zenodo", "figshare"}
+        or not rights_review.get("target_id")
+        or rights_review.get("status") != "approved"
+        or not isinstance(rights_review.get("required_assets"), list)
+        or not rights_review["required_assets"]
+    ):
+        raise ValueError("The selected deposit provider has no explicitly approved Rights Review target.")
     if not bundle["license"].get("identifier") or not bundle["license"].get("url"):
         raise ValueError("Publication license metadata is incomplete.")
     urls = bundle["urls"]
