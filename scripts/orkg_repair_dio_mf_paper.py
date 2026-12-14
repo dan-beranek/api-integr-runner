@@ -24,7 +24,13 @@ PAPER_TITLE = (
     "Optimization (DIO)"
 )
 PAPER_DOI = "10.5281/zenodo.25141904"
+PAPER_DOIS = (
+    PAPER_DOI,
+    "10.6084/m9.figshare.35308921",
+    "10.13140/RG.2.2.13999.37285",
+)
 PAPER_DOI_URL = f"https://doi.org/{PAPER_DOI}"
+PAPER_DOI_URLS = tuple(f"https://doi.org/{doi}" for doi in PAPER_DOIS)
 PUBLICATION_DATE = "2026-12-13"
 PUBLICATION_INFO = {
     "published_month": 12,
@@ -532,27 +538,69 @@ def publication_info_value_matches(key: str, actual: object, expected: object) -
     return actual == expected
 
 
-def verify_target_paper(token: str) -> dict:
+def paper_doi_values(identifiers: object) -> list[str]:
+    if identifiers is None:
+        return []
+    if not isinstance(identifiers, dict):
+        fail("ORKG Paper identifiers metadata is not an object.")
+    dois = identifiers.get("doi") or []
+    if isinstance(dois, str):
+        dois = [dois]
+    if not isinstance(dois, list) or any(
+        not isinstance(value, str) or not value for value in dois
+    ):
+        fail("ORKG Paper DOI identifiers are not a list of non-empty strings.")
+    return list(dois)
+
+
+def merge_required_doi_identifiers(
+    identifiers: object,
+) -> tuple[dict, bool]:
+    """Add the pinned DOI set without deleting other identifiers or existing DOI values."""
+    if identifiers is None:
+        updated = {}
+    elif isinstance(identifiers, dict):
+        updated = dict(identifiers)
+    else:
+        fail("ORKG Paper identifiers metadata is not an object.")
+    current_dois = paper_doi_values(updated)
+    merged_dois = list(current_dois)
+    for doi in PAPER_DOIS:
+        if doi not in merged_dois:
+            merged_dois.append(doi)
+    updated["doi"] = merged_dois
+    return updated, merged_dois != current_dois
+
+
+def verify_target_paper(
+    token: str,
+    *,
+    require_all_dois: bool = True,
+) -> dict:
     paper = common.get_json(
         f"{ORKG_BASE}/api/papers/{PAPER_ID}",
         headers=paper_headers(token),
     )
     if paper.get("id") != PAPER_ID or paper.get("title") != PAPER_TITLE:
         fail("ORKG target Paper identity did not match the pinned DIO-MF record.")
-    identifiers = paper.get("identifiers") or {}
-    dois = identifiers.get("doi") or []
-    if isinstance(dois, str):
-        dois = [dois]
+    dois = paper_doi_values(paper.get("identifiers"))
     if PAPER_DOI not in dois:
-        fail("ORKG target Paper does not carry the expected DOI.")
+        fail("ORKG target Paper does not carry the expected primary Zenodo DOI.")
+    if require_all_dois:
+        missing = [doi for doi in PAPER_DOIS if doi not in dois]
+        if missing:
+            fail(
+                "ORKG target Paper is missing expected alternate DOI identifiers: "
+                + ", ".join(missing)
+            )
     return paper
 
 
 def repair_native_paper_metadata(token: str) -> dict:
-    paper = verify_target_paper(token)
+    paper = verify_target_paper(token, require_all_dois=False)
     if paper.get("authors") != [AUTHOR_METADATA]:
         common.update_paper_authors(token, PAPER_ID, PAPER_TITLE)
-        paper = verify_target_paper(token)
+        paper = verify_target_paper(token, require_all_dois=False)
     if paper.get("authors") != [AUTHOR_METADATA]:
         fail("ORKG Paper author metadata did not verify against the canonical ORCID identity.")
 
@@ -574,8 +622,12 @@ def repair_native_paper_metadata(token: str) -> dict:
 
     updated_info = dict(current_info)
     updated_info.update(PUBLICATION_INFO)
+    updated_identifiers, identifiers_need_update = merge_required_doi_identifiers(
+        paper.get("identifiers")
+    )
     needs_update = (
-        field_ids != [
+        identifiers_need_update
+        or field_ids != [
             item.get("id") for item in fields
             if isinstance(item, dict) and isinstance(item.get("id"), str)
         ]
@@ -588,7 +640,7 @@ def repair_native_paper_metadata(token: str) -> dict:
         payload = {
             "title": None,
             "research_fields": field_ids,
-            "identifiers": None,
+            "identifiers": updated_identifiers if identifiers_need_update else None,
             "publication_info": updated_info,
             "authors": None,
             "organizations": None,
@@ -769,11 +821,19 @@ def ensure_resource_statement(
 
 
 def metadata_literal_specs() -> tuple[tuple[str, str, str], ...]:
+    doi_specs = tuple(
+        (DOI_PREDICATE_ID, doi, "xsd:string")
+        for doi in PAPER_DOIS
+    )
+    doi_url_specs = tuple(
+        (URL_PREDICATE_ID, url, "xsd:anyURI")
+        for url in PAPER_DOI_URLS
+    )
     return (
-        (DOI_PREDICATE_ID, PAPER_DOI, "xsd:string"),
-        ("url", PAPER_DOI_URL, "xsd:anyURI"),
-        ("url", "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/", "xsd:anyURI"),
-        ("url", "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/", "xsd:anyURI"),
+        *doi_specs,
+        *doi_url_specs,
+        (URL_PREDICATE_ID, "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/", "xsd:anyURI"),
+        (URL_PREDICATE_ID, "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/", "xsd:anyURI"),
         (PUBLICATION_DATE_PREDICATE_ID, PUBLICATION_DATE, "xsd:date"),
         (DESCRIPTION_PREDICATE_ID, ABSTRACT, "xsd:string"),
     )
@@ -912,7 +972,8 @@ def main() -> int:
             "paper_id": PAPER_ID,
             "paper_url": f"{ORKG_BASE}/paper/{PAPER_ID}",
             "title": PAPER_TITLE,
-            "doi": PAPER_DOI,
+            "primary_doi": PAPER_DOI,
+            "dois": list(PAPER_DOIS),
             "author_resource_id": AUTHOR_ID,
             "research_field_ids": [RESEARCH_FIELD_ID],
             "publication_info": PUBLICATION_INFO,
