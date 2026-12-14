@@ -100,6 +100,24 @@ jobs:
               except Exception as exc:
                   output["queries"][f"predicate_statements:{predicate_id}"] = {"error": str(exc)}
 
+          resource_labels = [
+              "Semantic Coherence Index", "Disambiguation Entropy", "Graph Authority Score",
+              "Invariance Coefficient", "Local Cluster Density", "Personalized PageRank Reachability",
+              "Neighborhood Message Coherence", "Entity Retrieval Quality", "Cross-Layer Consistency",
+              "Attention Binding Indicator", "Neighborhood Message Entropy", "Layer Coverage",
+              "Cosine Similarity", "Euclidean Distance", "Shannon Entropy", "Eigenvector Centrality",
+              "Personalized PageRank", "Graph Neural Network Message Passing", "Graph Density",
+              "Nearest-Neighbor Search / HNSW", "Clustering", "Statistical Association",
+              "Attention-Weight Extraction", "Sensitivity Analysis",
+          ]
+          for label in resource_labels:
+              try:
+                  output["queries"][f"resources:{label}"] = get(
+                      "/resources", {"q": label, "size": 20}
+                  )
+              except Exception as exc:
+                  output["queries"][f"resources:{label}"] = {"error": str(exc)}
+
           with open("orkg-schema-lookup.json", "w", encoding="utf-8") as f:
               json.dump(output, f, ensure_ascii=False, indent=2)
 
