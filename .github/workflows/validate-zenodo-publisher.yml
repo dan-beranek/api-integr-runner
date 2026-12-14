@@ -7,7 +7,9 @@ on:
       - ".github/workflows/zenodo-dio-mf-preprint.yml"
       - ".github/workflows/validate-zenodo-publisher.yml"
       - "scripts/zenodo_preprint.py"
+      - "scripts/publication_metadata.py"
       - "tests/test_zenodo_preprint.py"
+      - "tests/test_publication_metadata.py"
   push:
     branches: ["integrations/zenodo-preprint-publisher"]
     paths:
@@ -40,6 +42,9 @@ jobs:
 
       - name: Compile publisher and tests
         run: python -m compileall -q scripts/zenodo_preprint.py tests/test_zenodo_preprint.py
+
+      - name: Run shared publication metadata tests
+        run: python -m unittest discover -s tests -p 'test_publication_metadata.py' -v
 
       - name: Run publisher unit tests
         run: python -m unittest discover -s tests -p 'test_zenodo_preprint.py' -v
