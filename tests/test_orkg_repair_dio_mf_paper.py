@@ -49,8 +49,14 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         spec = MODULE["REFERENCE_PAPERS"][2]
         payload = MODULE["create_reference_payload"](spec)
         self.assertEqual(payload["title"], spec["title"])
-        self.assertEqual(payload["research_fields"], [])
-        self.assertEqual(payload["identifiers"]["doi"], [spec["doi"]])
+        self.assertEqual(
+            payload["research_fields"],
+            [MODULE["REFERENCE_RESEARCH_FIELD_ID"]],
+        )
+        self.assertEqual(payload["identifiers"]["doi"], spec["doi"])
+        self.assertIsInstance(payload["identifiers"]["doi"], str)
+        self.assertNotIn("contents", payload)
+        self.assertNotIn("sdgs", payload)
         self.assertEqual(payload["publication_info"]["published_year"], 2010)
         self.assertEqual(payload["publication_info"]["published_in"], "Proceedings of the VLDB Endowment")
         self.assertEqual(
@@ -68,6 +74,10 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         )
         payload = MODULE["create_reference_payload"](spec)
         self.assertNotIn("doi", payload["identifiers"])
+        self.assertEqual(
+            payload["research_fields"],
+            [MODULE["REFERENCE_RESEARCH_FIELD_ID"]],
+        )
         self.assertEqual(payload["publication_info"]["url"], spec["url"])
         self.assertEqual(payload["publication_info"]["published_year"], 1999)
 
