@@ -231,7 +231,7 @@ def build_figshare_description(bundle: dict[str, Any]) -> str:
         (
             "<p><strong>Licensing:</strong> "
             f"{license_name} applies to the scholarly preprint and its full-text representation, "
-            "not to software source code or build tooling. "
+            "not to software source code or build tooling. This record does not grant a software reuse license. "
             f'<a href="{html.escape(bundle["license"]["url"], quote=True)}">License terms</a>. '
             f'<a href="{repository}">Source repository</a>.</p>'
         ),
