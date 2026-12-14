@@ -280,7 +280,8 @@ class ZenodoPreprintTests(unittest.TestCase):
         self.assertIn("exactly one file", description)
         self.assertIn(EXPECTED_PDF, description)
         self.assertIn("does not grant a software reuse license", description)
-        self.assertIn("CC BY 4.0", description)
+        self.assertIn("Creative Commons Attribution 4.0 International", description)
+        self.assertIn("cc-by-4.0", description)
 
     def test_direct_metadata_update_uses_bearer_authentication(self):
         headers = build_bearer_headers(
