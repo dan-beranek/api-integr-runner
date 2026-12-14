@@ -1,0 +1,139 @@
+"""Tests for the full DIO-MF ORKG metadata and graph repair."""
+from __future__ import annotations
+
+import runpy
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+MODULE = runpy.run_path(str(ROOT / "scripts/orkg_repair_dio_mf_paper.py"))
+
+
+class DIOMFPaperRepairTests(unittest.TestCase):
+    def test_target_identity_and_native_author_are_pinned(self):
+        self.assertEqual(MODULE["PAPER_ID"], "R2003153")
+        self.assertEqual(MODULE["PAPER_DOI"], "10.5281/zenodo.25141904")
+        self.assertEqual(MODULE["AUTHOR_ID"], "R2000438")
+        self.assertEqual(MODULE["AUTHOR_METADATA"]["identifiers"]["orcid"], [
+            "0009-0004-0050-0264"
+        ])
+
+    def test_repair_includes_all_nine_manifest_references(self):
+        references = MODULE["REFERENCE_PAPERS"]
+        self.assertEqual(len(references), 8)
+        self.assertEqual(
+            len({item["doi"] for item in references if item.get("doi")}),
+            7,
+        )
+        self.assertEqual(
+            sum(1 for item in references if not item.get("doi")),
+            1,
+        )
+        self.assertEqual(
+            MODULE["REFERENCE_MODEL_ID"],
+            "R2001055",
+        )
+        self.assertEqual(
+            MODULE["REFERENCE_MODEL_DOI"],
+            "10.5281/zenodo.24085589",
+        )
+
+    def test_reference_payload_preserves_authors_venue_year_and_identifiers(self):
+        spec = MODULE["REFERENCE_PAPERS"][2]
+        payload = MODULE["create_reference_payload"](spec)
+        self.assertEqual(payload["title"], spec["title"])
+        self.assertEqual(payload["research_fields"], [])
+        self.assertEqual(payload["identifiers"]["doi"], [spec["doi"]])
+        self.assertEqual(payload["publication_info"]["published_year"], 2010)
+        self.assertEqual(payload["publication_info"]["published_in"], "Proceedings of the VLDB Endowment")
+        self.assertEqual(
+            [author["name"] for author in payload["authors"]],
+            spec["authors"],
+        )
+        self.assertFalse(any("et al." in author["name"] for author in payload["authors"]))
+        self.assertEqual(payload["contents"], {"contributions": []})
+        self.assertEqual(payload["extraction_method"], "MANUAL")
+
+    def test_non_doi_technical_report_is_still_a_resolvable_reference(self):
+        spec = next(
+            item for item in MODULE["REFERENCE_PAPERS"]
+            if item["title"].startswith("The PageRank citation ranking")
+        )
+        payload = MODULE["create_reference_payload"](spec)
+        self.assertNotIn("doi", payload["identifiers"])
+        self.assertEqual(payload["publication_info"]["url"], spec["url"])
+        self.assertEqual(payload["publication_info"]["published_year"], 1999)
+
+    def test_related_to_projection_covers_core_dio_and_related_publications(self):
+        edges = MODULE["related_edges"]()
+        self.assertEqual(len(edges), len(MODULE["RELATED_RESOURCES"]))
+        self.assertIn(("R2003153", "P15001", "R2000441"), edges)
+        for related_id in (
+            "R2000437",
+            "R2000442",
+            "R2000463",
+            "R2000482",
+            "R2000524",
+            "R2001008",
+            "R2001013",
+            "R2001050",
+            "R2001055",
+            "R2003156",
+        ):
+            self.assertIn(("R2003153", "P15001", related_id), edges)
+
+    def test_citation_projection_uses_cites_not_related_to(self):
+        ids = ["R100", "R101", "R102"]
+        edges = MODULE["citation_edges"](ids)
+        self.assertEqual(
+            edges,
+            [
+                ("R2003153", "P121000", "R100"),
+                ("R2003153", "P121000", "R101"),
+                ("R2003153", "P121000", "R102"),
+            ],
+        )
+        self.assertFalse(any(edge[1] == "P15001" for edge in edges))
+
+    def test_all_expected_metadata_graph_fields_are_present(self):
+        specs = MODULE["metadata_literal_specs"]()
+        self.assertIn(("P26", "10.5281/zenodo.25141904", "xsd:string"), specs)
+        self.assertIn(("wikidata:P577", "2026-12-13", "xsd:date"), specs)
+        self.assertIn(
+            ("url", "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/", "xsd:anyURI"),
+            specs,
+        )
+        self.assertIn(("description", MODULE["ABSTRACT"], "xsd:string"), specs)
+
+    def test_graph_predicates_cover_author_field_citation_and_provenance(self):
+        predicates = set(MODULE["PREDICATES"])
+        for expected in (
+            ("wikidata:P50", "author"),
+            ("P30", "research field"),
+            ("P121000", "Cites"),
+            ("P15001", "related to"),
+            ("wikidata:P144", "based on"),
+        ):
+            self.assertIn(expected, predicates)
+
+    def test_reference_model_release_is_cited_and_based_on(self):
+        self.assertEqual(MODULE["REFERENCE_MODEL_ID"], "R2001055")
+        self.assertEqual(
+            MODULE["BASED_ON_PREDICATE_ID"],
+            "wikidata:P144",
+        )
+        self.assertEqual(MODULE["CITES_PREDICATE_ID"], "P121000")
+
+    def test_contribution_and_methodology_identity_are_pinned(self):
+        self.assertEqual(MODULE["CONTRIBUTION_LABEL"], (
+            "Metric configurations as the object of observation and cross-metric "
+            "relationships as the subject of analysis"
+        ))
+        self.assertEqual(MODULE["METHOD_ID"], "R2003156")
+        self.assertEqual(MODULE["INTRODUCES_PREDICATE_ID"], "P20115")
+
+
+if __name__ == "__main__":
+    unittest.main()
