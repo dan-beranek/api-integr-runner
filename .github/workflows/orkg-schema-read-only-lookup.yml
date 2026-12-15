@@ -59,11 +59,28 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as response:
                   return json.loads(response.read().decode("utf-8"))
 
+          def get_template(path, params=None):
+              url = BASE + path
+              if params:
+                  url += "?" + urllib.parse.urlencode(params)
+              req = urllib.request.Request(
+                  url,
+                  headers={
+                      "Accept": "application/vnd.orkg.template.v1+json",
+                      "Content-Type": "application/vnd.orkg.template.v1+json;charset=UTF-8",
+                      "User-Agent": "DIO-ODI-read-only-template-audit",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=45) as response:
+                  return json.loads(response.read().decode("utf-8"))
+
           output = {
               "retrieved_at": datetime.now(timezone.utc).isoformat(),
               "base": BASE,
               "mode": "read-only; no ORKG writes",
               "queries": {},
+              "template_queries": {},
+              "templates": {},
           }
 
           for kind, labels in queries.items():
@@ -144,6 +161,50 @@ jobs:
                   except Exception as exc:
                       output["queries"][f"resource_statements_{direction}:{resource_id}"] = {"error": str(exc)}
 
+          template_ids = set()
+          for term in ["metric", "metric specification", "measurement", "method", "measurement method"]:
+              key = f"templates:{term}"
+              try:
+                  payload = get_template("/templates", {
+                      "q": term, "exact": "false", "visibility": "ALL_LISTED", "page": 0, "size": 100
+                  })
+                  items = payload if isinstance(payload, list) else payload.get("content", [])
+                  output["template_queries"][key] = {
+                      "total_elements": payload.get("total_elements") if isinstance(payload, dict) else None,
+                      "returned": len(items),
+                      "items": [{"id": item.get("id"), "label": item.get("label")} for item in items],
+                  }
+                  template_ids.update(item["id"] for item in items if item.get("id"))
+              except Exception as exc:
+                  output["template_queries"][key] = {"error": str(exc)}
+
+          for template_id in sorted(template_ids):
+              try:
+                  item = get_template(f"/templates/{urllib.parse.quote(template_id, safe='')}")
+                  output["templates"][template_id] = {
+                      "id": item.get("id"),
+                      "label": item.get("label"),
+                      "description": item.get("description"),
+                      "target_class": item.get("target_class"),
+                      "is_closed": item.get("is_closed"),
+                      "properties": [
+                          {
+                              "id": prop.get("id"),
+                              "label": prop.get("label"),
+                              "type": prop.get("type"),
+                              "path": prop.get("path"),
+                              "datatype": prop.get("datatype"),
+                              "class": prop.get("class"),
+                              "min_count": prop.get("min_count"),
+                              "max_count": prop.get("max_count"),
+                              "description": prop.get("description"),
+                          }
+                          for prop in item.get("properties", [])
+                      ],
+                  }
+              except Exception as exc:
+                  output["templates"][template_id] = {"error": str(exc)}
+
           with open("orkg-schema-lookup.json", "w", encoding="utf-8") as f:
               json.dump(output, f, ensure_ascii=False, indent=2)
 
@@ -160,7 +221,10 @@ jobs:
               "failed_queries": failures,
               "output": "orkg-schema-lookup.json",
           }, ensure_ascii=False, indent=2))
-          if len(failures) == len(output["queries"]):
+          print("ORKG_TEMPLATE_LOOKUP_RESULT_BEGIN")
+          print(json.dumps({"queries": output["template_queries"], "templates": output["templates"]}, ensure_ascii=False, indent=2))
+          print("ORKG_TEMPLATE_LOOKUP_RESULT_END")
+          if len(failures) == len(output["queries"]) and not output["templates"]:
               raise SystemExit("All ORKG read-only queries failed")
           PY
       - name: Upload lookup results
