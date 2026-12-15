@@ -34,7 +34,8 @@ jobs:
 
       - name: Validate import preview
         run: |
-          python -m unittest tests/test_orkg_dio_mf_import_preview.py
+          python -m py_compile scripts/orkg_plan_dio_mf_import.py
+          python -m unittest discover -s tests -p "test_orkg_*.py" -v
           python scripts/orkg_plan_dio_mf_import.py --output /tmp/orkg-dio-mf-import-preview.json
 
       - name: Upload non-writing preview
