@@ -1,0 +1,46 @@
+name: ORKG DIO-MF Import Preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - orkg-dio-graph-diff-proposal
+    paths:
+      - 'scripts/orkg_plan_dio_mf_import.py'
+      - 'tests/test_orkg_dio_mf_import_preview.py'
+      - 'reports/orkg-dio-mf-import-plan.json'
+      - '.github/workflows/orkg-dio-mf-import-preview.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-dio-mf-import-preview
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    name: Validate and render non-writing import plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate import preview
+        run: |
+          python -m py_compile scripts/orkg_plan_dio_mf_import.py
+          python -m unittest discover -s tests -p "test_orkg_*.py" -v
+          python scripts/orkg_plan_dio_mf_import.py --output /tmp/orkg-dio-mf-import-preview.json
+
+      - name: Upload non-writing preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-mf-import-preview
+          path: /tmp/orkg-dio-mf-import-preview.json
+          if-no-files-found: error
