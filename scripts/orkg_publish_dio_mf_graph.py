@@ -82,6 +82,11 @@ EXPECTED_CUSTOM_TERMS = {
     "relatedMetric",
 }
 EXPECTED_DOIS = {CONCEPT_DOI, VERSION_DOI}
+ALLOWED_PAPER_PUBLICATION_URLS = {
+    f"https://doi.org/{CONCEPT_DOI}",
+    "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/",
+    "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/",
+}
 
 
 def fail(message: str) -> None:
@@ -333,10 +338,10 @@ def resolve_parent_and_paper(token: str | None) -> dict:
     if paper.get("id") != PAPER_ID:
         fail("ORKG DIO-MF Paper identifier does not match the approved record.")
     actual_publication_url = publication_info.get("url")
-    if actual_publication_url != f"https://doi.org/{CONCEPT_DOI}":
+    if actual_publication_url not in ALLOWED_PAPER_PUBLICATION_URLS:
         fail(
-            "ORKG DIO-MF Paper canonical publication URL did not match the Concept DOI; "
-            f"actual value={actual_publication_url!r}."
+            "ORKG Paper has an unrecognized publication URL; refusing to overwrite or "
+            f"reclassify it ({actual_publication_url!r})."
         )
     if not EXPECTED_DOIS.issubset(set(dois)):
         fail("ORKG DIO-MF Paper is missing the Zenodo Concept or Version DOI.")
@@ -346,7 +351,8 @@ def resolve_parent_and_paper(token: str | None) -> dict:
             "id": PAPER_ID,
             "concept_doi": CONCEPT_DOI,
             "version_doi": VERSION_DOI,
-            "canonical_url_verified": True,
+            "concept_doi_identifier_verified": True,
+            "publication_info_url_preserved": actual_publication_url,
         },
     }
 
