@@ -17,10 +17,10 @@
   "schema_requirements": {
     "resource_class": {
       "label": "Metric Specification",
-      "external_uri_namespace": null,
+      "external_uri_namespace": "https://method.danielberanek.cz/dio-mf/",
       "operation": "create_class_after_review",
       "orkg_id": null,
-      "namespace_placeholder": "https://vocab.danielberanek.cz/dio-mf/#"
+      "external_uri": "https://method.danielberanek.cz/dio-mf/#MetricSpecification"
     },
     "component_predicate": {
       "label": "has metric specification",
@@ -29,7 +29,8 @@
       "reason": "No exact existing predicate found; P17 is generic has part.",
       "domain": "specific existing methodology resource R2003156 (DIO Measurement Methodology v0.1.0)",
       "range": "Metric Specification",
-      "semantics": "links the DIO-MF methodology resource to each metric specification"
+      "semantics": "links the DIO-MF methodology resource to each metric specification",
+      "external_uri": "https://method.danielberanek.cz/dio-mf/#hasMetricSpecification"
     },
     "method_predicate": {
       "label": "uses method",
@@ -38,14 +39,16 @@
       "candidate_existing_id": null,
       "reason": "P37523 (Has method) is explicitly contribution-to-method and observed in 92 statements; it is not semantically valid for Metric Specification -> Method. P1005 (method) is likewise described as the methodological approach underlying a contribution. P174441 (uses_research_method) has only four observed literal-object uses. A dedicated uses method predicate is preferred for the metric-specification domain.",
       "domain": "Metric Specification",
-      "range": "Method",
-      "semantics": "links a metric specification to a method used in its specification; not contribution-to-method"
+      "range": "schema:DefinedTerm",
+      "semantics": "links a metric specification to a DIO-MF method term. The RDF range is schema:DefinedTerm; ORKG represents these targets with its existing generic Method class.",
+      "external_uri": "https://method.danielberanek.cz/dio-mf/#usesMethod",
+      "orkg_range_class": "Method"
     },
     "method_class": {
       "label": "Method",
       "operation": "reuse_existing_class",
       "orkg_id": "Method",
-      "reason": "Existing generic ORKG Method class is already used by the context-reviewed method resources; do not create a duplicate DIO-MF-specific method class."
+      "reason": "Reuse existing ORKG Method class as the local typed representation of DIO-MF method resources, whose stable canonical URIs are Schema.org DefinedTerms; do not create a duplicate DIO-MF-specific class."
     },
     "status_predicate": {
       "label": "has specification status",
@@ -53,7 +56,8 @@
       "orkg_id": null,
       "domain": "Metric Specification",
       "range": "xsd:string",
-      "semantics": "preserves the source catalogue status value exactly; does not imply empirical validation or operational maturity beyond the source enum"
+      "semantics": "preserves the source catalogue status value exactly; does not imply empirical validation or operational maturity beyond the source enum",
+      "external_uri": "https://method.danielberanek.cz/dio-mf/#hasSpecificationStatus"
     },
     "related_metric_predicate": {
       "label": "related metric",
@@ -61,7 +65,8 @@
       "orkg_id": null,
       "domain": "Metric Specification",
       "range": "Metric Specification",
-      "semantics": "directed source-catalogue relation; non-causal; reciprocal edges remain separate assertions when present"
+      "semantics": "directed source-catalogue relation; non-causal; reciprocal edges remain separate assertions when present",
+      "external_uri": "https://method.danielberanek.cz/dio-mf/#relatedMetric"
     }
   },
   "metric_resources": [
@@ -2122,7 +2127,8 @@
           "min_count": 0,
           "max_count": null,
           "predicate_id": null,
-          "domain": "Metric Specification"
+          "domain": "Metric Specification",
+          "semantic_range_uri": "https://schema.org/DefinedTerm"
         },
         {
           "label": "Related metric",
@@ -2235,17 +2241,23 @@
         "input_validation": false
       },
       "external_term_uri_gate": {
-        "status": "blocked_unpublished_namespace",
-        "proposed_namespace_placeholder": "https://vocab.danielberanek.cz/dio-mf/#",
+        "status": "blocked_pending_publication_and_deployment_verification",
+        "proposed_namespace": "https://method.danielberanek.cz/dio-mf/",
+        "vocabulary_pr_url": "https://github.com/dan-beranek/dio-measurement-framework/pull/49",
         "verified": false,
+        "required_terms": {
+          "resource_class": "https://method.danielberanek.cz/dio-mf/#MetricSpecification",
+          "component_predicate": "https://method.danielberanek.cz/dio-mf/#hasMetricSpecification",
+          "status_predicate": "https://method.danielberanek.cz/dio-mf/#hasSpecificationStatus",
+          "method_predicate": "https://method.danielberanek.cz/dio-mf/#usesMethod",
+          "related_metric_predicate": "https://method.danielberanek.cz/dio-mf/#relatedMetric"
+        },
         "required_before_writes": [
-          "Metric Specification class",
-          "has metric specification",
-          "has specification status",
-          "uses method",
-          "related metric"
+          "merge and deploy the DIO-MF RDF vocabulary after publication review",
+          "verify HTTPS and dereferenceable HTML/Turtle/JSON-LD for the vocabulary and each term",
+          "confirm ORKG class and predicate create endpoints preserve the external term URIs"
         ],
-        "rationale": "Create endpoints do not document description as an accepted field; stable external term URIs must carry the formal definitions."
+        "rationale": "The DIO-MF vocabulary is prepared in PR #49, but remains unmerged and unpublished. ORKG writes stay blocked until the stable terms are deployed and verified."
       },
       "writes_performed": false
     }
