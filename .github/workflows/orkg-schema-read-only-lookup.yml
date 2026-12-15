@@ -121,6 +121,26 @@ jobs:
                   except Exception as exc:
                       output["queries"][f"{entity_type}_id:{entity_id}"] = {"error": str(exc)}
 
+          # Inspect generic predicate candidates for the minimal Metric Specification template.
+          candidate_predicate_ids = [
+              "P37134", "description", "SCHEMAORG:description", "P18052",
+              "P24009", "P17007", "P174490", "P41989", "P49049",
+              "P188110", "P7037", "P14",
+          ]
+          for predicate_id in candidate_predicate_ids:
+              try:
+                  output["queries"][f"predicate_id:{predicate_id}"] = get(
+                      f"/predicates/{urllib.parse.quote(predicate_id, safe='')}"
+                  )
+              except Exception as exc:
+                  output["queries"][f"predicate_id:{predicate_id}"] = {"error": str(exc)}
+              try:
+                  output["queries"][f"predicate_usage:{predicate_id}"] = get(
+                      "/statements", {"predicate_id": predicate_id, "size": 20, "sort": "id", "desc": "false"}
+                  )
+              except Exception as exc:
+                  output["queries"][f"predicate_usage:{predicate_id}"] = {"error": str(exc)}
+
           for class_id in ["C14024", "Metric", "C121048", "C14003", "Method"]:
               try:
                   output["queries"][f"class_resources:{class_id}"] = get(
