@@ -66,6 +66,69 @@ class DIOGraphSourceTests(unittest.TestCase):
         self.assertFalse(MODULE.resource_has_class(resource, "Metric Specification"))
         self.assertFalse(MODULE.resource_has_class(resource, None))
 
+    def test_existing_literal_statement_is_reused_by_value_and_datatype(self):
+        statements = [
+            {
+                "id": "S200",
+                "object": {"id": "L200", "label": "experimental", "datatype": "xsd:string"},
+            },
+            {
+                "id": "S201",
+                "object": {"id": "L201", "label": "candidate", "datatype": "xsd:string"},
+            },
+            {
+                "id": "S202",
+                "object": {"id": "L202", "label": "experimental", "datatype": "xsd:anyURI"},
+            },
+        ]
+        selected, duplicates = MODULE.select_canonical_literal_statement(
+            statements, "experimental", "xsd:string"
+        )
+        self.assertEqual(selected["id"], "S200")
+        self.assertEqual(duplicates, 0)
+
+    def test_duplicate_existing_literal_statements_choose_oldest_statement(self):
+        statements = [
+            {
+                "id": "S6842172",
+                "object": {"id": "L4130281", "label": "experimental", "datatype": "xsd:string"},
+            },
+            {
+                "id": "S6842123",
+                "object": {"id": "L4130266", "label": "experimental", "datatype": "xsd:string"},
+            },
+        ]
+        selected, duplicates = MODULE.select_canonical_literal_statement(
+            statements, "experimental", "xsd:string"
+        )
+        self.assertEqual(selected["id"], "S6842123")
+        self.assertEqual(duplicates, 1)
+
+    def test_existing_literal_statement_match_requires_exact_datatype(self):
+        statements = [
+            {
+                "id": "S200",
+                "object": {"id": "L200", "label": "experimental", "datatype": "xsd:string"},
+            }
+        ]
+        selected, duplicates = MODULE.select_canonical_literal_statement(
+            statements, "experimental", "xsd:anyURI"
+        )
+        self.assertIsNone(selected)
+        self.assertEqual(duplicates, 0)
+
+    def test_matching_literal_statement_requires_valid_orkg_ids(self):
+        statements = [
+            {
+                "id": "not-a-statement",
+                "object": {"id": "L200", "label": "experimental", "datatype": "xsd:string"},
+            }
+        ]
+        with self.assertRaises(MODULE.common.SafeFailure):
+            MODULE.select_canonical_literal_statement(
+                statements, "experimental", "xsd:string"
+            )
+
     def test_euclidean_vector_space_method_has_explicit_disambiguation(self):
         self.assertEqual(
             MODULE.RESOURCE_LABEL_OVERRIDES["euclidean-distance"],

@@ -278,6 +278,7 @@ Detailed decision: `reports/orkg-dio-mf-uri-strategy.md`.
 - Per-ref workflow concurrency: [PR #111](https://github.com/dan-beranek/api-integr-runner/pull/111), merged.
 - GitHub Actions secret interpolation fix: [PR #112](https://github.com/dan-beranek/api-integr-runner/pull/112), merged. The workflow had a literal leading backslash before both `${{ secrets.ORKG_EMAIL }}` and `${{ secrets.ORKG_PASSWORD }}`, so Keycloak received prefixed values. No secrets or user credentials were changed.
 - Resumable literal/resource identity handling: [PR #113](https://github.com/dan-beranek/api-integr-runner/pull/113), merged. Exact duplicate literals with the same datatype now reuse a deterministic existing literal ID; metric class validation uses the ORKG class ID, not its display label.
+- Existing relation reuse: current follow-up PR adds a subject/predicate/value check before literal creation, preventing another copy when the exact literal search endpoint misses a literal left by an interrupted write.
 - Importer: `scripts/orkg_publish_dio_mf_graph.py`.
 - Workflow: `.github/workflows/orkg-dio-mf-metric-graph.yml`.
 - Source catalogue commit: `4ce97b93df727e95aa44f843b8d4ef18656b2e20`.
@@ -302,6 +303,8 @@ Detailed decision: `reports/orkg-dio-mf-uri-strategy.md`.
 
 **Verified graph result**
 
+The expanded production graph audit [run #49613180595](https://github.com/dan-beranek/api-integr-runner/actions/runs/49613180595) completed without truncation. It now contains **376 nodes, 583 statements and 96 visited resource IDs** (67 seeds). The DIO-MF branch contributes 12 Metric Specification resources, 12 method resources, 12 parent links, 21 method-use links and 44 directed cross-metric links. Of the 12 method resources, 11 carry the ORKG `Method` class; the reused Personalized PageRank resource `R205032` was intentionally not reclassified.
+
 | Element | Verified count |
 |---|---:|
 | Metric Specification resources | 12 |
@@ -313,7 +316,9 @@ Detailed decision: `reports/orkg-dio-mf-uri-strategy.md`.
 | Statements created by the successful resume run | 116 |
 | Literals created by the successful resume run | 51 |
 
-The successful report records `statements_verified = 167`, `graph_readback = "verified"`, and 0 additional metric/method resources created during the resume run; those resources had already been created by the first authenticated partial run and were reused. The `relatedMetric` edges preserve the source catalogue's direction and do not imply causality or automatic inverse links. The 51 literals and 116 statements are the counts created during the successful resume run, not the aggregate of the earlier partial run.
+The successful report records `statements_verified = 167`, `graph_readback = "verified"`, and 0 additional metric/method resources created during the resume run; those resources had already been created by the first authenticated partial run and were reused. The 167 are the source-declared assertions. The expanded graph audit found **168 physical DIO-MF statement records** because the interrupted first run and its resume both created the ABI status assertion: `R2003216 --P232001--> experimental`. The two statement IDs are `S6842123` (object `L4130266`) and `S6842172` (object `L4130281`); both literals have the same `experimental` label and `xsd:string` datatype. This is one redundant, semantically identical edge, not a second status value. It is being preserved rather than deleted automatically.
+
+The importer is hardened to check existing subject/predicate literal statements by their exact label and datatype before calling the literal search endpoint. Future resumptions therefore reuse the existing relation, prefer the oldest matching statement ID, and report any redundant matches instead of creating further literal/statement copies. The `relatedMetric` edges preserve the source catalogue's direction and do not imply causality or automatic inverse links. The 51 literals and 116 statements are the counts created during the successful resume run, not the aggregate of the earlier partial run.
 
 ### Production write status
 
