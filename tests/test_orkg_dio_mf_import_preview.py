@@ -14,6 +14,7 @@ spec.loader.exec_module(module)
 
 
 class DIOMFImportPreviewTests(unittest.TestCase):
+    """Contract tests for the read-only, non-publishing import preview."""
     @classmethod
     def setUpClass(cls):
         cls.plan = json.loads((ROOT / "reports" / "orkg-dio-mf-import-plan.json").read_text(encoding="utf-8"))
