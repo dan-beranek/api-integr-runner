@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: dan-beranek/dio-measurement-framework
-          ref: 558f8d76614641589ae791d9dda5a83b2ce8ed5b
+          ref: 4ce97b93df727e95aa44f843b8d4ef18656b2e20
           path: dio-measurement-framework
 
       - name: Set up Python
