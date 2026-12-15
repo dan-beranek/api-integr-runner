@@ -77,6 +77,7 @@ def build_metadata() -> Metadata:
     """Build Zenodo metadata from the canonical publication bundle."""
     creators = [
         Creator(name=str(author["citation_name"]),
+                affiliation=str(author["affiliation"]),
                 orcid=str(author["orcid"]))
         for author in PUBLICATION["authors"]
     ]

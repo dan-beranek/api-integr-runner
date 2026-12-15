@@ -57,8 +57,9 @@ def validate_publication_bundle(
             or not author.get("name")
             or not author.get("citation_name")
             or not author.get("orcid")
+            or not author.get("affiliation")
         ):
-            raise ValueError("Every publication author must have a display name, citation name, and ORCID.")
+            raise ValueError("Every publication author must have a display name, citation name, ORCID, and affiliation.")
     filename = (bundle.get("pdf") or {}).get("filename")
     if not isinstance(filename, str) or not filename.lower().endswith(".pdf"):
         raise ValueError("Publication metadata must identify a PDF artifact.")
@@ -108,7 +109,12 @@ def validate_publication_bundle(
 
 
 def figshare_authors(bundle: dict[str, Any]) -> list[dict[str, Any]]:
-    """Project manifest authors into Figshare V3's person-author fields."""
+    """Project manifest authors into Figshare V3's verified person-author fields.
+
+    The current V3 person-author projection is intentionally limited to the name,
+    ORCID and person type covered by the existing read-back probe. Affiliation is
+    preserved in the item description instead of sending an unverified author key.
+    """
     return [
         {
             "name": str(author["name"]),
@@ -260,8 +266,13 @@ def build_figshare_description(bundle: dict[str, Any]) -> str:
     project = html.escape(bundle["urls"]["project"], quote=True)
     license_name = html.escape(bundle["license"].get("name") or bundle["license"]["identifier"])
     license_identifier = html.escape(bundle["license"]["identifier"])
+    author_affiliations = "<p><strong>Author affiliations.</strong></p><ul>" + "".join(
+        f"<li>{html.escape(str(author['name']))}: {html.escape(str(author['affiliation']))}</li>"
+        for author in bundle["authors"]
+    ) + "</ul>"
     return "\n".join([
         f"<p><strong>Abstract.</strong> {abstract}</p>",
+        author_affiliations,
         archive_html,
         (
             "<p><strong>Publication scope:</strong> This item contains exactly one file, "
