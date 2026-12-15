@@ -18,7 +18,7 @@ The twelve DIO-MF catalogue entries are not new top-level DIO/ODI SKOS concepts.
 
 **Proposed label:** `Metric Specification`  
 **Proposed definition:** A versioned, source-identifiable specification of a metric used within a measurement methodology. It describes the phenomenon addressed, intended inputs and outputs, calculation or operationalization, interpretation boundaries, maturity/status, associated methods, and provenance. It does not represent a particular metric result or empirical observation.  
-**Proposed external namespace:** `https://method.danielberanek.cz/dio-mf/#`. The five term definitions are prepared in [DIO-MF RDF vocabulary PR #49](https://github.com/dan-beranek/dio-measurement-framework/pull/49), but remain unpublished pending review and deployment. The exact class URI is `https://method.danielberanek.cz/dio-mf/#MetricSpecification`.  
+**Proposed external namespace:** `https://method.danielberanek.cz/dio-mf/`. The five term definitions are prepared in [DIO-MF RDF vocabulary PR #49](https://github.com/dan-beranek/dio-measurement-framework/pull/49), but remain unpublished pending review and deployment. The exact class URI is `https://method.danielberanek.cz/dio-mf/#MetricSpecification`.  
 **Initial instances:** 12 metric specifications from DIO-MF v0.1.0.  
 **Status:** new class required; no ORKG class ID assigned. The canonical term URI is `https://method.danielberanek.cz/dio-mf/#MetricSpecification`, pending merge, deployment, and dereferencing verification of DIO-MF vocabulary PR #49.
 
@@ -286,7 +286,7 @@ The expanded label search supports a smaller reuse/custom split:
 | Specification status | Generic `P18052` / `P18072` labels exist without definitions. `P188110` is creative-work lifecycle status; `P49049` is software development status. | None is semantically precise for DIO-MF maturity/operationalization states. Propose a custom `has specification status` predicate. |
 | Target phenomenon | No `phenomenon`, `has phenomenon`, or `target phenomenon` predicate was returned. | Omit from the first template; retain in canonical JSON. |
 | Identity layer coverage | No `layer` or `has layer` predicate was returned. | Keep in source JSON for now; add a custom layer-coverage predicate only if ORKG-native layer queries are required for the initial graph. |
-| Method relation | `P174441` and broad `has method` candidates returned, but prior statement review showed `P174441` objects are literals and `P37523` is contribution-scoped. | Keep custom `uses method` with RDF range `schema:DefinedTerm` (mapped to ORKG's existing `Method` class). |
+| Method relation | `P174441` and broad `has method` candidates returned, but prior statement review showed `P174441` objects are literals and `P37523` is contribution-scoped. | Keep custom `uses method` with RDF range `schema:DefinedTerm`, mapped to ORKG's existing `Method` class. |
 | Related metric | No exact relation found in the prior schema lookup. | Keep custom `related metric`, range `Metric Specification`, explicitly non-causal. |
 | Methodology-to-metric relation | No exact `has metric specification` predicate found. | Keep custom `has metric specification`, from `R2003156` to `Metric Specification`. |
 
@@ -315,7 +315,7 @@ The usage endpoints returned a sample of 20 statements, not a complete count of 
 - Metric identifier → `P37134` (string literal).
 - Summary → `description` (string literal).
 - Specification status → custom `has specification status` (string literal; preserve source enum exactly).
-- Method link → custom `uses method` (resource, RDF range `schema:DefinedTerm` (mapped to ORKG's existing `Method` class)).
+- Method link → custom `uses method` (resource; RDF range `schema:DefinedTerm`, mapped to ORKG's existing `Method` class).
 - Related metric → custom `related metric` (resource, range `Metric Specification`; non-causal).
 - Methodology → metric specification → custom `has metric specification` (resource, range `Metric Specification`).
 
@@ -338,7 +338,7 @@ This is a commit-pinned JSON source snapshot, not a claim that the JSON files we
 - Metric identifier: reuse `P37134` (`Identifier`), `xsd:string`.
 - Summary: reuse `description`, `xsd:string`.
 - Specification status: proposed custom `has specification status`, `xsd:string`.
-- Uses method: proposed custom `uses method`, resource RDF range `schema:DefinedTerm` (mapped to ORKG's existing `Method` class).
+- Uses method: proposed custom `uses method`, resource; RDF range `schema:DefinedTerm`, mapped to ORKG's existing `Method` class.
 - Related metric: proposed custom `related metric`, resource range `Metric Specification`, non-causal.
 - Methodology-to-specification: proposed custom `has metric specification`, resource range `Metric Specification`.
 - Target phenomenon and layer coverage remain in canonical JSON for the first projection; they are not silently dropped from the authoritative source.
