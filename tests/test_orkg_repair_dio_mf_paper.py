@@ -14,15 +14,63 @@ MODULE = runpy.run_path(str(ROOT / "scripts/orkg_repair_dio_mf_paper.py"))
 class DIOMFPaperRepairTests(unittest.TestCase):
     def test_target_identity_and_native_author_are_pinned(self):
         self.assertEqual(MODULE["PAPER_ID"], "R2003153")
-        self.assertEqual(MODULE["PAPER_DOI"], "10.5281/zenodo.25141904")
+        self.assertEqual(MODULE["PAPER_DOI"], "10.5281/zenodo.25141903")
+        self.assertEqual(MODULE["PAPER_CONCEPT_DOI"], "10.5281/zenodo.25141903")
+        self.assertEqual(MODULE["PAPER_VERSION_DOI"], "10.5281/zenodo.25141904")
         self.assertEqual(MODULE["PAPER_DOIS"], (
+            "10.5281/zenodo.25141903",
             "10.5281/zenodo.25141904",
             "10.6084/m9.figshare.35308921",
             "10.13140/RG.2.2.13999.37285",
         ))
+        self.assertEqual(
+            MODULE["PUBLICATION_INFO"]["url"],
+            "https://doi.org/10.5281/zenodo.25141903",
+        )
         self.assertEqual(MODULE["AUTHOR_ID"], "R2000438")
         self.assertEqual(MODULE["AUTHOR_METADATA"]["identifiers"]["orcid"], [
             "0009-0004-0050-0264"
+        ])
+
+
+    def test_primary_concept_doi_is_first_and_existing_dois_are_preserved(self):
+        identifiers = {
+            "doi": [
+                "10.5281/zenodo.25141904",
+                "10.6084/m9.figshare.35308921",
+                "10.13140/RG.2.2.13999.37285",
+                "10.1234/legacy-secondary",
+            ],
+            "orcid": ["0009-0004-0050-0264"],
+        }
+        merged, changed = MODULE["merge_required_doi_identifiers"](identifiers)
+        self.assertTrue(changed)
+        self.assertEqual(merged["doi"], [
+            "10.5281/zenodo.25141903",
+            "10.5281/zenodo.25141904",
+            "10.6084/m9.figshare.35308921",
+            "10.13140/RG.2.2.13999.37285",
+            "10.1234/legacy-secondary",
+        ])
+        self.assertEqual(merged["orcid"], ["0009-0004-0050-0264"])
+
+    def test_doi_url_statement_specs_start_with_concept_doi(self):
+        specs = MODULE["metadata_literal_specs"]()
+        doi_values = [
+            label for predicate, label, datatype in specs
+            if predicate == "P26" and datatype == "xsd:string"
+        ]
+        url_values = [
+            label for predicate, label, datatype in specs
+            if predicate == "url" and datatype == "xsd:anyURI"
+        ]
+        self.assertEqual(doi_values[:2], [
+            "10.5281/zenodo.25141903",
+            "10.5281/zenodo.25141904",
+        ])
+        self.assertEqual(url_values[:2], [
+            "https://doi.org/10.5281/zenodo.25141903",
+            "https://doi.org/10.5281/zenodo.25141904",
         ])
 
     def test_repair_includes_all_nine_manifest_references(self):
