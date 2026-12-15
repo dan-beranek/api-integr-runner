@@ -19,8 +19,8 @@ class PlanError(ValueError):
 def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
     if plan.get("schema") != "orkg-dio-mf-import-plan/0.1.0":
         raise PlanError("Unsupported import-plan schema.")
-    if plan.get("status") not in {"proposal", "draft", "reviewed"}:
-        raise PlanError("Import plan status is not eligible for preview.")
+    if plan.get("status") != "proposed_not_written_to_orkg":
+        raise PlanError("Import plan must remain explicitly marked as not written to ORKG.")
 
     requirements = plan.get("schema_requirements") or {}
     metric_class = requirements.get("resource_class") or {}
