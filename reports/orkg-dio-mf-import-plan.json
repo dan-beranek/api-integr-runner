@@ -1096,7 +1096,7 @@
     {
       "source_id": "euclidean-distance",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/methods.json",
-      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
+      "operation": "create_after_dedup_and_schema_approval",
       "orkg_resource_id": null,
       "class_label": "Method",
       "label": "Euclidean Distance",
@@ -1132,8 +1132,8 @@
         }
       ],
       "context_review": {
-        "status": "not_approved_domain_mismatch",
-        "note": "R155190 is untyped and its sampled context is a GIS distance-raster definition/remote-sensing techniques record; R1585509 is typed as Evaluation metric."
+        "status": "no_suitable_existing_method_resource",
+        "note": "R155190 is a GIS raster-distance operation with a remote-sensing definition; R1585509 is typed Evaluation metric; PWC_EUCLIDEAN_DISTANCE_C20041 and PWC_EUCLIDEAN_DISTANCE_ED_C14024 are used as quantity-kind resources via hasQuantityKind; R789616 is Euclidean Minimum Distance, a specific remote-sensing classification method. None is the general vector-space Euclidean Distance method defined by DIO-MF. Create a distinct Method resource after approval, with the canonical DIO-MF URI and a definition clarifying vector-space distance."
       },
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-euclidean-distance",
@@ -1190,8 +1190,8 @@
     {
       "source_id": "eigenvector-centrality",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/methods.json",
-      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
-      "orkg_resource_id": null,
+      "operation": "reuse_existing_method_candidate_pending_final_mapping_approval",
+      "orkg_resource_id": "R691945",
       "class_label": "Method",
       "label": "Eigenvector Centrality",
       "properties": {
@@ -1227,18 +1227,20 @@
         }
       ],
       "context_review": {
-        "status": "not_approved_broader_or_unreferenced",
-        "note": "R691945 has no sampled inbound/outbound statements; R691943 appears only inside a broader combined centrality-method label. Neither supports exact reuse."
+        "chosen": "R691945",
+        "status": "context_reviewed_reuse_candidate",
+        "note": "Live record lookup confirms class Method and exact method concept label 'Eigenvector centrality measurements'. It has no sampled inbound/outbound statements, but is a correctly typed Method resource. R691943 is a broader combined centrality-method resource; R568004 is untyped and appears only as a keyword object. Prefer R691945."
       },
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-eigenvector-centrality",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
     },
     {
       "source_id": "personalized-pagerank",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/methods.json",
-      "operation": "reuse_existing_exact_match_or_create_after_deduplication",
-      "orkg_resource_id": null,
+      "operation": "reuse_existing_method_candidate_pending_class_and_uri_assignment",
+      "orkg_resource_id": "R205032",
       "class_label": "Method",
       "label": "Personalized PageRank",
       "properties": {
@@ -1272,12 +1274,14 @@
         }
       ],
       "context_review": {
-        "status": "not_approved_untyped",
-        "note": "R205032 has one inbound use under a domain-specific Techniques/Methods predicate but is untyped; R582005 is a broader combined algorithm/embedding method."
+        "chosen": "R205032",
+        "status": "context_reviewed_reuse_candidate",
+        "note": "Exact label 'Personalized PageRank' and one inbound contribution-to-method assertion via P43159 Techniques/Methods. Resource is currently untyped; reuse requires adding existing generic Method class and assigning the DIO-MF canonical URI as separate authorized writes. R582005 is a composite PageRank-plus-neural-embeddings method and is not equivalent."
       },
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-personalized-pagerank",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "orkg_uri_status": "null_requires_class_and_uri_assignment_if_reuse_approved"
     },
     {
       "source_id": "gnn-message-passing",
@@ -1901,144 +1905,20 @@
       "decision": "No metric-specification resources identified by exact-label search; 12 metric resources remain proposed creations after class/template approval."
     },
     "method_resources": {
-      "exact_or_related_candidates": {
-        "cosine-similarity": [
-          {
-            "id": "R182151",
-            "label": "Cosine similarity",
-            "classes": [
-              "Method"
-            ],
-            "decision": "candidate_reuse_requires_detail_review"
-          },
-          {
-            "id": "R143882",
-            "label": "Cosine similarity",
-            "classes": [],
-            "decision": "untyped_duplicate_candidate"
-          }
-        ],
-        "euclidean-distance": [
-          {
-            "id": "R155190",
-            "label": "Euclidean Distance (ED)",
-            "classes": [],
-            "decision": "untyped_candidate"
-          },
-          {
-            "id": "R1585509",
-            "label": "Euclidean distance",
-            "classes": [
-              "C20129"
-            ],
-            "decision": "evaluation_metric_not_method"
-          }
-        ],
-        "shannon-entropy": [
-          {
-            "id": "R325619",
-            "label": "Shannon Entropy",
-            "classes": [
-              "Method"
-            ],
-            "decision": "candidate_reuse_requires_detail_review"
-          },
-          {
-            "id": "R6062",
-            "label": "Shannon entropy",
-            "classes": [],
-            "decision": "untyped_duplicate_candidate"
-          }
-        ],
-        "eigenvector-centrality": [
-          {
-            "id": "R691945",
-            "label": "Eigenvector centrality measurements",
-            "classes": [
-              "Method"
-            ],
-            "decision": "candidate_reuse_requires_detail_review"
-          },
-          {
-            "id": "R691943",
-            "label": "Centrality measurements (betweeness centrality, degree centrality, Eigenvector centrality)",
-            "classes": [
-              "Method"
-            ],
-            "decision": "broader_method_candidate"
-          }
-        ],
-        "personalized-pagerank": [
-          {
-            "id": "R205032",
-            "label": "Personalized PageRank",
-            "classes": [],
-            "decision": "untyped_duplicate_candidate"
-          },
-          {
-            "id": "R582005",
-            "label": "Candidate selection, candidate scoring, and candidate ranking using a combination of theme-weighted personalized PageRank algorithm and neural phrase embeddings",
-            "classes": [
-              "Method"
-            ],
-            "decision": "broader_method_candidate"
-          }
-        ],
-        "gnn-message-passing": [],
-        "graph-density": [],
-        "hnsw-nearest-neighbor-search": [],
-        "clustering": [
-          {
-            "id": "R285709",
-            "label": "clustering",
-            "classes": [
-              "Method"
-            ],
-            "decision": "candidate_reuse_requires_detail_review"
-          }
-        ],
-        "statistical-association": [],
-        "attention-weight-extraction": [],
-        "sensitivity-analysis": [
-          {
-            "id": "R371149",
-            "label": "sensitivity analysis",
-            "classes": [
-              "Method"
-            ],
-            "decision": "candidate_reuse_requires_detail_review"
-          },
-          {
-            "id": "R583892",
-            "label": "sensitivity analysis",
-            "classes": [
-              "Method"
-            ],
-            "decision": "candidate_reuse_requires_detail_review"
-          }
-        ]
-      },
-      "decision": "Reuse only after record-level semantic review; do not auto-create duplicates or assume a matching label establishes method equivalence.",
-      "context_review_run": "49423016065",
-      "context_reviewed_at": "2026-12-14",
-      "context_review_summary": {
-        "context_reviewed_reuse_candidates": [
-          "R182151",
-          "R325619",
-          "R285709",
-          "R371149"
-        ],
-        "not_approved": [
-          "R691945",
-          "R691943",
-          "R205032",
-          "R582005",
-          "R155190",
-          "R1585509",
-          "R583892"
-        ],
-        "note": "These are reuse candidates, not final approvals; method-to-resource equivalence and exact DIO-MF scope remain subject to final mapping approval."
-      }
+      "reviewed_reuse_candidates": 6,
+      "create_after_dedup_and_schema_approval": 6,
+      "class_assignment_required": [
+        "R205032"
+      ],
+      "uri_assignment_required": [
+        "R182151",
+        "R325619",
+        "R285709",
+        "R371149",
+        "R691945",
+        "R205032"
+      ],
+      "unresolved_duplicate_candidates": 0
     },
     "schema_class_and_predicate_creation": "not_authorized",
     "orkg_writes": "not_performed",
@@ -2282,5 +2162,32 @@
     "reason": "The v0.1.0 release commit predates the JSON-first publishing architecture and contains no data/metrics/*.json files. Commit 558f8d7 introduced the canonical JSON metric files.",
     "verified_metric_json_files": 12,
     "tree_url": "https://api.github.com/repos/dan-beranek/dio-measurement-framework/git/trees/3ef7e8ac43cde0607f9b6b20772932c8e34ed1fa?recursive=1"
+  },
+  "method_duplicate_review": {
+    "status": "record_level_review_completed_read_only",
+    "workflow_run": 49529767609,
+    "workflow_url": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49529767609",
+    "decisions": {
+      "euclidean-distance": "create_new_method_resource_after_schema_approval",
+      "eigenvector-centrality": "reuse_R691945_after_explicit_class_uri_assignment_approval",
+      "personalized-pagerank": "reuse_R205032_after_explicit_Method_class_and_uri_assignment_approval"
+    },
+    "rejected_near_matches": {
+      "euclidean-distance": [
+        "R155190",
+        "R1585509",
+        "PWC_EUCLIDEAN_DISTANCE_C20041",
+        "PWC_EUCLIDEAN_DISTANCE_ED_C14024",
+        "R789616"
+      ],
+      "eigenvector-centrality": [
+        "R691943",
+        "R568004"
+      ],
+      "personalized-pagerank": [
+        "R582005"
+      ]
+    },
+    "note": "Search absence and sampled statements are bounded evidence; no ORKG writes or resource mutations were performed."
   }
 }
