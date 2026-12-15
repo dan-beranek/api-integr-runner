@@ -12,6 +12,10 @@ class DIOGraphSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         source_root = Path(__file__).resolve().parents[1] / "dio-measurement-framework"
+        if not source_root.is_dir():
+            raise unittest.SkipTest(
+                "The dedicated ORKG import workflow checks out the pinned DIO-MF source repository."
+            )
         cls.source = MODULE.load_and_validate_source(source_root)
 
     def test_pinned_catalogues_contain_twelve_metrics_and_methods(self):
