@@ -31,6 +31,7 @@ class PublicationMetadataTests(unittest.TestCase):
         self.assertEqual(len(self.bundle["keywords"]), 19)
         self.assertEqual(self.bundle["keywords"][0], "Digital Identity Optimization")
         self.assertEqual(self.bundle["keywords"][-1], "provenance")
+        self.assertEqual(self.bundle["authors"][0]["affiliation"], "SEO specialista a copywriter Daniel Beránek")
         validate_publication_bundle(self.bundle)
 
     def test_unapproved_or_wrong_provider_rights_target_is_rejected(self):
@@ -44,6 +45,13 @@ class PublicationMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not approved for the zenodo adapter"):
             validate_publication_bundle(mismatched, expected_provider="zenodo")
 
+
+    def test_missing_author_affiliation_is_rejected(self):
+        incomplete = copy.deepcopy(self.bundle)
+        incomplete["authors"][0].pop("affiliation")
+        with self.assertRaisesRegex(ValueError, "display name, citation name, ORCID, and affiliation"):
+            validate_publication_bundle(incomplete)
+
     def test_keyword_validation_has_no_arbitrary_ten_term_ceiling(self):
         expanded = copy.deepcopy(self.bundle)
         expanded["keywords"].extend(f"Additional controlled term {index}" for index in range(20))
@@ -56,6 +64,7 @@ class PublicationMetadataTests(unittest.TestCase):
             "name": "Second Researcher",
             "citation_name": "Researcher, Second",
             "orcid": "0000-0002-1234-5678",
+            "affiliation": "Second Research Lab",
         })
         validate_publication_bundle(expanded)
         self.assertEqual(
@@ -87,6 +96,8 @@ class PublicationMetadataTests(unittest.TestCase):
         for reference in self.bundle["references"]:
             self.assertIn(html.escape(reference), description)
         self.assertIn(self.bundle["zenodo_doi"], description)
+        self.assertIn("Author affiliations.", description)
+        self.assertIn("SEO specialista a copywriter Daniel Beránek", description)
 
 
 if __name__ == "__main__":

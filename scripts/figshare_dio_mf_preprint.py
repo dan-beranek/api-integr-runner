@@ -1724,6 +1724,10 @@ def verify_v3_metadata_bundle(
             and "References." in description
             and all(reference in html.unescape(description) for reference in expected_references)
             and (not ZENODO_DOI or ZENODO_DOI in description)
+            and all(
+                str(author["affiliation"]) in html.unescape(description)
+                for author in PUBLICATION["authors"]
+            )
         ),
         "keywords": (
             isinstance(fields.get("keywords"), list)
