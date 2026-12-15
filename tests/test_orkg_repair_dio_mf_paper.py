@@ -33,6 +33,19 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         ])
 
 
+    def test_known_doi_url_accepts_http_and_dx_doi_resolver_variants(self):
+        normalize = MODULE["canonical_known_doi_url"]
+        self.assertEqual(
+            normalize("http://dx.doi.org/10.13140/RG.2.2.13999.37285/"),
+            "10.13140/RG.2.2.13999.37285",
+        )
+        self.assertEqual(
+            normalize("https://doi.org/10.5281/zenodo.25141904"),
+            "10.5281/zenodo.25141904",
+        )
+        self.assertIsNone(normalize("https://www.researchgate.net/publication/123"))
+        self.assertIsNone(normalize("https://doi.org/10.1234/unknown"))
+
     def test_primary_concept_doi_is_first_and_existing_dois_are_preserved(self):
         identifiers = {
             "doi": [
