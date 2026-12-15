@@ -117,3 +117,25 @@ CMPA is a separate analytical layer that studies recurring patterns across metri
 7. Only then prepare a separately authorized ORKG write plan.
 
 **Current state:** the machine-readable import plan remains `proposed_not_written_to_orkg`. The preview is dry-run only. No classes, predicates, templates, resources, or statements have been created or modified in ORKG.
+
+
+## 8. ORKG template model constraints from current API documentation
+
+The current ORKG REST API documentation (v0.104.1) describes templates as resources that aggregate resources, literals, and predicates into a reusable data structure. A template has a target class and ordered properties. Each property has a predicate path, cardinality, and either a literal datatype or a resource class. The graph-model documentation expresses these using SHACL-style `sh:targetClass`, `sh:property`, `sh:path`, `sh:minCount`, `sh:maxCount`, `sh:datatype`, `sh:class`, and `sh:closed`.
+
+Practical consequences for this proposal:
+
+- Each template property needs a predicate path. The custom predicates proposed above must exist before a corresponding property can be added.
+- Literal properties can specify a datatype; resource-valued properties can specify a range class. This supports a typed `uses method` resource property once its predicate and the Method class are resolved.
+- Repeated source arrays can be represented with multi-valued property cardinalities. Their source order and pairwise grouping still need explicit handling.
+- The equation legend is a list of symbol/description pairs. It must not be split into two unrelated repeated properties. For the first projection, preserve the paired structure in the canonical JSON source and expose the formula/plain description separately; a nested resource/template can be considered later if query use justifies the extra schema.
+- The API exposes a template listing endpoint (`GET /api/templates`) with label, visibility, target-class and other filters, and a template detail endpoint (`GET /api/templates/{id}`). The read-only workflow is being extended to search existing templates before any new template is proposed.
+- A closed template prevents adding properties after closure. Keep any newly created DIO-MF template open until its property mapping is reviewed and tested.
+
+The ORKG Python client documentation still labels template support experimental and lists strict-template checks and input validation as incomplete. Therefore template constraints must not replace validation against the canonical DIO-MF JSON schema and the non-writing import planner.
+
+Documentation:
+- REST API template endpoints: https://tibhannover.gitlab.io/orkg/orkg-backend/api-doc/index.html
+- Template graph model: https://tibhannover.gitlab.io/orkg/orkg-backend/reference/models/graph/template-model.html
+- ORKG Python client template limitations: https://orkg.readthedocs.io/en/latest/client/templates.html
+
