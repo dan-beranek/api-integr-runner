@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urljoin
@@ -159,6 +160,66 @@ def get_json(url: str, *, headers: dict[str, str] | None = None) -> dict:
     return payload
 
 
+
+def oauth_error_context(
+    body: bytes,
+    headers: object,
+    *,
+    username: str = "",
+    password: str = "",
+) -> str:
+    """Return only safe OAuth error fields; never emit response bodies or secrets."""
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        content_type = (
+            headers.get("Content-Type", "unknown")
+            if hasattr(headers, "get") else "unknown"
+        )
+        return (
+            "OAuth response was not JSON "
+            f"(content_type={str(content_type)[:80]!r}, body_bytes={len(body)}; "
+            "response body omitted)."
+        )
+    if not isinstance(payload, dict):
+        return "OAuth response had an unexpected JSON structure (response body omitted)."
+
+    def redact(value: object) -> str | None:
+        if not isinstance(value, str):
+            return None
+        result = value
+        for secret in (username, password):
+            if secret:
+                result = result.replace(secret, "[redacted]")
+        result = re.sub(
+            r"(?i)\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b",
+            "[redacted-email]",
+            result,
+        )
+        result = re.sub(
+            r"(?i)(bearer\s+)[a-z0-9._~+/-]+=*",
+            r"\1[redacted-token]",
+            result,
+        )
+        result = re.sub(
+            r"\beyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\b",
+            "[redacted-token]",
+            result,
+        )
+        return re.sub(r"[\r\n\t]+", " ", result)[:240]
+
+    error = redact(payload.get("error"))
+    description = redact(payload.get("error_description"))
+    fields = []
+    if error:
+        fields.append(f"error_hex={error.encode('utf-8').hex()}")
+    if description:
+        fields.append(f"error_description_hex={description.encode('utf-8').hex()}")
+    if not fields:
+        return "OAuth response contained no standard error fields (response body omitted)."
+    return "OAuth diagnostic (UTF-8 hex, credentials redacted): " + "; ".join(fields) + "."
+
+
 def obtain_token() -> str:
     username = os.environ.get("ORKG_EMAIL", "").strip()
     password = os.environ.get("ORKG_PASSWORD", "")
@@ -171,15 +232,22 @@ def obtain_token() -> str:
         "password": password,
         "client_id": "orkg-client",
     }).encode("utf-8")
-    status, _, body = request_bytes(
+    status, response_headers, body = request_bytes(
         TOKEN_URL,
         method="POST",
         headers={"Content-Type": "application/x-www-form-urlencoded"},
         data=payload,
     )
     if status != 200:
+        diagnostic = oauth_error_context(
+            body,
+            response_headers,
+            username=username,
+            password=password,
+        )
         raise SafeFailure(
-            f"ORKG identity provider rejected authentication (HTTP {status})."
+            f"ORKG identity provider rejected authentication (HTTP {status}). "
+            f"{diagnostic}"
         )
     token_response = parse_json(body, "ORKG identity provider")
     if not isinstance(token_response, dict):
