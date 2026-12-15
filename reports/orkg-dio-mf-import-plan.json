@@ -25,20 +25,42 @@
       "label": "has metric specification",
       "operation": "create_predicate_after_review",
       "orkg_id": null,
-      "reason": "No exact existing predicate found; P17 is generic has part."
+      "reason": "No exact existing predicate found; P17 is generic has part.",
+      "domain": "specific existing methodology resource R2003156 (DIO Measurement Methodology v0.1.0)",
+      "range": "Metric Specification",
+      "semantics": "links the DIO-MF methodology resource to each metric specification"
     },
     "method_predicate": {
       "label": "uses method",
       "operation": "create_predicate_after_domain_range_review",
       "orkg_id": null,
       "candidate_existing_id": null,
-      "reason": "P37523 (Has method) is explicitly contribution-to-method and observed in 92 statements; it is not semantically valid for Metric Specification -> Method. P1005 (method) is likewise described as the methodological approach underlying a contribution. P174441 (uses_research_method) has only four observed literal-object uses. A dedicated uses method predicate is preferred for the metric-specification domain."
+      "reason": "P37523 (Has method) is explicitly contribution-to-method and observed in 92 statements; it is not semantically valid for Metric Specification -> Method. P1005 (method) is likewise described as the methodological approach underlying a contribution. P174441 (uses_research_method) has only four observed literal-object uses. A dedicated uses method predicate is preferred for the metric-specification domain.",
+      "domain": "Metric Specification",
+      "range": "Method",
+      "semantics": "links a metric specification to a method used in its specification; not contribution-to-method"
     },
     "method_class": {
       "label": "Method",
       "operation": "reuse_existing_class",
       "orkg_id": "Method",
       "reason": "Existing generic ORKG Method class is already used by the context-reviewed method resources; do not create a duplicate DIO-MF-specific method class."
+    },
+    "status_predicate": {
+      "label": "has specification status",
+      "operation": "create_predicate_after_review",
+      "orkg_id": null,
+      "domain": "Metric Specification",
+      "range": "xsd:string",
+      "semantics": "preserves the source catalogue status value exactly; does not imply empirical validation or operational maturity beyond the source enum"
+    },
+    "related_metric_predicate": {
+      "label": "related metric",
+      "operation": "create_predicate_after_review",
+      "orkg_id": null,
+      "domain": "Metric Specification",
+      "range": "Metric Specification",
+      "semantics": "directed source-catalogue relation; non-causal; reciprocal edges remain separate assertions when present"
     }
   },
   "metric_resources": [
@@ -2077,7 +2099,9 @@
           "max_count": 1,
           "semantics": "preserve exact source status; not empirical validation",
           "predicate_label": "has specification status",
-          "predicate_id": null
+          "predicate_id": null,
+          "domain": "Metric Specification",
+          "range": "xsd:string"
         },
         {
           "label": "Summary",
@@ -2095,7 +2119,8 @@
           "range_class": "Method",
           "min_count": 0,
           "max_count": null,
-          "predicate_id": null
+          "predicate_id": null,
+          "domain": "Metric Specification"
         },
         {
           "label": "Related metric",
@@ -2105,7 +2130,8 @@
           "min_count": 0,
           "max_count": null,
           "predicate_id": null,
-          "causal": false
+          "causal": false,
+          "domain": "Metric Specification"
         }
       ],
       "graph_relation_outside_template": {
