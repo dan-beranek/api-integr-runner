@@ -2084,6 +2084,48 @@
       "metric_specifications": "Each metric has a distinct immutable GitHub permalink to its canonical JSON source file in the v0.1.0 release commit; these URIs can identify the versioned specification.",
       "methods": "All twelve methods have distinct, published, dereferenceable canonical page URIs at https://method.danielberanek.cz/methods/#method-{method-id}. The same identifiers are exposed in English and Czech catalogue pages and in JSON-LD DefinedTerm nodes. Their source definitions remain in the immutable DIO-MF v0.1.0 data/methods.json release file; the page URI identifies each individual method within that catalogue.",
       "decision": "Use immutable per-file release permalinks for the twelve v0.1.0 metric specifications and the published per-method canonical page URIs for the twelve methods. Existing ORKG method resource IDs remain reuse candidates, not canonical DIO-MF identifiers."
+    },
+    "final_duplicate_sweep": {
+      "status": "completed_read_only",
+      "run_id": 49482226323,
+      "run_url": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49482226323",
+      "completed_at": "2026-12-15",
+      "metric_specifications": {
+        "exact_matches": 0,
+        "near_label_results": {
+          "Local Cluster Density": [
+            "R192229: unrelated paper on density-based clustering"
+          ],
+          "Layer Coverage": [
+            "R1950665",
+            "R1939259",
+            "R1951511: unrelated thin-film papers"
+          ]
+        },
+        "decision": "All 12 remain proposed new Metric Specification resources, conditional on schema approval."
+      },
+      "methods": {
+        "record_level_review_required": [
+          "euclidean-distance",
+          "eigenvector-centrality",
+          "personalized-pagerank"
+        ],
+        "no_suitable_match_in_returned_results": [
+          "gnn-message-passing",
+          "graph-density",
+          "hnsw-nearest-neighbor-search",
+          "statistical-association",
+          "attention-weight-extraction"
+        ],
+        "existing_context_reviewed_reuse_candidates": [
+          "R182151",
+          "R325619",
+          "R285709",
+          "R371149"
+        ],
+        "decision": "No method creation or reuse is authorized by this search. Search absence is limited to the queried labels and returned public ORKG results."
+      },
+      "write_status": "no_orkg_writes"
     }
   }
 }
