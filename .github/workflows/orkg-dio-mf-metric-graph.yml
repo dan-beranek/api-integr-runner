@@ -64,9 +64,9 @@ jobs:
         run: |
           mkdir -p artifacts
           if [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$WRITE_INPUT" = "true" ]; then
-            python scripts/orkg_publish_dio_mf_graph.py --write --source-root dio-measurement-framework --output artifacts/orkg-dio-mf-import-result.json
+            python -u scripts/orkg_publish_dio_mf_graph.py --write --source-root dio-measurement-framework --output artifacts/orkg-dio-mf-import-result.json
           else
-            python scripts/orkg_publish_dio_mf_graph.py --source-root dio-measurement-framework --output artifacts/orkg-dio-mf-import-result.json
+            python -u scripts/orkg_publish_dio_mf_graph.py --source-root dio-measurement-framework --output artifacts/orkg-dio-mf-import-result.json
           fi
 
       - name: Upload import plan and read-back report
