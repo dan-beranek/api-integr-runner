@@ -44,7 +44,7 @@
   "metric_resources": [
     {
       "source_id": "SCI",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/semantic-coherence-index.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/semantic-coherence-index.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -121,12 +121,12 @@
         "NMC",
         "IC"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/semantic-coherence-index.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/semantic-coherence-index.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "DE",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/disambiguation-entropy.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/disambiguation-entropy.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -207,12 +207,12 @@
         "SCI",
         "NME"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/disambiguation-entropy.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/disambiguation-entropy.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "GAS",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/graph-authority-score.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/graph-authority-score.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -277,12 +277,12 @@
         "LCD",
         "NME"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/graph-authority-score.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/graph-authority-score.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "IC",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/invariance-coefficient.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/invariance-coefficient.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -357,12 +357,12 @@
         "CLC",
         "ERQ"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/invariance-coefficient.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/invariance-coefficient.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "LCD",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/local-cluster-density.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/local-cluster-density.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -449,12 +449,12 @@
         "NMC",
         "SCI"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/local-cluster-density.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/local-cluster-density.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "PPR",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/personalized-pagerank-reachability.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/personalized-pagerank-reachability.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -533,12 +533,12 @@
         "NME",
         "LCD"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/personalized-pagerank-reachability.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/personalized-pagerank-reachability.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "NMC",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/neighborhood-message-coherence.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/neighborhood-message-coherence.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -630,12 +630,12 @@
         "SCI",
         "CLC"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/neighborhood-message-coherence.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/neighborhood-message-coherence.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "ERQ",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/entity-retrieval-quality.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/entity-retrieval-quality.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -719,12 +719,12 @@
         "IC",
         "CLC"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/entity-retrieval-quality.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/entity-retrieval-quality.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "CLC",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/cross-layer-consistency.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/cross-layer-consistency.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -805,12 +805,12 @@
         "ERQ",
         "LCov"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/cross-layer-consistency.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/cross-layer-consistency.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "ABI",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/attention-binding-indicator.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/attention-binding-indicator.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -872,12 +872,12 @@
         "IC",
         "SCI"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/attention-binding-indicator.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/attention-binding-indicator.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "NME",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/neighborhood-message-entropy.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/neighborhood-message-entropy.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -954,12 +954,12 @@
         "LCD",
         "DE"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/neighborhood-message-entropy.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/neighborhood-message-entropy.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     },
     {
       "source_id": "LCov",
-      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/layer-coverage.json",
+      "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/layer-coverage.json",
       "operation": "create_resource_after_class_and_template_review",
       "orkg_resource_id": null,
       "class_label": "Metric Specification",
@@ -1038,8 +1038,8 @@
         "SCI",
         "ERQ"
       ],
-      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/layer-coverage.json",
-      "canonical_uri_status": "immutable_release_commit_permalink"
+      "canonical_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/layer-coverage.json",
+      "canonical_uri_status": "immutable_json_source_commit_permalink"
     }
   ],
   "method_resources": [
@@ -2243,5 +2243,14 @@
         "caveat": "The API returned samples of 20 statements, not complete usage counts."
       }
     }
+  },
+  "source_uri_correction": {
+    "previous_commit": "03f20fe5c7134b239a028db68aa83cc9f251b4b9",
+    "previous_status": "invalid_for_metric_json_paths",
+    "corrected_commit": "558f8d76614641589ae791d9dda5a83b2ce8ed5b",
+    "corrected_commit_url": "https://github.com/dan-beranek/dio-measurement-framework/commit/558f8d76614641589ae791d9dda5a83b2ce8ed5b",
+    "reason": "The v0.1.0 release commit predates the JSON-first publishing architecture and contains no data/metrics/*.json files. Commit 558f8d7 introduced the canonical JSON metric files.",
+    "verified_metric_json_files": 12,
+    "tree_url": "https://api.github.com/repos/dan-beranek/dio-measurement-framework/git/trees/3ef7e8ac43cde0607f9b6b20772932c8e34ed1fa?recursive=1"
   }
 }
