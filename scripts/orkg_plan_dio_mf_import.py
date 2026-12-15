@@ -87,7 +87,7 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
             "approval and creation of has metric specification predicate",
             "approval and creation of uses method predicate",
             "final semantic approval of four context-reviewed method reuse candidates",
-            "stable DIO-MF URIs for new metric and method resources",
+            "individual stable URIs for newly created method resources",
             "review of metric and method property mapping to ORKG template fields",
         ],
         "summary": {
@@ -108,6 +108,7 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
                     "class_id": None,
                     "orkg_resource_id": None,
                     "source_uri": m.get("source_uri"),
+                    "canonical_uri": m.get("canonical_uri"),
                 } for m in metrics
             ],
             "methods": [
@@ -122,6 +123,7 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
                     "class_id": "Method",
                     "candidate_orkg_resource_id": m.get("orkg_resource_id"),
                     "source_uri": m.get("source_uri"),
+                    "canonical_uri": m.get("canonical_uri"),
                 } for m in methods
             ],
         },
