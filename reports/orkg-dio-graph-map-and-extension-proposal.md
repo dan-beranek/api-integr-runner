@@ -253,3 +253,12 @@ The plan contains no assigned ORKG IDs for new resources and no approved class/p
 - Keep a dedicated `uses method` predicate as the proposed relation from each Metric Specification to its Method resource. It remains uncreated pending schema approval.
 
 The 12 metric specifications remain typed with the proposed dedicated `Metric Specification` class. The 12 methodology-to-metric links remain on the proposed dedicated `has metric specification` predicate. No ORKG writes have been performed.
+
+
+## 9. Canonical URI preflight for DIO-MF resources
+
+The DIO-MF repository release `v0.1.0` resolves to commit `03f20fe5c7134b239a028db68aa83cc9f251b4b9`. Each metric has its own canonical JSON source file, so the import plan now uses a unique immutable GitHub permalink to that release commit as the metric specification URI. This avoids mutable `main` links and identifies the versioned specification source.
+
+The twelve methods currently live in one aggregate `data/methods.json` file and are rendered as sections in one methods page without individual anchors. Do not assign the same catalogue URL to every method or use unstable array-index fragments. New method resources therefore retain unresolved canonical URIs. The preferred additive follow-up is to give each method section a deterministic anchor derived from its stable catalogue ID and publish that URI in structured metadata; this requires a separate DIO-MF site change and deployment.
+
+Detailed decision: `reports/orkg-dio-mf-uri-strategy.md`. The import preview now carries the immutable per-metric URIs and blocks creation of new method resources until unique method URIs are available.
