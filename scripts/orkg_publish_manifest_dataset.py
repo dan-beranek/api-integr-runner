@@ -901,21 +901,50 @@ def preflight_influences(token: str) -> None:
         preflight_influence(token, influence)
 
 
+def canonical_literal_match(matches: list[dict]) -> dict | None:
+    """Select a stable representative for duplicate, value-identical ORKG literals.
+
+    ORKG literals have no additional identity-bearing metadata. When the exact
+    label lookup returns several records, find_literals_by_exact_label has
+    already verified that every record has the requested datatype. Reusing
+    one deterministic existing ID avoids creating another duplicate without
+    deleting or rewriting any existing literal.
+    """
+    unique: dict[str, dict] = {}
+    for item in matches:
+        literal_id = item.get("id")
+        if (
+            not isinstance(literal_id, str)
+            or not literal_id.startswith("L")
+            or not literal_id[1:].isdigit()
+        ):
+            raise SafeFailure("Existing ORKG literal has no valid numeric ID.")
+        previous = unique.get(literal_id)
+        if previous is not None and previous != item:
+            raise SafeFailure(
+                f"ORKG literal lookup returned conflicting records for {literal_id}."
+            )
+        unique[literal_id] = item
+    if not unique:
+        return None
+    return min(unique.values(), key=lambda item: (int(item["id"][1:]), item["id"]))
+
+
 def ensure_literal(
     token: str,
     label: str,
     datatype: str,
 ) -> tuple[str, bool]:
     matches = find_literals_by_exact_label(token, label, datatype)
-    if len(matches) > 1:
-        raise SafeFailure(
-            f"Multiple exact ORKG literals already exist for {label!r}; "
-            "manual identity resolution is required."
-        )
-    if matches:
-        literal_id = matches[0].get("id")
-        if not isinstance(literal_id, str) or not literal_id.startswith("L"):
-            raise SafeFailure("Existing ORKG literal has no valid ID.")
+    canonical_match = canonical_literal_match(matches)
+    if canonical_match is not None:
+        literal_id = canonical_match["id"]
+        unique_count = len({item.get("id") for item in matches})
+        if unique_count > 1:
+            print(
+                f"REUSE_DUPLICATE_EXACT_LITERAL: {label!r} -> {literal_id} "
+                f"({unique_count} exact records; deterministic lowest ID)"
+            )
         literal = get_json(
             f"{ORKG_BASE}/api/literals/{literal_id}",
             headers=api_headers(token),

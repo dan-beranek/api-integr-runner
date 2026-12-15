@@ -435,6 +435,11 @@ def resolve_method_resource(
     return resource_id, True, False
 
 
+def resource_has_class(resource: dict, class_id: str | None) -> bool:
+    """Check ORKG class membership by identifier, never by display label."""
+    return bool(class_id) and class_id in (resource.get("classes") or [])
+
+
 def resolve_metric_resource(
     token: str | None,
     metric: dict,
@@ -455,7 +460,7 @@ def resolve_metric_resource(
             fail(f"ORKG metric source URI {uri} is associated with a different identity.")
         if (
             resource.get("label") != label
-            or "Metric Specification" not in (resource.get("classes") or [])
+            or not resource_has_class(resource, metric_class_id)
         ):
             fail(f"ORKG metric resource {resource.get('id')} has a conflicting class or label.")
         return resource["id"], False

@@ -11,6 +11,7 @@ statement_payload = MODULE["statement_payload"]
 extract_id_from_location = MODULE["extract_id_from_location"]
 normalize_person_name = MODULE["normalize_person_name"]
 creator_matches_author = MODULE["creator_matches_author"]
+canonical_literal_match = MODULE["canonical_literal_match"]
 
 MANIFEST_TITLE = MODULE["MANIFEST_TITLE"]
 MANIFEST_DOI = MODULE["MANIFEST_DOI"]
@@ -62,6 +63,34 @@ class OAuthErrorDiagnosticsTests(unittest.TestCase):
         self.assertIn("was not JSON", details)
         self.assertNotIn("private.user@example.test", details)
         self.assertNotIn("proxy failure", details)
+
+
+
+class CanonicalLiteralReuseTests(unittest.TestCase):
+    def test_duplicate_exact_literals_choose_the_lowest_numeric_id(self) -> None:
+        matches = [
+            {"id": "L4130260", "label": "IC", "datatype": "xsd:string"},
+            {"id": "L998", "label": "IC", "datatype": "xsd:string"},
+            {"id": "L4130260", "label": "IC", "datatype": "xsd:string"},
+        ]
+        selected = canonical_literal_match(matches)
+        self.assertEqual(selected["id"], "L998")
+
+    def test_empty_literal_lookup_returns_none(self) -> None:
+        self.assertIsNone(canonical_literal_match([]))
+
+    def test_invalid_literal_identifier_is_rejected(self) -> None:
+        with self.assertRaises(MODULE["SafeFailure"]):
+            canonical_literal_match([
+                {"id": "not-a-literal", "label": "IC", "datatype": "xsd:string"}
+            ])
+
+    def test_conflicting_duplicate_ids_are_rejected(self) -> None:
+        with self.assertRaises(MODULE["SafeFailure"]):
+            canonical_literal_match([
+                {"id": "L100", "label": "IC", "datatype": "xsd:string"},
+                {"id": "L100", "label": "not IC", "datatype": "xsd:string"},
+            ])
 
 
 
