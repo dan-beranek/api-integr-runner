@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0.0",
+  "publication_id": "dio-mf-preprint",
+  "version": "0.1.0",
+  "title": "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO)",
+  "subtitle": "DIO Measurement Methodology (DIO-MF)",
+  "abstract": "Digital entities are represented across multiple platforms, datasets, knowledge graphs, documents, and information systems. These representations may overlap, diverge, omit relevant elements, or connect to different surrounding entities. Aggregate metrics can summarize selected properties, while disaggregated reports can expose component values and provenance. The remaining methodological problem is how to connect those observations reproducibly when they concern uncertain referent assignments, shared source lineages, and claims with different periods of validity. This paper presents the DIO Measurement Methodology (DIO-MF), a developing multi-metric methodology for observing, describing, comparing, and researching metric configurations derived from observations of digital identity representations. It distinguishes metric values, metric configurations, execution configurations, and hypotheses that associate representations with referents. It organizes observations across structural, narrative, and relational layers and specifies a provisional Cross-Metric Pattern Analysis (CMPA) protocol based on explicit representation, assertion, query, time, assignment, and source-lineage identifiers. A positive and negative synthetic case involving two namesakes, a legitimate affiliation change, and duplicated copies of one profile demonstrate evidence-sensitive diagnostic joins: a merge is supported when distinct referents are independently established and remains unresolved when that evidence is removed. The example is deterministic but is not an empirical validation study. The initial catalogue contains twelve metric specifications at different maturity levels; none is classified as operational or validated for a declared scope. The paper defines the scope and architecture of the methodology, makes its interpretation boundaries explicit, and outlines a metric-specific validation agenda. Keywords: digital identity; entity representation; entity resolution; measurement methodology; multi-metric analysis; semantic alignment; knowledge graphs; provenance; temporal validity; measurement validity",
+  "authors": [
+    {
+      "name": "Daniel Beránek",
+      "orcid": "0009-0004-0050-0264",
+      "citation_name": "Beránek, Daniel"
+    }
+  ],
+  "pdf": {
+    "filename": "DIO-MF-v0.1.0-Full-Text.pdf",
+    "scope": "pdf_only_full_text_preprint"
+  },
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "identifier": "cc-by-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "deposit": {
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "access_right": "open",
+    "language": "eng"
+  },
+  "keywords": [
+    "Digital Identity Optimization",
+    "DIO",
+    "Ontology of Digital Identity",
+    "ODI",
+    "digital identity",
+    "identity reconstruction",
+    "knowledge graphs",
+    "DIO Measurement Methodology",
+    "multi-metric methodology",
+    "metric configurations",
+    "Cross-Metric Pattern Analysis",
+    "measurement validity",
+    "observation domain",
+    "semantic coherence",
+    "entity resolution",
+    "Merge Failure",
+    "Semantic Fragmentation",
+    "Temporal Discontinuity",
+    "provenance"
+  ],
+  "keyword_profile": {
+    "id": "dio-mf-preprint",
+    "registry_version": "2.13.3",
+    "registry_commit": "a12064f64f8e037f125d3413292e3c9dd9078541",
+    "registry_sha256": "8f2579405462281f9a1f1dc24e2d703720e7b65a1e046af9f94fc5d4ec28bf2e",
+    "registry_blob_sha": "bfc7d5ec5cb1b53db8d814c3b1c12d1be02d55d0"
+  },
+  "references": [
+    "Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual Web search engine. Computer Networks and ISDN Systems, 30(1–7), 107–117. https://doi.org/10.1016/S0169-7552(98)00110-X",
+    "Kane, M. T. (2001). Current concerns in validity theory. Journal of Educational Measurement, 38(4), 319–342. https://doi.org/10.1111/j.1745-3984.2001.tb01130.x",
+    "Köpcke, H., Thor, A., & Rahm, E. (2010). Evaluation of entity resolution approaches on real-world match problems. Proceedings of the VLDB Endowment, 3(1–2), 484–493. https://doi.org/10.14778/1920841.1920904",
+    "Messick, S. (1995). Validity of psychological assessment: Validation of inferences from persons' responses and performances as scientific inquiry into score meaning. American Psychologist, 50(9), 741–749. https://doi.org/10.1037/0003-066X.50.9.741",
+    "Page, L., Brin, S., Motwani, R., & Winograd, T. (1999). The PageRank citation ranking: Bringing order to the Web. Stanford InfoLab Technical Report. https://ilpubs.stanford.edu:8090/422/",
+    "Shannon, C. E. (1948). A mathematical theory of communication. The Bell System Technical Journal, 27(3), 379–423. https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
+    "Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J. J., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. Scientific Data, 3, 160018. https://doi.org/10.1038/sdata.2016.18",
+    "Zhelezniak, V., Savkov, A., Shen, A., & Hammerla, N. (2019). Correlation coefficients and semantic textual similarity. In Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (pp. 951–962). Association for Computational Linguistics. https://doi.org/10.18653/v1/N19-1100",
+    "Beránek, D. (2026). DIO/ODI Reference Model (Version 0.9.0). Zenodo. https://doi.org/10.5281/zenodo.24085589"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1016/S0169-7552(98)00110-X",
+      "identifier_type": "DOI",
+      "relation": "cites",
+      "resource_type_general": "Text",
+      "role": "Bibliographic source listed in the published Zenodo preprint record."
+    },
+    {
+      "identifier": "10.1111/j.1745-3984.2001.tb01130.x",
+      "identifier_type": "DOI",
+      "relation": "cites",
+      "resource_type_general": "Text",
+      "role": "Bibliographic source listed in the published Zenodo preprint record."
+    },
+    {
+      "identifier": "10.14778/1920841.1920904",
+      "identifier_type": "DOI",
+      "relation": "cites",
+      "resource_type_general": "Text",
+      "role": "Bibliographic source listed in the published Zenodo preprint record."
+    },
+    {
+      "identifier": "10.1037/0003-066X.50.9.741",
+      "identifier_type": "DOI",
+      "relation": "cites",
+      "resource_type_general": "Text",
+      "role": "Bibliographic source listed in the published Zenodo preprint record."
+    },
+    {
+      "identifier": "https://ilpubs.stanford.edu:8090/422/",
+      "identifier_type": "URL",
+      "relation": "cites",
+      "resource_type_general": "Text",
+      "role": "Bibliographic source listed in the published Zenodo preprint record."
+    },
+    {
+      "identifier": "10.1002/j.1538-7305.1948.tb01338.x",
+      "identifier_type": "DOI",
+      "relation": "cites",
+      "resource_type_general": "Text",
+      "role": "Bibliographic source listed in the published Zenodo preprint record."
+    },
+    {
+      "identifier": "10.1038/sdata.2016.18",
+      "identifier_type": "DOI",
+      "relation": "cites",
+      "resource_type_general": "Text",
+      "role": "Bibliographic source listed in the published Zenodo preprint record."
+    },
+    {
+      "identifier": "10.18653/v1/N19-1100",
+      "identifier_type": "DOI",
+      "relation": "cites",
+      "resource_type_general": "Text",
+      "role": "Bibliographic source listed in the published Zenodo preprint record."
+    },
+    {
+      "identifier": "10.5281/zenodo.24085589",
+      "identifier_type": "DOI",
+      "relation": "isDerivedFrom",
+      "resource_type_general": "Software",
+      "role": "Conceptual and semantic foundation cited by the DIO-MF paper; relation already present in the published Zenodo record."
+    },
+    {
+      "identifier": "https://method.danielberanek.cz/",
+      "identifier_type": "URL",
+      "relation": "isDocumentedBy",
+      "resource_type_general": "Text",
+      "role": "Project homepage already present in the published Zenodo record."
+    },
+    {
+      "identifier": "https://github.com/dan-beranek/dio-measurement-framework",
+      "identifier_type": "URL",
+      "relation": "isSupplementedBy",
+      "resource_type_general": "Software",
+      "role": "Research-software source repository already present in the published Zenodo record; distinct from the PDF-only preprint."
+    },
+    {
+      "identifier": "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/",
+      "identifier_type": "URL",
+      "relation": "isIdenticalTo",
+      "resource_type_general": "Text",
+      "role": "First-party HTML representation of the same full-text manuscript used to render the PDF; same publication identity and version."
+    },
+    {
+      "identifier": "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/",
+      "identifier_type": "URL",
+      "relation": "isSupplementedBy",
+      "resource_type_general": "Text",
+      "role": "First-party structured overview generated from canonical JSON; complementary navigable view of the same publication version."
+    }
+  ],
+  "zenodo_doi": "10.5281/zenodo.25141904",
+  "urls": {
+    "project": "https://method.danielberanek.cz/",
+    "repository": "https://github.com/dan-beranek/dio-measurement-framework",
+    "overview": "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/",
+    "full_text": "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/"
+  },
+  "figshare": {
+    "category_profile_id": "dio-mf",
+    "related_materials_linkout_limit": 5
+  },
+  "legacy_title": "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations",
+  "rights_review": {
+    "deposit_provider": "zenodo",
+    "target_id": "zenodo-preprint",
+    "status": "approved",
+    "required_assets": [
+      "scholarly-publication-text"
+    ]
+  }
+}

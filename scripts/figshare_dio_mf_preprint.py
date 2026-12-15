@@ -16,6 +16,14 @@ from urllib.parse import urlparse
 
 import requests
 
+from scripts.publication_metadata import (
+    build_figshare_description,
+    default_publication_bundle,
+    figshare_authors,
+    figshare_related_materials,
+    load_publication_bundle,
+)
+
 API = "https://api.figshare.com/v3"
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "config" / "figshare"
 ACCOUNT_PROFILE_PATH = CONFIG_DIR / "account-profile.json"
@@ -29,64 +37,45 @@ PUBLISH_API_VERSION = str(ACCOUNT_PROFILE["defaults"]["publishing_api_version"])
 PUBLISH_METADATA_MODE = str(ACCOUNT_PROFILE["defaults"]["metadata_mode"])
 # Account catalog endpoints (authors and licenses) remain V2; preprint item creation and files use V3.
 CC_BY_URL = str(ACCOUNT_PROFILE["defaults"]["license_url"])
-TITLE = (
-    "From Metric Values to Configurations: A Multi-Metric Methodology "
-    "for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"
-)
-VERSION = "0.1.0"
-PDF_NAME = "DIO-MF-v0.1.0-Full-Text.pdf"
-ZENODO_DOI = "10.5281/zenodo.25141904"
-REFERENCE_MODEL_DOI = "10.5281/zenodo.24085589"
-PROJECT_URL = "https://method.danielberanek.cz/"
-REPO_URL = "https://github.com/dan-beranek/dio-measurement-framework"
-OVERVIEW_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/"
-HTML_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/"
+PUBLICATION = default_publication_bundle()
 
 
-ABSTRACT = (
-    "Digital entities are represented across multiple platforms, datasets, knowledge graphs, "
-    "documents, and information systems. These representations may overlap, diverge, omit "
-    "relevant elements, or connect to different surrounding entities. Aggregate metrics can "
-    "summarize selected properties, while disaggregated reports can expose component values and "
-    "provenance. The remaining methodological problem is how to connect those observations "
-    "reproducibly when they concern uncertain referent assignments, shared source lineages, and "
-    "claims with different periods of validity. This paper presents the DIO Measurement "
-    "Methodology (DIO-MF), a developing multi-metric methodology for observing, describing, "
-    "comparing, and researching metric configurations derived from observations of digital "
-    "identity representations. It distinguishes metric values, metric configurations, execution "
-    "configurations, and hypotheses that associate representations with referents. It organizes "
-    "observations across structural, narrative, and relational layers and specifies a provisional "
-    "Cross-Metric Pattern Analysis (CMPA) protocol based on explicit representation, assertion, "
-    "query, time, assignment, and source-lineage identifiers. A positive and negative synthetic "
-    "case involving two namesakes, a legitimate affiliation change, and duplicated copies of one "
-    "profile demonstrate evidence-sensitive diagnostic joins: a merge is supported when distinct "
-    "referents are independently established and remains unresolved when that evidence is removed. "
-    "The example is deterministic but is not an empirical validation study. The initial catalogue "
-    "contains twelve metric specifications at different maturity levels; none is classified as "
-    "operational or validated for a declared scope. The paper defines the scope and architecture of "
-    "the methodology, makes its interpretation boundaries explicit, and outlines a metric-specific "
-    "validation agenda."
-)
-
-KEYWORDS = [
-    "digital identity", "entity representation", "entity resolution",
-    "measurement methodology", "multi-metric analysis", "semantic alignment",
-    "knowledge graphs", "provenance", "temporal validity", "measurement validity",
-]
-REFERENCE_ITEMS = [
-    ("The anatomy of a large-scale hypertextual Web search engine", "10.1016/S0169-7552(98)00110-X", "DOI"),
-    ("Current concerns in validity theory", "10.1111/j.1745-3984.2001.tb01130.x", "DOI"),
-    ("Evaluation of entity resolution approaches on real-world match problems", "10.14778/1920841.1920904", "DOI"),
-    ("Validity of psychological assessment", "10.1037/0003-066X.50.9.741", "DOI"),
-    ("The PageRank citation ranking: Bringing order to the Web", "https://ilpubs.stanford.edu:8090/422/", "URL"),
-    ("A mathematical theory of communication", "10.1002/j.1538-7305.1948.tb01338.x", "DOI"),
-    ("The FAIR Guiding Principles for scientific data management and stewardship", "10.1038/sdata.2016.18", "DOI"),
-    ("Correlation coefficients and semantic textual similarity", "10.18653/v1/N19-1100", "DOI"),
-    ("DIO/ODI Reference Model (Version 0.9.0)", REFERENCE_MODEL_DOI, "DOI"),
-]
+def _reference_model_doi() -> str:
+    item = next(
+        (value for value in PUBLICATION["related_identifiers"]
+         if str(value.get("relation", "")).casefold() == "isderivedfrom"),
+        {},
+    )
+    identifier = str(item.get("identifier") or "")
+    return identifier.removeprefix("https://doi.org/")
 
 
-def project_profile(profile_id: str) -> dict[str, Any]:
+def configure_publication_bundle(path: str | Path | None = None) -> None:
+    """Load the selected paper's metadata before executing a publisher operation."""
+    global PUBLICATION, TITLE, VERSION, PDF_NAME, ZENODO_DOI
+    global REFERENCE_MODEL_DOI, PROJECT_URL, REPO_URL, OVERVIEW_URL, HTML_URL
+    global ABSTRACT, KEYWORDS, PREVIOUS_TITLE
+    PUBLICATION = load_publication_bundle(path, expected_provider="figshare")
+    TITLE = PUBLICATION["title"]
+    VERSION = PUBLICATION["version"]
+    PDF_NAME = PUBLICATION["pdf"]["filename"]
+    ZENODO_DOI = str(PUBLICATION.get("zenodo_doi") or "")
+    REFERENCE_MODEL_DOI = _reference_model_doi()
+    PROJECT_URL = PUBLICATION["urls"]["project"]
+    REPO_URL = PUBLICATION["urls"]["repository"]
+    OVERVIEW_URL = PUBLICATION["urls"]["overview"]
+    HTML_URL = PUBLICATION["urls"]["full_text"]
+    ABSTRACT = PUBLICATION["abstract"]
+    KEYWORDS = list(PUBLICATION["keywords"])
+    PREVIOUS_TITLE = PUBLICATION.get("legacy_title")
+
+
+configure_publication_bundle()
+
+
+
+def project_profile(profile_id: str | None = None) -> dict[str, Any]:
+    profile_id = profile_id or PUBLICATION["figshare"]["category_profile_id"]
     if not profile_id or not profile_id.replace("-", "").replace("_", "").isalnum():
         raise ValueError("Invalid Figshare project profile identifier.")
     path = PROJECT_PROFILE_DIR / f"{profile_id}.json"
@@ -108,62 +97,19 @@ def doi_url(doi: str) -> str:
 
 
 def bibliography() -> list[str]:
-    return [doi_url(identifier) if kind == "DOI" else identifier
-            for _, identifier, kind in REFERENCE_ITEMS]
+    """Return the complete manuscript bibliography from the publication bundle."""
+    return list(PUBLICATION["references"])
 
 
 def related_materials() -> list[dict[str, Any]]:
-    """Figshare uses DataCite relation names for these typed external links."""
-    result = [
-        {"title": title, "identifier": identifier, "identifier_type": kind,
-         "relation": "Cites", "is_linkout": True}
-        for title, identifier, kind in REFERENCE_ITEMS
-    ]
-    result.extend([
-        {"title": "DIO/ODI Reference Model v0.9.0", "identifier": REFERENCE_MODEL_DOI,
-         "identifier_type": "DOI", "relation": "IsDerivedFrom", "is_linkout": True},
-        {"title": TITLE, "identifier": ZENODO_DOI, "identifier_type": "DOI",
-         "relation": "IsIdenticalTo", "is_linkout": True},
-        {"title": "DIO Measurement Methodology", "identifier": PROJECT_URL,
-         "identifier_type": "URL", "relation": "IsDocumentedBy", "is_linkout": True},
-        {"title": "DIO-MF source repository", "identifier": REPO_URL,
-         "identifier_type": "URL", "relation": "IsSupplementedBy", "is_linkout": True},
-        {"title": "DIO-MF 0.1.0 full-text HTML", "identifier": HTML_URL,
-         "identifier_type": "URL", "relation": "IsIdenticalTo", "is_linkout": True},
-        {"title": "DIO-MF 0.1.0 structured overview", "identifier": OVERVIEW_URL,
-         "identifier_type": "URL", "relation": "IsSupplementedBy", "is_linkout": True},
-    ])
-    return result
+    """Return the provider-bounded set of non-bibliographic Figshare linkouts."""
+    return figshare_related_materials(PUBLICATION)
+
 
 
 def build_description() -> str:
-    return "\n".join([
-        f"<p><strong>Abstract.</strong> {html.escape(ABSTRACT)}</p>",
-        (
-            "<p><strong>Canonical archival version:</strong> The canonical archival version "
-            "of this preprint is deposited in Zenodo DOI "
-            f'<a href="{doi_url(ZENODO_DOI)}">{ZENODO_DOI}</a>.</p>'
-        ),
-        (
-            "<p><strong>Publication scope:</strong> This item contains exactly one file, "
-            f"<code>{PDF_NAME}</code>, the full-text PDF of DIO-MF version {VERSION}. "
-            "It excludes source code, standalone LaTeX, machine-readable specifications, "
-            "schemas, website bundles, and supplementary files.</p>"
-        ),
-        (
-            "<p><strong>Software and licensing:</strong> CC BY 4.0 applies to this scholarly "
-            "preprint and its PDF only, not the software implementation or build tooling. "
-            "This item does not grant a software reuse license. "
-            f'<a href="{CC_BY_URL}">CC BY 4.0 terms</a>. '
-            f'<a href="{REPO_URL}">The source repository</a> is a separate related resource.</p>'
-        ),
-        (
-            "<p><strong>Related resources:</strong> The "
-            f'<a href="{PROJECT_URL}">DIO Measurement Methodology website</a> provides '
-            "the structured overview and full-text HTML. The methodology builds on "
-            f'<a href="{doi_url(REFERENCE_MODEL_DOI)}">DIO/ODI Reference Model v0.9.0</a>.</p>'
-        ),
-    ])
+    return build_figshare_description(PUBLICATION)
+
 
 
 def api_token() -> str:
@@ -1016,10 +962,26 @@ def exact_title_duplicates_v3() -> list[dict[str, Any]]:
     ]
 
 
+def validate_publication_authors() -> None:
+    """Require the authenticated Figshare account owner to be listed as a paper author."""
+    owner_name = AUTHOR_NAME.casefold()
+    owner_orcid = ORCID.replace("-", "")
+    matches = [
+        author for author in PUBLICATION["authors"]
+        if str(author.get("name", "")).casefold() == owner_name
+        and str(author.get("orcid", "")).replace("-", "") == owner_orcid
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            "The authenticated Figshare account owner must appear exactly once in the publication author list."
+        )
+
+
 def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
     """Create a V3 private preprint, upload exactly one PDF, and verify all metadata."""
     pdf_path = find_pdf(pdf_root)
     validate_author()
+    validate_publication_authors()
     item_type_id = resolve_item_type_id()
     category_ids = resolve_category_ids(profile_id)
     license_id = resolve_license_id()
@@ -1035,6 +997,7 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
         "categories": [{"id": category_id} for category_id in category_ids],
         "licence": {"id": license_id},
         "related_materials": related_materials(),
+        "authors": figshare_authors(PUBLICATION),
     }
     created = api_request(
         "POST", "account/items",
@@ -1086,7 +1049,7 @@ def create_draft(pdf_root: Path, profile_id: str) -> dict[str, Any]:
         "category_ids": category_ids, "license": "CC BY 4.0",
         "references_count": len(bibliography()),
         "related_materials_count": len(related_materials()),
-        "canonical_archive": doi_url(ZENODO_DOI),
+        "canonical_archive": doi_url(ZENODO_DOI) if ZENODO_DOI else None,
         "verification": verification,
         "item_url": private_item.get("url_private_html") or private_item.get("url"),
         "safety": "V3 item read back as private; exactly one approved PDF verified; no publish request was sent.",
@@ -1362,10 +1325,21 @@ def v3_field_probe_cases(profile_id: str) -> list[dict[str, Any]]:
     """Build isolated candidate payloads for standard Figshare V3 metadata fields."""
     category_ids = resolve_category_ids(profile_id)
     license_id = resolve_license_id()
-    first_reference = REFERENCE_ITEMS[0]
-    reference_title, reference_identifier, reference_kind = first_reference
+    first_reference = next(
+        (item for item in PUBLICATION["related_identifiers"]
+         if str(item.get("relation", "")).casefold() == "cites"),
+        None,
+    )
+    if first_reference is None:
+        raise ValueError("The publication bundle has no bibliographic citation identifier.")
+    reference_title = PUBLICATION["references"][0]
+    reference_identifier = str(first_reference["identifier"])
+    reference_kind = str(first_reference.get("identifier_type") or (
+        "DOI" if reference_identifier.startswith("10.") else "URL"
+    )).upper()
     reference_link = (
-        doi_url(reference_identifier) if reference_kind == "DOI" else reference_identifier
+        doi_url(reference_identifier.removeprefix("https://doi.org/"))
+        if reference_kind == "DOI" else reference_identifier
     )
     link_material = [{
         "title": reference_title,
@@ -1477,7 +1451,7 @@ def v3_field_probe_cases(profile_id: str) -> list[dict[str, Any]]:
             "expected": (reference_identifier, "Cites"),
         },
         {
-            "label": "related_materials_all_15",
+            "label": "related_materials_selected",
             "field_key": "related_materials",
             "field_value": related_materials(),
             "verification": "related_materials",
@@ -1722,25 +1696,34 @@ def verify_v3_metadata_bundle(
     }
     actual_pairs = normalize_materials(actual_materials)
 
+    def normalize_author(author: dict[str, Any]) -> tuple[str, str, int | None]:
+        name = (
+            author.get("name") or author.get("full_name")
+            or " ".join(
+                str(author.get(key) or "").strip()
+                for key in ("first_name", "last_name")
+            ).strip()
+        )
+        orcid = str(author.get("orcid_id") or author.get("orcid") or "").replace("-", "")
+        return str(name).strip().casefold(), orcid, author.get("type")
+
+    expected_authors = [normalize_author(author) for author in figshare_authors(PUBLICATION)]
+    actual_authors = (
+        [normalize_author(author) for author in authors if isinstance(author, dict)]
+        if isinstance(authors, list) else []
+    )
+    description = fields.get("description")
+    expected_references = bibliography()
+
     return {
         "title": fields.get("title", item.get("title")) == expected_title,
-        "authors": isinstance(authors, list) and any(
-            isinstance(author, dict)
-            and str(
-                author.get("name") or author.get("full_name")
-                or " ".join(
-                    str(author.get(key) or "").strip()
-                    for key in ("first_name", "last_name")
-                ).strip()
-            ).casefold() == AUTHOR_NAME.casefold()
-            and str(author.get("orcid_id") or author.get("orcid") or "")
-                .replace("-", "") == ORCID.replace("-", "")
-            and author.get("type") == 1
-            for author in authors
-        ),
+        "authors": actual_authors == expected_authors,
         "description": (
-            isinstance(fields.get("description"), str)
-            and ZENODO_DOI in fields["description"]
+            isinstance(description, str)
+            and PUBLICATION["abstract"] in html.unescape(description)
+            and "References." in description
+            and all(reference in html.unescape(description) for reference in expected_references)
+            and (not ZENODO_DOI or ZENODO_DOI in description)
         ),
         "keywords": (
             isinstance(fields.get("keywords"), list)
@@ -1879,7 +1862,7 @@ def parse_args() -> argparse.Namespace:
         "probe-metadata",
         help="Create and immediately delete disposable private articles to isolate ArticleCreate validation.",
     )
-    probe.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    probe.add_argument("--project-profile", required=False, default="", help="Configured project profile, e.g. dio-mf.")
     sub.add_parser(
         "probe-v3-item-create",
         help="Create, privately read back, and immediately delete a title-only V3 preprint item.",
@@ -1888,7 +1871,7 @@ def parse_args() -> argparse.Namespace:
         "probe-v3-metadata",
         help="Probe V3 authors, description, keywords, categories, licence, and related materials individually.",
     )
-    v3_probe.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    v3_probe.add_argument("--project-profile", required=False, default="", help="Configured project profile, e.g. dio-mf.")
     sub.add_parser(
         "probe-v3-authors",
         help="Probe id-free V3 author shapes using name, ORCID, and person type.",
@@ -1897,10 +1880,10 @@ def parse_args() -> argparse.Namespace:
         "probe-v3-metadata-bundle",
         help="Create, read back, and delete one complete private V3 DIO-MF metadata bundle.",
     )
-    v3_bundle.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    v3_bundle.add_argument("--project-profile", required=False, default="", help="Configured project profile, e.g. dio-mf.")
     draft = sub.add_parser("create-draft")
     draft.add_argument("--pdf-root", type=Path, required=True)
-    draft.add_argument("--project-profile", required=True, help="Configured project profile, e.g. dio-mf.")
+    draft.add_argument("--project-profile", required=False, default="", help="Configured project profile, e.g. dio-mf.")
     resume = sub.add_parser("resume-upload", help="Resume the exact existing PDF upload on a private V3 draft.")
     resume.add_argument("--item-id", type=int, required=True)
     resume.add_argument("--pdf-root", type=Path, required=True)
@@ -1911,6 +1894,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    configure_publication_bundle()
     args = parse_args()
     if args.operation == "inspect":
         result = inspect_account()

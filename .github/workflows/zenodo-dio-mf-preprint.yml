@@ -12,16 +12,21 @@ on:
           - update_draft
           - publish_draft
         default: create_draft
+      publication_id:
+        description: Registered publication ID from DIO-MF data/publications.json
+        required: true
+        type: string
+        default: "dio-mf-preprint"
       source_ref:
         description: DIO-MF source commit used to build the preprint PDF
         required: true
         type: string
-        default: 385da4d85c8015eb0aa90190d6912a9a7d49661c
+        default: main
       draft_id:
-        description: Existing Zenodo draft ID (defaults to the current DIO-MF 0.1.0 draft for update_draft)
+        description: Existing unpublished Zenodo draft ID for update_draft or publish_draft
         required: false
         type: string
-        default: "25141904"
+        default: ""
       confirm_publish:
         description: Explicitly authorize publishing the reviewed Zenodo draft
         required: true
@@ -33,15 +38,16 @@ permissions:
   actions: read
 
 concurrency:
-  group: zenodo-dio-mf-preprint
+  group: zenodo-publication-publisher
   cancel-in-progress: false
 
 jobs:
   build_preprint:
-    if: inputs.operation == 'create_draft' || inputs.operation == 'update_draft'
     name: Build and verify the DIO-MF 0.1.0 PDF
-    uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@publication/zenodo-pdf-only
+    uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@main
     with:
+      publication_id: ${{ inputs.publication_id }}
+      deposit_provider: zenodo
       source_ref: ${{ inputs.source_ref }}
 
   zenodo:
@@ -50,8 +56,7 @@ jobs:
     if: >-
       always() &&
       (
-        ((inputs.operation == 'create_draft' || inputs.operation == 'update_draft') && needs.build_preprint.result == 'success') ||
-        inputs.operation == 'publish_draft'
+        needs.build_preprint.result == 'success'
       )
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -60,10 +65,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download the verified preprint PDF
-        if: inputs.operation == 'create_draft' || inputs.operation == 'update_draft'
         uses: actions/download-artifact@v4
         with:
-          name: dio-mf-full-text-v0.1.0
+          name: dio-mf-publication-bundle
           path: preprint-artifact
 
       - name: Set up Python
@@ -99,7 +103,7 @@ jobs:
         if: inputs.operation == 'update_draft'
         env:
           ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
-          DRAFT_ID: ${{ inputs.draft_id || '25141904' }}
+          DRAFT_ID: ${{ inputs.draft_id }}
           PDF_ROOT: preprint-artifact
         shell: bash
         run: |

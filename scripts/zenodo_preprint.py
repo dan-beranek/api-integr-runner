@@ -19,137 +19,78 @@ from typing import Any
 from requests.sessions import Session
 from zenodo_client import Creator, Metadata, Zenodo
 
-PREVIOUS_TITLE = (
-    "From Metric Values to Configurations: A Multi-Metric Methodology "
-    "for Observing Digital Identity Representations"
-)
-TITLE = (
-    "From Metric Values to Configurations: A Multi-Metric Methodology "
-    "for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"
-)
-VERSION = "0.1.0"
-EXPECTED_PDF = "DIO-MF-v0.1.0-Full-Text.pdf"
-TEMP_PDF_NAME = "DIO-MF-v0.1.0-Full-Text-replacement.pdf"
-AUTHOR = "Beránek, Daniel"
-ORCID = "0009-0004-0050-0264"
-PROJECT_URL = "https://method.danielberanek.cz/"
-SOURCE_REPOSITORY_URL = "https://github.com/dan-beranek/dio-measurement-framework"
-STRUCTURED_OVERVIEW_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/"
-FULL_TEXT_URL = "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/"
-REFERENCE_MODEL_DOI = "10.5281/zenodo.24085589"
-USER_AGENT = "DIO-MF Zenodo Publisher/0.1 (+https://method.danielberanek.cz/)"
-
-ABSTRACT = (
-    "Digital entities are represented across multiple platforms, datasets, knowledge graphs, "
-    "documents, and information systems. These representations may overlap, diverge, omit "
-    "relevant elements, or connect to different surrounding entities. Aggregate metrics can "
-    "summarize selected properties, while disaggregated reports can expose component values and "
-    "provenance. The remaining methodological problem is how to connect those observations "
-    "reproducibly when they concern uncertain referent assignments, shared source lineages, and "
-    "claims with different periods of validity. This paper presents the DIO Measurement "
-    "Methodology (DIO-MF), a developing multi-metric methodology for observing, describing, "
-    "comparing, and researching metric configurations derived from observations of digital "
-    "identity representations. It distinguishes metric values, metric configurations, execution "
-    "configurations, and hypotheses that associate representations with referents. It organizes "
-    "observations across structural, narrative, and relational layers and specifies a provisional "
-    "Cross-Metric Pattern Analysis (CMPA) protocol based on explicit representation, assertion, "
-    "query, time, assignment, and source-lineage identifiers. A positive and negative synthetic "
-    "case involving two namesakes, a legitimate affiliation change, and duplicated copies of one "
-    "profile demonstrate evidence-sensitive diagnostic joins: a merge is supported when distinct "
-    "referents are independently established and remains unresolved when that evidence is removed. "
-    "The example is deterministic but is not an empirical validation study. The initial catalogue "
-    "contains twelve metric specifications at different maturity levels; none is classified as "
-    "operational or validated for a declared scope. The paper defines the scope and architecture of "
-    "the methodology, makes its interpretation boundaries explicit, and outlines a metric-specific "
-    "validation agenda."
+from scripts.publication_metadata import (
+    build_zenodo_description,
+    default_publication_bundle,
+    load_publication_bundle,
+    zenodo_related_identifiers,
 )
 
-KEYWORDS = [
-    "digital identity",
-    "entity representation",
-    "entity resolution",
-    "measurement methodology",
-    "multi-metric analysis",
-    "semantic alignment",
-    "knowledge graphs",
-    "provenance",
-    "temporal validity",
-    "measurement validity",
-]
+PUBLICATION = default_publication_bundle()
 
-REFERENCES = [
-    "Brin, S., & Page, L. (1998). The anatomy of a large-scale hypertextual Web search engine. Computer Networks and ISDN Systems, 30(1–7), 107–117. https://doi.org/10.1016/S0169-7552(98)00110-X",
-    "Kane, M. T. (2001). Current concerns in validity theory. Journal of Educational Measurement, 38(4), 319–342. https://doi.org/10.1111/j.1745-3984.2001.tb01130.x",
-    "Köpcke, H., Thor, A., & Rahm, E. (2010). Evaluation of entity resolution approaches on real-world match problems. Proceedings of the VLDB Endowment, 3(1–2), 484–493. https://doi.org/10.14778/1920841.1920904",
-    "Messick, S. (1995). Validity of psychological assessment: Validation of inferences from persons' responses and performances as scientific inquiry into score meaning. American Psychologist, 50(9), 741–749. https://doi.org/10.1037/0003-066X.50.9.741",
-    "Page, L., Brin, S., Motwani, R., & Winograd, T. (1999). The PageRank citation ranking: Bringing order to the Web. Stanford InfoLab Technical Report. https://ilpubs.stanford.edu:8090/422/",
-    "Shannon, C. E. (1948). A mathematical theory of communication. The Bell System Technical Journal, 27(3), 379–423. https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
-    "Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J. J., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. Scientific Data, 3, 160018. https://doi.org/10.1038/sdata.2016.18",
-    "Zhelezniak, V., Savkov, A., Shen, A., & Hammerla, N. (2019). Correlation coefficients and semantic textual similarity. In Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (pp. 951–962). Association for Computational Linguistics. https://doi.org/10.18653/v1/N19-1100",
-    "Beránek, D. (2026). DIO/ODI Reference Model (Version 0.9.0). Zenodo. https://doi.org/10.5281/zenodo.24085589",
-]
 
-RELATED_IDENTIFIERS = [
-    {"identifier": "10.1016/S0169-7552(98)00110-X", "relation": "cites", "scheme": "doi"},
-    {"identifier": "10.1111/j.1745-3984.2001.tb01130.x", "relation": "cites", "scheme": "doi"},
-    {"identifier": "10.14778/1920841.1920904", "relation": "cites", "scheme": "doi"},
-    {"identifier": "10.1037/0003-066X.50.9.741", "relation": "cites", "scheme": "doi"},
-    {"identifier": "https://ilpubs.stanford.edu:8090/422/", "relation": "cites", "scheme": "url"},
-    {"identifier": "10.1002/j.1538-7305.1948.tb01338.x", "relation": "cites", "scheme": "doi"},
-    {"identifier": "10.1038/sdata.2016.18", "relation": "cites", "scheme": "doi"},
-    {"identifier": "10.18653/v1/N19-1100", "relation": "cites", "scheme": "doi"},
-    {"identifier": "10.5281/zenodo.24085589", "relation": "isDerivedFrom", "scheme": "doi"},
-    {"identifier": PROJECT_URL, "relation": "isDocumentedBy", "scheme": "url"},
-    {"identifier": SOURCE_REPOSITORY_URL, "relation": "isSupplementedBy", "scheme": "url"},
-    {"identifier": FULL_TEXT_URL, "relation": "isIdenticalTo", "scheme": "url"},
-    {"identifier": STRUCTURED_OVERVIEW_URL, "relation": "isSupplementedBy", "scheme": "url"},
-]
+def _reference_model_doi() -> str:
+    item = next(
+        (value for value in PUBLICATION["related_identifiers"]
+         if str(value.get("relation", "")).casefold() == "isderivedfrom"),
+        {},
+    )
+    return str(item.get("identifier") or "").removeprefix("https://doi.org/")
+
+
+def configure_publication_bundle(path: str | Path | None = None) -> None:
+    """Load the selected paper's manifest-derived metadata before a CLI operation."""
+    global PUBLICATION, PREVIOUS_TITLE, TITLE, VERSION, EXPECTED_PDF, TEMP_PDF_NAME
+    global AUTHOR, ORCID, PROJECT_URL, SOURCE_REPOSITORY_URL, STRUCTURED_OVERVIEW_URL
+    global FULL_TEXT_URL, REFERENCE_MODEL_DOI, USER_AGENT, ABSTRACT, KEYWORDS
+    global REFERENCES, RELATED_IDENTIFIERS
+    PUBLICATION = load_publication_bundle(path, expected_provider="zenodo")
+    PREVIOUS_TITLE = PUBLICATION.get("legacy_title")
+    TITLE = PUBLICATION["title"]
+    VERSION = PUBLICATION["version"]
+    EXPECTED_PDF = PUBLICATION["pdf"]["filename"]
+    TEMP_PDF_NAME = EXPECTED_PDF[:-4] + "-replacement.pdf"
+    authors = PUBLICATION["authors"]
+    AUTHOR = str(authors[0]["citation_name"])
+    ORCID = str(authors[0]["orcid"])
+    PROJECT_URL = PUBLICATION["urls"]["project"]
+    SOURCE_REPOSITORY_URL = PUBLICATION["urls"]["repository"]
+    STRUCTURED_OVERVIEW_URL = PUBLICATION["urls"]["overview"]
+    FULL_TEXT_URL = PUBLICATION["urls"]["full_text"]
+    REFERENCE_MODEL_DOI = _reference_model_doi()
+    USER_AGENT = f"DIO scholarly preprint publisher/1.0 (+{PROJECT_URL})"
+    ABSTRACT = PUBLICATION["abstract"]
+    KEYWORDS = list(PUBLICATION["keywords"])
+    REFERENCES = list(PUBLICATION["references"])
+    RELATED_IDENTIFIERS = zenodo_related_identifiers(PUBLICATION)
+
+
+configure_publication_bundle()
 
 
 def build_description() -> str:
-    """Return the Zenodo description for the paper-only deposit."""
-    return "\n".join(
-        [
-            f"<p><strong>Abstract.</strong> {html.escape(ABSTRACT)}</p>",
-            (
-                "<p><strong>Publication scope.</strong> This deposit contains exactly one file: "
-                f"<code>{EXPECTED_PDF}</code>, the full-text PDF of DIO-MF preprint version "
-                f"{VERSION}. It does not contain the manuscript source, standalone LaTeX, "
-                "machine-readable specifications, schemas, website bundle, or supplementary files.</p>"
-            ),
-            (
-                "<p><strong>Software availability and licensing.</strong> The DIO-MF software "
-                "implementation, source code, build tooling, automated tests, and source-repository "
-                "snapshot are not included in this deposit. The Creative Commons Attribution 4.0 "
-                "International (CC BY 4.0) license applies to this scholarly preprint and its "
-                "full-text PDF representation only. This record does not grant a software reuse "
-                "license. The associated public repository is available at "
-                f'<a href="{SOURCE_REPOSITORY_URL}">the DIO-MF source repository</a>; public '
-                "accessibility of that repository does not itself grant permission to reuse its "
-                "software or build components.</p>"
-            ),
-            (
-                "<p><strong>Related resources.</strong> The "
-                '<a href="https://method.danielberanek.cz/">DIO Measurement Methodology website</a> '
-                "provides the structured overview and web reading views. The paper builds on the "
-                f'<a href="https://doi.org/{REFERENCE_MODEL_DOI}">DIO/ODI Reference Model</a>.</p>'
-            ),
-        ]
-    )
+    """Render the Zenodo description from the shared publication bundle."""
+    return build_zenodo_description(PUBLICATION)
 
 
 def build_metadata() -> Metadata:
-    """Build the exact metadata for the DIO-MF PDF-only preprint."""
+    """Build Zenodo metadata from the canonical publication bundle."""
+    creators = [
+        Creator(name=str(author["citation_name"]),
+                orcid=str(author["orcid"]))
+        for author in PUBLICATION["authors"]
+    ]
+    deposit = PUBLICATION["deposit"]
     return Metadata(
         title=TITLE,
-        upload_type="publication",
-        publication_type="preprint",
+        upload_type=deposit["upload_type"],
+        publication_type=deposit["publication_type"],
         description=build_description(),
-        creators=[Creator(name=AUTHOR, orcid=ORCID)],
-        access_right="open",
-        language="eng",
+        creators=creators,
+        access_right=deposit["access_right"],
+        language=deposit["language"],
         version=VERSION,
-        license="cc-by-4.0",
+        license=PUBLICATION["license"]["identifier"],
         keywords=KEYWORDS,
     )
 
@@ -233,12 +174,13 @@ def validate_deposition(
 ) -> None:
     """Reject any draft that is not the exact approved PDF-only CC BY deposit."""
     metadata = deposition.get("metadata") or {}
+    deposit = PUBLICATION["deposit"]
     expected_metadata = {
-        "upload_type": "publication",
-        "publication_type": "preprint",
+        "upload_type": deposit["upload_type"],
+        "publication_type": deposit["publication_type"],
         "version": VERSION,
-        "license": "cc-by-4.0",
-        "access_right": "open",
+        "license": PUBLICATION["license"]["identifier"],
+        "access_right": deposit["access_right"],
     }
     mismatches = [
         f"{key}: expected {expected!r}, received {metadata.get(key)!r}"
@@ -252,7 +194,9 @@ def validate_deposition(
         )
     if require_complete_metadata:
         if metadata.get("references") != REFERENCES:
-            mismatches.append("references: bibliography does not match the approved nine-item list")
+            mismatches.append("references: bibliography differs from the publication bundle")
+        if metadata.get("keywords") != KEYWORDS:
+            mismatches.append("keywords: ordered keyword sequence differs from the canonical profile")
         actual_relations = metadata.get("related_identifiers")
 
         def relation_pairs(items):
@@ -448,6 +392,19 @@ def create_draft(pdf_root: Path, source_ref: str) -> dict[str, Any]:
         publish=False,
     )
     draft_id = str(response.json()["id"])
+    metadata_response = Session().put(
+        f"{client.depositions_base}/{draft_id}",
+        json=build_metadata_payload(),
+        timeout=30,
+        headers=build_bearer_headers(
+            _token(),
+            {
+                "Content-Type": "application/json",
+                "User-Agent": USER_AGENT,
+            },
+        ),
+    )
+    metadata_response.raise_for_status()
     deposition = client._get_deposition(draft_id).json()
     validate_deposition(deposition)
 
@@ -577,6 +534,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    configure_publication_bundle()
     args = parse_args()
     if args.operation == "create-draft":
         result = create_draft(args.pdf_root, args.source_ref)

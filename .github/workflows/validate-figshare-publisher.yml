@@ -4,8 +4,11 @@ on:
   pull_request:
     paths:
       - scripts/figshare_dio_mf_preprint.py
+      - scripts/publication_metadata.py
       - config/figshare/**
       - tests/test_figshare_dio_mf_preprint.py
+      - tests/test_publication_metadata.py
+      - scripts/publication_metadata.py
       - .github/workflows/figshare-dio-mf-preprint.yml
       - .github/workflows/validate-figshare-publisher.yml
   push:
@@ -39,6 +42,9 @@ jobs:
 
       - name: Compile Figshare publisher
         run: python -m py_compile scripts/figshare_dio_mf_preprint.py
+
+      - name: Test shared publication metadata projection
+        run: python -m unittest discover -s tests -p "test_publication_metadata.py" -v
 
       - name: Test Figshare metadata and publication boundaries
         run: python -m unittest discover -s tests -p "test_figshare_dio_mf_preprint.py" -v

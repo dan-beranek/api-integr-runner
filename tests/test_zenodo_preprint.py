@@ -7,16 +7,23 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+os.environ.setdefault(
+    "PUBLICATION_METADATA_PATH",
+    str(Path(__file__).resolve().parent / "fixtures" / "publication-metadata-dio-mf.json"),
+)
+
 from scripts.zenodo_preprint import (
     EXPECTED_PDF,
     TEMP_PDF_NAME,
     TITLE,
     PREVIOUS_TITLE,
+    KEYWORDS,
     VERSION,
     build_description,
     build_metadata,
     build_metadata_payload,
     build_bearer_headers,
+    create_draft,
     _upload_expected_pdf,
     replace_draft_pdf,
     REFERENCES,
@@ -27,6 +34,50 @@ from scripts.zenodo_preprint import (
 
 
 class ZenodoPreprintTests(unittest.TestCase):
+    def test_create_draft_writes_complete_manifest_metadata_before_readback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pdf_path = Path(directory) / EXPECTED_PDF
+            pdf_path.write_bytes(b"%PDF-1.7\\nminimal test fixture\\n")
+
+            metadata = build_metadata_payload()["metadata"]
+            deposition = {
+                "submitted": False,
+                "metadata": metadata,
+                "files": [{"key": EXPECTED_PDF}],
+            }
+            client = Mock()
+            create_response = Mock()
+            create_response.json.return_value = {"id": "test-draft-123"}
+            client.create.return_value = create_response
+            client.depositions_base = "https://zenodo.org/api/deposit/depositions"
+            client._get_deposition.return_value.json.return_value = deposition
+
+            session = Mock()
+            update_response = Mock()
+            session.put.return_value = update_response
+
+            with patch.dict(os.environ, {"ZENODO_API_TOKEN": "test-token"}):
+                with patch("scripts.zenodo_preprint.find_pdf", return_value=pdf_path):
+                    with patch("scripts.zenodo_preprint._client", return_value=client):
+                        with patch("scripts.zenodo_preprint.Session", return_value=session):
+                            result = create_draft(Path(directory), "test-source-ref")
+
+            self.assertEqual(result["draft_id"], "test-draft-123")
+            self.assertEqual(result["file"], EXPECTED_PDF)
+            self.assertEqual(metadata["keywords"], KEYWORDS)
+            self.assertEqual(metadata["references"], REFERENCES)
+            self.assertEqual(metadata["related_identifiers"], RELATED_IDENTIFIERS)
+            session.put.assert_called_once()
+            args, kwargs = session.put.call_args
+            self.assertEqual(
+                args[0],
+                "https://zenodo.org/api/deposit/depositions/test-draft-123",
+            )
+            self.assertEqual(kwargs["json"], {"metadata": metadata})
+            self.assertEqual(kwargs["headers"]["Authorization"], "Bearer test-token")
+            update_response.raise_for_status.assert_called_once()
+            client._get_deposition.assert_called_once_with("test-draft-123")
+
     def test_metadata_is_preprint_with_explicit_cc_by_license(self):
         metadata = build_metadata()
         self.assertEqual(metadata.title, TITLE)
@@ -35,6 +86,8 @@ class ZenodoPreprintTests(unittest.TestCase):
         self.assertEqual(metadata.version, VERSION)
         self.assertEqual(metadata.license, "cc-by-4.0")
         self.assertEqual(metadata.access_right, "open")
+        self.assertEqual(metadata.keywords, KEYWORDS)
+        self.assertEqual(len(metadata.keywords), 19)
         self.assertEqual(len(metadata.creators), 1)
         self.assertEqual(metadata.creators[0].orcid, "0009-0004-0050-0264")
         payload = build_metadata_payload()["metadata"]
@@ -56,6 +109,25 @@ class ZenodoPreprintTests(unittest.TestCase):
                     "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/",
                     "isSupplementedBy",
                 ),
+            ],
+        )
+
+    def test_zenodo_creator_projection_supports_multiple_authors(self):
+        from scripts.publication_metadata import default_publication_bundle
+
+        bundle = default_publication_bundle()
+        bundle["authors"].append({
+            "name": "Second Researcher",
+            "citation_name": "Researcher, Second",
+            "orcid": "0000-0002-1234-5678",
+        })
+        with patch("scripts.zenodo_preprint.PUBLICATION", bundle):
+            metadata = build_metadata()
+        self.assertEqual(
+            [(creator.name, creator.orcid) for creator in metadata.creators],
+            [
+                ("Beránek, Daniel", "0009-0004-0050-0264"),
+                ("Researcher, Second", "0000-0002-1234-5678"),
             ],
         )
 
@@ -277,7 +349,8 @@ class ZenodoPreprintTests(unittest.TestCase):
         self.assertIn("exactly one file", description)
         self.assertIn(EXPECTED_PDF, description)
         self.assertIn("does not grant a software reuse license", description)
-        self.assertIn("CC BY 4.0", description)
+        self.assertIn("Creative Commons Attribution 4.0 International", description)
+        self.assertIn("cc-by-4.0", description)
 
     def test_direct_metadata_update_uses_bearer_authentication(self):
         headers = build_bearer_headers(
@@ -321,6 +394,7 @@ class ZenodoPreprintTests(unittest.TestCase):
                     "license": "cc-by-4.0",
                     "access_right": "open",
                     "references": REFERENCES,
+                    "keywords": KEYWORDS,
                     "related_identifiers": RELATED_IDENTIFIERS,
                 },
                 "files": [{"key": EXPECTED_PDF}],
