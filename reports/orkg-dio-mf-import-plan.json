@@ -2146,7 +2146,9 @@
           "source": "id",
           "value_shape": "string_literal",
           "min_count": 1,
-          "max_count": 1
+          "max_count": 1,
+          "predicate_candidate_id": "P37134",
+          "predicate_resolution": "pending_detail_and_usage_validation"
         },
         {
           "label": "Specification status",
@@ -2154,33 +2156,18 @@
           "value_shape": "string_literal",
           "min_count": 1,
           "max_count": 1,
-          "semantics": "preserve exact source status; not empirical validation"
+          "semantics": "preserve exact source status; not empirical validation",
+          "predicate_label": "has specification status",
+          "predicate_id": null
         },
         {
           "label": "Summary",
           "source": "summary",
           "value_shape": "string_literal",
           "min_count": 1,
-          "max_count": 1
-        },
-        {
-          "label": "Target phenomenon",
-          "source": "phenomenon",
-          "value_shape": "string_literal",
-          "min_count": 0,
-          "max_count": 1
-        },
-        {
-          "label": "Identity layer coverage",
-          "source": "layers[]",
-          "value_shape": "repeated_string_literal",
-          "min_count": 0,
-          "max_count": null,
-          "allowed_source_values": [
-            "structural",
-            "narrative",
-            "relational"
-          ]
+          "max_count": 1,
+          "predicate_candidate_id": "description",
+          "predicate_resolution": "pending_detail_and_usage_validation"
         },
         {
           "label": "Uses method",
@@ -2217,8 +2204,18 @@
         "context and limitations",
         "open questions and detailed notes"
       ],
-      "predicate_resolution": "pending_expanded_read_only_lookup; reuse only semantically and structurally compatible existing predicates; otherwise propose custom predicates",
-      "writes_performed": false
+      "predicate_resolution": "P37134 Identifier and generic description are reuse candidates pending detailed predicate/usage validation; custom predicates required for has metric specification, uses method, related metric, and has specification status.",
+      "writes_performed": false,
+      "deferred_source_fields": [
+        "phenomenon",
+        "layers[]"
+      ],
+      "schema_discovery_run": {
+        "id": 49528461819,
+        "url": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49528461819",
+        "status": "success",
+        "queries": 114
+      }
     }
   }
 }
