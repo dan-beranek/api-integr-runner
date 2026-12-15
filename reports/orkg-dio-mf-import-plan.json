@@ -1086,11 +1086,12 @@
       "context_review": {
         "chosen": "R182151",
         "status": "context_reviewed_reuse_candidate",
-        "note": "Seven inbound statements use this Method resource as a method in contribution records; generic cosine similarity use, no conflicting scope observed in sampled context. Retain as candidate pending final DIO-MF method mapping approval."
+        "note": "Live lookup: class Method; seven inbound method assertions; no conflicting scope observed in sampled context. Recommended reuse. ORKG resource URI is currently null; canonical URI assignment would be a separate authorized write."
       },
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-cosine-similarity",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
     },
     {
       "source_id": "euclidean-distance",
@@ -1179,11 +1180,12 @@
       "context_review": {
         "chosen": "R325619",
         "status": "context_reviewed_reuse_candidate",
-        "note": "One inbound contribution statement uses this Method resource as a method; label and class align. Retain as candidate pending final mapping approval."
+        "note": "Live lookup: class Method; one inbound contribution-to-method assertion; exact label and class match. Recommended reuse. ORKG resource URI is currently null; canonical URI assignment would be a separate authorized write."
       },
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-shannon-entropy",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
     },
     {
       "source_id": "eigenvector-centrality",
@@ -1391,11 +1393,12 @@
       "context_review": {
         "chosen": "R285709",
         "status": "context_reviewed_reuse_candidate",
-        "note": "One inbound analysis statement uses this Method resource as a method. Generic clustering method; candidate pending scope confirmation."
+        "note": "Live lookup: class Method; one inbound analysis-to-method assertion. Generic clustering scope matches the DIO-MF method. Recommended reuse with broad-scope note retained. ORKG resource URI is currently null; canonical URI assignment would be a separate authorized write."
       },
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-clustering",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
     },
     {
       "source_id": "statistical-association",
@@ -1494,11 +1497,12 @@
       "context_review": {
         "chosen": "R371149",
         "status": "context_reviewed_reuse_candidate",
-        "note": "Two inbound analysis statements use this Method resource as a method. R583892 has no inbound or outbound statements in the inspected sample; prefer R371149 as the only evidenced candidate."
+        "note": "Live lookup: class Method; two inbound analysis-to-method assertions. Alternative R583892 had no sampled inbound/outbound statements; prefer R371149. Recommended reuse. ORKG resource URI is currently null; canonical URI assignment would be a separate authorized write."
       },
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-sensitivity-analysis",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
     }
   ],
   "edges": {
