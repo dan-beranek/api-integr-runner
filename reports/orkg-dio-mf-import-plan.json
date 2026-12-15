@@ -2126,7 +2126,22 @@
         "decision": "No method creation or reuse is authorized by this search. Search absence is limited to the queried labels and returned public ORKG results."
       },
       "write_status": "no_orkg_writes"
-    }
+    },
+    "final_source_validation": {
+      "commit": "558f8d76614641589ae791d9dda5a83b2ce8ed5b",
+      "metric_files_checked": 12,
+      "field_mismatches": 0,
+      "status": "passed"
+    },
+    "blocked_on": [
+      "approval and creation of Metric Specification class",
+      "approval and creation of has metric specification predicate",
+      "approval and creation of has specification status predicate",
+      "approval and creation of uses method predicate",
+      "approval and creation of related metric predicate",
+      "final semantic approval of method reuse and duplicate candidates",
+      "final review of ORKG template field mapping"
+    ]
   },
   "schema_assessment": {
     "template_proposal": {
@@ -2137,7 +2152,7 @@
       "projection_policy": "minimal_queryable_projection; canonical DIO-MF JSON remains authoritative",
       "resource_identity": {
         "label": "metric name",
-        "uri": "immutable_v0.1.0_metric_json_permalink",
+        "uri": "immutable_json_first_source_snapshot_permalink",
         "class": "Metric Specification"
       },
       "properties": [
@@ -2241,6 +2256,21 @@
           }
         },
         "caveat": "The API returned samples of 20 statements, not complete usage counts."
+      },
+      "source_commit": "558f8d76614641589ae791d9dda5a83b2ce8ed5b",
+      "validation": {
+        "source_records_checked": 12,
+        "fields_checked": [
+          "id",
+          "name",
+          "status",
+          "summary",
+          "layers",
+          "methods",
+          "related_metrics"
+        ],
+        "mismatches": 0,
+        "method": "fetch each individual JSON source file at the pinned commit and compare source values to import-plan projections"
       }
     }
   },
