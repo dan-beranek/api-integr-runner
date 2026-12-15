@@ -74,6 +74,11 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
     for method in methods:
         if method.get("class_id") != "Method":
             raise PlanError("Every method must use the existing ORKG Method class.")
+        expected_uri = f"https://method.danielberanek.cz/methods/#method-{method.get('source_id')}"
+        if method.get("canonical_uri") != expected_uri:
+            raise PlanError("Every method must use its published stable catalogue URI.")
+        if method.get("canonical_uri_status") != "published_stable_method_identifier":
+            raise PlanError("Method canonical URI status must confirm the published identifier.")
         if method.get("orkg_resource_id") and method.get("context_review", {}).get("status") != "context_reviewed_reuse_candidate":
             raise PlanError("Only context-reviewed method candidates may carry a candidate ORKG ID.")
 
@@ -87,7 +92,6 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
             "approval and creation of has metric specification predicate",
             "approval and creation of uses method predicate",
             "final semantic approval of four context-reviewed method reuse candidates",
-            "individual stable URIs for newly created method resources",
             "review of metric and method property mapping to ORKG template fields",
         ],
         "summary": {
