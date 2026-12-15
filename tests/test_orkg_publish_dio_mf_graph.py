@@ -60,6 +60,12 @@ class DIOGraphSourceTests(unittest.TestCase):
             MODULE.REUSED_METHODS["sensitivity-analysis"]["id"], "R371149"
         )
 
+    def test_metric_resource_class_membership_uses_the_orkg_class_id(self):
+        resource = {"classes": ["C_METRIC_SPEC"]}
+        self.assertTrue(MODULE.resource_has_class(resource, "C_METRIC_SPEC"))
+        self.assertFalse(MODULE.resource_has_class(resource, "Metric Specification"))
+        self.assertFalse(MODULE.resource_has_class(resource, None))
+
     def test_euclidean_vector_space_method_has_explicit_disambiguation(self):
         self.assertEqual(
             MODULE.RESOURCE_LABEL_OVERRIDES["euclidean-distance"],
