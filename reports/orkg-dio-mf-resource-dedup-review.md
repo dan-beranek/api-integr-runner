@@ -42,3 +42,19 @@ All other candidate resources remain unapproved. No exact resource IDs are assig
 - Remaining method resources should be created only after class/template review and another duplicate check.
 - The machine-readable import plan records the context-review outcome while leaving new ORKG IDs unresolved.
 - No class, predicate, template, metric, method, or relation has been written to ORKG.
+
+## Final record-level pass (2026-12-15)
+
+Read-only workflow: [run 49529767609](https://github.com/dan-beranek/api-integr-runner/actions/runs/49529767609) (lookup job and artifact upload completed successfully). The pass inspected candidate resource records and sampled inbound/outbound statements, including the near-match Euclidean Distance records.
+
+| DIO-MF method | ORKG evidence | Final disposition |
+|---|---|---|
+| Euclidean Distance | `R155190` has a GIS raster-distance definition; `R1585509` is class `C20129` (Evaluation metric); `PWC_EUCLIDEAN_DISTANCE_C20041` and `PWC_EUCLIDEAN_DISTANCE_ED_C14024` are used as quantity-kind resources through `P45074` (`hasQuantityKind`); `R789616` is Euclidean Minimum Distance for remote-sensing classification. | **Create a distinct Method resource after schema approval.** None matches the general vector-space distance method in DIO-MF. Use the canonical DIO-MF method URI and a definition that disambiguates it from GIS/remote-sensing variants. |
+| Eigenvector Centrality | `R691945` is class `Method` and labelled “Eigenvector centrality measurements”; no sampled statements. `R691943` is a broader combined centrality-method resource. `R568004` is untyped and appears as a keyword object. | **Reuse candidate `R691945`.** Correct type and concept match; no evidence of conflicting scope. Canonical URI assignment remains a separate authorized update. |
+| Personalized PageRank | `R205032` has the exact label and one inbound contribution-to-method statement via `P43159` (`Techniques/Methods`), but no class. `R582005` is a combined PageRank-plus-neural-embeddings method. | **Reuse candidate `R205032`.** Requires adding the existing generic `Method` class and assigning the canonical URI, each as a separate authorized update. Do not reuse the broader `R582005`. |
+
+### Updated method disposition
+
+Six method resources are now reuse candidates: Cosine Similarity `R182151`, Shannon Entropy `R325619`, Clustering `R285709`, Sensitivity Analysis `R371149`, Eigenvector Centrality `R691945`, and Personalized PageRank `R205032`. Six are proposed new resources after schema approval: Euclidean Distance, Graph Neural Network Message Passing, Graph Density, HNSW Nearest-Neighbor Search, Statistical Association, and Attention-Weight Extraction.
+
+Reuse candidates are recommendations, not authorization. All six existing resources currently have no DIO-MF canonical URI assigned; `R205032` additionally needs the generic `Method` class assigned. No ORKG writes have been performed.
