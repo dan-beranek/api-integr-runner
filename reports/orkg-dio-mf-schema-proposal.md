@@ -350,3 +350,25 @@ The two reused predicates passed definition and sampled-value-shape review. The 
 A new read-only lookup now includes record-level details and inbound/outbound statements for the remaining Euclidean Distance candidates (`R1585509`, `PWC_EUCLIDEAN_DISTANCE_C20041`, `PWC_EUCLIDEAN_DISTANCE_ED_C14024`, `R155190`, `R789616`) and the Eigenvector Centrality alternative (`R568004`). It also inspects the relevant ORKG classes. The review will distinguish a method from an evaluation metric, a GIS-specific operation, a paper-derived method record, and a broader algorithmic combination. No create/reuse decision is made from label similarity alone.
 
 **No ORKG writes have been performed.**
+## 19. Record-level method duplicate decisions and relation domains (2026-12-15)
+
+The detailed read-only pass completed with the following dispositions:
+
+- **Eigenvector Centrality:** reuse candidate `R691945` (class `Method`, label “Eigenvector centrality measurements”). Its lack of sampled statements is not itself a semantic conflict. `R691943` is a broader combined centrality record; `R568004` is untyped and appears as a keyword object.
+- **Personalized PageRank:** reuse candidate `R205032` (exact label; one inbound contribution-to-method assertion via `P43159`). It is currently untyped, so reuse requires adding the existing generic `Method` class and assigning the canonical DIO-MF URI as separate authorized changes. `R582005` is a combined PageRank-plus-neural-embeddings method and is not equivalent.
+- **Euclidean Distance:** no suitable existing Method resource. `R155190` describes a GIS raster-distance operation; `R1585509` is an Evaluation metric; the two `PWC_EUCLIDEAN_DISTANCE...` records are quantity-kind resources used through `hasQuantityKind`; `R789616` is Euclidean Minimum Distance for remote-sensing classification. The DIO-MF definition is the general vector-space distance. Propose a distinct Method resource after approval.
+
+Together with the four earlier candidates, the current plan has six method reuse candidates and six proposed new method resources. All six reused resources need a separate canonical URI assignment; `R205032` additionally needs the generic `Method` class assignment. No assignment has been made.
+
+### Proposed custom predicate domains and ranges
+
+| Predicate | Domain | Range | Semantics |
+|---|---|---|---|
+| `has metric specification` | Specific existing parent resource `R2003156` | `Metric Specification` | Links the DIO-MF methodology resource to each of its metric specifications. |
+| `has specification status` | `Metric Specification` | `xsd:string` | Preserves the exact source status value; does not assert empirical validation. |
+| `uses method` | `Metric Specification` | `Method` | Links a metric specification to a method used by it; not a contribution-to-method relation. |
+| `related metric` | `Metric Specification` | `Metric Specification` | Directed source-catalogue relation; non-causal. Reciprocal source assertions remain distinct. |
+
+These are proposed semantics, not ORKG predicate IDs. The `Metric Specification` class and all four custom predicates remain uncreated pending explicit approval. The two reused predicates `P37134` and `description` remain the validated choices for identifier and summary.
+
+**No ORKG writes have been performed.**
