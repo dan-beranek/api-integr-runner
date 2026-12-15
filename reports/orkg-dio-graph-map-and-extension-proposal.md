@@ -1,7 +1,7 @@
 # ORKG DIO/ODI graph map and proposed extension
 
-**Status:** analysis artifact only; no ORKG writes performed.  
-**Audit snapshot:** 2026-12-14, extractor schema 0.2.0.  
+**Status:** read-only ORKG inventory and DIO-MF preflight complete; DIO-MF graph importer merged (PR #106). The production import has not yet written graph resources because the ORKG identity provider rejected authentication (HTTP 400) before the first mutation. The separate Paper DOI metadata repair is reflected in the identifier set; the native publication_info.url remains the known full-text page.  
+**Audit snapshot:** 2026-12-15, extractor schema 0.2.0.  
 **Source inventory:** 286 nodes, 431 statements, 78 visited resource IDs, 67 seeds; not truncated.  
 **Source artifact:** workflow run https://github.com/dan-beranek/api-integr-runner/actions/runs/49414250390
 
@@ -9,7 +9,7 @@
 
 This proposal combines the read-only ORKG inventory with the current source-of-truth files in:
 
-- `dan-beranek/dio-odi-reference-model/integrations/orkg/concept-mapping.json` (registry 0.4.0, reviewed 2026-12-13);
+- `dan-beranek/dio-odi-reference-model/integrations/orkg/concept-mapping.json` (registry 0.4.2, reviewed 2026-12-15);
 - `dan-beranek/dio-odi-reference-model/vocabulary/dio-odi-skos.ttl` (Reference Vocabulary 0.2.2);
 - `dan-beranek/dio-measurement-framework/data/framework.json`;
 - `dan-beranek/dio-measurement-framework/data/metrics.json` and `data/metrics/*.json`;
@@ -72,23 +72,19 @@ The distinction between `R2000441` and `R2000483` is intentional in the current 
 - Paper: `R2003153`.
 - Contribution: `R2003155`.
 - Methodology v0.1.0 resource: `R2003156`.
-- The paper already carries DOI identifiers for Zenodo, Figshare and ResearchGate, plus the method landing page and full-text URL.
+- The Paper DOI identifier set includes the Zenodo Concept DOI 10.5281/zenodo.25141903, Zenodo Version DOI 10.5281/zenodo.25141904, Figshare DOI 10.6084/m9.figshare.35308921 and ResearchGate DOI 10.13140/RG.2.2.13999.37285.
+- The version record URL remains https://zenodo.org/records/25141904; the Concept DOI identifies the work across versions.
+- The native Paper API currently returns publication_info.url as https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/. This is a full-text access URL, not the DOI. Keep it as such; do not infer DOI primacy from the Paper DOI array order.
 - The paper is related to the wider DIO corpus and based on Reference Model v0.9.0.
 - The current ORKG graph does **not** yet expose the twelve metric specifications, their statuses, their layer coverage, their methods, or their cross-metric relations as separate graph resources.
 
 ## 3. Registry reconciliation
 
-The current ORKG concept-mapping registry contains 37 mappings, while the current SKOS vocabulary contains 40 concepts. Three concepts are present in ORKG but absent from the mapping registry:
+The current ORKG mapping registry is 0.4.2 (last reviewed 2026-12-15) and contains 40 concept mappings and 5 publication mappings. The previously noted gap is closed: ODI (R2001034), Entity Resolution Anomaly (R2000525) and Semantic Robustness (R2000533) are all present in the concept mapping list. The 40 mapped concept resources now correspond to the 40 concepts in the current Reference Vocabulary.
 
-| Canonical concept | Existing ORKG resource | Action |
-|---|---:|---|
-| Ontology of Digital Identity (`#ODI`) | `R2001034` | Add verified mapping entry after confirming its URI and definition against current SKOS. |
-| Entity Resolution Anomaly (`#EntityResolutionAnomaly`) | `R2000525` | Add verified mapping entry. |
-| Semantic Robustness (`#SemanticRobustness`) | `R2000533` | Add verified mapping entry. |
+The five publication mappings remain a separate layer. The broader ORKG inventory also contains software releases, vocabulary releases, datasets and architecture artifacts. Continue to distinguish **concept mappings**, **publication mappings**, and **software/artifact mappings** rather than treating every ORKG resource as a publication.
 
-This is a registry completeness issue, not a request to create duplicate ORKG resources.
-
-The publication-mapping list contains five records. The inventory additionally contains the Reconstruction Failure Modes paper, commit-boundary paper and architecture mapping, Reference Model releases, vocabulary releases, and MCP concept/release records. The registry should distinguish **concept mappings**, **publication mappings**, and **software/artifact mappings** rather than treating every ORKG resource as a publication.
+The DIO-MF publication mapping now records both DOI roles: Concept DOI 10.5281/zenodo.25141903 for the work and Version DOI 10.5281/zenodo.25141904 for the frozen v0.1.0 deposit.
 
 ## 4. Proposed DIO-MF graph expansion
 
@@ -257,10 +253,55 @@ The 12 metric specifications remain typed with the proposed dedicated `Metric Sp
 
 ## 9. Canonical URI preflight for DIO-MF resources
 
-The DIO-MF repository release `v0.1.0` resolves to commit `03f20fe5c7134b239a028db68aa83cc9f251b4b9`. Each metric has its own canonical JSON source file, so the import plan now uses a unique immutable GitHub permalink to that release commit as the metric specification URI. This avoids mutable `main` links and identifies the versioned specification source.
+The DIO-MF source snapshot used by the current import plan is pinned to commit 4ce97b93df727e95aa44f843b8d4ef18656b2e20 (the complete repository state containing the five-term application vocabulary and the DOI role correction). Each metric has its own canonical JSON source file, so the import plan uses an immutable GitHub permalink to that exact snapshot as its metric specification URI. This avoids mutable main links and identifies the versioned specification source.
 
 The twelve methods remain in the aggregate `data/methods.json` catalogue, but each now has a stable, dereferenceable identifier. DIO-MF PR [#48](https://github.com/dan-beranek/dio-measurement-framework/pull/48) was merged and its GitHub Pages deployment completed successfully. Each method section exposes a deterministic anchor derived from its stable catalogue ID, and the same URI is published as a JSON-LD `DefinedTerm` identifier in both English and Czech views. The canonical URI pattern is `https://method.danielberanek.cz/methods/#method-{method-id}`.
 
 The machine-readable import plan now contains all twelve individual method URIs, and the non-writing preview validates their uniqueness and correspondence to source method IDs. Four existing ORKG method resources remain reuse candidates pending final semantic approval; canonical identifiers do not by themselves authorize reuse or publication.
 
 Detailed decision: `reports/orkg-dio-mf-uri-strategy.md`.
+
+## 10. Implementation status — 2026-12-15
+
+### DOI roles and publication metadata
+
+- ORKG Paper R2003153 has both Zenodo DOI roles in its native DOI identifier set: Concept DOI 10.5281/zenodo.25141903 and Version DOI 10.5281/zenodo.25141904.
+- The ORKG mapping registry 0.4.2, Reference Model work/reference registries and DIO-MF data/publication.json now distinguish the work-level Concept DOI from the exact v0.1.0 Version DOI.
+- The native Paper API currently returns publication_info.url as the method site's full-text URL. This is a full-text access route, not the DOI identifier. Keep it as such. The native Paper API does not provide a semantically reliable primary ordering for the DOI identifier array, so ordering alone is not used as evidence of primary identity.
+
+### DIO-MF graph importer
+
+- Implementation PR: https://github.com/dan-beranek/api-integr-runner/pull/106 (merged).
+- Importer: scripts/orkg_publish_dio_mf_graph.py.
+- Workflow: .github/workflows/orkg-dio-mf-metric-graph.yml.
+- Source catalogue commit: 4ce97b93df727e95aa44f843b8d4ef18656b2e20.
+- Successful read-only ORKG preflight: https://github.com/dan-beranek/api-integr-runner/actions/runs/49591057010 (artifact ID 16904437724).
+- Preflight confirms the parent R2003156, Paper R2003153, Concept/Version DOI membership, and the six reviewed method resources. It finds no existing exact Metric Specification class or four dedicated predicates, and no existing metric resources or the six missing method resources under their proposed canonical URIs.
+
+**Planned graph additions (not yet written):**
+
+| Element | Count | Operation |
+|---|---:|---|
+| Metric Specification class | 1 | Create |
+| DIO-MF application predicates | 4 | Create: has metric specification, has specification status, uses method, related metric |
+| Metric Specification resources | 12 | Create from the pinned individual JSON files |
+| Method resources | 6 | Create; six existing ORKG Method candidates are reused |
+| Methodology-to-metric links | 12 | Add from R2003156 |
+| Metric-to-method links | 21 | Add from each metric's source catalogue |
+| Directed cross-metric links | 44 | Add exactly as declared; do not add inverse or causal relations |
+| Metric status literals | 12 | Add as xsd:string |
+| Identifier literals | 24 | Add metric and method catalogue IDs |
+| Description literals | 18 | Add 12 metric summaries and 6 new-method descriptions |
+| URL literals | 36 | Add metric/method pages and the source method catalogue |
+
+The six reused method resources are R182151 (Cosine Similarity), R325619 (Shannon Entropy), R691945 (Eigenvector Centrality), R205032 (Personalized PageRank), R285709 (Clustering) and R371149 (Sensitivity Analysis). The importer does not rename them, change their classes or rewrite their existing URIs. The vector-space Euclidean Distance gets a separately named method resource to avoid conflating it with unrelated ORKG Euclidean-distance records.
+
+The importer uses only the five terms in the published DIO-MF application vocabulary: one class and four predicates. Full metric specifications stay in the source JSON files; ORKG resources link to immutable file URLs and human-readable metric pages. relatedMetric is represented as a directed, non-causal relation, with no automatic inverse generation.
+
+### Production write status
+
+The main-branch production run is recorded here: https://github.com/dan-beranek/api-integr-runner/actions/runs/49591800949
+
+The run passed source validation and unit tests but stopped at common.obtain_token(): the ORKG identity provider returned HTTP 400. This happened before any class, predicate, resource, literal or statement was created by the importer. Thus the 12 metric nodes and six new method nodes are not yet present in ORKG.
+
+The next production attempt requires valid ORKG credentials in the repository secrets ORKG_EMAIL and ORKG_PASSWORD, followed by an explicit workflow_dispatch with write=true. The default manual mode remains read-only. Do not retry the production write against the same rejected credentials.
