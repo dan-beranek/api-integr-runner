@@ -5,12 +5,15 @@ on:
     branches: [main]
     paths:
       - "scripts/orkg_publish_dio_mf_graph.py"
+      - "scripts/orkg_publish_manifest_dataset.py"
       - "tests/test_orkg_publish_dio_mf_graph.py"
+      - "tests/test_orkg_publish_manifest_dataset.py"
       - ".github/workflows/orkg-dio-mf-metric-graph.yml"
   push:
     branches: [main]
     paths:
       - "scripts/orkg_publish_dio_mf_graph.py"
+      - "scripts/orkg_publish_manifest_dataset.py"
       - ".github/workflows/orkg-dio-mf-metric-graph.yml"
   workflow_dispatch:
     inputs:
