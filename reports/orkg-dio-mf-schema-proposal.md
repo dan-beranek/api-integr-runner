@@ -270,3 +270,28 @@ This is an intentional projection boundary: ORKG carries identity, status, conci
 No predicate IDs are assigned in this proposal. Before finalizing the template, the expanded read-only lookup must establish whether ORKG already has suitable generic predicates for identifier, status, description/summary, phenomenon, and layer coverage. Reuse an existing predicate only where its definition and observed value shape match the intended semantics. Otherwise propose a small custom set with explicit definitions and domain/range. Never reuse a predicate solely because its label looks similar.
 
 **No ORKG writes have been performed.** The proposed template remains open (not closed) until the field mapping and source-to-template validation have been tested against all twelve metric JSON records.
+
+
+## 14. Expanded predicate discovery (read-only, 2026-12-15)
+
+**Workflow:** https://github.com/dan-beranek/api-integr-runner/actions/runs/49528461819  
+**Result:** success; 114 ORKG lookup queries completed. No writes. A second detail-and-usage probe for selected predicate IDs is running separately.
+
+The expanded label search supports a smaller reuse/custom split:
+
+| Template field / relation | Search result | Provisional decision |
+|---|---|---|
+| Metric identifier | `P37134` `Identifier` has a general identifier definition; `has identifier` returned no exact predicate. | Prefer `P37134` as a reuse candidate, subject to detail/usage validation for a string-literal identifier. |
+| Summary | Predicate ID `description` is defined as a human-readable explanation; `SCHEMAORG:description` has equivalent general semantics. `P14` is explicitly contribution-scoped. | Prefer generic `description` if the detailed record and observed literal usage validate; do not use `P14`. |
+| Specification status | Generic `P18052` / `P18072` labels exist without definitions. `P188110` is creative-work lifecycle status; `P49049` is software development status. | None is semantically precise for DIO-MF maturity/operationalization states. Propose a custom `has specification status` predicate. |
+| Target phenomenon | No `phenomenon`, `has phenomenon`, or `target phenomenon` predicate was returned. | Omit from the first template; retain in canonical JSON. |
+| Identity layer coverage | No `layer` or `has layer` predicate was returned. | Keep in source JSON for now; add a custom layer-coverage predicate only if ORKG-native layer queries are required for the initial graph. |
+| Method relation | `P174441` and broad `has method` candidates returned, but prior statement review showed `P174441` objects are literals and `P37523` is contribution-scoped. | Keep custom `uses method` with range `Method`. |
+| Related metric | No exact relation found in the prior schema lookup. | Keep custom `related metric`, range `Metric Specification`, explicitly non-causal. |
+| Methodology-to-metric relation | No exact `has metric specification` predicate found. | Keep custom `has metric specification`, from `R2003156` to `Metric Specification`. |
+
+### Updated minimal template boundary
+
+The initial template should expose only: identifier, summary, specification status, typed method links, and directed related-metric links. The resource URI carries the immutable source permalink. Layer coverage and target phenomenon remain in the canonical JSON for this first projection; this avoids introducing extra predicates before there is a concrete ORKG query requirement. Equations, inputs/outputs, calculation, research questions, interpretation boundaries, limitations, and open questions also remain source-only.
+
+This reduces the initial schema work to the proposed Metric Specification class plus three custom predicates (`has metric specification`, `uses method`, `related metric`) and one custom status predicate. Reuse of `P37134` and generic `description` remains conditional on the pending predicate detail/usage check. No predicate IDs or class IDs are assigned by this proposal.
