@@ -43,6 +43,18 @@ class DIOMFImportPreviewTests(unittest.TestCase):
         self.assertIsNone(result["relation_actions"]["metric_to_method"]["predicate_id"])
         self.assertTrue(all(x["class_id"] is None for x in result["resource_actions"]["metric_specifications"]))
 
+
+    def test_metric_uris_are_pinned_to_immutable_release_commit(self):
+        result = module.build_preview(self.plan)
+        metrics = result["resource_actions"]["metric_specifications"]
+        self.assertTrue(all(x["canonical_uri"] for x in metrics))
+        self.assertTrue(all("/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/" in x["canonical_uri"] for x in metrics))
+
+    def test_new_method_uris_remain_unresolved(self):
+        result = module.build_preview(self.plan)
+        methods = result["resource_actions"]["methods"]
+        self.assertTrue(all(x["canonical_uri"] is None for x in methods))
+
     def test_causal_cross_metric_edge_is_rejected(self):
         plan = json.loads(json.dumps(self.plan))
         plan["edges"]["cross_metric"][0]["causal"] = True
