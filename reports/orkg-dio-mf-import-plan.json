@@ -2127,5 +2127,98 @@
       },
       "write_status": "no_orkg_writes"
     }
+  },
+  "schema_assessment": {
+    "template_proposal": {
+      "label": "DIO-MF Metric Specification",
+      "target_class": "Metric Specification",
+      "status": "proposed_not_created",
+      "closure": "open_until_mapping_and_validation_reviewed",
+      "projection_policy": "minimal_queryable_projection; canonical DIO-MF JSON remains authoritative",
+      "resource_identity": {
+        "label": "metric name",
+        "uri": "immutable_v0.1.0_metric_json_permalink",
+        "class": "Metric Specification"
+      },
+      "properties": [
+        {
+          "label": "Metric identifier",
+          "source": "id",
+          "value_shape": "string_literal",
+          "min_count": 1,
+          "max_count": 1
+        },
+        {
+          "label": "Specification status",
+          "source": "status",
+          "value_shape": "string_literal",
+          "min_count": 1,
+          "max_count": 1,
+          "semantics": "preserve exact source status; not empirical validation"
+        },
+        {
+          "label": "Summary",
+          "source": "summary",
+          "value_shape": "string_literal",
+          "min_count": 1,
+          "max_count": 1
+        },
+        {
+          "label": "Target phenomenon",
+          "source": "phenomenon",
+          "value_shape": "string_literal",
+          "min_count": 0,
+          "max_count": 1
+        },
+        {
+          "label": "Identity layer coverage",
+          "source": "layers[]",
+          "value_shape": "repeated_string_literal",
+          "min_count": 0,
+          "max_count": null,
+          "allowed_source_values": [
+            "structural",
+            "narrative",
+            "relational"
+          ]
+        },
+        {
+          "label": "Uses method",
+          "source": "methods[]",
+          "value_shape": "resource",
+          "range_class": "Method",
+          "min_count": 0,
+          "max_count": null,
+          "predicate_id": null
+        },
+        {
+          "label": "Related metric",
+          "source": "related_metrics[]",
+          "value_shape": "resource",
+          "range_class": "Metric Specification",
+          "min_count": 0,
+          "max_count": null,
+          "predicate_id": null,
+          "causal": false
+        }
+      ],
+      "graph_relation_outside_template": {
+        "label": "has metric specification",
+        "subject": "R2003156",
+        "object_class": "Metric Specification",
+        "predicate_id": null
+      },
+      "excluded_from_initial_template": [
+        "equation and paired symbol legend",
+        "inputs and outputs",
+        "calculation steps",
+        "research questions",
+        "interpretation boundaries",
+        "context and limitations",
+        "open questions and detailed notes"
+      ],
+      "predicate_resolution": "pending_expanded_read_only_lookup; reuse only semantically and structurally compatible existing predicates; otherwise propose custom predicates",
+      "writes_performed": false
+    }
   }
 }
