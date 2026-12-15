@@ -404,3 +404,22 @@ The DIO-MF application vocabulary is prepared in [PR #49](https://github.com/dan
 The vocabulary PR is still a draft. These URIs are therefore **proposed, not yet published or verified**. No ORKG class or predicate creation is authorized by this proposal. Before any write, merge and deploy the vocabulary, verify the HTTPS endpoint and all term descriptions, then confirm that ORKG preserves the supplied external URI on the created class and predicates.
 
 The RDF range of `usesMethod` is `schema:DefinedTerm`. In ORKG, method targets are represented using the existing generic `Method` class, while each resource receives its corresponding stable DIO-MF method URI. This keeps the RDF vocabulary aligned with the published method catalogue without introducing a second method class.
+
+
+## 13. Latest live schema lookup (2026-12-15)
+
+**Workflow:** https://github.com/dan-beranek/api-integr-runner/actions/runs/49533487799  
+**Artifact:** `orkg-schema-read-only-lookup` (artifact ID `16876381476`)  
+**Mode:** public ORKG GET requests only; no ORKG writes.
+
+The completed lookup queried the live class, predicate, and template registries. It confirms:
+
+- No class labelled `Metric Specification` or `Measurement Metric` was returned.
+- The broad `Metric` class search returned 25 classes. The generic `C14024` and `Metric` classes have no external URI or definition; `C121048` is explicitly linked to Wikidata; `C20129` is an Evaluation metric. None is a suitable substitute for the versioned specification class.
+- The generic `Method` class exists (ID `Method`), so no parallel DIO-MF Method class is needed.
+- No exact `has metric specification` predicate was found. The exact `uses method` search returned only `P174441` (`uses_research_method`) and `P41035` (`uses Recommendation Method`); neither matches the intended typed Metric Specification → Method relation. The broader predicate searches likewise did not identify exact equivalents for the proposed status and related-metric semantics.
+- No `Metric Specification` template was found. The broad metric-template search returned 22 candidates; the measurement search returned 23; the method search returned 40. Existing candidates remain domain-specific or structurally unsuitable, as documented in the earlier template review.
+
+**Decision:** retain the proposed dedicated `Metric Specification` class and four custom predicates, while reusing the existing generic `Method` class. Do not reuse the generic Metric or Evaluation metric classes, and do not repurpose an existing template. This is a read-only discovery result, not authorization to create schema terms or data.
+
+The search is bounded by the public API's returned label-filtered results; it does not prove that no differently labelled or private/unlisted schema exists.
