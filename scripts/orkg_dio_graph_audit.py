@@ -48,11 +48,14 @@ SEEDS = {
 STRUCTURAL_EXPANSION_PREDICATES = {
     "P31", "P32", "P17", "hasPublishedVersion", "SCHEMAORG:version",
     "P104007", "P184097", "P20115",
+    # DIO-MF's explicit methodology, method-usage and directed metric relations.
+    "P232000", "P232001", "P232002", "P232003",
 }
-DOMAIN_CLASSES = {"C139003", "C123080", "Contribution", "Problem"}
+DOMAIN_CLASSES = {"C139003", "C123080", "C164000", "Contribution", "Problem"}
 DIO_URI_PREFIXES = (
     "https://vocab.danielberanek.cz/dio-odi/",
     "https://vocab.danielberanek.cz/mappings/",
+    "https://method.danielberanek.cz/",
     "https://danielberanek.cz/",
 )
 
@@ -117,7 +120,8 @@ def should_expand(node: dict, predicate_id: str | None) -> bool:
     if any(uri.startswith(prefix) for prefix in DIO_URI_PREFIXES):
         return True
     classes = set(node.get("classes") or [])
-    if classes & {"C139003", "C123080"}:
+    if classes & {"C139003", "C123080", "C164000"}:
+        # The DIO-MF Metric Specification class is a bounded first-party branch.
         return True
     # Contributions/problems are part of the DIO graph only when reached
     # through an explicit structural edge. Papers cited by DIO papers are not.
