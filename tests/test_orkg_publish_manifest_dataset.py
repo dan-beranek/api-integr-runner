@@ -35,7 +35,7 @@ class OAuthErrorDiagnosticsTests(unittest.TestCase):
         body = (
             '{"error":"invalid_grant","error_description":'
             '"Invalid credentials for private.user@example.test; '
-            'never-log-this-password"}'
+            'secondary contact other@example.org; never-log-this-password"}'
         ).encode("utf-8")
         details = MODULE["oauth_error_context"](
             body,
