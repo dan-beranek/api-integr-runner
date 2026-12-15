@@ -591,6 +591,24 @@ def merge_required_doi_identifiers(
     return updated, merged_dois != current_dois
 
 
+def canonical_known_doi_url(value: object) -> str | None:
+    """Normalize recognized DOI resolver variants without accepting arbitrary URLs."""
+    if not isinstance(value, str):
+        return None
+    candidate = value.strip()
+    if candidate in PAPER_DOIS:
+        return candidate
+    from urllib.parse import urlsplit
+
+    parsed = urlsplit(candidate)
+    if parsed.scheme.casefold() not in {"http", "https"}:
+        return None
+    if (parsed.hostname or "").casefold() not in {"doi.org", "dx.doi.org"}:
+        return None
+    doi = parsed.path.lstrip("/").rstrip("/")
+    return doi if doi in PAPER_DOIS else None
+
+
 def verify_target_paper(
     token: str,
     *,
@@ -643,8 +661,12 @@ def repair_native_paper_metadata(token: str) -> dict:
         if current_info.get(key) not in (None, PUBLICATION_INFO[key]):
             fail(f"ORKG publication metadata has a conflicting {key!r} value.")
     current_url = current_info.get("url")
-    if current_url not in (None, PUBLICATION_INFO["url"]) and current_url not in ALLOWED_PRIOR_PRIMARY_URLS:
-        fail("ORKG publication URL is not the known Zenodo/Figshare/ResearchGate DOI; refusing to overwrite it.")
+    current_url_doi = canonical_known_doi_url(current_url)
+    if current_url not in (None, PUBLICATION_INFO["url"]) and current_url_doi is None:
+        fail(
+            "ORKG publication URL is not a recognized DOI resolver for the known "
+            f"Zenodo/Figshare/ResearchGate identifiers ({current_url!r}); refusing to overwrite it."
+        )
     current_venue = current_info.get("published_in")
     if current_venue not in (None, "") and publication_venue_label(current_venue) != "Zenodo":
         fail("ORKG publication venue conflicts with the verified Zenodo preprint record.")
