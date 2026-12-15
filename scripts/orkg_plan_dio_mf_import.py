@@ -52,6 +52,31 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
     if None in method_ids or len(method_ids) != 12:
         raise PlanError("Method source IDs must be present and unique.")
 
+    source_commit = "558f8d76614641589ae791d9dda5a83b2ce8ed5b"
+    for metric in metrics:
+        slug = (metric.get("properties") or {}).get("slug")
+        expected_uri = (
+            f"https://github.com/dan-beranek/dio-measurement-framework/"
+            f"blob/{source_commit}/data/metrics/{slug}.json"
+        )
+        if not slug or metric.get("source_uri") != expected_uri or metric.get("canonical_uri") != expected_uri:
+            raise PlanError("Metric source URI must resolve to its JSON-first source file at the verified immutable commit.")
+
+    template = (((plan.get("schema_assessment") or {}).get("template_proposal")) or {})
+    if template.get("target_class") != "Metric Specification":
+        raise PlanError("Metric Specification template proposal must target the proposed Metric Specification class.")
+    property_map = {x.get("label"): x for x in template.get("properties", [])}
+    required_mapping = {
+        "Metric identifier": "P37134",
+        "Summary": "description",
+    }
+    for label, predicate_id in required_mapping.items():
+        item = property_map.get(label) or {}
+        if item.get("predicate_candidate_id") != predicate_id or item.get("predicate_resolution") != "validated_reuse_candidate":
+            raise PlanError(f"Expected validated predicate mapping for {label}.")
+    if template.get("writes_performed") is not False:
+        raise PlanError("Schema template proposal must remain non-writing.")
+
     methodology_edges = edges.get("methodology_to_metric") or {}
     metric_method_edges = edges.get("metric_to_method") or {}
     cross_edges = edges.get("cross_metric") or []
@@ -90,10 +115,30 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
         "blocked_on": [
             "approval and creation of Metric Specification class",
             "approval and creation of has metric specification predicate",
+            "approval and creation of has specification status predicate",
             "approval and creation of uses method predicate",
-            "final semantic approval of four context-reviewed method reuse candidates",
-            "review of metric and method property mapping to ORKG template fields",
+            "approval and creation of related metric predicate",
+            "final semantic approval of method reuse and duplicate candidates",
+            "final review of ORKG template field mapping",
         ],
+        "metric_template_projection": {
+            "target_class": template.get("target_class"),
+            "properties": [
+                {
+                    "label": item.get("label"),
+                    "source": item.get("source"),
+                    "predicate_candidate_id": item.get("predicate_candidate_id"),
+                    "predicate_label": item.get("predicate_label"),
+                    "range_class": item.get("range_class"),
+                    "value_shape": item.get("value_shape"),
+                    "min_count": item.get("min_count"),
+                    "max_count": item.get("max_count"),
+                }
+                for item in template.get("properties", [])
+            ],
+            "canonical_json_remains_authoritative": True,
+            "writes_performed": False,
+        },
         "summary": {
             "metric_specifications": len(metrics),
             "method_specifications": len(methods),
