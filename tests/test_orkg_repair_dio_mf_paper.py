@@ -261,11 +261,11 @@ class DIOMFPaperRepairTests(unittest.TestCase):
             self.assertIn(("url", f"https://doi.org/{doi}", "xsd:anyURI"), specs)
         self.assertEqual(
             sum(1 for predicate, _, _ in specs if predicate == "P26"),
-            3,
+            len(MODULE["PAPER_DOIS"]),
         )
         self.assertEqual(
             sum(1 for predicate, _, _ in specs if predicate == "url"),
-            5,
+            len(MODULE["PAPER_DOI_URLS"]) + 2,
         )
         self.assertIn(("wikidata:P577", "2026-12-13", "xsd:date"), specs)
         self.assertIn(
