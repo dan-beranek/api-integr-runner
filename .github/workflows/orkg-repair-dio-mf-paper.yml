@@ -2,6 +2,12 @@ name: ORKG Repair DIO-MF Paper Metadata and Graph
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/orkg_repair_dio_mf_paper.py"
+      - "tests/test_orkg_repair_dio_mf_paper.py"
+      - ".github/workflows/orkg-repair-dio-mf-paper.yml"
 
 permissions:
   contents: read
