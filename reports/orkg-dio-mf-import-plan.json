@@ -2144,11 +2144,11 @@
         {
           "label": "Metric identifier",
           "source": "id",
-          "value_shape": "string_literal",
+          "value_shape": "xsd:string",
           "min_count": 1,
           "max_count": 1,
           "predicate_candidate_id": "P37134",
-          "predicate_resolution": "pending_detail_and_usage_validation"
+          "predicate_resolution": "validated_reuse_candidate"
         },
         {
           "label": "Specification status",
@@ -2163,11 +2163,11 @@
         {
           "label": "Summary",
           "source": "summary",
-          "value_shape": "string_literal",
+          "value_shape": "xsd:string",
           "min_count": 1,
           "max_count": 1,
           "predicate_candidate_id": "description",
-          "predicate_resolution": "pending_detail_and_usage_validation"
+          "predicate_resolution": "validated_reuse_candidate"
         },
         {
           "label": "Uses method",
@@ -2204,7 +2204,7 @@
         "context and limitations",
         "open questions and detailed notes"
       ],
-      "predicate_resolution": "P37134 Identifier and generic description are reuse candidates pending detailed predicate/usage validation; custom predicates required for has metric specification, uses method, related metric, and has specification status.",
+      "predicate_resolution": "Reuse P37134 for string identifier and description for string summary; both passed definition and 20-statement sampled value-shape review. Custom predicates remain proposed for status, uses method, related metric, and has metric specification.",
       "writes_performed": false,
       "deferred_source_fields": [
         "phenomenon",
@@ -2215,6 +2215,32 @@
         "url": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49528461819",
         "status": "success",
         "queries": 114
+      },
+      "predicate_validation": {
+        "run_id": 49528869012,
+        "run_url": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49528869012",
+        "status": "success",
+        "usage_sample_size": 20,
+        "results": {
+          "P37134": {
+            "label": "Identifier",
+            "literal_xsd_string": 19,
+            "resource": 1,
+            "decision": "reuse_candidate_validated"
+          },
+          "description": {
+            "label": "description",
+            "literal_xsd_string": 20,
+            "decision": "reuse_candidate_validated"
+          },
+          "SCHEMAORG:description": {
+            "label": "description",
+            "literal_xsd_string": 17,
+            "resource": 3,
+            "decision": "not_selected"
+          }
+        },
+        "caveat": "The API returned samples of 20 statements, not complete usage counts."
       }
     }
   }
