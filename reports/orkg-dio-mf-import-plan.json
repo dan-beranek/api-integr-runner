@@ -29,16 +29,16 @@
     },
     "method_predicate": {
       "label": "uses method",
-      "operation": "create_or_select_after_usage_review",
+      "operation": "create_predicate_after_domain_range_review",
       "orkg_id": null,
-      "candidate_existing_id": "P174441",
-      "candidate_status": "not_approved",
-      "reason": "Four observed uses all have literal objects; not suitable evidence for typed method-resource linkage."
+      "candidate_existing_id": null,
+      "reason": "P37523 (Has method) is explicitly contribution-to-method and observed in 92 statements; it is not semantically valid for Metric Specification -> Method. P1005 (method) is likewise described as the methodological approach underlying a contribution. P174441 (uses_research_method) has only four observed literal-object uses. A dedicated uses method predicate is preferred for the metric-specification domain."
     },
     "method_class": {
-      "label": "DIO-MF Method",
-      "operation": "create_class_or_map_existing_after_deduplication",
-      "orkg_id": null
+      "label": "Method",
+      "operation": "reuse_existing_class",
+      "orkg_id": "Method",
+      "reason": "Existing generic ORKG Method class is already used by the context-reviewed method resources; do not create a duplicate DIO-MF-specific method class."
     }
   },
   "metric_resources": [
@@ -1024,7 +1024,7 @@
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_method_candidate_pending_final_mapping_approval",
       "orkg_resource_id": "R182151",
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Cosine Similarity",
       "properties": {
         "method_id": "cosine-similarity",
@@ -1063,14 +1063,15 @@
         "chosen": "R182151",
         "status": "context_reviewed_reuse_candidate",
         "note": "Seven inbound statements use this Method resource as a method in contribution records; generic cosine similarity use, no conflicting scope observed in sampled context. Retain as candidate pending final DIO-MF method mapping approval."
-      }
+      },
+      "class_id": "Method"
     },
     {
       "source_id": "euclidean-distance",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_exact_match_or_create_after_deduplication",
       "orkg_resource_id": null,
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Euclidean Distance",
       "properties": {
         "method_id": "euclidean-distance",
@@ -1106,14 +1107,15 @@
       "context_review": {
         "status": "not_approved_domain_mismatch",
         "note": "R155190 is untyped and its sampled context is a GIS distance-raster definition/remote-sensing techniques record; R1585509 is typed as Evaluation metric."
-      }
+      },
+      "class_id": "Method"
     },
     {
       "source_id": "shannon-entropy",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_method_candidate_pending_final_mapping_approval",
       "orkg_resource_id": "R325619",
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Shannon Entropy",
       "properties": {
         "method_id": "shannon-entropy",
@@ -1150,14 +1152,15 @@
         "chosen": "R325619",
         "status": "context_reviewed_reuse_candidate",
         "note": "One inbound contribution statement uses this Method resource as a method; label and class align. Retain as candidate pending final mapping approval."
-      }
+      },
+      "class_id": "Method"
     },
     {
       "source_id": "eigenvector-centrality",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_exact_match_or_create_after_deduplication",
       "orkg_resource_id": null,
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Eigenvector Centrality",
       "properties": {
         "method_id": "eigenvector-centrality",
@@ -1194,14 +1197,15 @@
       "context_review": {
         "status": "not_approved_broader_or_unreferenced",
         "note": "R691945 has no sampled inbound/outbound statements; R691943 appears only inside a broader combined centrality-method label. Neither supports exact reuse."
-      }
+      },
+      "class_id": "Method"
     },
     {
       "source_id": "personalized-pagerank",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_exact_match_or_create_after_deduplication",
       "orkg_resource_id": null,
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Personalized PageRank",
       "properties": {
         "method_id": "personalized-pagerank",
@@ -1236,14 +1240,15 @@
       "context_review": {
         "status": "not_approved_untyped",
         "note": "R205032 has one inbound use under a domain-specific Techniques/Methods predicate but is untyped; R582005 is a broader combined algorithm/embedding method."
-      }
+      },
+      "class_id": "Method"
     },
     {
       "source_id": "gnn-message-passing",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_exact_match_or_create_after_deduplication",
       "orkg_resource_id": null,
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Graph Neural Network Message Passing",
       "properties": {
         "method_id": "gnn-message-passing",
@@ -1260,14 +1265,15 @@
         "GAS",
         "NMC"
       ],
-      "existing_resource_candidates": []
+      "existing_resource_candidates": [],
+      "class_id": "Method"
     },
     {
       "source_id": "graph-density",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_exact_match_or_create_after_deduplication",
       "orkg_resource_id": null,
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Graph Density",
       "properties": {
         "method_id": "graph-density",
@@ -1283,14 +1289,15 @@
       "used_by_metric_ids": [
         "LCD"
       ],
-      "existing_resource_candidates": []
+      "existing_resource_candidates": [],
+      "class_id": "Method"
     },
     {
       "source_id": "hnsw-nearest-neighbor-search",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_exact_match_or_create_after_deduplication",
       "orkg_resource_id": null,
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Nearest-Neighbor Search / HNSW",
       "properties": {
         "method_id": "hnsw-nearest-neighbor-search",
@@ -1306,14 +1313,15 @@
       "used_by_metric_ids": [
         "ERQ"
       ],
-      "existing_resource_candidates": []
+      "existing_resource_candidates": [],
+      "class_id": "Method"
     },
     {
       "source_id": "clustering",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_method_candidate_pending_final_mapping_approval",
       "orkg_resource_id": "R285709",
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Clustering",
       "properties": {
         "method_id": "clustering",
@@ -1344,14 +1352,15 @@
         "chosen": "R285709",
         "status": "context_reviewed_reuse_candidate",
         "note": "One inbound analysis statement uses this Method resource as a method. Generic clustering method; candidate pending scope confirmation."
-      }
+      },
+      "class_id": "Method"
     },
     {
       "source_id": "statistical-association",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_exact_match_or_create_after_deduplication",
       "orkg_resource_id": null,
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Statistical Association",
       "properties": {
         "method_id": "statistical-association",
@@ -1369,14 +1378,15 @@
         "CLC",
         "LCov"
       ],
-      "existing_resource_candidates": []
+      "existing_resource_candidates": [],
+      "class_id": "Method"
     },
     {
       "source_id": "attention-weight-extraction",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_exact_match_or_create_after_deduplication",
       "orkg_resource_id": null,
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Attention-Weight Extraction",
       "properties": {
         "method_id": "attention-weight-extraction",
@@ -1392,14 +1402,15 @@
       "used_by_metric_ids": [
         "ABI"
       ],
-      "existing_resource_candidates": []
+      "existing_resource_candidates": [],
+      "class_id": "Method"
     },
     {
       "source_id": "sensitivity-analysis",
       "source_uri": "https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/methods.json",
       "operation": "reuse_existing_method_candidate_pending_final_mapping_approval",
       "orkg_resource_id": "R371149",
-      "class_label": "DIO-MF Method",
+      "class_label": "Method",
       "label": "Sensitivity Analysis",
       "properties": {
         "method_id": "sensitivity-analysis",
@@ -1438,7 +1449,8 @@
         "chosen": "R371149",
         "status": "context_reviewed_reuse_candidate",
         "note": "Two inbound analysis statements use this Method resource as a method. R583892 has no inbound or outbound statements in the inspected sample; prefer R371149 as the only evidenced candidate."
-      }
+      },
+      "class_id": "Method"
     }
   ],
   "edges": {
@@ -1977,6 +1989,41 @@
       }
     },
     "schema_class_and_predicate_creation": "not_authorized",
-    "orkg_writes": "not_performed"
+    "orkg_writes": "not_performed",
+    "schema_lookup_run": "49424028897",
+    "method_class_decision": {
+      "selected_existing_class": "Method",
+      "status": "reuse_existing_class",
+      "note": "Existing Method class is already used by the four context-reviewed reuse candidates. Avoid creating a parallel DIO-MF Method class."
+    },
+    "method_predicate_decision": {
+      "selected": "custom uses method predicate",
+      "status": "proposed_not_created",
+      "excluded_existing": [
+        "P37523",
+        "P1005",
+        "P174441"
+      ],
+      "evidence": {
+        "P37523": {
+          "label": "Has method",
+          "observed_statement_count": 92,
+          "description_scope": "Contribution to types of methods used in the contribution; immediate building blocks."
+        },
+        "P1005": {
+          "label": "method",
+          "description_scope": "The methodological approach underlying the contribution."
+        },
+        "P174441": {
+          "label": "uses_research_method",
+          "observed_statement_count": 4,
+          "observed_object_types": [
+            "literal"
+          ],
+          "description_scope": "No description; sampled uses do not demonstrate typed method-resource linkage."
+        }
+      },
+      "note": "Do not apply contribution-scoped predicates to Metric Specification -> Method edges."
+    }
   }
 }
