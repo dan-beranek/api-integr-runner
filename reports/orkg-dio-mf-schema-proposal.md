@@ -320,3 +320,33 @@ The usage endpoints returned a sample of 20 statements, not a complete count of 
 - Methodology → metric specification → custom `has metric specification` (resource, range `Metric Specification`).
 
 No existing status or relation predicate passed the semantic and value-shape gate. No IDs are assigned to proposed custom predicates. The class and custom predicates remain proposals requiring explicit review before any ORKG write.
+
+## 16. Metric source URI correction and full source-to-plan validation (2026-12-15)
+
+The previous source URI strategy was incorrect: commit `03f20fe5c7134b239a028db68aa83cc9f251b4b9` is the DIO-MF v0.1.0 release commit, but its Git tree contains no `data/` directory. The JSON-first publishing architecture and the twelve individual metric files were introduced in its child commit `558f8d76614641589ae791d9dda5a83b2ce8ed5b`.
+
+The corrected commit tree was queried recursively and contains exactly the twelve expected files under `data/metrics/`. All twelve source files were fetched individually from that commit. A field-level comparison against the ORKG import plan returned **zero mismatches** for metric ID, name, status, summary, layers, method IDs, and related metric IDs.
+
+Correct source permalink pattern:
+
+`https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/{slug}.json`
+
+This is a commit-pinned JSON source snapshot, not a claim that the JSON files were part of the earlier v0.1.0 release. The source catalogue's `schema_version: 1.0.0` is a data-schema version, not a framework release version. The import plan and URI strategy have both been corrected.
+
+## 17. Final template mapping status
+
+- Metric identifier: reuse `P37134` (`Identifier`), `xsd:string`.
+- Summary: reuse `description`, `xsd:string`.
+- Specification status: proposed custom `has specification status`, `xsd:string`.
+- Uses method: proposed custom `uses method`, resource range `Method`.
+- Related metric: proposed custom `related metric`, resource range `Metric Specification`, non-causal.
+- Methodology-to-specification: proposed custom `has metric specification`, resource range `Metric Specification`.
+- Target phenomenon and layer coverage remain in canonical JSON for the first projection; they are not silently dropped from the authoritative source.
+
+The two reused predicates passed definition and sampled-value-shape review. The custom class and custom predicates remain uncreated pending approval. The template is still a proposal, not a published ORKG template.
+
+## 18. Additional method duplicate review
+
+A new read-only lookup now includes record-level details and inbound/outbound statements for the remaining Euclidean Distance candidates (`R1585509`, `PWC_EUCLIDEAN_DISTANCE_C20041`, `PWC_EUCLIDEAN_DISTANCE_ED_C14024`, `R155190`, `R789616`) and the Eigenvector Centrality alternative (`R568004`). It also inspects the relevant ORKG classes. The review will distinguish a method from an evaluation metric, a GIS-specific operation, a paper-derived method record, and a broader algorithmic combination. No create/reuse decision is made from label similarity alone.
+
+**No ORKG writes have been performed.**
