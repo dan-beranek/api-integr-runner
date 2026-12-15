@@ -1,10 +1,16 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+os.environ.setdefault(
+    "PUBLICATION_METADATA_PATH",
+    str(Path(__file__).resolve().parent / "fixtures" / "publication-metadata-dio-mf-figshare.json"),
+)
 
 from scripts.figshare_dio_mf_preprint import (
     AUTHOR_ID,
@@ -19,6 +25,7 @@ from scripts.figshare_dio_mf_preprint import (
     build_fields,
     create_draft,
     HTML_URL,
+    KEYWORDS,
     doi_url,
     inspect_account,
     normalize_materials,
@@ -68,6 +75,11 @@ class FigshareDioMfTests(unittest.TestCase):
                 "licence": {"id": 1},
                 "related_materials": related_materials(),
             }
+            from scripts.publication_metadata import figshare_authors
+            metadata["authors"] = figshare_authors(
+                __import__("scripts.publication_metadata", fromlist=["default_publication_bundle"])
+                .default_publication_bundle()
+            )
             item = {
                 "id": 987, "is_public": False, "fields": metadata,
                 "authors": [{
@@ -102,13 +114,17 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(result["item_id"], 987)
         self.assertEqual(result["api_version"], "v3")
         self.assertEqual(result["status"], "private draft; not published")
-        self.assertEqual(result["related_materials_count"], 15)
+        self.assertEqual(result["related_materials_count"], 5)
         self.assertEqual(result["file"]["md5"], md5)
         create_call = api_mock.call_args_list[0]
         self.assertEqual(create_call.args, ("POST", "account/items"))
         self.assertEqual(create_call.kwargs["api_version"], "v3")
         self.assertEqual(create_call.kwargs["payload"]["item_type_id"], 12)
-        self.assertNotIn("authors", create_call.kwargs["payload"]["fields"])
+        from scripts.publication_metadata import figshare_authors, default_publication_bundle
+        self.assertEqual(
+            create_call.kwargs["payload"]["fields"]["authors"],
+            figshare_authors(default_publication_bundle()),
+        )
         self.assertEqual(api_mock.call_args_list[-2].args, ("GET", "account/items/987"))
         self.assertTrue(all(call.kwargs.get("api_version") == "v3" for call in api_mock.call_args_list))
         self.assertEqual(put_mock.call_count, 1)
@@ -117,19 +133,20 @@ class FigshareDioMfTests(unittest.TestCase):
     def test_bibliography_contains_all_nine_paper_references(self):
         refs = bibliography()
         self.assertEqual(len(refs), 9)
-        self.assertIn(doi_url(REFERENCE_MODEL_DOI), refs)
+        self.assertIn(REFERENCE_MODEL_DOI, refs[-1])
         self.assertTrue(any("stanford.edu" in value for value in refs))
 
-    def test_related_materials_preserve_citations_and_publication_relations(self):
+    def test_related_materials_are_limited_to_five_non_bibliographic_linkouts(self):
         relations = related_materials()
-        self.assertEqual(len(relations), 15)
-        relation_pairs = {(item["identifier"], item["relation"]) for item in relations}
-        self.assertIn(("10.1016/S0169-7552(98)00110-X", "Cites"), relation_pairs)
-        self.assertIn((REFERENCE_MODEL_DOI, "IsDerivedFrom"), relation_pairs)
-        self.assertIn((ZENODO_DOI, "IsIdenticalTo"), relation_pairs)
-        self.assertIn(("https://method.danielberanek.cz/", "IsDocumentedBy"), relation_pairs)
-        self.assertIn((HTML_URL, "IsIdenticalTo"), relation_pairs)
-        self.assertIn(("https://github.com/dan-beranek/dio-measurement-framework", "IsSupplementedBy"), relation_pairs)
+        self.assertEqual(len(relations), 5)
+        self.assertTrue(all(item["is_linkout"] for item in relations))
+        relation_pairs = {(item["identifier"], item["relation"].casefold()) for item in relations}
+        self.assertNotIn(("10.1016/S0169-7552(98)00110-X", "cites"), relation_pairs)
+        self.assertIn((REFERENCE_MODEL_DOI, "isderivedfrom"), relation_pairs)
+        self.assertIn((ZENODO_DOI, "isidenticalto"), relation_pairs)
+        self.assertIn(("https://method.danielberanek.cz/", "isdocumentedby"), relation_pairs)
+        self.assertIn((HTML_URL, "isidenticalto"), relation_pairs)
+        self.assertIn(("https://github.com/dan-beranek/dio-measurement-framework", "issupplementedby"), relation_pairs)
 
     def test_description_declares_canonical_zenodo_archive_and_pdf_scope(self):
         description = build_description()
@@ -146,16 +163,10 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(payload["defined_type"], "preprint")
         self.assertNotIn("references", payload)
         self.assertIs(payload["is_metadata_record"], False)
-        cite_identifiers = {
-            item["identifier"] for item in payload["related_materials"]
-            if item["relation"] == "Cites"
-        }
-        expected_cite_identifiers = {
-            value.removeprefix("https://doi.org/")
-            if value.startswith("https://doi.org/") else value
-            for value in bibliography()
-        }
-        self.assertEqual(cite_identifiers, expected_cite_identifiers)
+        self.assertEqual(len(payload["related_materials"]), 5)
+        self.assertNotIn("Cites", {item["relation"] for item in payload["related_materials"]})
+        self.assertIn(REFERENCE_MODEL_DOI, payload["description"])
+        self.assertIn("References.", payload["description"])
         self.assertEqual(
             len(normalize_materials(payload["related_materials"])),
             len(related_materials()),
@@ -383,9 +394,8 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertEqual(len(create_calls), 3)
         baseline = create_calls[0].kwargs["payload"]
         self.assertEqual(baseline["description"], build_description())
-        self.assertEqual(baseline["keywords"], ["digital identity", "entity representation", "entity resolution",
-                                                 "measurement methodology", "multi-metric analysis", "semantic alignment",
-                                                 "knowledge graphs", "provenance", "temporal validity", "measurement validity"])
+        self.assertEqual(baseline["keywords"], KEYWORDS)
+        self.assertEqual(len(baseline["keywords"]), 19)
         self.assertEqual(baseline["categories"], [101, 202])
         self.assertEqual(baseline["license"], 4)
         self.assertEqual(baseline["authors"], [{"id": AUTHOR_ID}])
@@ -624,11 +634,7 @@ class FigshareDioMfTests(unittest.TestCase):
                     "full_name": "Daniel Beránek", "orcid_id": ORCID, "type": 1
                 }],
                 "description": build_description(),
-                "keywords": [
-                    "digital identity", "entity representation", "entity resolution",
-                    "measurement methodology", "multi-metric analysis", "semantic alignment",
-                    "knowledge graphs", "provenance", "temporal validity", "measurement validity",
-                ],
+                "keywords": KEYWORDS,
                 "categories": [{"id": 101}, {"id": 202}],
                 "licence": {"id": 1},
                 "related_materials": relations,
@@ -645,7 +651,7 @@ class FigshareDioMfTests(unittest.TestCase):
 
         self.assertEqual(report["status"], "accepted_verified_and_deleted")
         self.assertEqual(report["temporary_items_created_and_deleted"], 1)
-        self.assertEqual(report["related_materials_count"], 15)
+        self.assertEqual(report["related_materials_count"], 5)
         self.assertTrue(all(report["verification"].values()))
         create_call = api_mock.call_args_list[0]
         self.assertEqual(create_call.args, ("POST", "account/items"))
@@ -654,7 +660,7 @@ class FigshareDioMfTests(unittest.TestCase):
         self.assertNotIn("authors", payload_fields)
         self.assertEqual(payload_fields["categories"], [{"id": 101}, {"id": 202}])
         self.assertEqual(payload_fields["licence"], {"id": 1})
-        self.assertEqual(len(payload_fields["related_materials"]), 15)
+        self.assertEqual(len(payload_fields["related_materials"]), 5)
         self.assertIn(canonical_doi, payload_fields["description"])
         self.assertEqual(
             [call.args for call in api_mock.call_args_list],

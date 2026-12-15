@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Inspect account, create a private draft, or publish a reviewed draft
+        description: Inspect account, create a private V3 draft, or resume its PDF upload
         required: true
         type: choice
         options:
@@ -17,28 +17,27 @@ on:
           - probe_v3_metadata_bundle
           - create_draft
           - resume_upload
-          - publish_draft
         default: inspect
+      publication_id:
+        description: Registered publication ID from DIO-MF data/publications.json
+        required: true
+        type: string
+        default: "dio-mf-preprint"
       source_ref:
         description: DIO-MF source commit used to build the preprint PDF
         required: true
         type: string
-        default: 385da4d85c8015eb0aa90190d6912a9a7d49661c
+        default: main
       project_profile:
         description: Configured project category profile; category IDs are resolved from stable ANZSRC source codes
-        required: true
-        type: string
-        default: "dio-mf"
-      item_id:
-        description: Existing Figshare draft ID for inspect_item, resume_upload, or publish_draft
         required: false
         type: string
-        default: "35308921"
-      confirm_publish:
-        description: Explicitly authorize publication of the reviewed Figshare draft
-        required: true
-        type: boolean
-        default: false
+        default: ""
+      item_id:
+        description: Existing Figshare draft ID for inspect_item or resume_upload
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -52,8 +51,10 @@ jobs:
   build_preprint:
     if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload'
     name: Build and verify the DIO-MF 0.1.0 PDF
-    uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@publication/zenodo-pdf-only
+    uses: dan-beranek/dio-measurement-framework/.github/workflows/build-preprint.yml@main
     with:
+      publication_id: ${{ inputs.publication_id }}
+      deposit_provider: figshare
       source_ref: ${{ inputs.source_ref }}
 
   figshare:
@@ -69,8 +70,7 @@ jobs:
         inputs.operation == 'probe_v3_metadata' ||
         inputs.operation == 'probe_v3_authors' ||
         inputs.operation == 'probe_v3_metadata_bundle' ||
-        ((inputs.operation == 'create_draft' || inputs.operation == 'resume_upload') && needs.build_preprint.result == 'success') ||
-        inputs.operation == 'publish_draft'
+        ((inputs.operation == 'create_draft' || inputs.operation == 'resume_upload') && needs.build_preprint.result == 'success')
       )
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -79,10 +79,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download the verified preprint PDF
-        if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload'
+        if: inputs.operation == 'create_draft' || inputs.operation == 'resume_upload' || inputs.operation == 'publish_draft'
         uses: actions/download-artifact@v4
         with:
-          name: dio-mf-full-text-v0.1.0
+          name: dio-mf-publication-bundle
           path: preprint-artifact
 
       - name: Set up Python
@@ -205,10 +205,6 @@ jobs:
             echo "FIGSHARE_API_KEY is not configured in api-integr-runner." >&2
             exit 1
           fi
-          if [[ -z "$PROJECT_PROFILE" ]]; then
-            echo "project_profile is required." >&2
-            exit 1
-          fi
           python scripts/figshare_dio_mf_preprint.py create-draft \
             --pdf-root preprint-artifact \
             --project-profile "$PROJECT_PROFILE"
@@ -230,31 +226,6 @@ jobs:
             exit 1
           fi
           python scripts/figshare_dio_mf_preprint.py resume-upload --item-id "$ITEM_ID" --pdf-root preprint-artifact
-
-      - name: Publish an explicitly approved private draft
-        if: inputs.operation == 'publish_draft'
-        env:
-          FIGSHARE_API_KEY: ${{ secrets.FIGSHARE_API_KEY }}
-          ITEM_ID: ${{ inputs.item_id }}
-          CONFIRM_PUBLISH: ${{ inputs.confirm_publish }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ -z "$FIGSHARE_API_KEY" ]]; then
-            echo "FIGSHARE_API_KEY is not configured in api-integr-runner." >&2
-            exit 1
-          fi
-          if [[ ! "$ITEM_ID" =~ ^[0-9]+$ ]]; then
-            echo "item_id is required for publish_draft." >&2
-            exit 1
-          fi
-          if [[ "$CONFIRM_PUBLISH" != "true" ]]; then
-            echo "Set confirm_publish=true only after reviewing the private Figshare draft." >&2
-            exit 1
-          fi
-          python scripts/figshare_dio_mf_preprint.py publish-draft \
-            --item-id "$ITEM_ID" \
-            --confirm-publish
 
       - name: Retain structured Figshare result
         if: always() && hashFiles('figshare-result.json') != ''
