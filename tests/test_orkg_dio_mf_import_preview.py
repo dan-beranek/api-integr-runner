@@ -59,10 +59,23 @@ class DIOMFImportPreviewTests(unittest.TestCase):
         contract = result["schema_api_contract"]
         gate = contract["external_term_uri_gate"]
         self.assertEqual(contract["documentation_version"], "0.104.1")
-        self.assertEqual(gate["status"], "blocked_unpublished_namespace")
+        self.assertEqual(gate["status"], "blocked_pending_publication_and_deployment_verification")
         self.assertFalse(gate["verified"])
         self.assertFalse(contract["writes_performed"])
         self.assertIn("publish and verify stable DIO-MF RDF term URIs for the custom class and predicates", result["blocked_on"])
+        expected = {
+            "resource_class": "https://method.danielberanek.cz/dio-mf/#MetricSpecification",
+            "component_predicate": "https://method.danielberanek.cz/dio-mf/#hasMetricSpecification",
+            "status_predicate": "https://method.danielberanek.cz/dio-mf/#hasSpecificationStatus",
+            "method_predicate": "https://method.danielberanek.cz/dio-mf/#usesMethod",
+            "related_metric_predicate": "https://method.danielberanek.cz/dio-mf/#relatedMetric",
+        }
+        for key, uri in expected.items():
+            self.assertEqual(self.plan["schema_requirements"][key]["external_uri"], uri)
+        self.assertEqual(
+            self.plan["schema_requirements"]["method_predicate"]["range"],
+            "schema:DefinedTerm",
+        )
 
     def test_method_reuse_assignments_are_explicit_and_non_writing(self):
         result = module.build_preview(self.plan)
