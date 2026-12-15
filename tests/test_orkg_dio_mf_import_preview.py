@@ -50,10 +50,13 @@ class DIOMFImportPreviewTests(unittest.TestCase):
         self.assertTrue(all(x["canonical_uri"] for x in metrics))
         self.assertTrue(all("/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/" in x["canonical_uri"] for x in metrics))
 
-    def test_new_method_uris_remain_unresolved(self):
+    def test_all_method_uris_use_published_stable_identifiers(self):
         result = module.build_preview(self.plan)
         methods = result["resource_actions"]["methods"]
-        self.assertTrue(all(x["canonical_uri"] is None for x in methods))
+        uris = [x["canonical_uri"] for x in methods]
+        self.assertEqual(len(set(uris)), 12)
+        self.assertTrue(all(uri.startswith("https://method.danielberanek.cz/methods/#method-") for uri in uris))
+        self.assertTrue(all(uri.endswith(x["source_id"]) for uri, x in zip(uris, methods)))
 
     def test_causal_cross_metric_edge_is_rejected(self):
         plan = json.loads(json.dumps(self.plan))
