@@ -120,7 +120,13 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
             "approval and creation of related metric predicate",
             "final semantic approval of method reuse and duplicate candidates",
             "final review of ORKG template field mapping",
+            "publish and verify stable DIO-MF RDF term URIs for the custom class and predicates",
         ],
+        "schema_api_contract": {
+            "documentation_version": (((plan.get("schema_assessment") or {}).get("orkg_api_contract") or {}).get("documentation_version")),
+            "external_term_uri_gate": (((plan.get("schema_assessment") or {}).get("orkg_api_contract") or {}).get("external_term_uri_gate") or {}),
+            "writes_performed": False,
+        },
         "metric_template_projection": {
             "target_class": template.get("target_class"),
             "properties": [
