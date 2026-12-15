@@ -43,12 +43,14 @@ class OAuthErrorDiagnosticsTests(unittest.TestCase):
             username=username,
             password=password,
         )
-        self.assertIn("invalid_grant", details)
-        self.assertIn("error_description", details)
-        self.assertNotIn(username, details)
-        self.assertNotIn(password, details)
-        self.assertIn("[redacted-email]", details)
-        self.assertIn("[redacted]", details)
+        self.assertIn("error_hex=696e76616c69645f6772616e74", details)
+        encoded_description = details.split("error_description_hex=", 1)[1].split(".", 1)[0]
+        decoded_description = bytes.fromhex(encoded_description).decode("utf-8")
+        self.assertIn("[redacted]", decoded_description)
+        self.assertIn("[redacted-email]", decoded_description)
+        self.assertNotIn(username, decoded_description)
+        self.assertNotIn(password, decoded_description)
+        self.assertNotIn("other@example.org", decoded_description)
 
     def test_non_json_oauth_error_does_not_expose_response_body(self) -> None:
         body = b"proxy failure with private.user@example.test"
@@ -57,7 +59,7 @@ class OAuthErrorDiagnosticsTests(unittest.TestCase):
             {"Content-Type": "text/html"},
             username="private.user@example.test",
         )
-        self.assertIn("non-JSON", details)
+        self.assertIn("was not JSON", details)
         self.assertNotIn("private.user@example.test", details)
         self.assertNotIn("proxy failure", details)
 
