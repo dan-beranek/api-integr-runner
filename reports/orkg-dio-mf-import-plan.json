@@ -17,9 +17,10 @@
   "schema_requirements": {
     "resource_class": {
       "label": "Metric Specification",
-      "external_uri_namespace": "https://vocab.danielberanek.cz/dio-mf/#",
+      "external_uri_namespace": null,
       "operation": "create_class_after_review",
-      "orkg_id": null
+      "orkg_id": null,
+      "namespace_placeholder": "https://vocab.danielberanek.cz/dio-mf/#"
     },
     "component_predicate": {
       "label": "has metric specification",
@@ -2066,7 +2067,8 @@
       "approval and creation of uses method predicate",
       "approval and creation of related metric predicate",
       "final semantic approval of method reuse and duplicate candidates",
-      "final review of ORKG template field mapping"
+      "final review of ORKG template field mapping",
+      "publish and verify stable DIO-MF RDF term URIs for the custom class and predicates"
     ]
   },
   "schema_assessment": {
@@ -2202,6 +2204,50 @@
         "mismatches": 0,
         "method": "fetch each individual JSON source file at the pinned commit and compare source values to import-plan projections"
       }
+    },
+    "orkg_api_contract": {
+      "documentation_version": "0.104.1",
+      "documentation_url": "https://tibhannover.gitlab.io/orkg/orkg-backend/api-doc/index.html",
+      "stability": "development_api_may_change_without_notice",
+      "class_create": {
+        "endpoint": "POST /api/classes",
+        "fields": [
+          "id?",
+          "label",
+          "uri?",
+          "extraction_method?"
+        ],
+        "description_field_supported": false
+      },
+      "predicate_create": {
+        "endpoint": "POST /api/predicates",
+        "fields": [
+          "label",
+          "id?",
+          "uri?",
+          "extraction_method?"
+        ],
+        "description_field_supported": false
+      },
+      "template_feature": {
+        "status": "experimental",
+        "strict_template_checks": false,
+        "input_validation": false
+      },
+      "external_term_uri_gate": {
+        "status": "blocked_unpublished_namespace",
+        "proposed_namespace_placeholder": "https://vocab.danielberanek.cz/dio-mf/#",
+        "verified": false,
+        "required_before_writes": [
+          "Metric Specification class",
+          "has metric specification",
+          "has specification status",
+          "uses method",
+          "related metric"
+        ],
+        "rationale": "Create endpoints do not document description as an accepted field; stable external term URIs must carry the formal definitions."
+      },
+      "writes_performed": false
     }
   },
   "source_uri_correction": {
