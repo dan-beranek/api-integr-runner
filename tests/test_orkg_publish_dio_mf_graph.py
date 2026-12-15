@@ -28,8 +28,8 @@ class DIOGraphSourceTests(unittest.TestCase):
         self.assertEqual(len(self.source["relation_pairs"]), 44)
         self.assertEqual(len(set(self.source["relation_pairs"])), 44)
         self.assertTrue(all(source != target for source, target in self.source["relation_pairs"]))
-        self.assertIn(("SCI", "CLC"), self.source["relation_pairs"])
-        self.assertNotIn(("CLC", "SCI"), self.source["relation_pairs"])
+        self.assertIn(("ABI", "IC"), self.source["relation_pairs"])
+        self.assertNotIn(("IC", "ABI"), self.source["relation_pairs"])
 
     def test_method_use_assertions_follow_source_catalogue(self):
         expected = sum(len(metric["methods"]) for metric in self.source["metrics"])
