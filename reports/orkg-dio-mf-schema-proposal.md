@@ -139,3 +139,30 @@ Documentation:
 - Template graph model: https://tibhannover.gitlab.io/orkg/orkg-backend/reference/models/graph/template-model.html
 - ORKG Python client template limitations: https://orkg.readthedocs.io/en/latest/client/templates.html
 
+
+
+## 9. Live ORKG template discovery (read-only)
+
+**Workflow:** https://github.com/dan-beranek/api-integr-runner/actions/runs/49427756395  
+**Mode:** public ORKG template API `GET` requests only; no template, class, predicate, resource, or statement was created or changed.
+
+Searches covered `metric`, `metric specification`, `measurement`, `method`, and `measurement method`. The search returned no template labelled `Metric Specification`. The broader results included several templates with overlapping vocabulary, but their target classes and property structures do not match the DIO-MF specification model.
+
+| Template | ORKG ID | Target class | State | Assessment |
+|---|---|---|---|---|
+| Metrics | `R188042` | `C14024` Metric | Closed | Only four Boolean flags for whether recall, precision, accuracy, and F-score are reported. Not a metric specification template. |
+| Ontology metric | `R194267` | `C31017` | Closed | Counts ontology classes, data/object properties, axioms, rules, individuals, and terms. Domain-specific. |
+| Evaluation metric | `R147048` | `C20129` Evaluation metric | Open | Numeric recall, precision, F-measure and a Quantity Value relation. Models evaluation results, not methodological specifications. |
+| Measurement Template | `R586537` | `Measurement` | Closed | Requires year of measurement and a measurement value resource. Models observations, not metric definitions. |
+| Method | `R1957092` | `Method` | Open | Three optional resource properties: method type, analysis technique, evaluation approach. Closest generic Method-template candidate, but it does not capture DIO-MF method ID, canonical URI, description, formula, category, or considerations. |
+| Method | `R662591`, `R662618` | `C81018`, `C81019` | Open | URI-valued close-match/exact-match properties only; not a DIO-MF method specification template. |
+| Measurement method | `R159533`, `R255271` | `C22009`, `C43000` | Closed / open | Domain-specific measurement-process templates; not suitable for DIO-MF method resources. |
+
+### Template decision
+
+- Do not reuse `R188042`, `R194267`, `R147048`, or `R586537` for Metric Specification resources.
+- No existing Metric Specification template was found. A new DIO-MF template targeting the proposed Metric Specification class remains the clean option after class and predicate review.
+- `R1957092` confirms that an open template targeting the existing `Method` class exists, but its three properties do not cover the DIO-MF method catalogue. Do not edit or extend that shared template as an implicit side effect. A separate DIO-MF Method template can be considered after reviewing predicate reuse and ownership.
+- Template discovery does not change the existing schema decision: reuse the existing ORKG `Method` class, propose a dedicated `Metric Specification` class, and keep the custom predicates unresolved pending approval.
+
+The lookup is recorded as a discovery snapshot, not as a claim that ORKG contains no future or unlisted template variants. It queried the public listed-template endpoint with label filters and inspected the returned template details.
