@@ -44,11 +44,15 @@ class DIOMFImportPreviewTests(unittest.TestCase):
         self.assertTrue(all(x["class_id"] is None for x in result["resource_actions"]["metric_specifications"]))
 
 
-    def test_metric_uris_are_pinned_to_immutable_release_commit(self):
+    def test_metric_uris_are_pinned_to_json_first_source_commit(self):
         result = module.build_preview(self.plan)
         metrics = result["resource_actions"]["metric_specifications"]
+        commit = "558f8d76614641589ae791d9dda5a83b2ce8ed5b"
+        self.assertEqual(len(metrics), 12)
         self.assertTrue(all(x["canonical_uri"] for x in metrics))
-        self.assertTrue(all("/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/" in x["canonical_uri"] for x in metrics))
+        self.assertTrue(all(f"/blob/{commit}/data/metrics/" in x["canonical_uri"] for x in metrics))
+        self.assertTrue(all(x["source_uri"] == x["canonical_uri"] for x in metrics))
+        self.assertEqual(len({x["canonical_uri"] for x in metrics}), 12)
 
     def test_all_method_uris_use_published_stable_identifiers(self):
         result = module.build_preview(self.plan)
