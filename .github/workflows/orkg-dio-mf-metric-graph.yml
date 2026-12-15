@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: orkg-dio-mf-metric-graph
+  group: orkg-dio-mf-metric-graph-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
