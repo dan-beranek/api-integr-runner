@@ -4,17 +4,19 @@
 
 ## 1. Version-pinned metric specifications
 
-The DIO-MF repository publishes release `v0.1.0`. The tag resolves to immutable Git commit:
+The initial DIO-MF v0.1.0 release commit (`03f20fe5c7134b239a028db68aa83cc9f251b4b9`) predates the JSON-first publishing architecture. It contains no `data/metrics/*.json` files and must not be used as the source permalink for individual metric specifications.
 
-`03f20fe5c7134b239a028db68aa83cc9f251b4b9`
+The canonical JSON source files were introduced in commit:
 
-The 12 metric specifications each have a separate canonical JSON source file under `data/metrics/`. Each v0.1.0 metric specification uses a unique, dereferenceable, commit-pinned GitHub permalink as its ORKG resource URI:
+`558f8d76614641589ae791d9dda5a83b2ce8ed5b`
 
-`https://github.com/dan-beranek/dio-measurement-framework/blob/03f20fe5c7134b239a028db68aa83cc9f251b4b9/data/metrics/{slug}.json`
+This commit's tree was checked directly. It contains all twelve individual metric JSON files under `data/metrics/`. Each proposed ORKG Metric Specification resource therefore uses a commit-pinned permalink to the corresponding source file:
 
-This identifies the versioned specification source, not empirical validation of the metric.
+`https://github.com/dan-beranek/dio-measurement-framework/blob/558f8d76614641589ae791d9dda5a83b2ce8ed5b/data/metrics/{slug}.json`
 
-Release evidence: https://github.com/dan-beranek/dio-measurement-framework/releases/tag/v0.1.0
+This is an immutable source-snapshot permalink, not a claim that the JSON-first data files were included in the original v0.1.0 release archive. The JSON catalogue declares schema version 1.0.0; this is distinct from the DIO-MF framework release version. The import plan records the correction explicitly.
+
+Source commit: https://github.com/dan-beranek/dio-measurement-framework/commit/558f8d76614641589ae791d9dda5a83b2ce8ed5b
 
 ## 2. Method resources: stable identifiers published
 
@@ -24,13 +26,13 @@ Each method now has a deterministic HTML fragment identifier and a matching JSON
 
 `https://method.danielberanek.cz/methods/#method-{method-id}`
 
-The machine-readable ORKG import plan now records all 12 individual method URIs. The import preview validates that each URI matches its stable method ID and that all 12 are unique.
+The machine-readable ORKG import plan records all 12 individual method URIs. The import preview validates that each URI matches its stable method ID and that all 12 are unique.
 
 ## 3. Import impact
 
-- Metric Specification resources: 12 proposed nodes, each with a unique immutable v0.1.0 source URI.
-- Method resources: 12 method specifications now have unique canonical URIs.
+- Metric Specification resources: 12 proposed nodes, each with a unique immutable permalink to the actual JSON-first source snapshot.
+- Method resources: 12 method specifications have unique canonical URIs.
 - Four existing ORKG Method resources remain context-reviewed reuse candidates pending final semantic approval: Cosine Similarity `R182151`, Shannon Entropy `R325619`, Clustering `R285709`, Sensitivity Analysis `R371149`.
-- Remaining method resources may be considered for creation only after deduplication and schema approval.
+- Additional duplicate candidates for Euclidean Distance, Eigenvector Centrality, and Personalized PageRank are being resolved by record-level review.
 - Metric class and custom predicates remain unresolved and uncreated.
 - No ORKG writes have been performed.
