@@ -295,3 +295,28 @@ The expanded label search supports a smaller reuse/custom split:
 The initial template should expose only: identifier, summary, specification status, typed method links, and directed related-metric links. The resource URI carries the immutable source permalink. Layer coverage and target phenomenon remain in the canonical JSON for this first projection; this avoids introducing extra predicates before there is a concrete ORKG query requirement. Equations, inputs/outputs, calculation, research questions, interpretation boundaries, limitations, and open questions also remain source-only.
 
 This reduces the initial schema work to the proposed Metric Specification class plus three custom predicates (`has metric specification`, `uses method`, `related metric`) and one custom status predicate. Reuse of `P37134` and generic `description` remains conditional on the pending predicate detail/usage check. No predicate IDs or class IDs are assigned by this proposal.
+
+
+## 15. Predicate detail and observed-value validation (read-only, 2026-12-15)
+
+**Workflow:** https://github.com/dan-beranek/api-integr-runner/actions/runs/49528869012  
+**Result:** success; detail lookups and 20-statement usage samples were returned for both candidates.
+
+| Candidate | Definition | Sample object values | Decision |
+|---|---|---|---|
+| `P37134` — Identifier | Generic identifier for any kind of Thing. | 19/20 literals (`xsd:string`); one resource object. | Semantically and structurally suitable for the DIO-MF metric identifier string. Reuse candidate accepted for the proposed mapping. |
+| `description` — description | Human-readable explanation of what something is or does. | 20/20 literals (`xsd:string`). | Suitable for the source-authored metric summary. Reuse candidate accepted for the proposed mapping. |
+| `SCHEMAORG:description` — description | Human-readable description of an item. | 17/20 literals; 3/20 resource-valued in the returned sample. | Do not use; prefer `description` because its sampled value shape is consistently literal and its definition is direct. |
+
+The usage endpoints returned a sample of 20 statements, not a complete count of all uses. The conclusion is therefore a compatibility decision based on predicate definition and observed value shape, not a claim that every ORKG usage follows the sample.
+
+### Final minimal property mapping
+
+- Metric identifier → `P37134` (string literal).
+- Summary → `description` (string literal).
+- Specification status → custom `has specification status` (string literal; preserve source enum exactly).
+- Method link → custom `uses method` (resource, range `Method`).
+- Related metric → custom `related metric` (resource, range `Metric Specification`; non-causal).
+- Methodology → metric specification → custom `has metric specification` (resource, range `Metric Specification`).
+
+No existing status or relation predicate passed the semantic and value-shape gate. No IDs are assigned to proposed custom predicates. The class and custom predicates remain proposals requiring explicit review before any ORKG write.
