@@ -259,6 +259,8 @@ The 12 metric specifications remain typed with the proposed dedicated `Metric Sp
 
 The DIO-MF repository release `v0.1.0` resolves to commit `03f20fe5c7134b239a028db68aa83cc9f251b4b9`. Each metric has its own canonical JSON source file, so the import plan now uses a unique immutable GitHub permalink to that release commit as the metric specification URI. This avoids mutable `main` links and identifies the versioned specification source.
 
-The twelve methods currently live in one aggregate `data/methods.json` file and are rendered as sections in one methods page without individual anchors. Do not assign the same catalogue URL to every method or use unstable array-index fragments. New method resources therefore retain unresolved canonical URIs. The preferred additive follow-up is to give each method section a deterministic anchor derived from its stable catalogue ID and publish that URI in structured metadata; this requires a separate DIO-MF site change and deployment.
+The twelve methods remain in the aggregate `data/methods.json` catalogue, but each now has a stable, dereferenceable identifier. DIO-MF PR [#48](https://github.com/dan-beranek/dio-measurement-framework/pull/48) was merged and its GitHub Pages deployment completed successfully. Each method section exposes a deterministic anchor derived from its stable catalogue ID, and the same URI is published as a JSON-LD `DefinedTerm` identifier in both English and Czech views. The canonical URI pattern is `https://method.danielberanek.cz/methods/#method-{method-id}`.
 
-Detailed decision: `reports/orkg-dio-mf-uri-strategy.md`. The import preview now carries the immutable per-metric URIs and blocks creation of new method resources until unique method URIs are available.
+The machine-readable import plan now contains all twelve individual method URIs, and the non-writing preview validates their uniqueness and correspondence to source method IDs. Four existing ORKG method resources remain reuse candidates pending final semantic approval; canonical identifiers do not by themselves authorize reuse or publication.
+
+Detailed decision: `reports/orkg-dio-mf-uri-strategy.md`.
