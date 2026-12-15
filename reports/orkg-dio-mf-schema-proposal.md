@@ -372,3 +372,19 @@ Together with the four earlier candidates, the current plan has six method reuse
 These are proposed semantics, not ORKG predicate IDs. The `Metric Specification` class and all four custom predicates remain uncreated pending explicit approval. The two reused predicates `P37134` and `description` remain the validated choices for identifier and summary.
 
 **No ORKG writes have been performed.**
+## 20. ORKG API creation contract: external term URIs are a prerequisite (2026-12-15)
+
+The current ORKG REST API documentation (version 0.104.1) documents class creation with `id` (optional), `label`, `uri` (optional), and `extraction_method` (optional); the create request does not expose a `description` field. Predicate creation similarly supports `label`, optional `id`, optional `uri`, and optional `extraction_method`, but not a description field. The response models expose descriptions, but that does not make description an accepted create field. See [class creation](https://tibhannover.gitlab.io/orkg/orkg-backend/api-doc/index.html#classes) and [predicate creation](https://tibhannover.gitlab.io/orkg/orkg-backend/api-doc/index.html#predicates).
+
+Therefore the four custom predicates and the custom `Metric Specification` class must not be created as bare labels if their semantics are to remain machine-identifiable. Each should receive a stable external URI whose dereferenceable definition carries the semantics. The earlier namespace `https://vocab.danielberanek.cz/dio-mf/#` is only a placeholder in the proposal; it has not been verified or published and must not be sent to ORKG as if it were live.
+
+### New pre-write gate
+
+1. Decide and publish the DIO-MF schema namespace and RDF definitions for `Metric Specification`, `has metric specification`, `has specification status`, `uses method`, and `related metric`.
+2. Verify that every term URI resolves to the intended RDF term and that labels, definitions, domains, ranges, and non-causal semantics are explicit.
+3. Only then include those external URIs in the ORKG class/predicate create payloads.
+4. Treat the template as a separate experimental API operation; its validation support is incomplete and its API may change.
+
+The current REST API documentation explicitly warns that the API is still in development and may change without notice. The ORKG template feature is also documented as experimental. This strengthens the case for a dry-run payload and schema validation stage before any writes.
+
+**No external term namespace has been published for this proposal, and no ORKG writes have been performed.**
