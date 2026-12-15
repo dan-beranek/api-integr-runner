@@ -25,6 +25,7 @@ PARENT_RESOURCE_LABEL = "DIO Measurement Methodology (DIO-MF), version 0.1.0"
 PAPER_ID = "R2003153"
 CONCEPT_DOI = "10.5281/zenodo.25141903"
 VERSION_DOI = "10.5281/zenodo.25141904"
+PAPER_MEDIA_TYPE = "application/vnd.orkg.paper.v2+json"
 
 # Reuse decisions from the reviewed ORKG graph mapping. No existing resource
 # labels, classes or canonical URIs are rewritten by this importer.
@@ -320,7 +321,12 @@ def resolve_parent_and_paper(token: str | None) -> dict:
     if parent.get("modifiable") is False:
         fail("ORKG DIO-MF parent methodology resource is not modifiable.")
 
-    paper = get_entity(token, "papers", PAPER_ID)
+    paper_headers = request_headers(token)
+    paper_headers["Accept"] = PAPER_MEDIA_TYPE
+    paper = common.get_json(
+        f"{ORKG_BASE}/api/papers/{PAPER_ID}",
+        headers=paper_headers,
+    )
     identifiers = paper.get("identifiers") or {}
     dois = identifiers.get("doi") or []
     publication_info = paper.get("publication_info") or {}
