@@ -36,3 +36,21 @@ The machine-readable ORKG import plan records all 12 individual method URIs. The
 - Additional duplicate candidates for Euclidean Distance, Eigenvector Centrality, and Personalized PageRank are being resolved by record-level review.
 - Metric class and custom predicates remain unresolved and uncreated.
 - No ORKG writes have been performed.
+
+## 2. DIO-MF vocabulary term namespace
+
+The Metric Specification class and its four custom predicates use the dedicated DIO-MF application vocabulary namespace:
+
+`https://method.danielberanek.cz/dio-mf/`
+
+The term definitions are prepared in [DIO-MF vocabulary PR #49](https://github.com/dan-beranek/dio-measurement-framework/pull/49). The PR remains a draft, so these term URIs are proposed and are not yet published or verified:
+
+- `https://method.danielberanek.cz/dio-mf/#MetricSpecification`
+- `https://method.danielberanek.cz/dio-mf/#hasMetricSpecification`
+- `https://method.danielberanek.cz/dio-mf/#hasSpecificationStatus`
+- `https://method.danielberanek.cz/dio-mf/#usesMethod`
+- `https://method.danielberanek.cz/dio-mf/#relatedMetric`
+
+The canonical DIO/ODI concept vocabulary remains separate at `vocab.danielberanek.cz`. Method instances continue to use their existing stable identifiers under `/methods/#method-{method-id}`, represented as Schema.org `DefinedTerm` resources. In ORKG, those method resources are typed with the existing generic `Method` class.
+
+**Write gate:** no ORKG class or predicate creation until PR #49 is reviewed, merged, deployed, and the HTTPS vocabulary page plus Turtle and JSON-LD serializations are verified at the canonical endpoint.
