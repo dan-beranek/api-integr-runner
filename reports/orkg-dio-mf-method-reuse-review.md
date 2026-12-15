@@ -29,3 +29,9 @@ All four candidate resources are typed with the generic ORKG class `Method`. The
 The observed inbound statements establish that the resources are already used as methods in ORKG. They do not prove that the existing resources carry the DIO-MF-specific definition, formula, considerations, or provenance. Those details remain authoritative in the DIO-MF v0.1.0 method catalogue. Reusing an ORKG method resource therefore means reusing its identity and graph node, not treating its existing statement context as a substitute for the DIO-MF definition.
 
 **No ORKG class, predicate, template, resource, URI, label, or statement was created or modified.**
+
+## RDF identity alignment
+
+The DIO-MF method catalogue now publishes each method as a Schema.org `DefinedTerm` with a stable canonical URI under `https://method.danielberanek.cz/methods/#method-{method-id}`. The proposed DIO-MF `usesMethod` predicate therefore has RDF range `https://schema.org/DefinedTerm`. ORKG's existing generic `Method` class remains the local class used to type the corresponding ORKG resources; the two are aligned through each resource's canonical external URI, not by creating another DIO-MF-specific method class.
+
+The method URIs are already published in the current method catalogue. The custom Metric Specification and predicate URIs are a separate dependency and remain unpublished pending vocabulary PR #49 review and deployment. This distinction does not authorize any ORKG mutation.
