@@ -1089,8 +1089,8 @@
         "note": "Seven inbound statements use this Method resource as a method in contribution records; generic cosine similarity use, no conflicting scope observed in sampled context. Retain as candidate pending final DIO-MF method mapping approval."
       },
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-cosine-similarity",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "euclidean-distance",
@@ -1135,8 +1135,8 @@
         "note": "R155190 is untyped and its sampled context is a GIS distance-raster definition/remote-sensing techniques record; R1585509 is typed as Evaluation metric."
       },
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-euclidean-distance",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "shannon-entropy",
@@ -1182,8 +1182,8 @@
         "note": "One inbound contribution statement uses this Method resource as a method; label and class align. Retain as candidate pending final mapping approval."
       },
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-shannon-entropy",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "eigenvector-centrality",
@@ -1229,8 +1229,8 @@
         "note": "R691945 has no sampled inbound/outbound statements; R691943 appears only inside a broader combined centrality-method label. Neither supports exact reuse."
       },
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-eigenvector-centrality",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "personalized-pagerank",
@@ -1274,8 +1274,8 @@
         "note": "R205032 has one inbound use under a domain-specific Techniques/Methods predicate but is untyped; R582005 is a broader combined algorithm/embedding method."
       },
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-personalized-pagerank",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "gnn-message-passing",
@@ -1301,8 +1301,8 @@
       ],
       "existing_resource_candidates": [],
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-gnn-message-passing",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "graph-density",
@@ -1327,8 +1327,8 @@
       ],
       "existing_resource_candidates": [],
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-graph-density",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "hnsw-nearest-neighbor-search",
@@ -1353,8 +1353,8 @@
       ],
       "existing_resource_candidates": [],
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-hnsw-nearest-neighbor-search",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "clustering",
@@ -1394,8 +1394,8 @@
         "note": "One inbound analysis statement uses this Method resource as a method. Generic clustering method; candidate pending scope confirmation."
       },
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-clustering",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "statistical-association",
@@ -1422,8 +1422,8 @@
       ],
       "existing_resource_candidates": [],
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-statistical-association",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "attention-weight-extraction",
@@ -1448,8 +1448,8 @@
       ],
       "existing_resource_candidates": [],
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-attention-weight-extraction",
+      "canonical_uri_status": "published_stable_method_identifier"
     },
     {
       "source_id": "sensitivity-analysis",
@@ -1497,8 +1497,8 @@
         "note": "Two inbound analysis statements use this Method resource as a method. R583892 has no inbound or outbound statements in the inspected sample; prefer R371149 as the only evidenced candidate."
       },
       "class_id": "Method",
-      "canonical_uri": null,
-      "canonical_uri_status": "pending_individual_identifier"
+      "canonical_uri": "https://method.danielberanek.cz/methods/#method-sensitivity-analysis",
+      "canonical_uri_status": "published_stable_method_identifier"
     }
   ],
   "edges": {
