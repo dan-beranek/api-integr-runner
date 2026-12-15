@@ -34,7 +34,10 @@ PAPER_DOIS = (
 )
 PAPER_DOI_URL = f"https://doi.org/{PAPER_DOI}"
 PAPER_DOI_URLS = tuple(f"https://doi.org/{doi}" for doi in PAPER_DOIS)
-ALLOWED_PRIOR_PRIMARY_URLS = set(PAPER_DOI_URLS)
+ALLOWED_PRIOR_PRIMARY_URLS = set(PAPER_DOI_URLS) | {
+    "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/",
+    "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/",
+}
 PUBLICATION_DATE = "2026-12-13"
 PUBLICATION_INFO = {
     "published_month": 12,
@@ -662,10 +665,14 @@ def repair_native_paper_metadata(token: str) -> dict:
             fail(f"ORKG publication metadata has a conflicting {key!r} value.")
     current_url = current_info.get("url")
     current_url_doi = canonical_known_doi_url(current_url)
-    if current_url not in (None, PUBLICATION_INFO["url"]) and current_url_doi is None:
+    if (
+        current_url not in (None, PUBLICATION_INFO["url"])
+        and current_url not in ALLOWED_PRIOR_PRIMARY_URLS
+        and current_url_doi is None
+    ):
         fail(
-            "ORKG publication URL is not a recognized DOI resolver for the known "
-            f"Zenodo/Figshare/ResearchGate identifiers ({current_url!r}); refusing to overwrite it."
+            "ORKG publication URL is not a verified DOI, DIO-MF landing page or "
+            f"full-text URL ({current_url!r}); refusing to overwrite it."
         )
     current_venue = current_info.get("published_in")
     if current_venue not in (None, "") and publication_venue_label(current_venue) != "Zenodo":
