@@ -2074,7 +2074,34 @@
       "final semantic approval of method reuse and duplicate candidates",
       "final review of ORKG template field mapping",
       "publish and verify stable DIO-MF RDF term URIs for the custom class and predicates"
-    ]
+    ],
+    "latest_schema_lookup": {
+      "run_id": 49533487799,
+      "run_url": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49533487799",
+      "artifact_id": 16876381476,
+      "retrieved_at": "2026-12-15T11:51:27Z",
+      "status": "completed_read_only",
+      "writes_performed": false,
+      "findings": {
+        "metric_specification_class_matches": 0,
+        "measurement_metric_class_matches": 0,
+        "metric_class_search_results": 25,
+        "generic_method_class_exists": "Method",
+        "has_metric_specification_predicate_matches": 0,
+        "uses_method_exact_label_matches": [
+          "P174441",
+          "P41035"
+        ],
+        "metric_specification_template_matches": 0,
+        "template_search_results": {
+          "metric": 22,
+          "measurement": 23,
+          "method": 40
+        }
+      },
+      "decision": "retain_dedicated_metric_specification_class_and_custom_predicates; reuse_existing_generic_method_class; no_existing_metric_specification_template_reuse",
+      "caveat": "Public label-filtered lookup only; no ORKG writes; absence is bounded to returned results."
+    }
   },
   "schema_assessment": {
     "template_proposal": {
