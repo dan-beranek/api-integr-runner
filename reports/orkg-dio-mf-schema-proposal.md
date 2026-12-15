@@ -1,0 +1,119 @@
+# DIO-MF ORKG schema and template proposal
+
+**Status:** design proposal for review; no ORKG schema or data writes performed.  
+**Source version:** DIO-MF v0.1.0; metric catalogue schema 1.0.0; method catalogue schema 1.0.0.  
+**Parent ORKG resource:** DIO-MF methodology v0.1.0, `R2003156`.
+
+## 1. Modeling boundary
+
+The ORKG projection should distinguish three things:
+
+1. A **Metric Specification**: a versioned methodological definition, not an observed score and not a universal metric concept.
+2. A **Method**: a reusable computational or analytical procedure that may be used by several metric specifications.
+3. A **Metric Observation**: a future empirical observation produced by applying a metric specification under a declared context. Observations are outside this first import and must not be conflated with the twelve specifications.
+
+The twelve DIO-MF catalogue entries are not new top-level DIO/ODI SKOS concepts. They are twelve specification resources attached to `R2003156`. CMPA remains a separate analytical layer, not a thirteenth metric and not a composite score.
+
+## 2. Proposed class: Metric Specification
+
+**Proposed label:** `Metric Specification`  
+**Proposed definition:** A versioned, source-identifiable specification of a metric used within a measurement methodology. It describes the phenomenon addressed, intended inputs and outputs, calculation or operationalization, interpretation boundaries, maturity/status, associated methods, and provenance. It does not represent a particular metric result or empirical observation.  
+**Proposed external namespace:** the DIO-MF namespace already recorded in the import plan, `https://vocab.danielberanek.cz/dio-mf/#`; the class URI and namespace publication must be checked before being registered in ORKG.  
+**Initial instances:** 12 metric specifications from DIO-MF v0.1.0.  
+**Status:** new class required; no ORKG class ID assigned.
+
+The generic ORKG `Metric` classes found in the live lookup do not express the distinction between a general metric concept and a versioned specification. The existing `Evaluation metric` class is also not a fit: these entries are not merely metrics used to evaluate a contribution.
+
+## 3. Metric Specification field mapping
+
+The source of truth remains the per-metric JSON files in DIO-MF v0.1.0. The proposed template should expose queryable fields without flattening away their source structure.
+
+| Source JSON field | Proposed template field | ORKG value shape | Notes |
+|---|---|---|---|
+| `id` | Metric identifier | Literal / string | Stable catalogue ID, e.g. `SCI`; required and unique within DIO-MF. |
+| `name` | Name / label | Resource label | Human-readable title. |
+| `slug` | Catalogue slug | Literal / string | Stable source key; preserve separately from display label. |
+| `status` | Specification status | Literal / controlled string | Preserve exact source values: candidate, operationalization_required, experimental. Do not normalize these into empirical validation claims. |
+| `area` | Measurement area | Literal / string | Source-defined grouping. |
+| `summary` | Description | Literal / string | Concise specification summary. |
+| `phenomenon` | Target phenomenon | Literal / string | What the metric is intended to describe. |
+| `research_questions[]` | Research question | Repeated literal | One value per source question. |
+| `equation.type` | Equation status | Literal / string | Preserve candidate, conceptual, or source-declared value. |
+| `equation.latex` | Equation (LaTeX) | Literal / string | Nullable; do not fabricate formulas where source has none. |
+| `equation.plain` | Equation description | Literal / string | Human-readable explanation. |
+| `equation.legend[]` | Equation symbol / definition | Repeated structured value or preserved source JSON | Keep symbol and description paired; avoid separate unpaired lists. |
+| `equation.notes[]` | Equation note | Repeated literal | Preserve caveats and assumptions. |
+| `inputs[]` | Required input | Repeated literal | One value per declared input. |
+| `calculation[]` | Calculation step | Repeated literal | Preserve source order. |
+| `outputs[]` | Expected output | Repeated literal | Do not reduce configuration-level outputs to the aggregate. |
+| `interpretation.may_indicate` | Interpretation boundary: may indicate | Literal / string | Positive interpretive scope. |
+| `interpretation.must_not_establish` | Interpretation boundary: must not establish | Literal / string | Explicit non-claims; retain as a separate field. |
+| `context` | Context and limitations | Literal / string | Source-authored context. |
+| `layers[]` | Identity layer coverage | Repeated literal initially | Values are structural, narrative, relational. Do not mint layer resources without a separate controlled-vocabulary decision. |
+| `methods[]` | Uses method | Resource relation | Link to Method resources using the proposed `uses method` predicate, not a literal ID list alone. |
+| `related_metrics[]` | Related metric | Resource relation | Preserve direction and source-declared semantics; non-causal. |
+| `cross_metric_questions[]` | Cross-metric research question | Repeated literal | Keep distinct from asserted metric-to-metric relations. |
+| `open_questions[]` | Open operationalization question | Repeated literal | Preserve unresolved design issues. |
+| Source permalink | Canonical source URI | URI | Immutable GitHub permalink to the metric's v0.1.0 JSON file. |
+
+### Required versus optional
+
+- Required for every specification: identifier, name, status, summary, phenomenon, source URI, and source version.
+- Optional when absent in source: LaTeX equation, equation legend, and any source field whose value is explicitly null or empty.
+- Repeated values should preserve order when the source order is meaningful.
+- Preserve the original JSON file as the authoritative source; the ORKG template is a queryable projection, not a replacement for the source record.
+
+## 4. Method resources and mapping
+
+**Class:** reuse existing ORKG `Method` (ID `Method`); do not create a parallel DIO-MF-specific class.
+
+| Source JSON field | Proposed Method field | Notes |
+|---|---|---|
+| `id` | Method identifier | Stable ID; use the published canonical method URI. |
+| `name` | Name / label | Human-readable method name. |
+| `category` | Method category | Literal string; do not imply an ORKG class hierarchy. |
+| `description` | Description | Source-authored definition. |
+| `formula` | Formula | Nullable literal; not every method has a formula. |
+| `considerations[]` | Method limitation / consideration | Repeated literal, source order preserved. |
+| `used_by[]` | Inverse source reference | Derivable from metric-to-method edges; do not duplicate as a second authoritative relation if the graph edge exists. |
+| Canonical method URI | Resource URI | `https://method.danielberanek.cz/methods/#method-{method-id}`; published in English/Czech page JSON-LD. |
+
+Four existing resources remain candidates for semantic reuse, not approved mappings: Cosine Similarity `R182151`, Shannon Entropy `R325619`, Clustering `R285709`, and Sensitivity Analysis `R371149`. The remaining methods require a final duplicate check before any new resource is created. A canonical URI does not by itself prove that an existing ORKG resource is semantically equivalent.
+
+## 5. Predicate proposals and domain/range
+
+No new predicate IDs are assigned. The labels below are proposals for schema review.
+
+| Proposed predicate | Subject / domain | Object / range | Intended semantics |
+|---|---|---|---|
+| `has metric specification` | DIO-MF methodology resource; initial subject `R2003156` | `Metric Specification` | Connects a methodology version to the specifications that form its metric catalogue. Not a generic `has part` assertion. |
+| `uses method` | `Metric Specification` | Existing ORKG class `Method` | States that the metric specification uses a method as part of its declared procedure. Method resources may be reused by multiple metrics. |
+| `related metric` (provisional label) | `Metric Specification` | `Metric Specification` | Represents a catalogue-declared cross-metric relation. Direction is preserved; relation is non-causal and does not imply equivalence, dependency, or a hierarchy. |
+
+### Why not reuse existing predicates
+
+- `P17` (`has part`) is structurally broad and does not identify a metric-specification relation.
+- `P37523` (`Has method`) is contribution-scoped in its observed definition and use; it is not appropriate for Metric Specification → Method.
+- `P1005` (`method`) is also contribution-scoped.
+- `P174441` (`uses_research_method`) has only four observed statements, all with literal objects; it does not demonstrate typed Method-resource linkage.
+- `P35217` is specifically about evaluation metrics used to assess a contribution.
+
+The proposed predicates should be created only after the definitions, domain/range, inverse behavior (if any), and expected statement usage are reviewed. No predicate should be assigned an ID in the plan before ORKG confirms creation.
+
+## 6. Cross-metric relations and CMPA
+
+The 44 source-declared `related_metrics` assertions should be projected as directed, non-causal edges between Metric Specification resources. Retain the source metric ID, target metric ID, source catalogue version, and source path for each edge. Do not reinterpret a source-declared relation as causal influence, empirical correlation, or a dependency unless the source explicitly states that semantics.
+
+CMPA is a separate analytical layer that studies recurring patterns across metric configurations and outputs. It is not a metric resource, a composite score, or a reason to collapse the underlying observations.
+
+## 7. Import sequence and unresolved review points
+
+1. Confirm the external URI namespace and the definition of the proposed `Metric Specification` class.
+2. Review and, if approved, create the class.
+3. Review and, if approved, create `has metric specification`, `uses method`, and the cross-metric predicate with explicit definitions and domain/range.
+4. Review the template field mapping, including repeated values, nullable equation fields, and the paired symbol/legend structure.
+5. Approve or reject the four existing Method-resource reuse candidates; perform deduplication for the remaining methods.
+6. Generate a final import preview with resolved schema IDs only after creation has been confirmed.
+7. Only then prepare a separately authorized ORKG write plan.
+
+**Current state:** the machine-readable import plan remains `proposed_not_written_to_orkg`. The preview is dry-run only. No classes, predicates, templates, resources, or statements have been created or modified in ORKG.
