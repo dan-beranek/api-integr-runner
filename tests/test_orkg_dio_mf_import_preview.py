@@ -54,6 +54,16 @@ class DIOMFImportPreviewTests(unittest.TestCase):
         self.assertTrue(all(x["source_uri"] == x["canonical_uri"] for x in metrics))
         self.assertEqual(len({x["canonical_uri"] for x in metrics}), 12)
 
+    def test_custom_orkg_terms_require_published_external_uris_before_writes(self):
+        result = module.build_preview(self.plan)
+        contract = result["schema_api_contract"]
+        gate = contract["external_term_uri_gate"]
+        self.assertEqual(contract["documentation_version"], "0.104.1")
+        self.assertEqual(gate["status"], "blocked_unpublished_namespace")
+        self.assertFalse(gate["verified"])
+        self.assertFalse(contract["writes_performed"])
+        self.assertIn("publish and verify stable DIO-MF RDF term URIs for the custom class and predicates", result["blocked_on"])
+
     def test_method_reuse_assignments_are_explicit_and_non_writing(self):
         result = module.build_preview(self.plan)
         self.assertEqual(result["summary"]["existing_method_reuse_candidates"], 6)
