@@ -23,14 +23,18 @@ PAPER_TITLE = (
     "Observing Digital Identity Representations within Digital Identity "
     "Optimization (DIO)"
 )
-PAPER_DOI = "10.5281/zenodo.25141904"
+PAPER_CONCEPT_DOI = "10.5281/zenodo.25141903"
+PAPER_VERSION_DOI = "10.5281/zenodo.25141904"
+PAPER_DOI = PAPER_CONCEPT_DOI
 PAPER_DOIS = (
-    PAPER_DOI,
+    PAPER_CONCEPT_DOI,
+    PAPER_VERSION_DOI,
     "10.6084/m9.figshare.35308921",
     "10.13140/RG.2.2.13999.37285",
 )
 PAPER_DOI_URL = f"https://doi.org/{PAPER_DOI}"
 PAPER_DOI_URLS = tuple(f"https://doi.org/{doi}" for doi in PAPER_DOIS)
+ALLOWED_PRIOR_PRIMARY_URLS = set(PAPER_DOI_URLS)
 PUBLICATION_DATE = "2026-12-13"
 PUBLICATION_INFO = {
     "published_month": 12,
@@ -578,10 +582,11 @@ def merge_required_doi_identifiers(
     else:
         fail("ORKG Paper identifiers metadata is not an object.")
     current_dois = paper_doi_values(updated)
-    merged_dois = list(current_dois)
-    for doi in PAPER_DOIS:
-        if doi not in merged_dois:
-            merged_dois.append(doi)
+    # Put the all-versions Concept DOI first (canonical link), then retain
+    # the exact v0.1.0 Version DOI and known secondary distribution identifiers.
+    # Any additional DOI values already present are preserved after this set.
+    merged_dois = list(PAPER_DOIS)
+    merged_dois.extend(doi for doi in current_dois if doi not in merged_dois)
     updated["doi"] = merged_dois
     return updated, merged_dois != current_dois
 
@@ -590,6 +595,7 @@ def verify_target_paper(
     token: str,
     *,
     require_all_dois: bool = True,
+    require_primary_doi: bool = True,
 ) -> dict:
     paper = common.get_json(
         f"{ORKG_BASE}/api/papers/{PAPER_ID}",
@@ -598,8 +604,10 @@ def verify_target_paper(
     if paper.get("id") != PAPER_ID or paper.get("title") != PAPER_TITLE:
         fail("ORKG target Paper identity did not match the pinned DIO-MF record.")
     dois = paper_doi_values(paper.get("identifiers"))
-    if PAPER_DOI not in dois:
-        fail("ORKG target Paper does not carry the expected primary Zenodo DOI.")
+    if not ({PAPER_CONCEPT_DOI, PAPER_VERSION_DOI} & set(dois)):
+        fail("ORKG target Paper carries neither the Zenodo Concept DOI nor the v0.1.0 Version DOI.")
+    if require_primary_doi and (not dois or dois[0] != PAPER_CONCEPT_DOI):
+        fail("ORKG target Paper does not list the Zenodo Concept DOI as its primary DOI.")
     if require_all_dois:
         missing = [doi for doi in PAPER_DOIS if doi not in dois]
         if missing:
@@ -611,10 +619,14 @@ def verify_target_paper(
 
 
 def repair_native_paper_metadata(token: str) -> dict:
-    paper = verify_target_paper(token, require_all_dois=False)
+    paper = verify_target_paper(
+        token, require_all_dois=False, require_primary_doi=False
+    )
     if paper.get("authors") != [AUTHOR_METADATA]:
         common.update_paper_authors(token, PAPER_ID, PAPER_TITLE)
-        paper = verify_target_paper(token, require_all_dois=False)
+        paper = verify_target_paper(
+        token, require_all_dois=False, require_primary_doi=False
+    )
     if paper.get("authors") != [AUTHOR_METADATA]:
         fail("ORKG Paper author metadata did not verify against the canonical ORCID identity.")
 
@@ -627,9 +639,12 @@ def repair_native_paper_metadata(token: str) -> dict:
         field_ids.append(RESEARCH_FIELD_ID)
 
     current_info = paper.get("publication_info") or {}
-    for key in ("published_month", "published_year", "url"):
+    for key in ("published_month", "published_year"):
         if current_info.get(key) not in (None, PUBLICATION_INFO[key]):
             fail(f"ORKG publication metadata has a conflicting {key!r} value.")
+    current_url = current_info.get("url")
+    if current_url not in (None, PUBLICATION_INFO["url"]) and current_url not in ALLOWED_PRIOR_PRIMARY_URLS:
+        fail("ORKG publication URL is not the known Zenodo/Figshare/ResearchGate DOI; refusing to overwrite it.")
     current_venue = current_info.get("published_in")
     if current_venue not in (None, "") and publication_venue_label(current_venue) != "Zenodo":
         fail("ORKG publication venue conflicts with the verified Zenodo preprint record.")
