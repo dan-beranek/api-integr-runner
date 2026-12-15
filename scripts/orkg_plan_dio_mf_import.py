@@ -37,6 +37,22 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
     if method_predicate.get("label") != "uses method" or method_predicate.get("orkg_id"):
         raise PlanError("The uses method predicate must remain unresolved.")
 
+    namespace = "https://method.danielberanek.cz/dio-mf/"
+    expected_term_uris = {
+        "resource_class": namespace + "#MetricSpecification",
+        "component_predicate": namespace + "#hasMetricSpecification",
+        "status_predicate": namespace + "#hasSpecificationStatus",
+        "method_predicate": namespace + "#usesMethod",
+        "related_metric_predicate": namespace + "#relatedMetric",
+    }
+    for key, expected_uri in expected_term_uris.items():
+        if (requirements.get(key) or {}).get("external_uri") != expected_uri:
+            raise PlanError(f"Expected canonical external RDF URI for {key}.")
+    if method_predicate.get("range") != "schema:DefinedTerm" or method_predicate.get("orkg_range_class") != "Method":
+        raise PlanError("uses method must map schema:DefinedTerm to the existing ORKG Method class.")
+    if metric_class.get("external_uri_namespace") != namespace:
+        raise PlanError("Metric Specification must use the dedicated method.danielberanek.cz namespace.")
+
     metrics = plan.get("metric_resources")
     methods = plan.get("method_resources")
     edges = plan.get("edges") or {}
