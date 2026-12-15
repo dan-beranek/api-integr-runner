@@ -2078,8 +2078,8 @@
       "framework_release_commit": "03f20fe5c7134b239a028db68aa83cc9f251b4b9",
       "framework_release_commit_url": "https://github.com/dan-beranek/dio-measurement-framework/commit/03f20fe5c7134b239a028db68aa83cc9f251b4b9",
       "metric_specifications": "Each metric has a distinct immutable GitHub permalink to its canonical JSON source file in the v0.1.0 release commit; these URIs can identify the versioned specification.",
-      "methods": "The twelve method records currently live in one aggregate data/methods.json file and have no individual dereferenceable public URLs. Do not assign the aggregate file URL as the URI of every method. A per-method stable URI requires individual pages/anchors or separate per-method canonical JSON files.",
-      "decision": "Use the immutable per-file release permalink as each v0.1.0 metric specification URI. Keep newly created method resource URIs unresolved until a unique stable method identifier route is implemented. Existing method resource IDs are candidates for reuse, not canonical DIO-MF identifiers."
+      "methods": "All twelve methods have distinct, published, dereferenceable canonical page URIs at https://method.danielberanek.cz/methods/#method-{method-id}. The same identifiers are exposed in English and Czech catalogue pages and in JSON-LD DefinedTerm nodes. Their source definitions remain in the immutable DIO-MF v0.1.0 data/methods.json release file; the page URI identifies each individual method within that catalogue.",
+      "decision": "Use immutable per-file release permalinks for the twelve v0.1.0 metric specifications and the published per-method canonical page URIs for the twelve methods. Existing ORKG method resource IDs remain reuse candidates, not canonical DIO-MF identifiers."
     }
   }
 }
