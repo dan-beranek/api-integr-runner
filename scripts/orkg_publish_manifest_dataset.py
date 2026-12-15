@@ -192,21 +192,21 @@ def oauth_error_context(
             if secret:
                 result = result.replace(secret, "[redacted]")
         result = re.sub(
-            r"(?i)\\b[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}\\b",
+            r"(?i)\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b",
             "[redacted-email]",
             result,
         )
         result = re.sub(
-            r"(?i)(bearer\\s+)[a-z0-9._~+/-]+=*",
-            r"\\1[redacted-token]",
+            r"(?i)(bearer\s+)[a-z0-9._~+/-]+=*",
+            r"\1[redacted-token]",
             result,
         )
         result = re.sub(
-            r"\\beyJ[a-zA-Z0-9_-]+\\.[a-zA-Z0-9_-]+\\.[a-zA-Z0-9_-]+\\b",
+            r"\beyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\b",
             "[redacted-token]",
             result,
         )
-        return re.sub(r"[\\r\\n\\t]+", " ", result)[:240]
+        return re.sub(r"[\r\n\t]+", " ", result)[:240]
 
     error = redact(payload.get("error"))
     description = redact(payload.get("error_description"))
