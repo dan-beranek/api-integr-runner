@@ -54,6 +54,19 @@ class DIOMFImportPreviewTests(unittest.TestCase):
         self.assertTrue(all(x["source_uri"] == x["canonical_uri"] for x in metrics))
         self.assertEqual(len({x["canonical_uri"] for x in metrics}), 12)
 
+    def test_method_reuse_assignments_are_explicit_and_non_writing(self):
+        result = module.build_preview(self.plan)
+        self.assertEqual(result["summary"]["existing_method_reuse_candidates"], 6)
+        self.assertEqual(result["summary"]["new_method_resources"], 6)
+        self.assertEqual(result["summary"]["method_class_assignments_required"], 1)
+        self.assertEqual(result["summary"]["method_uri_assignments_required"], 6)
+        methods = {x["source_id"]: x for x in result["resource_actions"]["methods"]}
+        self.assertEqual(methods["personalized-pagerank"]["candidate_orkg_resource_id"], "R205032")
+        self.assertTrue(methods["personalized-pagerank"]["class_assignment_required"])
+        self.assertTrue(methods["personalized-pagerank"]["uri_assignment_required"])
+        self.assertFalse(methods["eigenvector-centrality"]["class_assignment_required"])
+        self.assertTrue(methods["eigenvector-centrality"]["uri_assignment_required"])
+
     def test_minimal_metric_template_uses_only_validated_predicate_candidates(self):
         result = module.build_preview(self.plan)
         projection = result["metric_template_projection"]
