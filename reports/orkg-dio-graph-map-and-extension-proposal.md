@@ -1,6 +1,6 @@
 # ORKG DIO/ODI graph map and proposed extension
 
-**Status:** read-only ORKG inventory and DIO-MF preflight complete; DIO-MF graph importer merged (PR #106). The production import has not yet written graph resources because the ORKG identity provider rejected authentication (HTTP 400) before the first mutation. The separate Paper DOI metadata repair is reflected in the identifier set; the native publication_info.url remains the known full-text page.  
+**Status:** DIO-MF metric/method graph imported and read-back verified on 2026-12-15 (production run [#49610080408](https://github.com/dan-beranek/api-integr-runner/actions/runs/49610080408)). The initial read-only inventory below predates this extension; the audit traversal is now expanded to include the DIO-MF Metric Specification class and first-party method URLs. The separate Paper DOI metadata repair remains reflected in the identifier set; the native publication_info.url remains the known full-text page.  
 **Audit snapshot:** 2026-12-15, extractor schema 0.2.0.  
 **Source inventory:** 286 nodes, 431 statements, 78 visited resource IDs, 67 seeds; not truncated.  
 **Source artifact:** workflow run https://github.com/dan-beranek/api-integr-runner/actions/runs/49414250390
@@ -76,7 +76,7 @@ The distinction between `R2000441` and `R2000483` is intentional in the current 
 - The version record URL remains https://zenodo.org/records/25141904; the Concept DOI identifies the work across versions.
 - The native Paper API currently returns publication_info.url as https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/. This is a full-text access URL, not the DOI. Keep it as such; do not infer DOI primacy from the Paper DOI array order.
 - The paper is related to the wider DIO corpus and based on Reference Model v0.9.0.
-- The current ORKG graph does **not** yet expose the twelve metric specifications, their statuses, their layer coverage, their methods, or their cross-metric relations as separate graph resources.
+- At the time of this baseline inventory, the ORKG graph did **not yet** expose the twelve metric specifications, their statuses, their methods or their cross-metric relations as separate graph resources. This gap was closed by the production import recorded in Section 10.
 
 ## 3. Registry reconciliation
 
@@ -86,7 +86,9 @@ The five publication mappings remain a separate layer. The broader ORKG inventor
 
 The DIO-MF publication mapping now records both DOI roles: Concept DOI 10.5281/zenodo.25141903 for the work and Version DOI 10.5281/zenodo.25141904 for the frozen v0.1.0 deposit.
 
-## 4. Proposed DIO-MF graph expansion
+## 4. Original DIO-MF graph expansion plan (implemented)
+
+> This section preserves the design decisions made before publication. The resulting graph is now live in ORKG; see Section 10 for the implementation and read-back evidence.
 
 The current DIO-MF source catalogue contains twelve metric specifications. They are not canonical SKOS vocabulary concepts; they are versioned methodological specifications. Model them as metric/specification resources under DIO-MF, not as new top-level DIO/ODI vocabulary concepts.
 
@@ -234,7 +236,7 @@ The machine-readable import plan is `reports/orkg-dio-mf-import-plan.json`. It i
 - 44 directed catalogue-declared cross-metric relation assertions;
 - one separate CMPA analytical-layer component.
 
-The plan contains no assigned ORKG IDs for new resources and no approved class/predicate IDs. It explicitly excludes causal interpretations, duplicate metric concepts, and CMPA as a thirteenth metric. No ORKG writes were performed.
+This paragraph records the pre-write plan only: at that stage it contained no assigned ORKG IDs and no approved class/predicate IDs. It explicitly excluded causal interpretations, duplicate metric concepts, and CMPA as a thirteenth metric. The final IDs and completed write are recorded in Section 10.
 
 
 ## 8. Final method schema preflight (read-only)
@@ -248,7 +250,7 @@ The plan contains no assigned ORKG IDs for new resources and no approved class/p
 - `P174441` (`uses_research_method`) has four observed statements, all with literal objects, and no description. This does not establish suitability for typed method resources.
 - Keep a dedicated `uses method` predicate as the proposed relation from each Metric Specification to its Method resource. It remains uncreated pending schema approval.
 
-The 12 metric specifications remain typed with the proposed dedicated `Metric Specification` class. The 12 methodology-to-metric links remain on the proposed dedicated `has metric specification` predicate. No ORKG writes have been performed.
+At the time of this final schema preflight, the 12 metric specifications were still planned for a dedicated `Metric Specification` class and `has metric specification` predicate. The production implementation and resulting identifiers are recorded in Section 10.
 
 
 ## 9. Canonical URI preflight for DIO-MF resources
@@ -271,37 +273,48 @@ Detailed decision: `reports/orkg-dio-mf-uri-strategy.md`.
 
 ### DIO-MF graph importer
 
-- Implementation PR: https://github.com/dan-beranek/api-integr-runner/pull/106 (merged).
-- Importer: scripts/orkg_publish_dio_mf_graph.py.
-- Workflow: .github/workflows/orkg-dio-mf-metric-graph.yml.
-- Source catalogue commit: 4ce97b93df727e95aa44f843b8d4ef18656b2e20.
-- Successful read-only ORKG preflight: https://github.com/dan-beranek/api-integr-runner/actions/runs/49591057010 (artifact ID 16904437724).
-- Preflight confirms the parent R2003156, Paper R2003153, Concept/Version DOI membership, and the six reviewed method resources. It finds no existing exact Metric Specification class or four dedicated predicates, and no existing metric resources or the six missing method resources under their proposed canonical URIs.
+- Implementation: [PR #106](https://github.com/dan-beranek/api-integr-runner/pull/106), merged.
+- Safe OAuth diagnostics: [PR #109](https://github.com/dan-beranek/api-integr-runner/pull/109), merged.
+- Per-ref workflow concurrency: [PR #111](https://github.com/dan-beranek/api-integr-runner/pull/111), merged.
+- GitHub Actions secret interpolation fix: [PR #112](https://github.com/dan-beranek/api-integr-runner/pull/112), merged. The workflow had a literal leading backslash before both `${{ secrets.ORKG_EMAIL }}` and `${{ secrets.ORKG_PASSWORD }}`, so Keycloak received prefixed values. No secrets or user credentials were changed.
+- Resumable literal/resource identity handling: [PR #113](https://github.com/dan-beranek/api-integr-runner/pull/113), merged. Exact duplicate literals with the same datatype now reuse a deterministic existing literal ID; metric class validation uses the ORKG class ID, not its display label.
+- Importer: `scripts/orkg_publish_dio_mf_graph.py`.
+- Workflow: `.github/workflows/orkg-dio-mf-metric-graph.yml`.
+- Source catalogue commit: `4ce97b93df727e95aa44f843b8d4ef18656b2e20`.
+- Read-only preflight after the partial initial write: [run #49609516814](https://github.com/dan-beranek/api-integr-runner/actions/runs/49609516814); it resolved all 12 metric IDs and all 12 method IDs and verified the parent/Paper/DOI anchors.
+- Successful production import and complete read-back: [run #49610080408](https://github.com/dan-beranek/api-integr-runner/actions/runs/49610080408). Final mode: `written_and_readback_verified`; `graph_readback = verified`.
 
-**Planned graph additions (not yet written):**
+**Published ORKG vocabulary**
 
-| Element | Count | Operation |
-|---|---:|---|
-| Metric Specification class | 1 | Create |
-| DIO-MF application predicates | 4 | Create: has metric specification, has specification status, uses method, related metric |
-| Metric Specification resources | 12 | Create from the pinned individual JSON files |
-| Method resources | 6 | Create; six existing ORKG Method candidates are reused |
-| Methodology-to-metric links | 12 | Add from R2003156 |
-| Metric-to-method links | 21 | Add from each metric's source catalogue |
-| Directed cross-metric links | 44 | Add exactly as declared; do not add inverse or causal relations |
-| Metric status literals | 12 | Add as xsd:string |
-| Identifier literals | 24 | Add metric and method catalogue IDs |
-| Description literals | 18 | Add 12 metric summaries and 6 new-method descriptions |
-| URL literals | 36 | Add metric/method pages and the source method catalogue |
+| Element | ORKG ID | Label |
+|---|---|---|
+| Metric Specification class | `C164000` | Metric Specification |
+| has metric specification | `P232000` | has metric specification |
+| has specification status | `P232001` | has specification status |
+| uses method | `P232002` | uses method |
+| related metric | `P232003` | related metric |
 
-The six reused method resources are R182151 (Cosine Similarity), R325619 (Shannon Entropy), R691945 (Eigenvector Centrality), R205032 (Personalized PageRank), R285709 (Clustering) and R371149 (Sensitivity Analysis). The importer does not rename them, change their classes or rewrite their existing URIs. The vector-space Euclidean Distance gets a separately named method resource to avoid conflating it with unrelated ORKG Euclidean-distance records.
+**Published metric and method resources**
 
-The importer uses only the five terms in the published DIO-MF application vocabulary: one class and four predicates. Full metric specifications stay in the source JSON files; ORKG resources link to immutable file URLs and human-readable metric pages. relatedMetric is represented as a directed, non-causal relation, with no automatic inverse generation.
+- Twelve metric specifications: `ABI` → `R2003216`, `CLC` → `R2003217`, `DE` → `R2003218`, `ERQ` → `R2003219`, `GAS` → `R2003220`, `IC` → `R2003221`, `LCov` → `R2003222`, `LCD` → `R2003223`, `NMC` → `R2003224`, `NME` → `R2003225`, `PPR` → `R2003226`, `SCI` → `R2003227`.
+- Six new method resources: Euclidean Distance (Vector Space) `R2003228`, GNN Message Passing `R2003229`, Graph Density `R2003230`, HNSW Nearest-Neighbor Search `R2003231`, Statistical Association `R2003232`, Attention-Weight Extraction `R2003233`.
+- Six reviewed ORKG Method resources reused without relabeling or class/URI modification: Cosine Similarity `R182151`, Shannon Entropy `R325619`, Eigenvector Centrality `R691945`, Personalized PageRank `R205032`, Clustering `R285709`, Sensitivity Analysis `R371149`.
+
+**Verified graph result**
+
+| Element | Verified count |
+|---|---:|
+| Metric Specification resources | 12 |
+| Method resources | 12 |
+| Methodology-to-metric links | 12 |
+| Metric-to-method links | 21 |
+| Directed, non-causal cross-metric links | 44 |
+| Literal/statement assertions read back | 167 |
+| Statements created by the successful resume run | 116 |
+| Literals created by the successful resume run | 51 |
+
+The successful report records `statements_verified = 167`, `graph_readback = "verified"`, and 0 additional metric/method resources created during the resume run; those resources had already been created by the first authenticated partial run and were reused. The `relatedMetric` edges preserve the source catalogue's direction and do not imply causality or automatic inverse links. The 51 literals and 116 statements are the counts created during the successful resume run, not the aggregate of the earlier partial run.
 
 ### Production write status
 
-The main-branch production run is recorded here: https://github.com/dan-beranek/api-integr-runner/actions/runs/49591800949
-
-The run passed source validation and unit tests but stopped at common.obtain_token(): the ORKG identity provider returned HTTP 400. This happened before any class, predicate, resource, literal or statement was created by the importer. Thus the 12 metric nodes and six new method nodes are not yet present in ORKG.
-
-The next production attempt requires valid ORKG credentials in the repository secrets ORKG_EMAIL and ORKG_PASSWORD, followed by an explicit workflow_dispatch with write=true. The default manual mode remains read-only. Do not retry the production write against the same rejected credentials.
+The production import is complete. The initial authentication failures were caused by literal backslashes in the GitHub Actions secret expressions, not changed credentials, a Keycloak account lockout or an API rate limit. After fixing the interpolation, the first write created the vocabulary and resource nodes but stopped at duplicate exact `IC` literals. The resumable importer now reuses exact same-datatype literals deterministically and validates existing metric resources by class ID. Run [#49610080408](https://github.com/dan-beranek/api-integr-runner/actions/runs/49610080408) completed successfully, and its final artifact verified all 167 target statements by read-back.
