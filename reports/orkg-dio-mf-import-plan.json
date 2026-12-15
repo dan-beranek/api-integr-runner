@@ -1091,7 +1091,9 @@
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-cosine-similarity",
       "canonical_uri_status": "published_stable_method_identifier",
-      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved",
+      "class_assignment_required": false,
+      "uri_assignment_required": true
     },
     {
       "source_id": "euclidean-distance",
@@ -1137,7 +1139,9 @@
       },
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-euclidean-distance",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "class_assignment_required": false,
+      "uri_assignment_required": false
     },
     {
       "source_id": "shannon-entropy",
@@ -1185,7 +1189,9 @@
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-shannon-entropy",
       "canonical_uri_status": "published_stable_method_identifier",
-      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved",
+      "class_assignment_required": false,
+      "uri_assignment_required": true
     },
     {
       "source_id": "eigenvector-centrality",
@@ -1234,7 +1240,9 @@
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-eigenvector-centrality",
       "canonical_uri_status": "published_stable_method_identifier",
-      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved",
+      "class_assignment_required": false,
+      "uri_assignment_required": true
     },
     {
       "source_id": "personalized-pagerank",
@@ -1281,7 +1289,9 @@
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-personalized-pagerank",
       "canonical_uri_status": "published_stable_method_identifier",
-      "orkg_uri_status": "null_requires_class_and_uri_assignment_if_reuse_approved"
+      "orkg_uri_status": "null_requires_class_and_uri_assignment_if_reuse_approved",
+      "class_assignment_required": true,
+      "uri_assignment_required": true
     },
     {
       "source_id": "gnn-message-passing",
@@ -1308,7 +1318,9 @@
       "existing_resource_candidates": [],
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-gnn-message-passing",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "class_assignment_required": false,
+      "uri_assignment_required": false
     },
     {
       "source_id": "graph-density",
@@ -1334,7 +1346,9 @@
       "existing_resource_candidates": [],
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-graph-density",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "class_assignment_required": false,
+      "uri_assignment_required": false
     },
     {
       "source_id": "hnsw-nearest-neighbor-search",
@@ -1360,7 +1374,9 @@
       "existing_resource_candidates": [],
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-hnsw-nearest-neighbor-search",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "class_assignment_required": false,
+      "uri_assignment_required": false
     },
     {
       "source_id": "clustering",
@@ -1402,7 +1418,9 @@
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-clustering",
       "canonical_uri_status": "published_stable_method_identifier",
-      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved",
+      "class_assignment_required": false,
+      "uri_assignment_required": true
     },
     {
       "source_id": "statistical-association",
@@ -1430,7 +1448,9 @@
       "existing_resource_candidates": [],
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-statistical-association",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "class_assignment_required": false,
+      "uri_assignment_required": false
     },
     {
       "source_id": "attention-weight-extraction",
@@ -1456,7 +1476,9 @@
       "existing_resource_candidates": [],
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-attention-weight-extraction",
-      "canonical_uri_status": "published_stable_method_identifier"
+      "canonical_uri_status": "published_stable_method_identifier",
+      "class_assignment_required": false,
+      "uri_assignment_required": false
     },
     {
       "source_id": "sensitivity-analysis",
@@ -1506,7 +1528,9 @@
       "class_id": "Method",
       "canonical_uri": "https://method.danielberanek.cz/methods/#method-sensitivity-analysis",
       "canonical_uri_status": "published_stable_method_identifier",
-      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved"
+      "orkg_uri_status": "null_requires_explicit_assignment_if_reuse_approved",
+      "class_assignment_required": false,
+      "uri_assignment_required": true
     }
   ],
   "edges": {
@@ -1906,7 +1930,7 @@
     },
     "method_resources": {
       "reviewed_reuse_candidates": 6,
-      "create_after_dedup_and_schema_approval": 6,
+      "proposed_new_resources": 6,
       "class_assignment_required": [
         "R205032"
       ],
