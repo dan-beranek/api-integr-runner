@@ -166,3 +166,25 @@ Searches covered `metric`, `metric specification`, `measurement`, `method`, and 
 - Template discovery does not change the existing schema decision: reuse the existing ORKG `Method` class, propose a dedicated `Metric Specification` class, and keep the custom predicates unresolved pending approval.
 
 The lookup is recorded as a discovery snapshot, not as a claim that ORKG contains no future or unlisted template variants. It queried the public listed-template endpoint with label filters and inspected the returned template details.
+
+
+## 10. Live method-resource context review (2026-12-15)
+
+The read-only lookup [workflow 49435970047](https://github.com/dan-beranek/api-integr-runner/actions/runs/49435970047) completed successfully. It confirmed the four proposed reuse candidates are all typed with the generic ORKG `Method` class and have inbound method-use statements:
+
+- Cosine Similarity `R182151`: seven inbound statements; no conflicting scope observed in the sampled context.
+- Shannon Entropy `R325619`: one inbound contribution-to-method statement; exact label and class match.
+- Clustering `R285709`: one inbound analysis-to-method statement; generic clustering method.
+- Sensitivity Analysis `R371149`: two inbound analysis-to-method statements. Alternative `R583892` had no sampled inbound or outbound statements; prefer `R371149`.
+
+**Recommendation:** retain these four existing resources as the preferred reuse candidates. This is a semantic recommendation, not authorization to update ORKG. Full evidence and decision boundaries are recorded in [method reuse review](orkg-dio-mf-method-reuse-review.md).
+
+**Important URI finding:** all four selected ORKG resource records currently have `uri: null`. Their DIO-MF method page URIs are published, but not yet attached to the ORKG records. If reuse is approved, assigning the matching canonical URI to each existing resource is a separate ORKG write and must be included explicitly in the eventual write plan. Preserve the existing ORKG IDs and all current statements.
+
+## 11. Method-template decision
+
+The existing open template `R1957092` targets the generic `Method` class but contains only three optional resource-valued properties (method type, analysis technique, evaluation approach). It does not cover the DIO-MF method catalogue's stable identifier, canonical URI, definition, formula, or considerations. Do not edit this shared template.
+
+For the first DIO-MF projection, **do not create a second method template yet**. Use the existing `Method` class, the published method URI as the resource URI, the resource label as the method name, and the explicit metric-to-method relation. Keep the full method definition, formula, category, and considerations authoritative in the DIO-MF v0.1.0 catalogue and link to that canonical page. A dedicated DIO-MF Method template can be considered later if ORKG-native querying of those descriptive fields proves necessary and suitable predicates are identified.
+
+This reduces schema proliferation and avoids duplicating the method catalogue inside ORKG while still making each method individually identifiable and connected to its metric specifications.
