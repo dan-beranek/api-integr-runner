@@ -212,12 +212,12 @@ def oauth_error_context(
     description = redact(payload.get("error_description"))
     fields = []
     if error:
-        fields.append(f"error={error!r}")
+        fields.append(f"error_hex={error.encode('utf-8').hex()}")
     if description:
-        fields.append(f"error_description={description!r}")
+        fields.append(f"error_description_hex={description.encode('utf-8').hex()}")
     if not fields:
         return "OAuth response contained no standard error fields (response body omitted)."
-    return "OAuth diagnostic: " + "; ".join(fields) + "."
+    return "OAuth diagnostic (UTF-8 hex, credentials redacted): " + "; ".join(fields) + "."
 
 
 def obtain_token() -> str:
