@@ -591,7 +591,11 @@ def merge_required_doi_identifiers(
     merged_dois = list(PAPER_DOIS)
     merged_dois.extend(doi for doi in current_dois if doi not in merged_dois)
     updated["doi"] = merged_dois
-    return updated, merged_dois != current_dois
+    changed = (
+        set(merged_dois) != set(current_dois)
+        or len(current_dois) != len(set(current_dois))
+    )
+    return updated, changed
 
 
 def canonical_known_doi_url(value: object) -> str | None:
@@ -616,7 +620,6 @@ def verify_target_paper(
     token: str,
     *,
     require_all_dois: bool = True,
-    require_primary_doi: bool = True,
 ) -> dict:
     paper = common.get_json(
         f"{ORKG_BASE}/api/papers/{PAPER_ID}",
@@ -627,8 +630,6 @@ def verify_target_paper(
     dois = paper_doi_values(paper.get("identifiers"))
     if not ({PAPER_CONCEPT_DOI, PAPER_VERSION_DOI} & set(dois)):
         fail("ORKG target Paper carries neither the Zenodo Concept DOI nor the v0.1.0 Version DOI.")
-    if require_primary_doi and (not dois or dois[0] != PAPER_CONCEPT_DOI):
-        fail("ORKG target Paper does not list the Zenodo Concept DOI as its primary DOI.")
     if require_all_dois:
         missing = [doi for doi in PAPER_DOIS if doi not in dois]
         if missing:
@@ -640,14 +641,10 @@ def verify_target_paper(
 
 
 def repair_native_paper_metadata(token: str) -> dict:
-    paper = verify_target_paper(
-        token, require_all_dois=False, require_primary_doi=False
-    )
+    paper = verify_target_paper(token, require_all_dois=False)
     if paper.get("authors") != [AUTHOR_METADATA]:
         common.update_paper_authors(token, PAPER_ID, PAPER_TITLE)
-        paper = verify_target_paper(
-        token, require_all_dois=False, require_primary_doi=False
-    )
+        paper = verify_target_paper(token, require_all_dois=False)
     if paper.get("authors") != [AUTHOR_METADATA]:
         fail("ORKG Paper author metadata did not verify against the canonical ORCID identity.")
 

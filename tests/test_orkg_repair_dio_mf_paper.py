@@ -57,7 +57,7 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         self.assertIsNone(normalize("https://www.researchgate.net/publication/123"))
         self.assertIsNone(normalize("https://doi.org/10.1234/unknown"))
 
-    def test_primary_concept_doi_is_first_and_existing_dois_are_preserved(self):
+    def test_merge_payload_prioritizes_concept_doi_and_preserves_existing_dois(self):
         identifiers = {
             "doi": [
                 "10.5281/zenodo.25141904",
@@ -266,6 +266,38 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         repeated, changed_again = merge(merged)
         self.assertFalse(changed_again)
         self.assertEqual(repeated, merged)
+
+    def test_doi_merge_readback_is_order_insensitive(self):
+        current = {
+            "doi": [
+                "10.13140/RG.2.2.13999.37285",
+                "10.6084/m9.figshare.35308921",
+                "10.5281/zenodo.25141904",
+                "10.5281/zenodo.25141903",
+            ]
+        }
+        merged, changed = MODULE["merge_required_doi_identifiers"](current)
+        self.assertFalse(changed)
+        self.assertEqual(set(merged["doi"]), set(MODULE["PAPER_DOIS"]))
+
+    def test_verify_target_paper_accepts_concept_doi_independent_of_api_array_order(self):
+        from unittest.mock import patch
+
+        paper = {
+            "id": "R2003153",
+            "title": MODULE["PAPER_TITLE"],
+            "identifiers": {
+                "doi": [
+                    "10.13140/RG.2.2.13999.37285",
+                    "10.6084/m9.figshare.35308921",
+                    "10.5281/zenodo.25141904",
+                    "10.5281/zenodo.25141903",
+                ]
+            },
+        }
+        with patch.object(MODULE["common"], "get_json", return_value=paper):
+            result = MODULE["verify_target_paper"]("token", require_all_dois=False)
+        self.assertEqual(result["id"], "R2003153")
 
     def test_paper_doi_values_accepts_native_list_and_legacy_string(self):
         read_dois = MODULE["paper_doi_values"]
