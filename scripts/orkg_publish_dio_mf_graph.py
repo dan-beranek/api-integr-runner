@@ -332,8 +332,12 @@ def resolve_parent_and_paper(token: str | None) -> dict:
     publication_info = paper.get("publication_info") or {}
     if paper.get("id") != PAPER_ID:
         fail("ORKG DIO-MF Paper identifier does not match the approved record.")
-    if publication_info.get("url") != f"https://doi.org/{CONCEPT_DOI}":
-        fail("ORKG DIO-MF Paper canonical publication URL is not the Zenodo Concept DOI.")
+    actual_publication_url = publication_info.get("url")
+    if actual_publication_url != f"https://doi.org/{CONCEPT_DOI}":
+        fail(
+            "ORKG DIO-MF Paper canonical publication URL did not match the Concept DOI; "
+            f"actual value={actual_publication_url!r}."
+        )
     if not EXPECTED_DOIS.issubset(set(dois)):
         fail("ORKG DIO-MF Paper is missing the Zenodo Concept or Version DOI.")
     return {
