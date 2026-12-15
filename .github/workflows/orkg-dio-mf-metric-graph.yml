@@ -1,0 +1,75 @@
+name: ORKG DIO-MF Metric Graph Import
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/orkg_publish_dio_mf_graph.py"
+      - "tests/test_orkg_publish_dio_mf_graph.py"
+      - ".github/workflows/orkg-dio-mf-metric-graph.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/orkg_publish_dio_mf_graph.py"
+      - ".github/workflows/orkg-dio-mf-metric-graph.yml"
+  workflow_dispatch:
+    inputs:
+      write:
+        description: "Apply the graph extension to ORKG; defaults to read-only"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-dio-mf-metric-graph
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out API integration runner
+        uses: actions/checkout@v4
+
+      - name: Check out pinned DIO-MF source catalogue
+        uses: actions/checkout@v4
+        with:
+          repository: dan-beranek/dio-measurement-framework
+          ref: 4ce97b93df727e95aa44f843b8d4ef18656b2e20
+          path: dio-measurement-framework
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run importer unit tests
+        env:
+          PYTHONPATH: scripts
+        run: python -m unittest discover -s tests -p "test_orkg_publish_dio_mf_graph.py" -v
+
+      - name: Preflight or publish ORKG metric graph
+        env:
+          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+          WRITE_INPUT: \${{ inputs.write }}
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          if [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$WRITE_INPUT" = "true" ]; then
+            python scripts/orkg_publish_dio_mf_graph.py --write --source-root dio-measurement-framework --output artifacts/orkg-dio-mf-import-result.json
+          else
+            python scripts/orkg_publish_dio_mf_graph.py --source-root dio-measurement-framework --output artifacts/orkg-dio-mf-import-result.json
+          fi
+
+      - name: Upload import plan and read-back report
+        if: always() && hashFiles('artifacts/orkg-dio-mf-import-result.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-mf-metric-graph-result
+          path: artifacts/orkg-dio-mf-import-result.json
+          retention-days: 90
