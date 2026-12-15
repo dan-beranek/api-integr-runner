@@ -2,6 +2,14 @@ name: ORKG DIO-MF Import Preview
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - orkg-dio-graph-diff-proposal
+    paths:
+      - 'scripts/orkg_plan_dio_mf_import.py'
+      - 'tests/test_orkg_dio_mf_import_preview.py'
+      - 'reports/orkg-dio-mf-import-plan.json'
+      - '.github/workflows/orkg-dio-mf-import-preview.yml'
 
 permissions:
   contents: read
