@@ -1,0 +1,59 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULE_PATH = ROOT / "scripts" / "orkg_plan_dio_mf_import.py"
+spec = importlib.util.spec_from_file_location("orkg_plan_dio_mf_import", MODULE_PATH)
+module = importlib.util.module_from_spec(spec)
+assert spec and spec.loader
+spec.loader.exec_module(module)
+
+
+class DIOMFImportPreviewTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.plan = json.loads((ROOT / "reports" / "orkg-dio-mf-import-plan.json").read_text(encoding="utf-8"))
+
+    def test_preview_is_explicitly_non_writing(self):
+        result = module.build_preview(self.plan)
+        self.assertEqual(result["mode"], "dry_run_only")
+        self.assertFalse(result["orkg_writes_performed"])
+        self.assertFalse(result["authorization_to_publish"])
+
+    def test_expected_graph_counts_are_preserved(self):
+        result = module.build_preview(self.plan)
+        self.assertEqual(result["summary"]["metric_specifications"], 12)
+        self.assertEqual(result["summary"]["method_specifications"], 12)
+        self.assertEqual(result["summary"]["methodology_to_metric_edges"], 12)
+        self.assertEqual(result["summary"]["metric_to_method_edges"], 21)
+        self.assertEqual(result["summary"]["cross_metric_edges"], 44)
+
+    def test_existing_method_class_is_reused_not_duplicated(self):
+        result = module.build_preview(self.plan)
+        self.assertTrue(all(x["class_id"] == "Method" for x in result["resource_actions"]["methods"]))
+
+    def test_predicates_and_metric_class_remain_unresolved(self):
+        result = module.build_preview(self.plan)
+        self.assertIsNone(result["relation_actions"]["methodology_to_metric"]["predicate_id"])
+        self.assertIsNone(result["relation_actions"]["metric_to_method"]["predicate_id"])
+        self.assertTrue(all(x["class_id"] is None for x in result["resource_actions"]["metric_specifications"]))
+
+    def test_causal_cross_metric_edge_is_rejected(self):
+        plan = json.loads(json.dumps(self.plan))
+        plan["edges"]["cross_metric"][0]["causal"] = True
+        with self.assertRaises(module.PlanError):
+            module.build_preview(plan)
+
+    def test_missing_metric_is_rejected(self):
+        plan = json.loads(json.dumps(self.plan))
+        plan["metric_resources"].pop()
+        with self.assertRaises(module.PlanError):
+            module.build_preview(plan)
+
+
+if __name__ == "__main__":
+    unittest.main()
