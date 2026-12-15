@@ -115,7 +115,7 @@ Proposed structural model:
 2. Preserve each metric's stable catalogue ID, canonical source JSON path, name, status, definition, inputs/outputs and maturity limitations as structured metadata or source-linked description.
 3. Represent each metric's layer coverage (structural, narrative, relational) as explicit qualified relations only if ORKG can preserve the relation type and provenance without flattening the semantics.
 4. Represent `related_metrics` as pairwise cross-metric relations, retaining the source metric IDs and directionality/reciprocity as given in the catalogue. Do not interpret these as causal relations.
-5. Link metric specifications to method resources only after confirming the ORKG property for “uses method”; do not overload `related to`.
+5. Link metric specifications to method resources with a dedicated `uses method` predicate. The read-only audit found existing `P37523` (`Has method`) but its definition is explicitly contribution-to-method; it is not valid for a Metric Specification → Method edge. Do not overload `related to`.
 6. Add the CMPA protocol as a distinct methodological component under DIO-MF. It is an analytical layer, not a thirteenth metric and not a composite score.
 7. Add the three identity layers and the two research orientations as controlled resources or typed values only if they materially improve queryability; do not inflate the graph with every prose section or commitment.
 
@@ -132,11 +132,11 @@ However, the documentation also labels the Python template functionality experim
 1. Use a dedicated ORKG class for `Metric Specification` (with an external URI pointing to a stable DIO-MF identifier namespace, if appropriate), rather than reusing `Software`, `Paper` or `Contribution`.
 2. Define a reusable template for the metric specification fields, but keep the canonical JSON catalogue as the validation/source-of-truth layer.
 3. Represent each metric as an ORKG resource typed with that class; link it from `R2003156` using a dedicated, semantically clear predicate (e.g. `has metric specification`) rather than assuming generic `P17` is suitable.
-4. Use a distinct predicate for `uses method`; method resources may be shared across multiple metrics.
+4. Use a distinct predicate for `uses method`; method resources may be shared across multiple metrics. Reuse the existing ORKG class `Method` (ID `Method`) for method resources instead of creating a parallel `DIO-MF Method` class. Do not reuse `P37523` (`Has method`, 92 observed statements) or `P1005` (`method`): both are contribution-scoped. `P174441` (`uses_research_method`) has only four observed literal-object uses and no description, so it is not sufficient evidence for typed method-resource linkage. A dedicated `uses method` predicate remains the preferred model.
 5. Keep layer coverage and cross-metric relations explicit. Do not encode metric-to-metric association as causality.
 6. Live ORKG lookup has now been completed for the principal class and predicate candidates. The exact results and their modeling implications are recorded below. No ORKG writes were performed.
 
-**Predicate decision:** live lookup confirms `P17` = `has part`, not a metric-specification predicate. No existing exact match for `has metric specification` was found. `P174441` (`uses_research_method`) is a candidate for linking a metric specification to a method resource, but its API record has no description; it needs a domain/range and usage review before adoption. `P35217` (`Has evaluation metrics`) is specifically described as linking a contribution to evaluation metrics used to assess that contribution, so it is not an exact fit for DIO-MF's metric specifications. `P44012` (`Has measurement method`) denotes a method, not the metric specification itself. `P4009` (`has value specification`) and `P43004` (`has SCOR Metrics`) are likewise not exact matches.
+**Predicate decision (updated after live usage review):** `P17` = `has part`, not a metric-specification predicate. No exact `has metric specification` predicate exists. For metric-to-method edges, `P37523` (`Has method`) is explicitly contribution-to-method and has 92 observed statements; `P1005` (`method`) is also described as the methodological approach underlying a contribution. Neither is appropriate for Metric Specification → Method. `P174441` (`uses_research_method`) has only four observed uses, all with literal objects, and no description. Therefore retain a dedicated `uses method` predicate proposal, subject to schema approval. Existing generic class `Method` (ID `Method`) is suitable for method resources and should be reused rather than creating a parallel class.
 
 **Operational caution:** ORKG templates are documented as experimental, with some validation features incomplete. Canonical JSON validation must therefore remain authoritative for generated/imported metric records.
 
@@ -239,3 +239,17 @@ The machine-readable import plan is `reports/orkg-dio-mf-import-plan.json`. It i
 - one separate CMPA analytical-layer component.
 
 The plan contains no assigned ORKG IDs for new resources and no approved class/predicate IDs. It explicitly excludes causal interpretations, duplicate metric concepts, and CMPA as a thirteenth metric. No ORKG writes were performed.
+
+
+## 8. Final method schema preflight (read-only)
+
+**Workflow:** https://github.com/dan-beranek/api-integr-runner/actions/runs/49424028897  
+**Mode:** public ORKG API GET only; no ORKG writes.
+
+- Existing class `Method` (ID `Method`) is present and already used by context-reviewed method resources. Reuse this class for new method resources; do not create a parallel `DIO-MF Method` class.
+- `P37523` (`Has method`) has 92 observed statements. Its definition explicitly relates a contribution to the method building blocks used in that contribution. This is not a valid domain for a metric-specification-to-method edge.
+- `P1005` (`method`) is described as the methodological approach underlying a contribution; also contribution-scoped.
+- `P174441` (`uses_research_method`) has four observed statements, all with literal objects, and no description. This does not establish suitability for typed method resources.
+- Keep a dedicated `uses method` predicate as the proposed relation from each Metric Specification to its Method resource. It remains uncreated pending schema approval.
+
+The 12 metric specifications remain typed with the proposed dedicated `Metric Specification` class. The 12 methodology-to-metric links remain on the proposed dedicated `has metric specification` predicate. No ORKG writes have been performed.
