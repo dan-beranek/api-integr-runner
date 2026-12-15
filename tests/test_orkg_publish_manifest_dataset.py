@@ -28,6 +28,41 @@ INFLUENCED_BY_PREDICATE_ID = MODULE["INFLUENCED_BY_PREDICATE_ID"]
 INFLUENCES = MODULE["INFLUENCES"]
 
 
+class OAuthErrorDiagnosticsTests(unittest.TestCase):
+    def test_oauth_error_code_and_description_are_reported_without_secrets(self) -> None:
+        username = "private.user@example.test"
+        password = "never-log-this-password"
+        body = (
+            '{"error":"invalid_grant","error_description":'
+            '"Invalid credentials for private.user@example.test; '
+            'never-log-this-password"}'
+        ).encode("utf-8")
+        details = MODULE["oauth_error_context"](
+            body,
+            {"Content-Type": "application/json"},
+            username=username,
+            password=password,
+        )
+        self.assertIn("invalid_grant", details)
+        self.assertIn("error_description", details)
+        self.assertNotIn(username, details)
+        self.assertNotIn(password, details)
+        self.assertIn("[redacted-email]", details)
+        self.assertIn("[redacted]", details)
+
+    def test_non_json_oauth_error_does_not_expose_response_body(self) -> None:
+        body = b"proxy failure with private.user@example.test"
+        details = MODULE["oauth_error_context"](
+            body,
+            {"Content-Type": "text/html"},
+            username="private.user@example.test",
+        )
+        self.assertIn("non-JSON", details)
+        self.assertNotIn("private.user@example.test", details)
+        self.assertNotIn("proxy failure", details)
+
+
+
 class ZenodoCreatorMatchingTests(unittest.TestCase):
     def test_author_name_matches_normal_order(self) -> None:
         self.assertTrue(creator_matches_author({"name": "Daniel Beránek"}))
