@@ -54,6 +54,18 @@ class DIOMFImportPreviewTests(unittest.TestCase):
         self.assertTrue(all(x["source_uri"] == x["canonical_uri"] for x in metrics))
         self.assertEqual(len({x["canonical_uri"] for x in metrics}), 12)
 
+    def test_minimal_metric_template_uses_only_validated_predicate_candidates(self):
+        result = module.build_preview(self.plan)
+        projection = result["metric_template_projection"]
+        self.assertEqual(projection["target_class"], "Metric Specification")
+        properties = {x["label"]: x for x in projection["properties"]}
+        self.assertEqual(properties["Metric identifier"]["predicate_candidate_id"], "P37134")
+        self.assertEqual(properties["Summary"]["predicate_candidate_id"], "description")
+        self.assertEqual(properties["Specification status"]["predicate_label"], "has specification status")
+        self.assertIsNone(properties["Specification status"]["predicate_candidate_id"])
+        self.assertTrue(projection["canonical_json_remains_authoritative"])
+        self.assertFalse(projection["writes_performed"])
+
     def test_all_method_uris_use_published_stable_identifiers(self):
         result = module.build_preview(self.plan)
         methods = result["resource_actions"]["methods"]
