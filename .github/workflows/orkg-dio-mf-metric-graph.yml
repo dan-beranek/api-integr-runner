@@ -57,8 +57,8 @@ jobs:
 
       - name: Preflight or publish ORKG metric graph
         env:
-          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
-          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
           WRITE_INPUT: \${{ inputs.write }}
         shell: bash
         run: |
