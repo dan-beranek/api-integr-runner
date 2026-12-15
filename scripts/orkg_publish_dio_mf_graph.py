@@ -17,7 +17,7 @@ import orkg_publish_manifest_dataset as common
 
 ORKG_BASE = common.ORKG_BASE.rstrip("/")
 SOURCE_REPOSITORY = "dan-beranek/dio-measurement-framework"
-SOURCE_COMMIT = "558f8d76614641589ae791d9dda5a83b2ce8ed5b"
+SOURCE_COMMIT = "4ce97b93df727e95aa44f843b8d4ef18656b2e20"
 SOURCE_BASE = f"https://github.com/{SOURCE_REPOSITORY}/blob/{SOURCE_COMMIT}"
 METHOD_CATALOGUE_URI = f"{SOURCE_BASE}/data/methods.json"
 PARENT_RESOURCE_ID = "R2003156"
