@@ -90,9 +90,9 @@ class ZenodoPreprintTests(unittest.TestCase):
         self.assertEqual(len(metadata.keywords), 19)
         self.assertEqual(len(metadata.creators), 1)
         self.assertEqual(metadata.creators[0].orcid, "0009-0004-0050-0264")
-        self.assertEqual(metadata.creators[0].affiliation, "SEO specialista a copywriter Daniel Beránek")
+        self.assertEqual(metadata.creators[0].affiliation, "Independent Researcher, Brno, Czech Republic")
         payload = build_metadata_payload()["metadata"]
-        self.assertEqual(payload["creators"][0]["affiliation"], "SEO specialista a copywriter Daniel Beránek")
+        self.assertEqual(payload["creators"][0]["affiliation"], "Independent Researcher, Brno, Czech Republic")
         self.assertEqual(payload["references"], REFERENCES)
         self.assertEqual(len(payload["references"]), 9)
         self.assertEqual(payload["related_identifiers"], RELATED_IDENTIFIERS)
