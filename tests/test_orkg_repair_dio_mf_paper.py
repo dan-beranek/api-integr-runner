@@ -33,6 +33,17 @@ class DIOMFPaperRepairTests(unittest.TestCase):
         ])
 
 
+    def test_existing_method_landing_and_full_text_urls_are_allowed_migration_sources(self):
+        allowed = MODULE["ALLOWED_PRIOR_PRIMARY_URLS"]
+        self.assertIn(
+            "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/",
+            allowed,
+        )
+        self.assertIn(
+            "https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/",
+            allowed,
+        )
+
     def test_known_doi_url_accepts_http_and_dx_doi_resolver_variants(self):
         normalize = MODULE["canonical_known_doi_url"]
         self.assertEqual(
