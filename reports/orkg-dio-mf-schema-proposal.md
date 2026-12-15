@@ -228,3 +228,45 @@ The already reviewed reuse candidates remain: Cosine Similarity R182151, Shannon
 - The remaining five methods have no suitable resource in the returned search results and can be marked as proposed new resources, but only after schema approval.
 - Search absence is evidence from this query set, not proof of global non-existence.
 - The import plan remains a dry-run proposal. No ORKG class, predicate, template, resource, URI, or statement has been created or changed.
+
+
+## 13. Minimal Metric Specification template proposal (2026-12-15)
+
+The first template should be deliberately small. Its purpose is to make the twelve specifications independently identifiable and queryable in ORKG, not to mirror the complete DIO-MF JSON schema or turn ORKG into a second source of truth.
+
+### Resource-level identity
+
+| Data | ORKG representation | Cardinality / rule |
+|---|---|---|
+| Human-readable metric name | Resource label | Exactly one; preserve the published catalogue name. |
+| Canonical specification source | Resource `uri` | Exactly one; immutable v0.1.0 Git permalink to the individual metric JSON file. |
+| Metric identifier | Template literal property | Exactly one; preserve the stable source ID (SCI, DE, GAS, etc.). |
+| Specification class | Resource class | Exactly one: the proposed `Metric Specification` class. |
+
+The source URI already identifies the versioned source file; a separate template property for the release version is therefore not required in the initial template. The parent methodology resource `R2003156` identifies the DIO-MF v0.1.0 context.
+
+### Template properties
+
+| Property | Value shape | Cardinality | Decision |
+|---|---|---:|---|
+| Metric identifier | String literal | 1 | Required; exact catalogue ID. |
+| Specification status | String literal | 1 | Required; preserve exact source status, without recoding maturity or validation. |
+| Summary | String literal | 1 | Required; source-authored summary, not an inferred abstract. |
+| Target phenomenon | String literal | 0..1 | Include only if present and non-empty in source. |
+| Identity layer coverage | Repeated string literal | 0..* | Preserve source values (`structural`, `narrative`, `relational`); do not mint layer resources in this phase. |
+| Uses method | Resource, range `Method` | 0..* | Typed relation to the existing generic Method class. |
+| Related metric | Resource, range `Metric Specification` | 0..* | Directed source-catalogue relation; explicitly non-causal. |
+
+The methodology-to-specification edge (`has metric specification`) is a relation from `R2003156` to each specification and belongs in the graph; it need not be duplicated as an instance property inside each specification template.
+
+### Keep in the canonical JSON, not in the first template
+
+Do not copy the full technical record into ORKG in the first iteration. Keep equations and paired symbol legends, input/output details, calculation steps, research questions, interpretation boundaries, context, limitations, open questions, and detailed notes in the canonical DIO-MF JSON source. The immutable URI makes that full record discoverable without creating a large set of one-off predicates or losing nested structure by flattening it into unrelated literal lists.
+
+This is an intentional projection boundary: ORKG carries identity, status, concise description, layer coverage, and the graph relations needed for discovery; the DIO-MF repository remains authoritative for the complete specification and validation.
+
+### Predicate resolution gate
+
+No predicate IDs are assigned in this proposal. Before finalizing the template, the expanded read-only lookup must establish whether ORKG already has suitable generic predicates for identifier, status, description/summary, phenomenon, and layer coverage. Reuse an existing predicate only where its definition and observed value shape match the intended semantics. Otherwise propose a small custom set with explicit definitions and domain/range. Never reuse a predicate solely because its label looks similar.
+
+**No ORKG writes have been performed.** The proposed template remains open (not closed) until the field mapping and source-to-template validation have been tested against all twelve metric JSON records.
