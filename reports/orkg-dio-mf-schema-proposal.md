@@ -188,3 +188,43 @@ The existing open template `R1957092` targets the generic `Method` class but con
 For the first DIO-MF projection, **do not create a second method template yet**. Use the existing `Method` class, the published method URI as the resource URI, the resource label as the method name, and the explicit metric-to-method relation. Keep the full method definition, formula, category, and considerations authoritative in the DIO-MF v0.1.0 catalogue and link to that canonical page. A dedicated DIO-MF Method template can be considered later if ORKG-native querying of those descriptive fields proves necessary and suitable predicates are identified.
 
 This reduces schema proliferation and avoids duplicating the method catalogue inside ORKG while still making each method individually identifiable and connected to its metric specifications.
+
+
+## 12. Final read-only duplicate sweep (2026-12-15)
+
+**Workflow:** https://github.com/dan-beranek/api-integr-runner/actions/runs/49482226323  
+**Result:** success; all query and artifact-upload steps completed. The lookup queried the live public ORKG resource search for each of the twelve metric labels and all method labels/variants in the import plan. It made no ORKG writes.
+
+### Metric specifications
+
+No exact-label Metric Specification resource was found for any of the twelve catalogue entries. The only near-label results were unrelated records:
+
+- Local Cluster Density: R192229, a paper on density-based clustering, not a metric specification.
+- Layer Coverage: three unrelated thin-film papers.
+
+This supports retaining all twelve as proposed new Metric Specification resources, conditional on approval and creation of the class/template. It does not imply that similarly named methods or papers are absent from ORKG.
+
+### Methods requiring conservative handling
+
+The sweep found the following existing records or candidate signals beyond the four context-reviewed reuse candidates:
+
+| DIO-MF method | ORKG search result | Current interpretation |
+|---|---|---|
+| Euclidean Distance | R155190 (untyped “Euclidean Distance (ED)”); R1585509 is typed as Evaluation metric | R155190 remains an untyped duplicate candidate; R1585509 is not a Method. Do not auto-reuse. |
+| Eigenvector Centrality | R691945 (Method); R691943 (broader centrality-method grouping); R568004 (untyped) | Semantic overlap exists. Keep all as review candidates; do not create or reuse until the record-level scope is checked. |
+| Personalized PageRank | R205032 (untyped); R582005 (broader method including theme-weighted PPR and neural phrase embeddings) | R205032 is a possible exact-method candidate; R582005 is broader. Neither is approved for reuse. |
+| Graph Neural Network Message Passing | No method resource found in the returned exact/related search results | New-resource candidate after approval. |
+| Graph Density | No suitable method resource found; returned records were unrelated graphon/density items | New-resource candidate after approval. |
+| HNSW Nearest-Neighbor Search | No resource found in the returned exact/related search results | New-resource candidate after approval. |
+| Statistical Association | Returned results were a journal and an unrelated statistical-association statement | New-resource candidate after approval. |
+| Attention-Weight Extraction | No resource found in the returned exact/related search results | New-resource candidate after approval. |
+
+The already reviewed reuse candidates remain: Cosine Similarity R182151, Shannon Entropy R325619, Clustering R285709, and Sensitivity Analysis R371149. Their reuse and the separate assignment of their currently-null ORKG uri fields still require explicit approval.
+
+### Duplicate-sweep decision
+
+- Do not create any method resource while an exact or plausible existing candidate remains unresolved.
+- The eight non-reuse methods are not all equally clear: Euclidean Distance, Eigenvector Centrality, and Personalized PageRank need a final record-level review before any create/reuse decision.
+- The remaining five methods have no suitable resource in the returned search results and can be marked as proposed new resources, but only after schema approval.
+- Search absence is evidence from this query set, not proof of global non-existence.
+- The import plan remains a dry-run proposal. No ORKG class, predicate, template, resource, URI, or statement has been created or changed.
