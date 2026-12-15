@@ -18,9 +18,9 @@ The twelve DIO-MF catalogue entries are not new top-level DIO/ODI SKOS concepts.
 
 **Proposed label:** `Metric Specification`  
 **Proposed definition:** A versioned, source-identifiable specification of a metric used within a measurement methodology. It describes the phenomenon addressed, intended inputs and outputs, calculation or operationalization, interpretation boundaries, maturity/status, associated methods, and provenance. It does not represent a particular metric result or empirical observation.  
-**Proposed external namespace:** the DIO-MF namespace already recorded in the import plan, `https://vocab.danielberanek.cz/dio-mf/#`; the class URI and namespace publication must be checked before being registered in ORKG.  
+**Proposed external namespace:** `https://method.danielberanek.cz/dio-mf/#`. The five term definitions are prepared in [DIO-MF RDF vocabulary PR #49](https://github.com/dan-beranek/dio-measurement-framework/pull/49), but remain unpublished pending review and deployment. The exact class URI is `https://method.danielberanek.cz/dio-mf/#MetricSpecification`.  
 **Initial instances:** 12 metric specifications from DIO-MF v0.1.0.  
-**Status:** new class required; no ORKG class ID assigned.
+**Status:** new class required; no ORKG class ID assigned. The canonical term URI is `https://method.danielberanek.cz/dio-mf/#MetricSpecification`, pending merge, deployment, and dereferencing verification of DIO-MF vocabulary PR #49.
 
 The generic ORKG `Metric` classes found in the live lookup do not express the distinction between a general metric concept and a versioned specification. The existing `Evaluation metric` class is also not a fit: these entries are not merely metrics used to evaluate a contribution.
 
@@ -376,7 +376,7 @@ These are proposed semantics, not ORKG predicate IDs. The `Metric Specification`
 
 The current ORKG REST API documentation (version 0.104.1) documents class creation with `id` (optional), `label`, `uri` (optional), and `extraction_method` (optional); the create request does not expose a `description` field. Predicate creation similarly supports `label`, optional `id`, optional `uri`, and optional `extraction_method`, but not a description field. The response models expose descriptions, but that does not make description an accepted create field. See [class creation](https://tibhannover.gitlab.io/orkg/orkg-backend/api-doc/index.html#classes) and [predicate creation](https://tibhannover.gitlab.io/orkg/orkg-backend/api-doc/index.html#predicates).
 
-Therefore the four custom predicates and the custom `Metric Specification` class must not be created as bare labels if their semantics are to remain machine-identifiable. Each should receive a stable external URI whose dereferenceable definition carries the semantics. The earlier namespace `https://vocab.danielberanek.cz/dio-mf/#` is only a placeholder in the proposal; it has not been verified or published and must not be sent to ORKG as if it were live.
+Therefore the four custom predicates and the custom `Metric Specification` class must not be created as bare labels if their semantics are to remain machine-identifiable. Each should receive a stable external URI whose dereferenceable definition carries the semantics. The earlier namespace `https://method.danielberanek.cz/dio-mf/#` is only a placeholder in the proposal; it has not been verified or published and must not be sent to ORKG as if it were live.
 
 ### New pre-write gate
 
@@ -388,3 +388,19 @@ Therefore the four custom predicates and the custom `Metric Specification` class
 The current REST API documentation explicitly warns that the API is still in development and may change without notice. The ORKG template feature is also documented as experimental. This strengthens the case for a dry-run payload and schema validation stage before any writes.
 
 **No external term namespace has been published for this proposal, and no ORKG writes have been performed.**
+
+## 10. DIO-MF RDF term publication dependency
+
+The DIO-MF application vocabulary is prepared in [PR #49](https://github.com/dan-beranek/dio-measurement-framework/pull/49), using the namespace `https://method.danielberanek.cz/dio-mf/`. Its proposed term URIs are:
+
+| ORKG term | External RDF URI |
+|---|---|
+| Metric Specification | `https://method.danielberanek.cz/dio-mf/#MetricSpecification` |
+| has metric specification | `https://method.danielberanek.cz/dio-mf/#hasMetricSpecification` |
+| has specification status | `https://method.danielberanek.cz/dio-mf/#hasSpecificationStatus` |
+| uses method | `https://method.danielberanek.cz/dio-mf/#usesMethod` |
+| related metric | `https://method.danielberanek.cz/dio-mf/#relatedMetric` |
+
+The vocabulary PR is still a draft. These URIs are therefore **proposed, not yet published or verified**. No ORKG class or predicate creation is authorized by this proposal. Before any write, merge and deploy the vocabulary, verify the HTTPS endpoint and all term descriptions, then confirm that ORKG preserves the supplied external URI on the created class and predicates.
+
+The RDF range of `usesMethod` is `schema:DefinedTerm`. In ORKG, method targets are represented using the existing generic `Method` class, while each resource receives its corresponding stable DIO-MF method URI. This keeps the RDF vocabulary aligned with the published method catalogue without introducing a second method class.
