@@ -141,7 +141,7 @@ jobs:
               except Exception as exc:
                   output["queries"][f"predicate_usage:{predicate_id}"] = {"error": str(exc)}
 
-          for class_id in ["C14024", "Metric", "C121048", "C14003", "Method"]:
+          for class_id in ["C14024", "Metric", "C121048", "C14003", "Method", "C20041", "C20129"]:
               try:
                   output["queries"][f"class_resources:{class_id}"] = get(
                       f"/classes/{urllib.parse.quote(class_id, safe='')}/resources", {"size": 20}
@@ -179,6 +179,7 @@ jobs:
               "R182151", "R325619", "R691945", "R691943", "R205032",
               "R285709", "R371149", "R583892", "R155190", "R582005",
               "R143882", "R602949", "R2001034", "R2000525", "R2000533",
+              "R1585509", "PWC_EUCLIDEAN_DISTANCE_C20041", "PWC_EUCLIDEAN_DISTANCE_ED_C14024", "R789616",
           ]
           for resource_id in candidate_resource_ids:
               try:
@@ -188,7 +189,7 @@ jobs:
               except Exception as exc:
                   output["queries"][f"resource_id:{resource_id}"] = {"error": str(exc)}
 
-          for resource_id in ["R182151", "R325619", "R691945", "R691943", "R205032", "R285709", "R371149", "R583892", "R155190"]:
+          for resource_id in ["R182151", "R325619", "R691945", "R691943", "R205032", "R285709", "R371149", "R583892", "R155190", "R1585509", "PWC_EUCLIDEAN_DISTANCE_C20041", "PWC_EUCLIDEAN_DISTANCE_ED_C14024", "R789616", "R568004"] :
               for direction, params in [
                   ("subject", {"subject_id": resource_id, "size": 20}),
                   ("object", {"object_id": resource_id, "size": 20}),
