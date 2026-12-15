@@ -143,6 +143,9 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
             "metric_specifications": len(metrics),
             "method_specifications": len(methods),
             "existing_method_reuse_candidates": sum(bool(m.get("orkg_resource_id")) for m in methods),
+            "new_method_resources": sum(not bool(m.get("orkg_resource_id")) for m in methods),
+            "method_class_assignments_required": sum(bool(m.get("class_assignment_required")) for m in methods),
+            "method_uri_assignments_required": sum(bool(m.get("uri_assignment_required")) for m in methods),
             "methodology_to_metric_edges": methodology_edges["count"],
             "metric_to_method_edges": metric_method_edges["count"],
             "cross_metric_edges": len(cross_edges),
@@ -170,6 +173,8 @@ def build_preview(plan: dict[str, Any]) -> dict[str, Any]:
                         else "create_after_dedup_and_schema_approval"
                     ),
                     "class_id": "Method",
+                    "class_assignment_required": bool(m.get("class_assignment_required", False)),
+                    "uri_assignment_required": bool(m.get("uri_assignment_required", False)),
                     "candidate_orkg_resource_id": m.get("orkg_resource_id"),
                     "source_uri": m.get("source_uri"),
                     "canonical_uri": m.get("canonical_uri"),
