@@ -25,3 +25,13 @@ The read-only probe now checks existing ORKG resources for all 12 DIO-MF metric 
 The duplicate check now fetches full records for likely reusable method resources to validate labels, types, descriptions and provenance before assigning ORKG IDs in the import plan.
 
 The final read-only preflight retrieves inbound/outbound statement context for candidate existing method resources before deciding reuse versus creation.
+
+
+## Final method schema preflight
+
+Workflow run [49424028897](https://github.com/dan-beranek/api-integr-runner/actions/runs/49424028897) completed successfully. It confirmed the existing generic class `Method` (ID `Method`) and found that:
+- `P37523` (`Has method`) is contribution-to-method, with 92 observed statements;
+- `P1005` (`method`) is also contribution-scoped;
+- `P174441` (`uses_research_method`) has four observed uses, all literal objects, and no description.
+
+Decision: reuse class `Method` for method resources; retain a dedicated, not-yet-created `uses method` predicate for Metric Specification → Method. Do not create a duplicate DIO-MF Method class or apply contribution-scoped predicates to metric specifications. The probe was read-only; no ORKG writes occurred.
