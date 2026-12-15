@@ -492,6 +492,49 @@ def resolve_metric_resource(
     return resource_id, True
 
 
+def select_canonical_literal_statement(
+    statements: list[dict],
+    value: str,
+    datatype: str,
+) -> tuple[dict | None, int]:
+    """Reuse an existing subject/predicate literal assertion before literal search.
+
+    The literal search endpoint may not return a literal created by an earlier
+    interrupted import immediately. Checking the already-linked objects first
+    prevents a recovery run from creating a second literal and a redundant
+    statement for the same subject, predicate, label and datatype.
+    """
+    matches = []
+    for statement in statements:
+        obj = statement.get("object") or {}
+        if obj.get("label") != value or obj.get("datatype") != datatype:
+            continue
+        statement_id = statement.get("id")
+        literal_id = obj.get("id")
+        if (
+            not isinstance(statement_id, str)
+            or not statement_id.startswith("S")
+            or not statement_id[1:].isdigit()
+        ):
+            raise common.SafeFailure(
+                "An existing matching ORKG literal statement has no valid numeric ID."
+            )
+        if (
+            not isinstance(literal_id, str)
+            or not literal_id.startswith("L")
+            or not literal_id[1:].isdigit()
+        ):
+            raise common.SafeFailure(
+                "An existing matching ORKG literal object has no valid numeric ID."
+            )
+        matches.append(statement)
+
+    if not matches:
+        return None, 0
+    matches.sort(key=lambda item: int(item["id"][1:]))
+    return matches[0], len(matches) - 1
+
+
 def add_literal_statement(
     token: str,
     subject_id: str,
@@ -500,6 +543,33 @@ def add_literal_statement(
     datatype: str,
     summary: dict,
 ) -> str:
+    existing_statements = common.get_statements(
+        token,
+        subject_id=subject_id,
+        predicate_id=predicate_id,
+    )
+    existing_match, duplicate_count = select_canonical_literal_statement(
+        existing_statements,
+        value,
+        datatype,
+    )
+    if existing_match is not None:
+        statement_id = existing_match["id"]
+        literal_id = existing_match["object"]["id"]
+        common.verify_statement(
+            token, statement_id, subject_id, predicate_id, literal_id
+        )
+        summary["literal_statements_reused"] += 1
+        summary["duplicate_literal_statements_detected"] += duplicate_count
+        summary["statements_verified"] += 1
+        if duplicate_count:
+            print(
+                f"EXISTING_DUPLICATE_LITERAL_STATEMENTS: {subject_id} "
+                f"--{predicate_id}--> {value!r} "
+                f"({duplicate_count} redundant statement(s); reusing {statement_id})"
+            )
+        return statement_id
+
     literal_id, literal_created = common.ensure_literal(token, value, datatype)
     statement_id, statement_created = common.ensure_statement(
         token, subject_id, predicate_id, literal_id
@@ -583,6 +653,8 @@ def execute(source: dict, write: bool) -> dict:
             "methods_created": sum(method_created.values()),
             "methods_reused": sum(method_reused.values()),
             "literals_created": 0,
+            "literal_statements_reused": 0,
+            "duplicate_literal_statements_detected": 0,
             "statements_created": 0,
             "statements_verified": 0,
         },
