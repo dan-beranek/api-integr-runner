@@ -144,6 +144,22 @@ class DeltaDiscoveryTests(unittest.TestCase):
         self.assertIn("overlooks-existing-independent-analysis", codes)
         self.assertIn("unsupported-global-exclusivity", codes)
 
+    def test_tib_flag_does_not_confuse_missing_independent_confirmation_with_missing_record(self):
+        baseline = sample_baseline()
+        answers = [{
+            "id": "registries",
+            "answer": (
+                "TIB Terminology Service: Already in baseline; the search context "
+                "explicitly defers TIB until stable public record interfaces are available; "
+                "no independent confirmation of a live record was found here."
+            ),
+        }]
+        flags = delta.detect_consistency_flags(answers, baseline)
+        self.assertNotIn(
+            "contradicts-known-tib-record",
+            {item["code"] for item in flags},
+        )
+
     def test_load_baseline_indexes_registry_distribution_scf_and_doi_aliases(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
