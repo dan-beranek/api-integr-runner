@@ -63,6 +63,28 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(results[0]["status"], "error")
         self.assertEqual(sum(r["status"] == "not-attempted" for r in results), 7)
 
+    def test_main_reads_dedicated_answers_secret(self):
+        report = {
+            "answers": [],
+            "unique_answer_citations": [],
+            "bing": {},
+            "errors": [],
+        }
+        with patch.dict(
+            pilot.os.environ,
+            {
+                "BRAVE_ANSWERS_API_KEY": "answers-key",
+                "BRAVE_SEARCH_API_KEY": "search-key-must-not-be-used",
+                "BING_WEBMASTER_API_KEY": "bing-key",
+            },
+            clear=True,
+        ), patch("sys.argv", ["dio_bing_answers_pilot.py", "--output-dir", "unused"]), \
+             patch.object(pilot, "run_pilot", return_value=report) as run_pilot, \
+             patch("builtins.print"):
+            self.assertEqual(pilot.main(), 0)
+        self.assertEqual(run_pilot.call_args.kwargs["answers_key"], "answers-key")
+        self.assertEqual(run_pilot.call_args.kwargs["bing_key"], "bing-key")
+
     def test_markdown_is_review_only(self):
         report = {
             "generated_at": "2026-12-16T00:00:00+00:00",
