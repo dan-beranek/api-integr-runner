@@ -53,7 +53,8 @@ Add secrets under **Settings → Secrets and variables → Actions → Repositor
 | BING_WEBMASTER_API_KEY | Bing Webmaster API | Optional inbound-link discovery for verified first-party properties | Configured in central runner |
 | BRAVE_ADMIN_API_KEY | Brave Admin API | Optional read-only usage telemetry; separate from the Search API key | Configured in central runner |
 | ZENODO_API_TOKEN | Zenodo Deposit API (DIO-MF preprint only) | User-reported configured; authentication not yet tested |
-| FIGSHARE_API_KEY | Figshare personal-account API v2 (article deposits); v3 used for category/type catalogs | Authenticated by read-only account inspection on 2026-12-13 |\n| SOCIOPORTAL_API_KEY | SocioPortal OntoPortal REST API | User-reported configured; read-only authentication check pending |
+| FIGSHARE_API_KEY | Figshare personal-account API v2 (article deposits); v3 used for category/type catalogs | Authenticated by read-only account inspection on 2026-12-13 |
+| SOCIOPORTAL_API_KEY | SocioPortal OntoPortal REST API | User-reported configured; read-only authentication check pending |
 
 Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
 
