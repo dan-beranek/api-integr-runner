@@ -10,7 +10,7 @@ This is a central execution migration, not a rewrite of the discovery engine.
 
 Workflow: `.github/workflows/dio-discovery-runner.yml`
 
-Discovery is manually dispatched and has two operations. A push to `main` that changes this workflow or this document runs `validate` automatically; that event does not call any provider:
+Discovery is manually dispatched and has three operations. A push to `main` that changes this workflow or this document runs `validate` automatically; that event does not call any provider:
 
 ### `validate` (default)
 
@@ -67,7 +67,7 @@ The token is scoped to the single source repository and is used for checkout plu
 
 ## Migration and scheduling
 
-The central workflow deliberately has no discovery `schedule` trigger yet. The `push` trigger is validation-only; it never runs provider searches. The original daily schedule in `dio-odi-reference-model/.github/workflows/scf-discovery-intake.yml` remains in place until the central workflow has passed its validation run and one controlled discovery run.
+The central workflow deliberately has no discovery `schedule` trigger yet. The `answers-bing` pilot is manual-only and is independent of the scheduled general discovery. The `push` trigger is validation-only; it never runs provider searches. The original daily schedule in `dio-odi-reference-model/.github/workflows/scf-discovery-intake.yml` remains in place until the central workflow has passed its validation run and one controlled discovery run.
 
 Do not enable both schedules. The cutover should be one coordinated change:
 
