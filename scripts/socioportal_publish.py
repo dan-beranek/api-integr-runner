@@ -144,23 +144,39 @@ def require_ready_preflight(api_key: str) -> dict[str, Any]:
     result = preflight.perform_check(api_key)
     if result.get("status") != "AUTHENTICATED":
         raise AdapterError(f"SocioPortal API preflight failed: {result.get('status')}.")
-    if not result.get("ready_for_record_creation"):
+    if result.get("target_acronym") != ACRONYM:
+        raise AdapterError("Preflight returned an unexpected ontology acronym.")
+    username = result.get("admin_username")
+    if not isinstance(username, str) or not username.strip():
+        raise AdapterError("The author's SocioPortal administrator account could not be resolved.")
+
+    # An existing record is expected after create_ontology. Permit IN_USE at
+    # this stage, but the caller must then verify that the exact record belongs
+    # to the matched administrator before creating any submission.
+    common_checks = (
+        result.get("target_acronym_status") in {"AVAILABLE", "IN_USE"}
+        and result.get("target_name_status") in {"AVAILABLE", "IN_USE"}
+        and result.get("admin_user_status") in {"MATCHED_BY_ORCID", "MATCHED_BY_PUBLIC_CONTACT_EMAIL"}
+        and result.get("source_url_status") == 200
+        and result.get("source_head_status") == 200
+        and result.get("source_version") == VERSION
+        and result.get("source_concept_count") == preflight.EXPECTED_CONCEPT_COUNT
+        and result.get("source_scheme_structure") == "VALID"
+        and result.get("openapi", {}).get("status") == "AVAILABLE"
+    )
+    if not common_checks:
         details = (
             f"acronym={result.get('target_acronym_status')}, "
             f"name={result.get('target_name_status')}, "
             f"administrator={result.get('admin_user_status')}, "
-            f"source_http={result.get('source_url_status')}, "
+            f"source_get={result.get('source_url_status')}, "
+            f"source_head={result.get('source_head_status')}, "
             f"source_version={result.get('source_version')}, "
             f"concepts={result.get('source_concept_count')}, "
             f"scheme={result.get('source_scheme_structure')}, "
             f"openapi={result.get('openapi', {}).get('status')}"
         )
         raise AdapterError(f"SocioPortal publication preflight is not ready ({details}).")
-    if result.get("target_acronym") != ACRONYM:
-        raise AdapterError("Preflight returned an unexpected ontology acronym.")
-    username = result.get("admin_username")
-    if not isinstance(username, str) or not username.strip():
-        raise AdapterError("The author's SocioPortal administrator account could not be resolved.")
     return result
 
 
@@ -186,6 +202,8 @@ def create_ontology(api_key: str) -> dict[str, Any]:
         }
     if status != 404:
         raise AdapterError(f"Could not safely check the ontology record (HTTP {status}).")
+    if readiness.get("target_acronym_status") != "AVAILABLE" or readiness.get("target_name_status") != "AVAILABLE":
+        raise AdapterError("DIO-ODI or its name is already in use, but the exact ontology record could not be verified; no POST attempted.")
 
     payload = {
         "acronym": ACRONYM,
