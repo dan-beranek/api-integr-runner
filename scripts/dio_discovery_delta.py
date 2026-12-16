@@ -255,6 +255,27 @@ def _latest_dio_mf_events(baseline: dict[str, Any]) -> list[dict[str, Any]]:
     ][-8:]
 
 
+def _latest_dio_mf_publication(baseline: dict[str, Any]) -> dict[str, Any] | None:
+    publications = [
+        event for event in baseline["events"]
+        if re.search(r"Measurement Methodology.*published", str(event.get("title", "")), re.I)
+    ]
+    return publications[-1] if publications else None
+
+
+def _version_from_title(title: str) -> str:
+    match = re.search(r"\bv?(\d+(?:\.\d+)+)\b", title)
+    return match.group(1) if match else ""
+
+
+def _doi_from_urls(urls: list[str]) -> str:
+    for url in urls:
+        match = DOI_RE.search(url)
+        if match:
+            return normalize_doi(_trim_doi(match.group(0)))
+    return ""
+
+
 def _registry_baseline_lines(baseline: dict[str, Any]) -> list[str]:
     lines = []
     for entry in baseline["entries"]:
@@ -311,22 +332,48 @@ def _baseline_context(question_id: str, baseline: dict[str, Any]) -> str:
             "Registry; any claim that TIB has no record must be checked against its live record."
         )
     elif question_id == "dio-mf":
+        mf_events = _latest_dio_mf_events(baseline)
         lines.append("Known DIO-MF publication and provenance chronology:")
         lines.extend(
             f"- {event.get('id')} ({event.get('date')}): {event.get('title')}; "
             + "; ".join(s.get("uri", "") for s in event.get("scope", []) if s.get("uri"))
-            for event in _latest_dio_mf_events(baseline)
+            for event in mf_events
+        )
+        latest_publication = _latest_dio_mf_publication(baseline)
+        latest_version = _version_from_title(str(latest_publication.get("title", ""))) if latest_publication else ""
+        latest_urls = [
+            s.get("uri", "") for s in (latest_publication or {}).get("scope", [])
+            if isinstance(s, dict) and s.get("uri")
+        ]
+        latest_doi = _doi_from_urls(latest_urls)
+        if latest_publication:
+            lines.append(
+                f"Latest SCF-recorded DIO-MF preprint publication: "
+                f"{latest_publication.get('id')} ({latest_publication.get('date')}), "
+                f"version {latest_version or 'not parsed'}, DOI {latest_doi or 'not stated'}."
+            )
+        registry_work = next(
+            (w for w in baseline["work_items"] if w.get("id") == "dio-mf-preprint"), {}
+        )
+        registry_version = str(registry_work.get("current_version") or registry_work.get("version") or "")
+        if latest_version and registry_version and registry_version != latest_version:
+            lines.append(
+                f"Metadata discrepancy: works.json still lists DIO-MF v{registry_version}, "
+                f"while the later SCF publication event records v{latest_version}. "
+                "Treat SCF chronology as the newer observation and report the registry lag."
+            )
+        related_urls = []
+        for event in mf_events:
+            for scoped in event.get("scope", []) or []:
+                if isinstance(scoped, dict) and scoped.get("uri"):
+                    related_urls.append(scoped["uri"])
+        lines.append(
+            "Known DIO-MF related publication and graph URLs: "
+            + "; ".join(dict.fromkeys(related_urls))
         )
         lines.append(
-            "The works registry snapshot may still describe v0.1.0, but the later SCF-2026-072 "
-            "records preprint v0.1.1 under DOI 10.5281/zenodo.25264409, and SCF-2026-073 "
-            "records the version-specific Figshare DOI 10.6084/m9.figshare.35308921.v2. "
-            "Use the dated SCF entries as the later chronology; explicitly report any "
-            "remaining registry metadata that has not caught up."
-        )
-        lines.append(
-            "Known DIO-MF linked records include ORKG Paper R2003153, Figshare "
-            "10.6084/m9.figshare.35308921, and ResearchGate DOI 10.13140/RG.2.2.13999.37285."
+            "Do not repeat known DOI, Figshare, ResearchGate, or ORKG identifiers as new "
+            "discoveries unless a genuinely new version or changed record is demonstrated."
         )
     elif question_id == "independent-reception":
         lines.append("Existing External Reception Registry entries (all already known; title and URL):")
@@ -429,30 +476,44 @@ def detect_consistency_flags(answers: list[dict[str, Any]],
                          if x.get("id") == "reference-model"), {})
     current_model_version = str(target_model.get("version", ""))
     registry_answer = by_id.get("registries", "")
-    stale_version_claim = re.search(
-        r"(?:latest|newest|most recent|current).{0,100}\bv0\.8\.0\b"
-        r"|\bv0\.8\.0\b.{0,100}(?:latest|newest|most recent|current)",
+    latest_claim = re.search(
+        r"(?:latest|newest|most recent|current)\\b.{0,120}\\bv?(\\d+(?:\\.\\d+)+)\\b"
+        r"|\\bv?(\\d+(?:\\.\\d+)+)\\b.{0,120}(?:latest|newest|most recent|current)",
         registry_answer, re.I | re.S,
     )
-    if current_model_version and stale_version_claim:
+    claimed_model_version = (
+        latest_claim.group(1) or latest_claim.group(2) if latest_claim else ""
+    )
+    if current_model_version and claimed_model_version and claimed_model_version != current_model_version:
         flags.append({
             "query_id": "registries",
             "severity": "high",
             "code": "stale-reference-model-version",
-            "detail": f"The answer mentions v0.8.0 but omits the baseline's current Reference Model version {current_model_version}.",
+            "detail": (
+                f"The answer characterizes v{claimed_model_version} as latest/current, "
+                f"but the baseline identifies Reference Model v{current_model_version}."
+            ),
         })
 
-    dio_mf_events = _latest_dio_mf_events(baseline)
-    latest_mf = next((e for e in reversed(dio_mf_events)
-                      if re.search(r"v0\.1\.1", str(e.get("title", "")), re.I)), None)
+    latest_mf = _latest_dio_mf_publication(baseline)
+    latest_mf_version = _version_from_title(str(latest_mf.get("title", ""))) if latest_mf else ""
+    latest_mf_urls = [
+        s.get("uri", "") for s in (latest_mf or {}).get("scope", [])
+        if isinstance(s, dict) and s.get("uri")
+    ]
+    latest_mf_doi = _doi_from_urls(latest_mf_urls)
     mf_answer = by_id.get("dio-mf", "")
-    if latest_mf and re.search(r"\bv0\.1\.0\b", mf_answer, re.I) and \
-       not re.search(r"\bv0\.1\.1\b", mf_answer, re.I):
+    mentioned_versions = re.findall(r"\\bv?(\\d+(?:\\.\\d+)+)\\b", mf_answer, re.I)
+    if latest_mf_version and mentioned_versions and latest_mf_version not in mentioned_versions:
         flags.append({
             "query_id": "dio-mf",
             "severity": "high",
             "code": "omits-latest-dio-mf-version",
-            "detail": "The answer discusses v0.1.0 but omits the later SCF-recorded v0.1.1 publication and DOI 10.5281/zenodo.25264409.",
+            "detail": (
+                f"The answer mentions version(s) {', '.join(dict.fromkeys(mentioned_versions))} "
+                f"but omits the later SCF-recorded v{latest_mf_version} publication "
+                f"{latest_mf_doi or ''}."
+            ),
         })
 
     independent_answer = by_id.get("independent-reception", "")
