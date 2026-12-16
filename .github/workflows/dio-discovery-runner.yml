@@ -9,6 +9,8 @@ on:
       - docs/dio-discovery-runner.md
       - scripts/dio_bing_answers_pilot.py
       - tests/test_dio_bing_answers_pilot.py
+      - scripts/dio_discovery_delta.py
+      - tests/test_dio_discovery_delta.py
   pull_request:
     branches:
       - main
@@ -17,6 +19,8 @@ on:
       - docs/dio-discovery-runner.md
       - scripts/dio_bing_answers_pilot.py
       - tests/test_dio_bing_answers_pilot.py
+      - scripts/dio_discovery_delta.py
+      - tests/test_dio_discovery_delta.py
   workflow_dispatch:
     inputs:
       operation:
@@ -100,7 +104,9 @@ jobs:
         working-directory: ${{ github.workspace }}
         env:
           PYTHONPATH: ${{ github.workspace }}/dio-odi-reference-model:${{ github.workspace }}
-        run: python tests/test_dio_bing_answers_pilot.py -v
+        run: |
+          python tests/test_dio_bing_answers_pilot.py -v
+          python tests/test_dio_discovery_delta.py -v
 
       - name: Validate-only notice
         if: env.OPERATION == 'validate'
