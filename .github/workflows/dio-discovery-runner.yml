@@ -9,6 +9,14 @@ on:
       - docs/dio-discovery-runner.md
       - scripts/dio_bing_answers_pilot.py
       - tests/test_dio_bing_answers_pilot.py
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/dio-discovery-runner.yml
+      - docs/dio-discovery-runner.md
+      - scripts/dio_bing_answers_pilot.py
+      - tests/test_dio_bing_answers_pilot.py
   workflow_dispatch:
     inputs:
       operation:
@@ -51,6 +59,9 @@ jobs:
           owner: dan-beranek
           repositories: dio-odi-reference-model
           permission-contents: write
+
+      - name: Check out central API Integration Runner
+        uses: actions/checkout@v4
 
       - name: Check out canonical DIO/ODI repository
         uses: actions/checkout@v4

@@ -10,12 +10,12 @@ This is a central execution migration, not a rewrite of the discovery engine.
 
 Workflow: `.github/workflows/dio-discovery-runner.yml`
 
-Discovery is manually dispatched and has three operations: validation, general discovery, and the focused Bing/Answers pilot. A push to `main` that changes this workflow, the central pilot script or its test, or this document runs `validate` automatically; that event does not call any provider:
+Discovery is manually dispatched and has three operations: validation, general discovery, and the focused Bing/Answers pilot. A pull request or push to `main` that changes this workflow, the central pilot script or its test, or this document runs `validate` automatically; these events do not call any provider:
 
 ### `validate` (default)
 
 - Mints a short-lived GitHub App installation token.
-- Checks out `dan-beranek/dio-odi-reference-model` using that token.
+- Checks out this central `api-integr-runner` repository into the workspace root, then checks out `dan-beranek/dio-odi-reference-model` into its own subdirectory using the repository-scoped GitHub App token. The central orchestrator and its tests therefore run from the actual central checkout; canonical metadata and provider adapters are read from the separate source checkout.
 - Runs the seven source-repository test suites:
   - `test_scf_discovery_candidates.py`
   - `test_scf_query_rotation.py`
@@ -27,7 +27,7 @@ Discovery is manually dispatched and has three operations: validation, general d
 - Makes no Tavily, Brave, or Bing API calls.
 - Does not modify or persist query rotation state.
 
-A push to `main` that changes this workflow, the central pilot script or its test, or this document also runs the validation operation.
+A pull request or push to `main` that changes this workflow, the central pilot script or its test, or this document also runs the validation operation.
 
 ### `answers-bing` (focused manual pilot)
 
