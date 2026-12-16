@@ -74,7 +74,7 @@ The secret-presence workflow is intentionally manual-only and makes no provider 
 - The GitHub App credentials `DIO_DISCOVERY_APP_ID` and `DIO_DISCOVERY_APP_PRIVATE_KEY` mint a short-lived installation token restricted to `dio-odi-reference-model`. That token checks out the source repository and persists its rotation state.
 - `discovery/rotation-state.json` remains canonical in the Reference Model repository. Successful provider batches advance independently; failed providers do not advance their state. The workflow commits only this state file when it changes.
 - Candidate JSON and Markdown reports are retained as 30-day Actions artifacts and the Markdown report is added to the run summary. The collector remains review-only: it does not write to SCF events or External Reception.
-- The workflow is intentionally manual-only during migration. The existing scheduled workflow in `dio-odi-reference-model` remains active until the central workflow has passed validation and a controlled discovery run. Do not enable both schedules.
+- The discovery operation is intentionally manual-only during migration; pushes that change the workflow/documentation run validation only. The existing scheduled workflow in `dio-odi-reference-model` remains active until the central workflow has passed validation and a controlled discovery run. Do not enable both schedules.
 
 ## Architecture principles
 
