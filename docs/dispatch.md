@@ -6,6 +6,15 @@ This repository can be triggered from GitHub Actions or an external service thro
 
 The implemented workflows currently include:
 
+**DIO/ODI external evidence discovery** (manual, central execution):
+- Workflow: `.github/workflows/dio-discovery-runner.yml`
+- `operation=validate` checks out the canonical Reference Model repository and runs its discovery unit tests without calling external search providers.
+- `operation=discover` runs the existing discovery collector using provider keys stored only in this repository. It retains the canonical query inventory, scripts, and `discovery/rotation-state.json` in `dan-beranek/dio-odi-reference-model`.
+- A dedicated GitHub App token with `Contents: read and write` is used only for checkout and writing the updated rotation-state file back to the source repository. The App has no `Actions` permission and is installed only on the source repository.
+- Discovery reports are review-only 30-day artifacts; the workflow does not modify SCF events or the External Reception Registry.
+- The central workflow is manual-only while the original source-repository schedule remains active. The old schedule must be disabled before adding a schedule here, to avoid duplicate provider calls.
+
+
 **DIO-MF Zenodo preprint publisher** (manual, two-stage publication):
 - Workflow: `.github/workflows/zenodo-dio-mf-preprint.yml`
 - `operation=create_draft` calls the public DIO-MF reusable PDF build workflow, then creates a Zenodo draft containing exactly one PDF.
@@ -73,7 +82,7 @@ A source repository can call the same endpoint from its own workflow. Its `GITHU
 
 For an initial test, store a narrowly scoped `API_INTEGR_RUNNER_DISPATCH_TOKEN` in the source repository (or use a GitHub App installation token). This token is only a dispatcher credential. Do not copy any provider keys into the source repository.
 
-For many repositories, prefer a GitHub App installed only on the central runner repository, or route requests through a central gateway instead of creating many PAT copies.
+For many repositories, prefer a separate GitHub App dedicated to dispatching, installed only on the central runner repository with `Actions: write`, or route requests through a central gateway instead of creating many PAT copies. Do not reuse `DIO_DISCOVERY_APP`: that App is installed on the source Reference Model repository and has only `Contents` permission for the discovery checkout/state workflow.
 
 ## From outside GitHub
 
