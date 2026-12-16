@@ -1,0 +1,75 @@
+# Central DIO/ODI evidence discovery
+
+## Purpose
+
+Run the existing DIO/ODI discovery collector from this private API Integration Runner so provider credentials remain in one repository. The canonical discovery code, query profile, metadata, review rules, and rotation state remain in `dan-beranek/dio-odi-reference-model`.
+
+This is a central execution migration, not a rewrite of the discovery engine.
+
+## Workflow
+
+Workflow: `.github/workflows/dio-discovery-runner.yml`
+
+Discovery is manually dispatched and has two operations. A push to `main` that changes this workflow or this document runs `validate` automatically; that event does not call any provider:
+
+### `validate` (default)
+
+- Mints a short-lived GitHub App installation token.
+- Checks out `dan-beranek/dio-odi-reference-model` using that token.
+- Runs the six existing discovery test suites:
+  - `test_scf_discovery_candidates.py`
+  - `test_scf_query_rotation.py`
+  - `test_bing_webmaster_backlinks.py`
+  - `test_brave_admin_usage.py`
+  - `test_serper_one_off.py`
+  - `test_deduplicate_serper_review.py`
+- Makes no Tavily, Brave, or Bing API calls.
+- Does not modify or persist query rotation state.
+
+A push to `main` that changes this workflow or this document also runs the validation operation.
+
+### `discover`
+
+- Runs `scripts/prepare_scf_discovery_candidates.py` from the checked-out Reference Model repository.
+- Passes the central secrets into that single step only:
+  - `TAVILY_API_KEY`
+  - `BRAVE_SEARCH_API_KEY`
+  - `BING_WEBMASTER_API_KEY`
+  - `BRAVE_ADMIN_API_KEY` (optional usage telemetry)
+- Uses the canonical `discovery/query-profile.json`, metadata files, SCF feed, and `discovery/rotation-state.json` from the source repository.
+- Commits only `discovery/rotation-state.json` back to the source repository when it changes.
+- Uploads `scf-discovery-candidates.json` and `scf-discovery-candidates.md` as a 30-day Actions artifact and appends the Markdown report to the workflow summary.
+- Keeps the existing review-only boundary: it does not edit `semantic-change-feed/events.json`, External Reception metadata, or any other canonical registry.
+
+The optional `force_full_sweep` input bypasses the normal query rotation and selects the full query inventory. Leave it false for routine runs.
+
+## GitHub App and permissions
+
+The workflow uses repository secrets `DIO_DISCOVERY_APP_ID` and `DIO_DISCOVERY_APP_PRIVATE_KEY` to mint a short-lived installation token.
+
+The `DIO Discovery Runner` App is installed only on `dan-beranek/dio-odi-reference-model`, with:
+
+- Repository permission: `Contents: Read and write`
+- All other permissions: `No access`
+
+The token is scoped to the single source repository and is used for checkout plus persistence of the rotation-state file. It does not need `Actions` permission. Provider keys are not copied into the Reference Model repository.
+
+## Migration and scheduling
+
+The central workflow deliberately has no discovery `schedule` trigger yet. The `push` trigger is validation-only; it never runs provider searches. The original daily schedule in `dio-odi-reference-model/.github/workflows/scf-discovery-intake.yml` remains in place until the central workflow has passed its validation run and one controlled discovery run.
+
+Do not enable both schedules. The cutover should be one coordinated change:
+
+1. Validate the central workflow.
+2. Run one normal central discovery and inspect its report, provider coverage, and rotation-state commit.
+3. Disable the old source-repository schedule.
+4. Add the approved schedule to this central workflow.
+5. Confirm the next scheduled run and only then treat the migration as complete.
+
+Manual source-repository runs should also be avoided during a central discovery run because both workflows share the same canonical rotation-state file.
+
+## Failure behaviour
+
+The collector tracks provider rotation independently. A failed provider batch does not advance that provider's cursor, while a successful provider may advance even if another provider fails. The workflow therefore attempts to persist the resulting state and upload any generated report even when the collector reports an incomplete scan. A failed overall run must still be reviewed; an artifact or state commit does not imply complete provider coverage.
+
+The source-repository workflow is not disabled automatically by this migration PR. That separation prevents loss of the known-good scheduled collection before the central replacement is verified.
