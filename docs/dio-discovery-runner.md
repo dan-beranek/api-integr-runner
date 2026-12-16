@@ -10,7 +10,7 @@ This is a central execution migration, not a rewrite of the discovery engine.
 
 Workflow: `.github/workflows/dio-discovery-runner.yml`
 
-Discovery is manually dispatched and has three operations: validation, general discovery, and the focused Bing/Answers pilot. A push to `main` that changes this workflow or this document runs `validate` automatically; that event does not call any provider:
+Discovery is manually dispatched and has three operations: validation, general discovery, and the focused Bing/Answers pilot. A push to `main` that changes this workflow, the central pilot script or its test, or this document runs `validate` automatically; that event does not call any provider:
 
 ### `validate` (default)
 
@@ -27,7 +27,7 @@ Discovery is manually dispatched and has three operations: validation, general d
 - Makes no Tavily, Brave, or Bing API calls.
 - Does not modify or persist query rotation state.
 
-A push to `main` that changes this workflow or this document also runs the validation operation.
+A push to `main` that changes this workflow, the central pilot script or its test, or this document also runs the validation operation.
 
 ### `answers-bing` (focused manual pilot)
 
