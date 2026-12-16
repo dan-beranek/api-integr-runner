@@ -16,10 +16,6 @@ on:
       - main
     paths:
       - .github/workflows/socioportal-publish.yml
-      - scripts/socioportal_publish.py
-      - scripts/socioportal_publication_preflight.py
-      - tests/test_socioportal_publish.py
-      - tests/test_socioportal_publication_preflight.py
 
 permissions:
   contents: read

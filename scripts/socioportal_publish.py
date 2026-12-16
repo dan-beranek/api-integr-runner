@@ -373,6 +373,48 @@ def create_submission(api_key: str) -> dict[str, Any]:
     )
 
 
+def sanitize_log_message(value: Any) -> str:
+    """Remove contact details and credential-like values from API log text."""
+    text_value = str(value or "").replace("\\r", " ").replace("\\n", " ").strip()
+    text_value = re.sub(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", "[email redacted]", text_value, flags=re.IGNORECASE)
+    text_value = re.sub(
+        r"(?i)(authorization|apikey|api[_ -]?key|token)(\s*[:=]\s*)(?:bearer\s+)?[^\s,;]+",
+        r"\1\2[redacted]",
+        text_value,
+    )
+    return text_value[:500]
+
+
+def inspect_admin_log(api_key: str) -> dict[str, Any]:
+    """Read only parser ERROR/INFO entries from the ontology admin log."""
+    query = urlencode({"severity": "ERROR,INFO"})
+    status, payload = api_request("GET", f"/ontologies/{ACRONYM}/admin/log?{query}", api_key)
+    if status != 200 or not isinstance(payload, list):
+        return {
+            "http_status": status,
+            "available": False,
+            "error_count": None,
+            "entries": [],
+        }
+    entries = []
+    error_count = 0
+    for item in payload[-20:]:
+        if not isinstance(item, dict):
+            continue
+        severity = str(item.get("severity") or "").upper()
+        message = sanitize_log_message(item.get("message"))
+        if severity == "ERROR":
+            error_count += 1
+        if severity in {"ERROR", "INFO"} and message:
+            entries.append({"severity": severity, "message": message})
+    return {
+        "http_status": status,
+        "available": True,
+        "error_count": error_count,
+        "entries": entries,
+    }
+
+
 def inspect_submission(api_key: str) -> dict[str, Any]:
     """Read the current state of the exact canonical v0.2.2 submission.
 
@@ -408,9 +450,10 @@ def inspect_submission(api_key: str) -> dict[str, Any]:
 
     codes = status_codes(record)
     errors = sorted(code for code in codes if code.startswith("ERROR_"))
+    admin_log = inspect_admin_log(api_key)
     if "RDF" in codes:
         state = "PARSED_RDF"
-    elif errors:
+    elif errors or admin_log.get("error_count", 0):
         state = "PARSER_ERROR"
     elif "UPLOADED" in codes:
         state = "UPLOADED_PARSING_PENDING"
@@ -426,6 +469,10 @@ def inspect_submission(api_key: str) -> dict[str, Any]:
         "submission_id": identifier,
         "submission_status": sorted(codes),
         "parser_errors": errors,
+        "admin_log_available": admin_log.get("available"),
+        "admin_log_http_status": admin_log.get("http_status"),
+        "admin_log_error_count": admin_log.get("error_count"),
+        "admin_log_entries": admin_log.get("entries", []),
         "read_only": True,
         "write_performed": False,
     }
