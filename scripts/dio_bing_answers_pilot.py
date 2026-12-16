@@ -94,7 +94,7 @@ def collect_answers(api_key: str, country: str, answers_client: Any) -> list[dic
             last_request_at = time.monotonic()
             lowered = error_text.casefold()
             stop_markers = (
-                "http 400", "http 401", "http 403",
+                "http 400", "http 401", "http 403", "http 422",
                 "quota has been exhausted", "spending or credit limit",
             )
             if any(marker in lowered for marker in stop_markers):
@@ -294,7 +294,7 @@ def run_pilot(
             report["bing"] = collect_bing_data(
                 bing_key, source_repo_dir, bing_client, discovery_helpers
             )
-        except bing_client.BingWebmasterError as exc:
+        except (bing_client.BingWebmasterError, PilotError) as exc:
             report["bing"] = {"error": str(exc)}
             report["errors"].append({"provider": "Bing Webmaster", "error": str(exc)})
     else:
