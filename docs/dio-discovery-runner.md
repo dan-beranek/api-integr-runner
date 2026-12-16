@@ -10,7 +10,7 @@ This is a central execution migration, not a rewrite of the discovery engine.
 
 Workflow: `.github/workflows/dio-discovery-runner.yml`
 
-The workflow is manually dispatched and has two operations:
+Discovery is manually dispatched and has two operations. A push to `main` that changes this workflow or this document runs `validate` automatically; that event does not call any provider:
 
 ### `validate` (default)
 
