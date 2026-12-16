@@ -99,11 +99,36 @@ def inspect_openapi() -> dict[str, Any]:
                 method.upper() for method in paths[path]
                 if method.lower() in {"get", "post", "put", "patch", "delete"}
             )
+    operations = {}
+    for path in ("/ontologies", "/ontologies/{acronym}/submissions"):
+        for method in ("get", "post"):
+            operation = paths.get(path, {}).get(method)
+            if not isinstance(operation, dict):
+                continue
+            request_body = operation.get("requestBody", {})
+            content_types = sorted(request_body.get("content", {}).keys()) if isinstance(request_body, dict) else []
+            parameters = [
+                {
+                    "name": item.get("name"),
+                    "in": item.get("in"),
+                    "required": item.get("required", False),
+                    "schema": item.get("schema", {}),
+                }
+                for item in operation.get("parameters", [])
+                if isinstance(item, dict)
+            ]
+            operations[f"{method.upper()} {path}"] = {
+                "summary": operation.get("summary"),
+                "request_content_types": content_types,
+                "parameters": parameters,
+                "responses": sorted(operation.get("responses", {}).keys()),
+            }
     return {
         "status": "AVAILABLE",
         "http_status": status,
         "api_version": spec.get("info", {}).get("version") if isinstance(spec, dict) else None,
         "relevant_paths": selected,
+        "operations": operations,
         "all_format_paths": [
             path for path in paths
             if "format" in path.lower() or "language" in path.lower()
