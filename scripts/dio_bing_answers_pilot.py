@@ -18,6 +18,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+CENTRAL_ROOT = str(Path(__file__).resolve().parents[1])
+if CENTRAL_ROOT not in sys.path:
+    sys.path.insert(0, CENTRAL_ROOT)
+from scripts.dio_discovery_delta import analyse_delta, build_delta_prompt, load_baseline
+
 QUESTIONS = [
     {"id": "dio-term", "country": "US", "question": 'Identify public academic and technical references to the exact term "Digital Identity Optimization" (DIO). Find publications, authors, dates, repositories, citations and stable identifiers. Distinguish this specific concept from unrelated uses of the acronym DIO. Provide source URLs and identify gaps in the available evidence.'},
     {"id": "odi-term", "country": "US", "question": 'Find public references to "Ontology of Digital Identity" (ODI), especially academic publications, ontology and vocabulary registries, repositories, datasets and technical catalogues. Provide exact record URLs, identifiers, versions and authors. Exclude unrelated ontologies of personal or digital identity.'},
@@ -74,8 +79,10 @@ def load_reference_modules(source_repo_dir: Path) -> tuple[Any, Any, Any]:
     return bing_module, answers_module, discovery_module
 
 
-def collect_answers(api_key: str, answers_client: Any) -> list[dict[str, Any]]:
-    """Reuse the source repository's tested Answers client with per-query localization."""
+def collect_answers(
+    api_key: str, answers_client: Any, baseline: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Reuse the source adapter, adding a canonical baseline to each delta query."""
     invalid_countries = {
         item.get("country") for item in QUESTIONS
         if item.get("country") not in VALID_COUNTRIES
@@ -89,11 +96,19 @@ def collect_answers(api_key: str, answers_client: Any) -> list[dict[str, Any]]:
     last_request_at = None
     for index, item in enumerate(QUESTIONS):
         try:
+            request_question = (
+                build_delta_prompt(item, baseline) if baseline else item["question"]
+            )
             answer, last_request_at = answers_client.request_answer(
-                item["question"], api_key, country=item["country"],
+                request_question, api_key, country=item["country"],
                 last_request_at=last_request_at,
             )
-            results.append({"id": item["id"], **answer, "status": "success"})
+            answer["question"] = item["question"]
+            results.append({
+                "id": item["id"], **answer, "status": "success",
+                "baseline_context_included": baseline is not None,
+                "request_question_length": len(request_question),
+            })
         except answers_client.BraveAnswersError as exc:
             error_text = str(exc)
             results.append({
@@ -233,6 +248,41 @@ def render_markdown(report: dict[str, Any]) -> str:
         else:
             status = "Not attempted" if item.get("status") == "not-attempted" else "Request error"
             lines.extend([f"**{status}:** {item.get('error', 'unknown')}", ""])
+    delta = report.get("delta_discovery")
+    if isinstance(delta, dict):
+        meta = delta.get("baseline", {})
+        lines.extend([
+            "## Delta against canonical baseline", "",
+            f"- External Reception: v{meta.get('external_reception_version')} "
+            f"({meta.get('external_reception_generated_on')}), "
+            f"{meta.get('external_reception_entries')} entries.",
+            f"- SCF latest event: {meta.get('latest_scf_event_id')} "
+            f"({meta.get('latest_scf_event_date')}) — {meta.get('latest_scf_event_title')}.",
+            f"- Citations compared: **{delta.get('unique_citations_compared', 0)}**.",
+        ])
+        for label, count in sorted(delta.get("citation_counts", {}).items()):
+            lines.append(f"- {label}: **{count}**")
+        new_candidates = [
+            item for item in delta.get("citations", [])
+            if item.get("classification") == "new-external-candidate"
+        ]
+        lines.extend(["", "### New external URL candidates", ""])
+        if new_candidates:
+            for item in new_candidates:
+                lines.append(f"- {item['url']} (queries: {', '.join(item.get('query_ids', []))})")
+        else:
+            lines.append("No citations fell outside the known URL/DOI baseline.")
+        flags = delta.get("consistency_flags", [])
+        lines.extend(["", "### Automated consistency flags", ""])
+        if flags:
+            for flag in flags:
+                lines.append(
+                    f"- **{flag.get('severity')} / {flag.get('code')}** "
+                    f"({flag.get('query_id')}): {flag.get('detail')}"
+                )
+        else:
+            lines.append("No rule-based baseline conflicts detected.")
+        lines.extend(["", delta.get("review_policy", ""), ""])
     bing = report.get("bing")
     lines.extend(["## Bing Webmaster", ""])
     if isinstance(bing, dict) and "error" not in bing:
@@ -281,6 +331,10 @@ def run_pilot(
     answers_key: str, bing_key: str,
 ) -> dict[str, Any]:
     bing_client, answers_client, discovery_helpers = load_reference_modules(source_repo_dir)
+    try:
+        baseline = load_baseline(source_repo_dir)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        raise PilotError(f"Canonical delta baseline could not be loaded: {exc}") from exc
     report: dict[str, Any] = {
         "report_version": "0.1.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -290,10 +344,11 @@ def run_pilot(
             for country in dict.fromkeys(item["country"] for item in QUESTIONS)
         },
         "review_only": True,
+        "baseline": baseline["baseline_metadata"],
         "answers": [], "bing": None, "errors": [],
     }
     if answers_key:
-        report["answers"] = collect_answers(answers_key, answers_client)
+        report["answers"] = collect_answers(answers_key, answers_client, baseline)
         for item in report["answers"]:
             if item.get("status") != "success":
                 report["errors"].append({
@@ -326,6 +381,7 @@ def run_pilot(
             if snippet and snippet not in entry["snippets"]:
                 entry["snippets"].append(snippet)
     report["unique_answer_citations"] = list(citation_map.values())
+    report["delta_discovery"] = analyse_delta(report["answers"], baseline)
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "bing-answers-discovery.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
