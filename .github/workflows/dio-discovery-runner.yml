@@ -16,6 +16,7 @@ on:
         options:
           - validate
           - discover
+          - answers-bing
         default: validate
       force_full_sweep:
         description: Ignore query rotation and run the complete inventory (discovery only)
@@ -74,6 +75,8 @@ jobs:
             test_scf_query_rotation.py \
             test_bing_webmaster_backlinks.py \
             test_brave_admin_usage.py \
+            test_brave_answers.py \
+            test_bing_answers_discovery.py \
             test_serper_one_off.py \
             test_deduplicate_serper_review.py
           do
@@ -105,6 +108,19 @@ jobs:
           fi
           python scripts/prepare_scf_discovery_candidates.py "${args[@]}"
 
+
+      - name: Run focused Bing Webmaster and Brave Answers pilot
+        if: env.OPERATION == 'answers-bing'
+        working-directory: dio-odi-reference-model
+        env:
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+          BRAVE_ADMIN_API_KEY: ${{ secrets.BRAVE_ADMIN_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/bing_answers_discovery.py --output-dir bing-answers-output
+
       - name: Persist successful provider rotation state
         if: always() && env.OPERATION == 'discover' && hashFiles('dio-odi-reference-model/discovery/rotation-state.json') != ''
         shell: bash
@@ -134,3 +150,17 @@ jobs:
         if: always() && env.OPERATION == 'discover' && hashFiles('dio-odi-reference-model/scf-discovery-output/scf-discovery-candidates.md') != ''
         shell: bash
         run: cat dio-odi-reference-model/scf-discovery-output/scf-discovery-candidates.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Bing and Answers review report
+        if: always() && env.OPERATION == 'answers-bing' && hashFiles('dio-odi-reference-model/bing-answers-output/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: bing-answers-discovery-${{ github.run_id }}
+          path: dio-odi-reference-model/bing-answers-output/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Add Bing and Answers report to workflow summary
+        if: always() && env.OPERATION == 'answers-bing' && hashFiles('dio-odi-reference-model/bing-answers-output/bing-answers-discovery.md') != ''
+        shell: bash
+        run: cat dio-odi-reference-model/bing-answers-output/bing-answers-discovery.md >> "$GITHUB_STEP_SUMMARY"
