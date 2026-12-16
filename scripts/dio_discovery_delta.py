@@ -11,11 +11,9 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 URL_RE = re.compile(r"https?://[^\s<>\]\[(){}\"']+", re.IGNORECASE)
 DOI_RE = re.compile(r"\b10\.\d{4,9}/[^\s<>\"']+", re.IGNORECASE)
 TRACKING_KEYS = {"fbclid", "gclid", "mc_cid", "mc_eid"}
-OWN_HOSTS = {
-    "danielberanek.cz",
-    "github.com",
-    "orcid.org",
-}
+OWN_DOMAIN = "danielberanek.cz"
+OWN_GITHUB_ACCOUNT = "dan-beranek"
+OWN_ORCID = "0009-0004-0050-0264"
 
 
 def normalize_doi(value: str) -> str:
@@ -227,11 +225,21 @@ def classify_url(value: str, baseline: dict[str, Any]) -> dict[str, Any]:
         classification = "known-corpus-reference"
     else:
         host = _domain(value)
-        if (host in OWN_HOSTS or host.endswith(".danielberanek.cz") or
-                host.endswith(".github.io") and "dan-beranek" in value.casefold()):
-            classification = "first-party-or-author-controlled"
-        else:
-            classification = "new-external-candidate"
+        try:
+            path_parts = [part for part in urlsplit(value).path.split("/") if part]
+        except ValueError:
+            path_parts = []
+        author_controlled = (
+            host == OWN_DOMAIN or host.endswith("." + OWN_DOMAIN)
+            or (host == "github.com" and bool(path_parts)
+                and path_parts[0].casefold() == OWN_GITHUB_ACCOUNT)
+            or (host == "orcid.org" and bool(path_parts)
+                and path_parts[0] == OWN_ORCID)
+        )
+        classification = (
+            "first-party-or-author-controlled" if author_controlled
+            else "new-external-candidate"
+        )
     return {
         "url": value,
         "normalized_url": normalized,
