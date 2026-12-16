@@ -93,6 +93,17 @@ class DeltaDiscoveryTests(unittest.TestCase):
         )
         self.assertEqual(result["classification"], "already-in-scf")
 
+    def test_unrelated_github_projects_are_not_mislabeled_as_author_controlled(self):
+        baseline = sample_baseline()
+        self.assertEqual(
+            delta.classify_url("https://github.com/acme/example", baseline)["classification"],
+            "new-external-candidate",
+        )
+        self.assertEqual(
+            delta.classify_url("https://github.com/dan-beranek/example", baseline)["classification"],
+            "first-party-or-author-controlled",
+        )
+
     def test_external_reception_and_new_candidates_are_separated(self):
         baseline = sample_baseline()
         answers = [{
@@ -183,7 +194,7 @@ class DeltaDiscoveryTests(unittest.TestCase):
             )
             self.assertEqual(
                 delta.classify_url("https://zenodo.org/records/12345", baseline)["classification"],
-                "known-corpus-reference",
+                "already-in-scf",
             )
             self.assertEqual(baseline["baseline_metadata"]["latest_scf_event_id"], "SCF-2026-001")
 
