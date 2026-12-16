@@ -128,7 +128,6 @@ jobs:
           set -euo pipefail
           python scripts/dio_bing_answers_pilot.py \
             --source-repo-dir dio-odi-reference-model \
-            --country CZ \
             --output-dir bing-answers-output
 
       - name: Persist successful provider rotation state
