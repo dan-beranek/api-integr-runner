@@ -19,14 +19,14 @@ from pathlib import Path
 from typing import Any
 
 QUESTIONS = [
-    {"id": "dio-term", "question": 'Identify public academic and technical references to the exact term "Digital Identity Optimization" (DIO). Find publications, authors, dates, repositories, citations and stable identifiers. Distinguish this specific concept from unrelated uses of the acronym DIO. Provide source URLs and identify gaps in the available evidence.'},
-    {"id": "odi-term", "question": 'Find public references to "Ontology of Digital Identity" (ODI), especially academic publications, ontology and vocabulary registries, repositories, datasets and technical catalogues. Provide exact record URLs, identifiers, versions and authors. Exclude unrelated ontologies of personal or digital identity.'},
-    {"id": "independent-reception", "question": 'Which independent third-party sources discuss, cite, index, review or implement the Digital Identity Optimization (DIO) or Ontology of Digital Identity (ODI) work authored by Daniel Beránek? Exclude the author\'s own websites, repositories and publications. Classify each result as a citation, catalogue record, independent mention, review or implementation. Do not infer evidence where no source exists.'},
-    {"id": "registries", "question": 'Which external registries and research catalogues currently contain records for the DIO/ODI Reference Model or its vocabulary? Check BARTOC, FAIRsharing, BioRegistry, Semantic Farm, TIB and other relevant registries. Return direct record URLs, identifiers, versions and current record status.'},
-    {"id": "reference-model-doi", "question": 'Find external references to the DIO/ODI Reference Model, DOI 10.5281/zenodo.24085589. Identify citations, repository references, mirrors, catalogue records and other mentions outside the original Zenodo record. Distinguish the primary publication record from independent external reception.'},
-    {"id": "semantic-connectome", "question": 'Is the term "Semantic Connectome" used in academic or technical literature in connection with digital identity, semantic relationships or the DIO/ODI framework? Find exact phrase matches and distinguish them from unrelated uses. Provide source URLs and evidence for each connection.'},
-    {"id": "dio-mf", "question": 'Are there independent academic or technical references to the "DIO Measurement Framework" or "DIO-MF" authored by Daniel Beránek? Look for citations, methodological references, repository records and third-party mentions. Do not conflate this framework with generic uses of the acronym DIO.'},
-    {"id": "multilingual", "question": 'Search for references to Digital Identity Optimization (DIO), Ontology of Digital Identity (ODI) and their related research artifacts in languages other than English, especially Czech and other Central European languages. Return original-language titles, source URLs and available evidence. Distinguish independent sources from author-controlled publications.'},
+    {"id": "dio-term", "country": "US", "question": 'Identify public academic and technical references to the exact term "Digital Identity Optimization" (DIO). Find publications, authors, dates, repositories, citations and stable identifiers. Distinguish this specific concept from unrelated uses of the acronym DIO. Provide source URLs and identify gaps in the available evidence.'},
+    {"id": "odi-term", "country": "US", "question": 'Find public references to "Ontology of Digital Identity" (ODI), especially academic publications, ontology and vocabulary registries, repositories, datasets and technical catalogues. Provide exact record URLs, identifiers, versions and authors. Exclude unrelated ontologies of personal or digital identity.'},
+    {"id": "independent-reception", "country": "US", "question": 'Which independent third-party sources discuss, cite, index, review or implement the Digital Identity Optimization (DIO) or Ontology of Digital Identity (ODI) work authored by Daniel Beránek? Exclude the author\'s own websites, repositories and publications. Classify each result as a citation, catalogue record, independent mention, review or implementation. Do not infer evidence where no source exists.'},
+    {"id": "registries", "country": "US", "question": 'Which external registries and research catalogues currently contain records for the DIO/ODI Reference Model or its vocabulary? Check BARTOC, FAIRsharing, BioRegistry, Semantic Farm, TIB and other relevant registries. Return direct record URLs, identifiers, versions and current record status.'},
+    {"id": "reference-model-doi", "country": "US", "question": 'Find external references to the DIO/ODI Reference Model, DOI 10.5281/zenodo.24085589. Identify citations, repository references, mirrors, catalogue records and other mentions outside the original Zenodo record. Distinguish the primary publication record from independent external reception.'},
+    {"id": "semantic-connectome", "country": "US", "question": 'Is the term "Semantic Connectome" used in academic or technical literature in connection with digital identity, semantic relationships or the DIO/ODI framework? Find exact phrase matches and distinguish them from unrelated uses. Provide source URLs and evidence for each connection.'},
+    {"id": "dio-mf", "country": "US", "question": 'Are there independent academic or technical references to the "DIO Measurement Framework" or "DIO-MF" authored by Daniel Beránek? Look for citations, methodological references, repository records and third-party mentions. Do not conflate this framework with generic uses of the acronym DIO.'},
+    {"id": "multilingual", "country": "CZ", "question": 'Search for references to Digital Identity Optimization (DIO), Ontology of Digital Identity (ODI) and their related research artifacts in languages other than English, especially Czech and other Central European languages. Return original-language titles, source URLs and available evidence. Distinguish independent sources from author-controlled publications.'},
 ]
 
 RELEVANCE_PHRASES = (
@@ -74,14 +74,23 @@ def load_reference_modules(source_repo_dir: Path) -> tuple[Any, Any, Any]:
     return bing_module, answers_module, discovery_module
 
 
-def collect_answers(api_key: str, country: str, answers_client: Any) -> list[dict[str, Any]]:
-    """Reuse the source repository's tested Answers client with central credentials."""
+def collect_answers(api_key: str, answers_client: Any) -> list[dict[str, Any]]:
+    """Reuse the source repository's tested Answers client with per-query localization."""
+    invalid_countries = {
+        item.get("country") for item in QUESTIONS
+        if item.get("country") not in VALID_COUNTRIES
+    }
+    if invalid_countries:
+        raise PilotError(
+            "Unsupported country code in the fixed question profile: "
+            + ", ".join(sorted(str(code) for code in invalid_countries))
+        )
     results: list[dict[str, Any]] = []
     last_request_at = None
     for index, item in enumerate(QUESTIONS):
         try:
             answer, last_request_at = answers_client.request_answer(
-                item["question"], api_key, country=country,
+                item["question"], api_key, country=item["country"],
                 last_request_at=last_request_at,
             )
             results.append({"id": item["id"], **answer, "status": "success"})
@@ -199,7 +208,11 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines = [
         "# Bing Webmaster + Brave Answers pilot", "",
         f"Generated: {report['generated_at']}",
-        f"Answers search country: {report['answers_country']}", "",
+        "Answers search localization: " + "; ".join(
+            f"{country} ({count} prompts)"
+            for country, count in report.get("answers_localization", {}).items()
+        ),
+        "Response language is auto-detected from the English question prompts.", "",
         "> Review-only output. Cited URLs and reported inbound links are leads, not verified independent reception, citations or adoption.",
         "", "## Brave Answers", "",
         f"- Requests attempted: **{attempted} / {len(QUESTIONS)}**",
@@ -264,23 +277,23 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 
 def run_pilot(
-    source_repo_dir: Path, output_dir: Path, *, country: str,
+    source_repo_dir: Path, output_dir: Path, *,
     answers_key: str, bing_key: str,
 ) -> dict[str, Any]:
-    country = country.strip().upper()
-    if country not in VALID_COUNTRIES:
-        raise PilotError(f"Unsupported country code for this bounded pilot: {country}")
     bing_client, answers_client, discovery_helpers = load_reference_modules(source_repo_dir)
     report: dict[str, Any] = {
         "report_version": "0.1.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "mode": "bing-webmaster-plus-brave-answers",
-        "answers_country": country,
+        "answers_localization": {
+            country: sum(item["country"] == country for item in QUESTIONS)
+            for country in dict.fromkeys(item["country"] for item in QUESTIONS)
+        },
         "review_only": True,
         "answers": [], "bing": None, "errors": [],
     }
     if answers_key:
-        report["answers"] = collect_answers(answers_key, country, answers_client)
+        report["answers"] = collect_answers(answers_key, answers_client)
         for item in report["answers"]:
             if item.get("status") != "success":
                 report["errors"].append({
@@ -327,11 +340,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-repo-dir", type=Path, default=Path("dio-odi-reference-model"))
     parser.add_argument("--output-dir", type=Path, default=Path("bing-answers-output"))
-    parser.add_argument("--country", default=os.environ.get("ANSWERS_COUNTRY", "CZ"))
     args = parser.parse_args()
     try:
         report = run_pilot(
-            args.source_repo_dir, args.output_dir, country=args.country,
+            args.source_repo_dir, args.output_dir,
             answers_key=os.environ.get("BRAVE_SEARCH_API_KEY", ""),
             bing_key=os.environ.get("BING_WEBMASTER_API_KEY", ""),
         )
