@@ -463,8 +463,16 @@ def detect_consistency_flags(answers: list[dict[str, Any]],
         for e in entries
     ):
         text = by_id.get("registries", "")
-        if re.search(r"\bTIB\b.{0,100}\b(no|not|does not|has no|without)\b.{0,50}\b(record|entry|listing)\b", text, re.I) or \
-           re.search(r"\b(no|not|does not|has no|without)\b.{0,50}\bTIB\b.{0,100}\b(record|entry|listing)\b", text, re.I):
+        tib_negative_claims = (
+            r"\bTIB\b.{0,35}\b(?:has|contains|maintains|shows|offers|provides)\s+"
+            r"no\s+(?:public\s+)?(?:record|entry|listing)\b",
+            r"\bno\s+(?:public\s+)?TIB\s+(?:record|entry|listing)\b",
+            r"\bTIB\s+(?:record|entry|listing)\b.{0,20}"
+            r"\b(?:not found|does not exist|is unavailable)\b",
+            r"\bno\s+(?:public\s+)?(?:record|entry|listing)\b.{0,30}"
+            r"\b(?:for|at|from)\s+TIB\b",
+        )
+        if any(re.search(pattern, text, re.I | re.S) for pattern in tib_negative_claims):
             flags.append({
                 "query_id": "registries",
                 "severity": "high",
