@@ -9,7 +9,7 @@ from scripts import dio_discovery_delta as delta
 def sample_baseline():
     entries = [
         {
-            "id": "tib-record",
+            "id": "tib-terminology-service-dio-odi-vocabulary",
             "title": "TIB Terminology Service record",
             "url": "https://terminology.tib.eu/ts/ontologies/dioodi?lang=en",
             "category": "registry-interoperability",
