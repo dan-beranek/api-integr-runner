@@ -1,0 +1,52 @@
+name: Publish DIO-ODI to SocioPortal
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/socioportal-publish.yml
+      - scripts/socioportal_publish.py
+      - scripts/socioportal_publication_preflight.py
+      - tests/test_socioportal_publish.py
+      - tests/test_socioportal_publication_preflight.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socioportal-dio-odi-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Create DIO-ODI ontology and submit v0.2.2
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run publisher tests
+        run: |
+          python -m py_compile scripts/socioportal_publication_preflight.py scripts/socioportal_publish.py
+          python -m unittest discover -s tests -p "test_socioportal_publication_preflight.py" -v
+          python -m unittest discover -s tests -p "test_socioportal_publish.py" -v
+
+      - name: Create ontology record (idempotent, read-back verified)
+        env:
+          SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
+        run: python scripts/socioportal_publish.py create_ontology
+        shell: bash
+
+      - name: Submit canonical vocabulary v0.2.2 (idempotent, read-back verified)
+        env:
+          SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
+        run: python scripts/socioportal_publish.py create_submission
+        shell: bash
