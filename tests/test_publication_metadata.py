@@ -31,7 +31,7 @@ class PublicationMetadataTests(unittest.TestCase):
         self.assertEqual(len(self.bundle["keywords"]), 19)
         self.assertEqual(self.bundle["keywords"][0], "Digital Identity Optimization")
         self.assertEqual(self.bundle["keywords"][-1], "provenance")
-        self.assertEqual(self.bundle["authors"][0]["affiliation"], "SEO specialista a copywriter Daniel Beránek")
+        self.assertEqual(self.bundle["authors"][0]["affiliation"], "Independent Researcher, Brno, Czech Republic")
         validate_publication_bundle(self.bundle)
 
     def test_unapproved_or_wrong_provider_rights_target_is_rejected(self):
@@ -97,7 +97,7 @@ class PublicationMetadataTests(unittest.TestCase):
             self.assertIn(html.escape(reference), description)
         self.assertIn(self.bundle["zenodo_doi"], description)
         self.assertIn("Author affiliations.", description)
-        self.assertIn("SEO specialista a copywriter Daniel Beránek", description)
+        self.assertIn("Independent Researcher, Brno, Czech Republic", description)
 
 
 if __name__ == "__main__":
