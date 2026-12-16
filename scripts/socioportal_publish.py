@@ -17,12 +17,16 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from scripts import socioportal_publication_preflight as preflight
+# The workflow executes this file by path, which puts scripts/ rather than
+# the repository root at sys.path[0]. Add the sibling module directory once.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import socioportal_publication_preflight as preflight
 
 
 API_BASE_URL = "https://api.socioportal.org"
