@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 from scripts import socioportal_publish as publisher
 
@@ -86,17 +87,17 @@ class SocioPortalPublisherTests(unittest.TestCase):
             "submissionStatus": [{"code": "UPLOADED"}],
         }
         with (
-            unittest.mock.patch.object(
+            patch.object(
                 publisher, "require_ready_preflight",
                 return_value={"admin_username": "danielberanek"},
             ),
-            unittest.mock.patch.object(
+            patch.object(
                 publisher, "fetch_ontology", return_value=(200, ontology)
             ),
-            unittest.mock.patch.object(
+            patch.object(
                 publisher, "version_submissions", return_value=[submission]
             ),
-            unittest.mock.patch.object(
+            patch.object(
                 publisher, "fetch_submission", return_value=(200, submission)
             ),
         ):
