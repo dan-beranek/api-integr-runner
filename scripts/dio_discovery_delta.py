@@ -409,7 +409,12 @@ def detect_consistency_flags(answers: list[dict[str, Any]],
     external = baseline["external_reception"]
     entries = baseline["entries"]
 
-    if any(e.get("id") == "tib-terminology-service-dio-odi-vocabulary" for e in entries):
+    if any(
+        e.get("category") == "registry-interoperability"
+        and ("tib" in str(e.get("url", "")).casefold()
+             or "tib" in str(e.get("title", "")).casefold())
+        for e in entries
+    ):
         text = by_id.get("registries", "")
         if re.search(r"\bTIB\b.{0,100}\b(no|not|does not|has no|without)\b.{0,50}\b(record|entry|listing)\b", text, re.I) or \
            re.search(r"\b(no|not|does not|has no|without)\b.{0,50}\bTIB\b.{0,100}\b(record|entry|listing)\b", text, re.I):
@@ -424,8 +429,12 @@ def detect_consistency_flags(answers: list[dict[str, Any]],
                          if x.get("id") == "reference-model"), {})
     current_model_version = str(target_model.get("version", ""))
     registry_answer = by_id.get("registries", "")
-    if current_model_version and re.search(r"\bv0\.8\.0\b", registry_answer, re.I) and \
-       not re.search(r"\bv0\.9\.0\b", registry_answer, re.I):
+    stale_version_claim = re.search(
+        r"(?:latest|newest|most recent|current).{0,100}\bv0\.8\.0\b"
+        r"|\bv0\.8\.0\b.{0,100}(?:latest|newest|most recent|current)",
+        registry_answer, re.I | re.S,
+    )
+    if current_model_version and stale_version_claim:
         flags.append({
             "query_id": "registries",
             "severity": "high",
