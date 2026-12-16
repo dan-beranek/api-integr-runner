@@ -59,7 +59,7 @@ class PilotTests(unittest.TestCase):
             @staticmethod
             def request_answer(question, api_key, *, country, last_request_at):
                 raise FakeAnswersError("Brave Answers returned HTTP 403 (unknown error)")
-        results = pilot.collect_answers("test-key", "CZ", FailingClient)
+        results = pilot.collect_answers("test-key", FailingClient)
         self.assertEqual(results[0]["status"], "error")
         self.assertEqual(sum(r["status"] == "not-attempted" for r in results), 7)
 
