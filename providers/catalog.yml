@@ -88,10 +88,12 @@ providers:
     status: user_reported_configured
     role: semantic_vocabulary_publication
     service: api.socioportal.org
-    live_auth_check: implemented_pending_execution
+    live_auth_check: verified_2026-12-16
+    publication_preflight: implemented_pending_execution
     billing_review: not_assessed
     notes:
-      - A read-only GET /ontologies smoke test verifies API-key authentication; it does not create or change content.
+      - Read-only GET checks verified API-key access and DIO-ODI acronym availability on 2026-12-16; no content was created.
+      - An extended read-only preflight additionally checks account identity, name availability, OpenAPI and the canonical SKOS source.
       - Authentication uses the Authorization header; the key is never included in the URL or logs.
       - Submission operations remain disabled until the instance-specific create and upload semantics are verified.
       - The DIO/ODI vocabulary is intended to be published using its canonical SKOS source and existing concept URIs.
