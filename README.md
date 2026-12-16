@@ -84,6 +84,7 @@ Do not enable private reusable-workflow sharing as a substitute for central secr
 
 See:
 - [Architecture and dispatch model](docs/architecture.md)
+- [DIO/ODI evidence discovery runner](docs/dio-discovery-runner.md)
 - [Dispatching from GitHub and external systems](docs/dispatch.md)
 - [Secrets and credential operations](docs/secrets.md)
 - [Provider catalog](providers/catalog.yml)
