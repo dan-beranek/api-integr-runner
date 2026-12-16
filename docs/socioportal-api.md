@@ -10,7 +10,7 @@
 - Workflow: `.github/workflows/socioportal-api-check.yml`
 - Script: `scripts/socioportal_api_check.py`
 
-The check is deliberately read-only. It verifies that the API accepts the configured credential, returns a parseable JSON ontology collection, and checks whether the planned acronym `DIOODI` already exists. A 404 from the exact ontology lookup is recorded as `AVAILABLE`; a 200 is recorded as `IN_USE`. It does not create an ontology, create a submission, upload a vocabulary, or modify metadata.
+The check is deliberately read-only. It verifies that the API accepts the configured credential, returns a parseable JSON ontology collection, and checks whether the planned acronym `DIO-ODI` already exists. A 404 from the exact ontology lookup is recorded as `AVAILABLE`; a 200 is recorded as `IN_USE`. It does not create an ontology, create a submission, upload a vocabulary, or modify metadata.
 
 The API key is read from the runner environment, sent in the Authorization header, and never printed, persisted, or passed as a query parameter. The report contains only the authentication outcome and minimal collection counts.
 
@@ -24,7 +24,7 @@ The OntoPortal API family documents separate operations for creating an ontology
 These are write operations. They remain intentionally outside the authentication check. Before implementing them for SocioPortal, verify the instance-specific request fields, multipart upload semantics versus URL-based loading, permissions, and the actual asynchronous parsing/status lifecycle from the live SocioPortal API documentation.
 
 The initial DIO/ODI target profile is expected to use:
-- Acronym: `DIOODI` (subject to account-side availability check before creation).
+- Acronym: `DIO-ODI` (subject to account-side availability check before creation).
 - Canonical ontology URI: `https://vocab.danielberanek.cz/dio-odi/#ReferenceVocabulary`
 - Authoritative source: `https://vocab.danielberanek.cz/dio-odi/`
 - Source serialization: `https://vocab.danielberanek.cz/dio-odi/dio-odi-skos.ttl` (verify the live content URL before submission).
