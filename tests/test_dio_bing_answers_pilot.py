@@ -45,6 +45,23 @@ class PilotTests(unittest.TestCase):
         self.assertFalse(pilot.is_relevant_bing_query("DIO"))
         self.assertFalse(pilot.is_relevant_bing_query("weather in Prague"))
 
+    def test_canonical_baseline_and_all_delta_prompts_fit_request_budget(self):
+        source_repo_dir = Path(__file__).resolve().parents[1] / "dio-odi-reference-model"
+        if not source_repo_dir.is_dir():
+            self.skipTest("canonical Reference Model checkout is not present")
+        baseline = pilot.load_baseline(source_repo_dir)
+        self.assertGreater(baseline["baseline_metadata"]["external_reception_entries"], 0)
+        self.assertGreater(baseline["baseline_metadata"]["scf_event_count"], 0)
+        prompts = [
+            pilot.build_delta_prompt(question, baseline)
+            for question in pilot.QUESTIONS
+        ]
+        self.assertEqual(len(prompts), 8)
+        self.assertTrue(all(len(prompt) <= 7900 for prompt in prompts))
+        mf_prompt = prompts[[q["id"] for q in pilot.QUESTIONS].index("dio-mf")]
+        self.assertIn("Latest SCF-recorded DIO-MF preprint publication", mf_prompt)
+        self.assertIn("SCF", mf_prompt)
+
     def test_answers_uses_sequential_fixed_scope(self):
         FakeAnswersClient.seen_countries.clear()
         with patch.object(pilot.time, "monotonic", return_value=10.0):
