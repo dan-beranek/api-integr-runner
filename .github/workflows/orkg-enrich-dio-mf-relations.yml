@@ -1,0 +1,37 @@
+name: ORKG Enrich DIO-MF Relationships
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-enrich-dio-mf-relations
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    name: Add and verify DIO-MF bibliographic and publication relations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate publisher syntax and contract tests
+        run: |
+          python -m py_compile scripts/orkg_publish_manifest_dataset.py scripts/orkg_enrich_dio_mf_relations.py
+          python -m unittest discover -s tests -p "test_orkg_enrich_dio_mf_relations.py" -v
+
+      - name: Enrich DIO-MF Paper in production ORKG and verify every edge
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_enrich_dio_mf_relations.py
+        shell: bash

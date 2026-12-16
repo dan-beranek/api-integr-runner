@@ -5,10 +5,12 @@ on:
     paths:
       - scripts/orkg_publish_*.py
       - scripts/orkg_plan_*.py
+      - scripts/orkg_enrich_*.py
       - scripts/orkg_repair_*.py
       - scripts/orkg_dio_graph_audit.py
       - tests/test_orkg_dio_graph_audit.py
       - tests/test_orkg_publish_*.py
+      - tests/test_orkg_enrich_*.py
       - tests/test_orkg_repair_*.py
       - .github/workflows/validate-orkg-publisher.yml
   push:
