@@ -52,6 +52,9 @@ jobs:
           repositories: dio-odi-reference-model
           permission-contents: write
 
+      - name: Check out central API Integration Runner
+        uses: actions/checkout@v4
+
       - name: Check out canonical DIO/ODI repository
         uses: actions/checkout@v4
         with:
