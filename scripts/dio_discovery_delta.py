@@ -477,8 +477,8 @@ def detect_consistency_flags(answers: list[dict[str, Any]],
     current_model_version = str(target_model.get("version", ""))
     registry_answer = by_id.get("registries", "")
     latest_claim = re.search(
-        r"(?:latest|newest|most recent|current)\\b.{0,120}\\bv?(\\d+(?:\\.\\d+)+)\\b"
-        r"|\\bv?(\\d+(?:\\.\\d+)+)\\b.{0,120}(?:latest|newest|most recent|current)",
+        r"(?:latest|newest|most recent|current)\b.{0,120}\bv?(\d+(?:\.\d+)+)\b"
+        r"|\bv?(\d+(?:\.\d+)+)\b.{0,120}(?:latest|newest|most recent|current)",
         registry_answer, re.I | re.S,
     )
     claimed_model_version = (
@@ -503,7 +503,7 @@ def detect_consistency_flags(answers: list[dict[str, Any]],
     ]
     latest_mf_doi = _doi_from_urls(latest_mf_urls)
     mf_answer = by_id.get("dio-mf", "")
-    mentioned_versions = re.findall(r"\\bv?(\\d+(?:\\.\\d+)+)\\b", mf_answer, re.I)
+    mentioned_versions = re.findall(r"\bv?(\d+(?:\.\d+)+)\b", mf_answer, re.I)
     if latest_mf_version and mentioned_versions and latest_mf_version not in mentioned_versions:
         flags.append({
             "query_id": "dio-mf",
