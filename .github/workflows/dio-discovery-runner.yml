@@ -1,9 +1,6 @@
 name: DIO/ODI external evidence discovery
 
 on:
-  push:
-    branches:
-      - feat/central-dio-discovery-runner
   workflow_dispatch:
     inputs:
       operation:
@@ -33,8 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'validate' }}
-      FORCE_FULL_SWEEP: ${{ github.event_name == 'workflow_dispatch' && inputs.force_full_sweep || false }}
+      OPERATION: ${{ inputs.operation }}
+      FORCE_FULL_SWEEP: ${{ inputs.force_full_sweep }}
     steps:
       - name: Mint a repository-scoped GitHub App token
         id: dio-app-token
