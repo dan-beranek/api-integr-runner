@@ -43,6 +43,17 @@ A push to `main` that changes this workflow or this document also runs the valid
 
 The optional `force_full_sweep` input bypasses the normal query rotation and selects the full query inventory. Leave it false for routine runs.
 
+## Provider authentication smoke test
+
+Workflow: `.github/workflows/dio-discovery-provider-check.yml`
+
+This separate read-only workflow checks the two credentials that were not available to the original source-repository workflow:
+
+- `BING_WEBMASTER_API_KEY`: calls only `GetUserSites` and reports the number of visible and verified properties. It does not request inbound-link details.
+- `BRAVE_ADMIN_API_KEY`: calls the Admin API month-to-date usage endpoint and reports the usage period, bucket count, endpoint/plan group count, and aggregate request total. Brave usage is account/organization-wide and cannot be attributed to this key alone.
+
+Neither test invokes Tavily or Brave Search, writes discovery state, or creates candidate artifacts. The smoke-test workflow can be started manually; a change to its workflow file on `main` also triggers it automatically.
+
 ## GitHub App and permissions
 
 The workflow uses repository secrets `DIO_DISCOVERY_APP_ID` and `DIO_DISCOVERY_APP_PRIVATE_KEY` to mint a short-lived installation token.
