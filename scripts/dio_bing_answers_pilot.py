@@ -209,7 +209,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "# Bing Webmaster + Brave Answers pilot", "",
         f"Generated: {report['generated_at']}",
         "Answers search localization: " + "; ".join(
-            f"{country} ({count} prompts)"
+            f"{country} ({count} {'prompt' if count == 1 else 'prompts'})"
             for country, count in report.get("answers_localization", {}).items()
         ),
         "Response language is auto-detected from the English question prompts.", "",
