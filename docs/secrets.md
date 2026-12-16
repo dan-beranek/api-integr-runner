@@ -19,9 +19,9 @@ Enter values directly in GitHub. Do not send them through chat or a GitHub issue
 | GOOGLE_KG_API_KEY | Google Knowledge Graph Search API | Read-only lookup by Google Knowledge Graph MID |
 | ECOSYSTEMS_API_KEY | ecosyste.ms Science API | Scientific software project metadata; authenticated project lookup |
 | TAVILY_API_KEY | Tavily Search | General-web DIO/ODI evidence discovery | 
-| BRAVE_SEARCH_API_KEY | Brave Search API | Second general-web DIO/ODI evidence discovery index |
-| BING_WEBMASTER_API_KEY | Bing Webmaster API | Optional inbound-link reports for verified first-party properties |
-| BRAVE_ADMIN_API_KEY | Brave Admin API | Optional read-only account usage telemetry; separate from the Search API key |
+| BRAVE_SEARCH_API_KEY | Brave Search API | Brave Web Search; also Brave Answers when the subscription has the Answers plan enabled |
+| BING_WEBMASTER_API_KEY | Bing Webmaster API | Search-query performance and inbound-link reports for verified first-party properties |
+| BRAVE_ADMIN_API_KEY | Brave Admin API | Optional read-only account usage telemetry; separate from the Search API key and not a search credential |
 | ZENODO_API_TOKEN | Zenodo Deposit API | Create and upload the DIO-MF PDF-only preprint draft; publish only after explicit confirmation |
 | DIO_DISCOVERY_APP_ID | GitHub App | App ID for repository-scoped checkout/write access to `dio-odi-reference-model` |
 | DIO_DISCOVERY_APP_PRIVATE_KEY | GitHub App | Private key used to mint short-lived installation tokens for `dio-odi-reference-model` |
