@@ -31,7 +31,7 @@ class SocioPortalApiCheckTests(unittest.TestCase):
             "totalCount": 12,
         }).encode()
         not_found = HTTPError(
-            "https://api.socioportal.org/ontologies/DIOODI",
+            "https://api.socioportal.org/ontologies/DIO-ODI",
             404, "Not Found", {}, BytesIO(),
         )
         with patch.object(
@@ -54,7 +54,7 @@ class SocioPortalApiCheckTests(unittest.TestCase):
 
     def test_existing_acronym_is_detected(self) -> None:
         body = json.dumps({"collection": [], "totalCount": 0}).encode()
-        existing = json.dumps({"acronym": "DIOODI", "name": "Existing"}).encode()
+        existing = json.dumps({"acronym": "DIO-ODI", "name": "Existing"}).encode()
         with patch.object(
             checker, "urlopen",
             side_effect=[FakeResponse(body), FakeResponse(existing)],
