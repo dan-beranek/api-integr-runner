@@ -15,7 +15,7 @@ Discovery is manually dispatched and has three operations: validation, general d
 ### `validate` (default)
 
 - Mints a short-lived GitHub App installation token.
-- Checks out `dan-beranek/dio-odi-reference-model` using that token.
+- Checks out this central `api-integr-runner` repository into the workspace root, then checks out `dan-beranek/dio-odi-reference-model` into its own subdirectory using the repository-scoped GitHub App token. The central orchestrator and its tests therefore run from the actual central checkout; canonical metadata and provider adapters are read from the separate source checkout.
 - Runs the seven source-repository test suites:
   - `test_scf_discovery_candidates.py`
   - `test_scf_query_rotation.py`
