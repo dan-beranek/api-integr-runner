@@ -28,7 +28,8 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Google Knowledge Graph Manifest probe | Manual read-only MID lookup and JSON-LD snapshot implemented |
 | Reference Model CodeMeta ingestion | Repos metadata refreshed; Science project 1667772 reports `has_codemeta: true`; `search_context` exposes `codemeta.description` (2026-12-11) |
 | MCP Science catalogue lookup | Exact repository URL matched existing project 1682484; read-only lookup only |
-| DIO/ODI external evidence discovery | Central manual runner implemented; validation passed; controlled discovery pending |\n| DIO/ODI provider credential check | Read-only smoke test for Bing Webmaster and Brave Admin API keys |
+| DIO/ODI external evidence discovery | Central manual runner implemented; validation passed; controlled discovery pending |
+| DIO/ODI provider credential check | Read-only smoke test for Bing Webmaster and Brave Admin API keys |
 | Central task dispatch from other repositories | Design documented; not enabled |
 | Dispatch from systems outside GitHub | Design documented; gateway not implemented |
 
@@ -76,7 +77,14 @@ The secret-presence workflow is intentionally manual-only and makes no provider 
 - Candidate JSON and Markdown reports are retained as 30-day Actions artifacts and the Markdown report is added to the run summary. The collector remains review-only: it does not write to SCF events or External Reception.
 - The discovery operation is intentionally manual-only during migration; pushes that change the workflow/documentation run validation only. The existing scheduled workflow in `dio-odi-reference-model` remains active until the central workflow has passed validation and a controlled discovery run. Do not enable both schedules.
 
-## DIO/ODI provider credential check\n\n- Workflow: `.github/workflows/dio-discovery-provider-check.yml`\n- Independently tests `BING_WEBMASTER_API_KEY` with Bing Webmaster `GetUserSites` and `BRAVE_ADMIN_API_KEY` with the Brave Admin monthly usage endpoint.\n- Both requests are read-only. It does not call Tavily Search or Brave Web Search, does not submit search queries, and does not change discovery rotation state.\n- The test reports only authentication outcome and aggregate counts; it does not print API keys or individual Bing site URLs. Brave usage is account/organization-wide, not attributable to one key.\n\n## Architecture principles
+## DIO/ODI provider credential check
+
+- Workflow: `.github/workflows/dio-discovery-provider-check.yml`
+- Independently tests `BING_WEBMASTER_API_KEY` with Bing Webmaster `GetUserSites` and `BRAVE_ADMIN_API_KEY` with the Brave Admin monthly usage endpoint.
+- Both requests are read-only. It does not call Tavily Search or Brave Web Search, does not submit search queries, and does not change discovery rotation state.
+- The test reports only authentication outcome and aggregate counts; it does not print API keys or individual Bing site URLs. Brave usage is account/organization-wide, not attributable to one key.
+
+## Architecture principles
 
 1. **Central execution:** provider keys stay in this repository; consumers send task parameters, not provider credentials.
 2. **Least privilege:** workflows receive only the permissions they need.
