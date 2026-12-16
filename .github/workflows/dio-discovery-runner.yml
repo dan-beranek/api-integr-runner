@@ -115,18 +115,6 @@ jobs:
           python scripts/prepare_scf_discovery_candidates.py "${args[@]}"
 
 
-      - name: Run focused Bing Webmaster and Brave Answers pilot
-        if: env.OPERATION == 'answers-bing'
-        working-directory: dio-odi-reference-model
-        env:
-          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
-          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
-          BRAVE_ADMIN_API_KEY: ${{ secrets.BRAVE_ADMIN_API_KEY }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python scripts/bing_answers_discovery.py --output-dir bing-answers-output
-
 
       - name: Run focused Bing Webmaster and Brave Answers pilot
         if: env.OPERATION == 'answers-bing'
