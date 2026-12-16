@@ -1,6 +1,12 @@
 name: DIO/ODI external evidence discovery
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/dio-discovery-runner.yml
+      - docs/dio-discovery-runner.md
   workflow_dispatch:
     inputs:
       operation:
@@ -30,8 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      OPERATION: ${{ inputs.operation }}
-      FORCE_FULL_SWEEP: ${{ inputs.force_full_sweep }}
+      OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'validate' }}
+      FORCE_FULL_SWEEP: ${{ github.event_name == 'workflow_dispatch' && inputs.force_full_sweep || false }}
     steps:
       - name: Mint a repository-scoped GitHub App token
         id: dio-app-token
@@ -75,12 +81,12 @@ jobs:
           done
 
       - name: Validate-only notice
-        if: inputs.operation == 'validate'
+        if: env.OPERATION == 'validate'
         run: |
           echo "Validation completed. No search provider was called and no rotation state was changed."
 
       - name: Search public web indexes and build review candidates
-        if: inputs.operation == 'discover'
+        if: env.OPERATION == 'discover'
         working-directory: dio-odi-reference-model
         env:
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
