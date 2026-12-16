@@ -1,0 +1,135 @@
+name: DIO/ODI external evidence discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Validate the integration without provider calls, or run discovery
+        required: true
+        type: choice
+        options:
+          - validate
+          - discover
+        default: validate
+      force_full_sweep:
+        description: Ignore query rotation and run the complete inventory (discovery only)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dio-odi-external-evidence-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    name: Run canonical DIO/ODI discovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OPERATION: ${{ inputs.operation }}
+      FORCE_FULL_SWEEP: ${{ inputs.force_full_sweep }}
+    steps:
+      - name: Mint a repository-scoped GitHub App token
+        id: dio-app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.DIO_DISCOVERY_APP_ID }}
+          private-key: ${{ secrets.DIO_DISCOVERY_APP_PRIVATE_KEY }}
+          owner: dan-beranek
+          repositories: dio-odi-reference-model
+          permission-contents: write
+
+      - name: Check out central runner
+        uses: actions/checkout@v4
+        with:
+          path: api-integr-runner
+
+      - name: Check out canonical DIO/ODI repository
+        uses: actions/checkout@v4
+        with:
+          repository: dan-beranek/dio-odi-reference-model
+          ref: main
+          token: ${{ steps.dio-app-token.outputs.token }}
+          path: dio-odi-reference-model
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run discovery-intake unit tests
+        working-directory: dio-odi-reference-model
+        shell: bash
+        run: |
+          set -euo pipefail
+          for test_file in \
+            test_scf_discovery_candidates.py \
+            test_scf_query_rotation.py \
+            test_bing_webmaster_backlinks.py \
+            test_brave_admin_usage.py \
+            test_serper_one_off.py \
+            test_deduplicate_serper_review.py
+          do
+            python -m unittest discover -s tests -p "$test_file" -v
+          done
+
+      - name: Validate-only notice
+        if: inputs.operation == 'validate'
+        run: |
+          echo "Validation completed. No search provider was called and no rotation state was changed."
+
+      - name: Search public web indexes and build review candidates
+        if: inputs.operation == 'discover'
+        working-directory: dio-odi-reference-model
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+          BRAVE_ADMIN_API_KEY: ${{ secrets.BRAVE_ADMIN_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(
+            --output-dir scf-discovery-output
+            --rotation-state discovery/rotation-state.json
+          )
+          if [[ "$FORCE_FULL_SWEEP" == "true" ]]; then
+            args+=(--force-full-sweep)
+          fi
+          python scripts/prepare_scf_discovery_candidates.py "${args[@]}"
+
+      - name: Persist successful provider rotation state
+        if: always() && inputs.operation == 'discover' && hashFiles('dio-odi-reference-model/discovery/rotation-state.json') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo_dir="dio-odi-reference-model"
+          git -C "$repo_dir" config user.name "github-actions[bot]"
+          git -C "$repo_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$repo_dir" add discovery/rotation-state.json
+          if ! git -C "$repo_dir" diff --cached --quiet; then
+            git -C "$repo_dir" commit -m "chore: persist central SCF discovery query rotation state"
+            git -C "$repo_dir" push origin HEAD:main
+          else
+            echo "Rotation state unchanged; no commit required."
+          fi
+
+      - name: Upload discovery review report
+        if: always() && inputs.operation == 'discover' && hashFiles('dio-odi-reference-model/scf-discovery-output/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: scf-discovery-candidates-${{ github.run_id }}
+          path: dio-odi-reference-model/scf-discovery-output/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Add discovery report to workflow summary
+        if: always() && inputs.operation == 'discover' && hashFiles('dio-odi-reference-model/scf-discovery-output/scf-discovery-candidates.md') != ''
+        shell: bash
+        run: cat dio-odi-reference-model/scf-discovery-output/scf-discovery-candidates.md >> "$GITHUB_STEP_SUMMARY"
