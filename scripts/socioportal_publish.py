@@ -216,7 +216,15 @@ def create_ontology(api_key: str) -> dict[str, Any]:
 
 
 def submission_id(record: dict[str, Any]) -> str:
-    value = record.get("submissionId") or record.get("submission_id")
+    value = record.get("submissionId")
+    if value is None:
+        value = record.get("submission_id")
+    return str(value) if value is not None else ""
+
+
+def uri_value(value: Any) -> str:
+    if isinstance(value, dict):
+        value = value.get("@id") or value.get("id") or value.get("uri")
     return str(value) if value is not None else ""
 
 
@@ -243,9 +251,9 @@ def version_submissions(api_key: str) -> list[dict[str, Any]]:
 def verify_existing_submission(record: dict[str, Any]) -> bool:
     return (
         str(record.get("version", "")) == VERSION
-        and str(record.get("URI", "")) == ONTOLOGY_URI
+        and uri_value(record.get("URI")) == ONTOLOGY_URI
         and field_uri_tail(record.get("hasOntologyLanguage")) == "SKOS"
-        and str(record.get("pullLocation", "")) == SOURCE_URL
+        and uri_value(record.get("pullLocation")) == SOURCE_URL
     )
 
 
