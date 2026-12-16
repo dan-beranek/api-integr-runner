@@ -60,3 +60,5 @@ The live `/openapi.json` endpoint responds successfully but does not expose rout
 ## Safety boundary
 
 The publisher has only two write operations: create the new ontology record and create its first version submission. There is no update or delete operation. If a submission fails during parsing, the workflow reports the failure and leaves the original submission available for inspection rather than creating a duplicate version.
+
+A separate read-only workflow, `.github/workflows/socioportal-submission-status.yml`, runs `python scripts/socioportal_publish.py inspect_submission`. It reads the exact version 0.2.2 record and returns its current parser statuses without creating, changing, or deleting anything. Use it to re-check a pending submission later.
