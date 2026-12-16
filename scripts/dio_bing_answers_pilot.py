@@ -336,7 +336,7 @@ def run_pilot(
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         raise PilotError(f"Canonical delta baseline could not be loaded: {exc}") from exc
     report: dict[str, Any] = {
-        "report_version": "0.1.0",
+        "report_version": "0.2.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "mode": "bing-webmaster-plus-brave-answers",
         "answers_localization": {
