@@ -29,14 +29,14 @@ EXPECTED_CONCEPT_COUNT = 40
 TIMEOUT_SECONDS = 30
 
 
-def get_response(url: str, api_key: str | None = None) -> tuple[int | None, bytes | None]:
+def get_response(url: str, api_key: str | None = None, method: str = "GET") -> tuple[int | None, bytes | None]:
     headers = {
         "Accept": "application/json, text/turtle;q=0.9, */*;q=0.8",
         "User-Agent": "api-integr-runner/1.0 (read-only SocioPortal publication preflight)",
     }
     if api_key:
         headers["Authorization"] = f"apikey token={api_key}"
-    request = Request(url, headers=headers, method="GET")
+    request = Request(url, headers=headers, method=method)
     try:
         with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             return int(getattr(response, "status", 200)), response.read()
@@ -174,11 +174,12 @@ def perform_check(api_key: str) -> dict[str, Any]:
     email_match = bool(matched_user and isinstance(matched_user.get("email"), str) and matched_user["email"].strip())
 
     source_status, source_body = get_response(SOURCE_URL)
+    source_head_status, _ = get_response(SOURCE_URL, method="HEAD")
     source_text = source_body.decode("utf-8", "replace") if source_body is not None else ""
     concept_count = len(re.findall(r"(?m)^dio-odi:[A-Za-z0-9_-]+\s+a\s+skos:Concept\s*;", source_text))
     version_ok = f'owl:versionInfo "{EXPECTED_VERSION}"' in source_text
     scheme_ok = "a skos:ConceptScheme" in source_text and "skos:hasTopConcept" in source_text
-    source_ok = source_status == 200 and concept_count == EXPECTED_CONCEPT_COUNT and version_ok and scheme_ok
+    source_ok = source_status == 200 and source_head_status == 200 and concept_count == EXPECTED_CONCEPT_COUNT and version_ok and scheme_ok
     source_sha = hashlib.sha256(source_body).hexdigest() if source_body is not None else None
 
     openapi = inspect_openapi()
@@ -204,6 +205,7 @@ def perform_check(api_key: str) -> dict[str, Any]:
         "ontology_collection_status": status,
         "ontology_collection_items": len(ontologies),
         "source_url_status": source_status,
+        "source_head_status": source_head_status,
         "source_concept_count": concept_count,
         "source_version": EXPECTED_VERSION if version_ok else "MISMATCH",
         "source_scheme_structure": "VALID" if scheme_ok else "INVALID",
@@ -232,7 +234,8 @@ def write_summary(result: dict[str, Any]) -> None:
         f"- Ontology name: **{result.get('target_name_status', 'NOT_CHECKED')}**",
         f"- Administrator mapping: **{result.get('admin_user_status', 'NOT_CHECKED')}**",
         f"- Public contact e-mail available in matched account: **{result.get('contact_email_available', False)}**",
-        f"- SKOS URL HTTP status: `{result.get('source_url_status', 'NOT_CHECKED')}`",
+        f"- SKOS URL GET status: `{result.get('source_url_status', 'NOT_CHECKED')}`",
+        f"- SKOS URL HEAD status: `{result.get('source_head_status', 'NOT_CHECKED')}`",
         f"- Concepts detected: `{result.get('source_concept_count', 'NOT_CHECKED')}`",
         f"- SKOS version: `{result.get('source_version', 'NOT_CHECKED')}`",
         f"- OpenAPI description: **{result.get('openapi', {}).get('status', 'NOT_CHECKED')}**",

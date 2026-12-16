@@ -66,6 +66,21 @@ class SocioPortalPublicationPreflightTests(unittest.TestCase):
         self.assertEqual(status, 401)
         self.assertIsNone(body)
 
+    def test_head_request_is_used_for_remote_pull_validation(self) -> None:
+        class HeadResponse:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return None
+            def read(self):
+                return b""
+        with patch.object(check, "urlopen", return_value=HeadResponse()) as mocked:
+            status, body = check.get_response("https://example.invalid/vocab.ttl", method="HEAD")
+        self.assertEqual(status, 200)
+        request = mocked.call_args.args[0]
+        self.assertEqual(request.get_method(), "HEAD")
+
     def test_unreachable(self) -> None:
         with patch.object(check, "urlopen", side_effect=URLError("offline")):
             status, body = check.get_response("https://api.socioportal.org/users", "fake")
