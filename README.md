@@ -21,7 +21,7 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Secret-presence preflight | Implemented, including Zenodo secret presence |
 | DIO-MF Zenodo preprint publisher | Manual draft creation/update and separately confirmed publication; PDF only |
 | DIO-MF Figshare publisher | API v3; persistent account/project profiles; taxonomy source-ID category resolution; private PDF-only draft and separately confirmed publication |
-| Live provider authentication checks | ecosyste.ms Science authenticated (HTTP 200); Google Knowledge Graph probe pending |
+| Live provider authentication checks | ecosyste.ms Science authenticated (HTTP 200); SocioPortal read-only check implemented pending execution; Google Knowledge Graph probe pending |
 | OpenAI adapter | Not implemented yet |
 | Geekflare adapter (Google AI Overviews) | Not implemented yet |
 | Perplexity adapter | Not implemented yet |
@@ -34,7 +34,7 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Central task dispatch from other repositories | Design documented; not enabled |
 | Dispatch from systems outside GitHub | Design documented; gateway not implemented |
 
-**Important:** a secret marked CONFIGURED by the preflight only means a non-empty value exists. It does not prove that the key is valid, funded, unexpired, or authorized. The preflight makes no external API calls and incurs no provider charges.
+**Important:** a secret marked CONFIGURED by the secret-presence preflight only means a non-empty value exists. It does not prove that the key is valid, funded, unexpired, or authorized. That particular preflight makes no external API calls. Live provider checks are separate, explicitly scoped operations; the SocioPortal check performs only read-only GET requests.
 
 ## Repository secrets
 
@@ -54,6 +54,7 @@ Add secrets under **Settings → Secrets and variables → Actions → Repositor
 | BRAVE_ADMIN_API_KEY | Brave Admin API | Optional read-only usage telemetry; separate from the Search API key | Configured in central runner |
 | ZENODO_API_TOKEN | Zenodo Deposit API (DIO-MF preprint only) | User-reported configured; authentication not yet tested |
 | FIGSHARE_API_KEY | Figshare personal-account API v2 (article deposits); v3 used for category/type catalogs | Authenticated by read-only account inspection on 2026-12-13 |
+| SOCIOPORTAL_API_KEY | SocioPortal OntoPortal REST API | User-reported configured; read-only authentication check pending |
 
 Do not paste key values into chat, issues, pull requests, commits, workflow inputs, or logs. Add them directly in GitHub Settings. Do not commit .env files.
 

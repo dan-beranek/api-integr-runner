@@ -1,0 +1,43 @@
+name: SocioPortal API authentication check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/socioportal-api-check.yml
+      - scripts/socioportal_api_check.py
+      - tests/test_socioportal_api_check.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socioportal-api-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Read-only SocioPortal API authentication
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: |
+          python -m py_compile scripts/socioportal_api_check.py
+          python -m unittest discover -s tests -p "test_socioportal_api_check.py" -v
+
+      - name: Verify SocioPortal API key
+        env:
+          SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
+        run: python scripts/socioportal_api_check.py
+        shell: bash

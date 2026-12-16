@@ -83,6 +83,19 @@ providers:
       - The Figshare item receives its own DOI and declares Zenodo DOI 10.5281/zenodo.25141904 as the canonical archival version.
       - Bibliography and typed publication relationships are represented separately through references and related_materials.
 
+  socioportal:
+    secret: SOCIOPORTAL_API_KEY
+    status: user_reported_configured
+    role: semantic_vocabulary_publication
+    service: api.socioportal.org
+    live_auth_check: implemented_pending_execution
+    billing_review: not_assessed
+    notes:
+      - A read-only GET /ontologies smoke test verifies API-key authentication; it does not create or change content.
+      - Authentication uses the Authorization header; the key is never included in the URL or logs.
+      - Submission operations remain disabled until the instance-specific create and upload semantics are verified.
+      - The DIO/ODI vocabulary is intended to be published using its canonical SKOS source and existing concept URIs.
+
   google_knowledge_graph:
     secret: GOOGLE_KG_API_KEY
     status: user_reported_configured

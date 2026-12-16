@@ -23,7 +23,7 @@ Enter values directly in GitHub. Do not send them through chat or a GitHub issue
 | BING_WEBMASTER_API_KEY | Bing Webmaster API | Search-query performance and inbound-link reports for verified first-party properties |
 | BRAVE_ADMIN_API_KEY | Brave Admin API | Optional read-only account usage telemetry; separate from the Search API key and not a search credential |
 | ZENODO_API_TOKEN | Zenodo Deposit API | Create and upload the DIO-MF PDF-only preprint draft; publish only after explicit confirmation |
-| DIO_DISCOVERY_APP_ID | GitHub App | App ID for repository-scoped checkout/write access to `dio-odi-reference-model` |
+| SOCIOPORTAL_API_KEY | SocioPortal OntoPortal REST API | Read-only API authentication check; future ontology submission after explicit approval |\n| DIO_DISCOVERY_APP_ID | GitHub App | App ID for repository-scoped checkout/write access to `dio-odi-reference-model` |
 | DIO_DISCOVERY_APP_PRIVATE_KEY | GitHub App | Private key used to mint short-lived installation tokens for `dio-odi-reference-model` |
 
 The Zenodo personal access token should have only `deposit:write` and `deposit:actions`. The `user:email` scope is not required. The DIO-MF publisher keeps this credential in this private repository and never passes it to the DIO-MF source repository or its reusable build workflow. The token is user-reported as configured; the first live draft operation will verify authentication.
