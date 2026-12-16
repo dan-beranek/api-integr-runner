@@ -1,0 +1,54 @@
+name: Inspect DIO-ODI SocioPortal submission status
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/socioportal-submission-status.yml
+      - scripts/socioportal_publish.py
+      - scripts/socioportal_publication_preflight.py
+      - tests/test_socioportal_publish.py
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/socioportal-submission-status.yml
+      - scripts/socioportal_publish.py
+      - scripts/socioportal_publication_preflight.py
+      - tests/test_socioportal_publish.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socioportal-dio-odi-submission-status
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Read-only submission status for DIO-ODI v0.2.2
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run publisher unit tests
+        run: |
+          python -m py_compile scripts/socioportal_publication_preflight.py scripts/socioportal_publish.py
+          python -m unittest discover -s tests -p "test_socioportal_publication_preflight.py" -v
+          python -m unittest discover -s tests -p "test_socioportal_publish.py" -v
+
+      - name: Inspect current SocioPortal submission status (GET only)
+        if: github.event_name != 'pull_request'
+        env:
+          SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
+        run: python scripts/socioportal_publish.py inspect_submission
+        shell: bash

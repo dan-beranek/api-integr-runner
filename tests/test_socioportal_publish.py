@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 from scripts import socioportal_publish as publisher
 
@@ -70,6 +71,42 @@ class SocioPortalPublisherTests(unittest.TestCase):
             publisher.uri_value("https://example.org/vocabulary"),
             "https://example.org/vocabulary",
         )
+
+    def test_read_only_submission_status_inspector(self) -> None:
+        ontology = {
+            "acronym": "DIO-ODI",
+            "name": "DIO/ODI Reference Vocabulary",
+            "administeredBy": ["https://api.socioportal.org/users/danielberanek"],
+        }
+        submission = {
+            "submissionId": 1,
+            "version": "0.2.2",
+            "URI": publisher.ONTOLOGY_URI,
+            "hasOntologyLanguage": {"acronym": "SKOS"},
+            "pullLocation": publisher.SOURCE_URL,
+            "submissionStatus": [{"code": "UPLOADED"}],
+        }
+        with (
+            patch.object(
+                publisher, "require_ready_preflight",
+                return_value={"admin_username": "danielberanek"},
+            ),
+            patch.object(
+                publisher, "fetch_ontology", return_value=(200, ontology)
+            ),
+            patch.object(
+                publisher, "version_submissions", return_value=[submission]
+            ),
+            patch.object(
+                publisher, "fetch_submission", return_value=(200, submission)
+            ),
+        ):
+            result = publisher.inspect_submission("fake-key")
+
+        self.assertEqual(result["result"], "UPLOADED_PARSING_PENDING")
+        self.assertEqual(result["submission_id"], "1")
+        self.assertTrue(result["read_only"])
+        self.assertFalse(result["write_performed"])
 
 
 if __name__ == "__main__":

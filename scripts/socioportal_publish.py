@@ -373,6 +373,64 @@ def create_submission(api_key: str) -> dict[str, Any]:
     )
 
 
+def inspect_submission(api_key: str) -> dict[str, Any]:
+    """Read the current state of the exact canonical v0.2.2 submission.
+
+    This operation performs GET requests only and is safe to run repeatedly.
+    """
+    readiness = require_ready_preflight(api_key)
+    username = readiness["admin_username"]
+
+    ontology_status, ontology = fetch_ontology(api_key)
+    if ontology_status != 200 or not verify_ontology_record(ontology, username):
+        raise AdapterError("The DIO-ODI ontology record is missing or is not administered by the matched author account.")
+
+    existing = version_submissions(api_key)
+    matching = [item for item in existing if str(item.get("version", "")) == VERSION]
+    if not matching:
+        return {
+            "provider": "socioportal",
+            "operation": "inspect_submission",
+            "result": "SUBMISSION_NOT_FOUND",
+            "acronym": ACRONYM,
+            "version": VERSION,
+            "read_only": True,
+        }
+    if len(matching) != 1 or not verify_existing_submission(matching[0]):
+        raise AdapterError("The SocioPortal version list contains an ambiguous or non-canonical 0.2.2 submission.")
+
+    identifier = submission_id(matching[0])
+    if not identifier:
+        raise AdapterError("The 0.2.2 submission has no readable submission ID.")
+    status, record = fetch_submission(api_key, identifier)
+    if status != 200 or not isinstance(record, dict):
+        raise AdapterError(f"Could not read back submission {identifier} (HTTP {status}).")
+
+    codes = status_codes(record)
+    errors = sorted(code for code in codes if code.startswith("ERROR_"))
+    if "RDF" in codes:
+        state = "PARSED_RDF"
+    elif errors:
+        state = "PARSER_ERROR"
+    elif "UPLOADED" in codes:
+        state = "UPLOADED_PARSING_PENDING"
+    else:
+        state = "PROCESSING"
+
+    return {
+        "provider": "socioportal",
+        "operation": "inspect_submission",
+        "result": state,
+        "acronym": ACRONYM,
+        "version": VERSION,
+        "submission_id": identifier,
+        "submission_status": sorted(codes),
+        "parser_errors": errors,
+        "read_only": True,
+        "write_performed": False,
+    }
+
+
 def wait_for_parse(
     api_key: str,
     identifier: str,
@@ -448,21 +506,26 @@ def write_summary(result: dict[str, Any]) -> None:
 
 
 def main() -> int:
-    if len(sys.argv) != 2 or sys.argv[1] not in {"create_ontology", "create_submission"}:
-        print("Usage: python scripts/socioportal_publish.py create_ontology|create_submission", file=sys.stderr)
+    if len(sys.argv) != 2 or sys.argv[1] not in {"create_ontology", "create_submission", "inspect_submission"}:
+        print("Usage: python scripts/socioportal_publish.py create_ontology|create_submission|inspect_submission", file=sys.stderr)
         return 2
     api_key = os.environ.get(API_KEY_ENV, "").strip()
     if not api_key:
         print(f"Required GitHub Actions secret is missing: {API_KEY_ENV}", file=sys.stderr)
         return 2
     try:
-        result = create_ontology(api_key) if sys.argv[1] == "create_ontology" else create_submission(api_key)
+        if sys.argv[1] == "create_ontology":
+            result = create_ontology(api_key)
+        elif sys.argv[1] == "create_submission":
+            result = create_submission(api_key)
+        else:
+            result = inspect_submission(api_key)
     except AdapterError as error:
         print(f"SocioPortal publication failed safely: {error}", file=sys.stderr)
         return 1
     print(json.dumps(result, sort_keys=True))
     write_summary(result)
-    if result.get("result") == "SUBMISSION_CREATED_PARSING_FAILED":
+    if result.get("result") in {"SUBMISSION_CREATED_PARSING_FAILED", "PARSER_ERROR"}:
         return 1
     return 0
 
