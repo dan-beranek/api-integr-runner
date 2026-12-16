@@ -56,7 +56,7 @@ The token is scoped to the single source repository and is used for checkout plu
 
 ## Migration and scheduling
 
-The central workflow deliberately has no `schedule` trigger yet. The original daily schedule in `dio-odi-reference-model/.github/workflows/scf-discovery-intake.yml` remains in place until the central workflow has passed its validation run and one controlled discovery run.
+The central workflow deliberately has no discovery `schedule` trigger yet. The `push` trigger is validation-only; it never runs provider searches. The original daily schedule in `dio-odi-reference-model/.github/workflows/scf-discovery-intake.yml` remains in place until the central workflow has passed its validation run and one controlled discovery run.
 
 Do not enable both schedules. The cutover should be one coordinated change:
 
