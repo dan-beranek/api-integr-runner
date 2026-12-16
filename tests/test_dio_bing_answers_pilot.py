@@ -1,7 +1,13 @@
+import importlib.util
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from scripts import dio_bing_answers_pilot as pilot
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "dio_bing_answers_pilot.py"
+SPEC = importlib.util.spec_from_file_location("dio_bing_answers_pilot", MODULE_PATH)
+pilot = importlib.util.module_from_spec(SPEC)
+assert SPEC is not None and SPEC.loader is not None
+SPEC.loader.exec_module(pilot)
 
 
 class FakeAnswersError(Exception):
