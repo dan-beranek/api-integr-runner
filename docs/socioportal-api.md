@@ -40,12 +40,23 @@ The adapter will use `pullLocation` rather than multipart upload. The server val
 
 The source URL is the DCAT distribution URL from the canonical vocabulary metadata, not a guessed path below the landing page. The canonical SKOS source remains authoritative. The adapter must not mint replacement concept URIs, rewrite the vocabulary hierarchy, or transform resolver links into identity-equivalence statements.
 
-### Preflight
+### Preflight and publication workflow
 
-Workflow: `.github/workflows/socioportal-publication-preflight.yml`.
+- Read-only preflight: `.github/workflows/socioportal-publication-preflight.yml`.
+- Publisher: `.github/workflows/socioportal-publish.yml`.
+- Adapter: `scripts/socioportal_publish.py`.
 
-The preflight is read-only. It checks API access, acronym and name availability, administrator identity, source URL reachability, SKOS concept count/version/ConceptScheme structure, and the live OpenAPI document. It never writes to SocioPortal and does not print contact e-mail values.
+The preflight checks API access, acronym and name availability, administrator identity, GET and HEAD reachability of the source URL, SKOS concept count/version/ConceptScheme structure, and availability of the live OpenAPI document. It never writes to SocioPortal and does not print contact e-mail values.
+
+The publication workflow runs unit tests first. On a pull request, it runs tests only. On merge to `main` or a manual dispatch, it performs the two publication steps in order:
+
+1. Create the public ontology record using `POST /ontologies`, assigning it to the SocioPortal account matched by ORCID.
+2. Submit version 0.2.2 using `POST /ontologies/DIO-ODI/submissions`, `hasOntologyLanguage=SKOS`, the canonical `URI`, release metadata, the public author contact and the canonical `pullLocation`.
+
+Each step verifies the resource with a subsequent GET. The submission step checks for an existing version 0.2.2 before posting and polls the parser status for `RDF`. The workflow never changes or deletes an existing record and never repeats a POST blindly after an indeterminate response.
+
+The live `/openapi.json` endpoint responds successfully but does not expose route-level path definitions. The request contract is therefore pinned in the adapter from the OntoPortal API implementation and its controller tests; the live workflow independently verifies the actual instance behavior.
 
 ## Safety boundary
 
-No write operation is part of the preflight. Ontology creation and version submission are separate explicit operations, each followed by a GET read-back. If an operation succeeds but its response is lost, the adapter must discover the existing resource before retrying; it must not blindly POST a duplicate.
+The publisher has only two write operations: create the new ontology record and create its first version submission. There is no update or delete operation. If a submission fails during parsing, the workflow reports the failure and leaves the original submission available for inspection rather than creating a duplicate version.
