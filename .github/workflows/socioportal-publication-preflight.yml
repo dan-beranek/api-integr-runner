@@ -1,0 +1,43 @@
+name: SocioPortal publication preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/socioportal-publication-preflight.yml
+      - scripts/socioportal_publication_preflight.py
+      - tests/test_socioportal_publication_preflight.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socioportal-publication-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Read-only DIO-ODI publication checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: |
+          python -m py_compile scripts/socioportal_publication_preflight.py
+          python -m unittest discover -s tests -p "test_socioportal_publication_preflight.py" -v
+
+      - name: Check SocioPortal account, canonical acronym, OpenAPI and SKOS source
+        env:
+          SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
+        run: python scripts/socioportal_publication_preflight.py
+        shell: bash
