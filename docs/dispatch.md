@@ -12,7 +12,7 @@ The implemented workflows currently include:
 - `operation=discover` runs the existing discovery collector using provider keys stored only in this repository. It retains the canonical query inventory, scripts, and `discovery/rotation-state.json` in `dan-beranek/dio-odi-reference-model`.
 - A dedicated GitHub App token with `Contents: read and write` is used only for checkout and writing the updated rotation-state file back to the source repository. The App has no `Actions` permission and is installed only on the source repository.
 - Discovery reports are review-only 30-day artifacts; the workflow does not modify SCF events or the External Reception Registry.
-- The central workflow is manual-only while the original source-repository schedule remains active. The old schedule must be disabled before adding a schedule here, to avoid duplicate provider calls.
+- Discovery in the central workflow is manual-only while the original source-repository schedule remains active; pushes to `main` run validation only. The old schedule must be disabled before adding a discovery schedule here, to avoid duplicate provider calls.
 
 
 **DIO-MF Zenodo preprint publisher** (manual, two-stage publication):
