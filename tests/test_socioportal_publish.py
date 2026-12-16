@@ -72,6 +72,27 @@ class SocioPortalPublisherTests(unittest.TestCase):
             "https://example.org/vocabulary",
         )
 
+    def test_sanitize_log_message_redacts_contact_and_credentials(self) -> None:
+        value = "contact dan@example.org; Authorization: Bearer abc123; parse failed"
+        sanitized = publisher.sanitize_log_message(value)
+        self.assertNotIn("dan@example.org", sanitized)
+        self.assertNotIn("abc123", sanitized)
+        self.assertIn("[email redacted]", sanitized)
+        self.assertIn("[redacted]", sanitized)
+
+    def test_read_only_admin_log_inspector(self) -> None:
+        payload = [
+            {"severity": "ERROR", "message": "Could not parse source at https://example.invalid/file.ttl"},
+            {"severity": "INFO", "message": "Started parser"},
+        ]
+        with patch.object(publisher, "api_request", return_value=(200, payload)) as mocked:
+            result = publisher.inspect_admin_log("fake-key")
+        self.assertTrue(result["available"])
+        self.assertEqual(result["error_count"], 1)
+        self.assertEqual(len(result["entries"]), 2)
+        self.assertEqual(mocked.call_args.args[0], "GET")
+        self.assertIn("/admin/log", mocked.call_args.args[1])
+
     def test_read_only_submission_status_inspector(self) -> None:
         ontology = {
             "acronym": "DIO-ODI",
