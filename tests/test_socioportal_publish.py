@@ -121,6 +121,10 @@ class SocioPortalPublisherTests(unittest.TestCase):
             patch.object(
                 publisher, "fetch_submission", return_value=(200, submission)
             ),
+            patch.object(
+                publisher, "inspect_admin_log",
+                return_value={"available": True, "http_status": 200, "error_count": 0, "entries": []},
+            ),
         ):
             result = publisher.inspect_submission("fake-key")
 
