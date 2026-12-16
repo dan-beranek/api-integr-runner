@@ -16,9 +16,11 @@ class FakeAnswersError(Exception):
 
 class FakeAnswersClient:
     BraveAnswersError = FakeAnswersError
+    seen_countries = []
 
     @staticmethod
     def request_answer(question, api_key, *, country, last_request_at):
+        FakeAnswersClient.seen_countries.append(country)
         return (
             {
                 "question": question,
@@ -44,9 +46,11 @@ class PilotTests(unittest.TestCase):
         self.assertFalse(pilot.is_relevant_bing_query("weather in Prague"))
 
     def test_answers_uses_sequential_fixed_scope(self):
+        FakeAnswersClient.seen_countries.clear()
         with patch.object(pilot.time, "monotonic", return_value=10.0):
-            results = pilot.collect_answers("test-key", "CZ", FakeAnswersClient)
+            results = pilot.collect_answers("test-key", FakeAnswersClient)
         self.assertEqual(len(results), 8)
+        self.assertEqual(FakeAnswersClient.seen_countries, ["US"] * 7 + ["CZ"])
         self.assertTrue(all(result["status"] == "success" for result in results))
         self.assertEqual(results[0]["usage"]["response_headers"]["X-Request-Requests"], 1)
 
@@ -62,7 +66,7 @@ class PilotTests(unittest.TestCase):
     def test_markdown_is_review_only(self):
         report = {
             "generated_at": "2026-12-16T00:00:00+00:00",
-            "answers_country": "CZ",
+            "answers_localization": {"US": 7, "CZ": 1},
             "answers": [],
             "bing": None,
             "unique_answer_citations": [],
@@ -70,6 +74,9 @@ class PilotTests(unittest.TestCase):
         }
         rendered = pilot.render_markdown(report)
         self.assertIn("Review-only output", rendered)
+        self.assertIn("US (7 prompts)", rendered)
+        self.assertIn("CZ (1 prompt)", rendered)
+        self.assertIn("auto-detected from the English question prompts", rendered)
         self.assertIn("Bing Webmaster", rendered)
 
 
