@@ -376,8 +376,12 @@ def create_submission(api_key: str) -> dict[str, Any]:
 def sanitize_log_message(value: Any) -> str:
     """Remove contact details and credential-like values from API log text."""
     text_value = str(value or "").replace("\\r", " ").replace("\\n", " ").strip()
-    text_value = re.sub(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", "[email redacted]", text_value, flags=re.IGNORECASE)
-    text_value = re.sub(r"(?i)(authorization|apikey|api[_ -]?key|token)(\\s*[:=]\\s*)[^\\s,;]+", r"\\1\\2[redacted]", text_value)
+    text_value = re.sub(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", "[email redacted]", text_value, flags=re.IGNORECASE)
+    text_value = re.sub(
+        r"(?i)(authorization|apikey|api[_ -]?key|token)(\s*[:=]\s*)(?:bearer\s+)?[^\s,;]+",
+        r"\1\2[redacted]",
+        text_value,
+    )
     return text_value[:500]
 
 
