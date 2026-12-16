@@ -1,0 +1,134 @@
+name: DIO/ODI discovery provider authentication check
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/dio-discovery-provider-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dio-discovery-provider-auth-check
+  cancel-in-progress: false
+
+jobs:
+  provider-auth-check:
+    name: Check Bing Webmaster and Brave Admin credentials
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Mint read-only token for canonical discovery repository
+        id: dio-app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.DIO_DISCOVERY_APP_ID }}
+          private-key: ${{ secrets.DIO_DISCOVERY_APP_PRIVATE_KEY }}
+          owner: dan-beranek
+          repositories: dio-odi-reference-model
+          permission-contents: read
+
+      - name: Check out canonical discovery adapters
+        uses: actions/checkout@v4
+        with:
+          repository: dan-beranek/dio-odi-reference-model
+          ref: main
+          token: ${{ steps.dio-app-token.outputs.token }}
+          path: dio-odi-reference-model
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Authenticate with Bing Webmaster API
+        id: bing
+        continue-on-error: true
+        working-directory: dio-odi-reference-model
+        env:
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          import sys
+          from scripts.bing_webmaster_backlinks import (
+              BingWebmasterError,
+              _unwrap,
+              fetch_bing_json,
+          )
+
+          key = os.environ.get("BING_WEBMASTER_API_KEY", "")
+          if not key.strip():
+              print("BING_WEBMASTER_AUTH=FAIL (secret absent)")
+              sys.exit(1)
+
+          try:
+              payload = _unwrap(fetch_bing_json("GetUserSites", {}, key))
+              if not isinstance(payload, list):
+                  raise BingWebmasterError("GetUserSites response is malformed")
+              verified = sum(
+                  1 for site in payload
+                  if isinstance(site, dict) and site.get("IsVerified") is True
+              )
+              print("BING_WEBMASTER_AUTH=OK")
+              print(f"BING_VISIBLE_PROPERTIES={len(payload)}")
+              print(f"BING_VERIFIED_PROPERTIES={verified}")
+          except BingWebmasterError as exc:
+              print(f"BING_WEBMASTER_AUTH=FAIL ({exc})")
+              sys.exit(1)
+          PY
+
+      - name: Authenticate with Brave Admin API
+        id: brave
+        if: always()
+        continue-on-error: true
+        working-directory: dio-odi-reference-model
+        env:
+          BRAVE_ADMIN_API_KEY: ${{ secrets.BRAVE_ADMIN_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          import sys
+          from scripts.brave_admin_usage import (
+              BraveAdminUsageError,
+              fetch_monthly_usage,
+          )
+
+          key = os.environ.get("BRAVE_ADMIN_API_KEY", "")
+          if not key.strip():
+              print("BRAVE_ADMIN_AUTH=FAIL (secret absent)")
+              sys.exit(1)
+
+          try:
+              report = fetch_monthly_usage(key)
+              totals = report["usage_totals"]
+              print("BRAVE_ADMIN_AUTH=OK")
+              print(f"BRAVE_USAGE_PERIOD={report['period_start']}..{report['period_end']}")
+              print(f"BRAVE_USAGE_BUCKETS={report['bucket_count']}")
+              print(f"BRAVE_ENDPOINT_PLAN_GROUPS={len(report['by_endpoint_and_plan'])}")
+              print(f"BRAVE_ACCOUNT_WIDE_REQUESTS={totals.get('requests')}")
+              print("NOTE=Brave usage is account/organization-wide, not attributable to this key alone.")
+          except BraveAdminUsageError as exc:
+              print(f"BRAVE_ADMIN_AUTH=FAIL ({exc})")
+              sys.exit(1)
+          PY
+
+      - name: Require both provider checks to pass
+        if: always()
+        env:
+          BING_OUTCOME: ${{ steps.bing.outcome }}
+          BRAVE_OUTCOME: ${{ steps.brave.outcome }}
+        run: |
+          set -euo pipefail
+          echo "Bing Webmaster check: $BING_OUTCOME"
+          echo "Brave Admin check: $BRAVE_OUTCOME"
+          [[ "$BING_OUTCOME" == "success" && "$BRAVE_OUTCOME" == "success" ]]
