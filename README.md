@@ -21,7 +21,7 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Secret-presence preflight | Implemented, including Zenodo secret presence |
 | DIO-MF Zenodo preprint publisher | Manual draft creation/update and separately confirmed publication; PDF only |
 | DIO-MF Figshare publisher | API v3; persistent account/project profiles; taxonomy source-ID category resolution; private PDF-only draft and separately confirmed publication |
-| Live provider authentication checks | ecosyste.ms Science authenticated (HTTP 200); SocioPortal API key and DIO-ODI acronym verified; extended publication preflight pending; Google Knowledge Graph probe pending |
+| Live provider authentication checks | ecosyste.ms Science authenticated (HTTP 200); SocioPortal API key and DIO-ODI acronym verified; extended publication preflight includes ORCID, source and HEAD checks; Google Knowledge Graph probe pending |
 | OpenAI adapter | Not implemented yet |
 | Geekflare adapter (Google AI Overviews) | Not implemented yet |
 | Perplexity adapter | Not implemented yet |
