@@ -19,6 +19,8 @@ on:
       - docs/dio-discovery-runner.md
       - scripts/dio_bing_answers_pilot.py
       - tests/test_dio_bing_answers_pilot.py
+      - scripts/dio_discovery_delta.py
+      - tests/test_dio_discovery_delta.py
   workflow_dispatch:
     inputs:
       operation:
