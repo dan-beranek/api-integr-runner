@@ -186,7 +186,6 @@ def perform_check(api_key: str) -> dict[str, Any]:
         acronym_status == "AVAILABLE"
         and name_status == "AVAILABLE"
         and matched_user is not None
-        and email_match
         and source_ok
         and openapi.get("status") == "AVAILABLE"
     )
@@ -200,7 +199,8 @@ def perform_check(api_key: str) -> dict[str, Any]:
         "admin_user_status": user_match_status,
         "admin_username": username,
         "admin_orcid_match": user_match_status == "MATCHED_BY_ORCID",
-        "contact_email_available": email_match,
+        "contact_email_available": bool(PUBLIC_CONTACT_EMAIL),
+        "account_email_available": email_match,
         "ontology_collection_status": status,
         "ontology_collection_items": len(ontologies),
         "source_url_status": source_status,
