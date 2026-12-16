@@ -28,6 +28,7 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Google Knowledge Graph Manifest probe | Manual read-only MID lookup and JSON-LD snapshot implemented |
 | Reference Model CodeMeta ingestion | Repos metadata refreshed; Science project 1667772 reports `has_codemeta: true`; `search_context` exposes `codemeta.description` (2026-12-11) |
 | MCP Science catalogue lookup | Exact repository URL matched existing project 1682484; read-only lookup only |
+| DIO/ODI external evidence discovery | Central manual runner implemented; pending validation and schedule cutover |
 | Central task dispatch from other repositories | Design documented; not enabled |
 | Dispatch from systems outside GitHub | Design documented; gateway not implemented |
 
@@ -59,6 +60,17 @@ Do not paste key values into chat, issues, pull requests, commits, workflow inpu
 5. Read the result: CONFIGURED means only that the secret is present.
 
 The secret-presence workflow is intentionally manual-only and makes no provider calls. The DIO-MF Zenodo publisher is separate: it calls the DIO-MF reusable PDF build workflow, creates a draft containing only the full-text PDF, and exposes publication as a separate explicitly confirmed operation. The ecosyste.ms Science metadata-refresh workflow is manual-only. It refreshes the Repos file inventory first, then queues the existing Science project sync; a read-only exact-URL lookup checks the MCP record without creating or changing it. Raw evidence is retained as a short-lived artifact. The separate Google Knowledge Graph probe is also manual-only; it performs one read-only entity lookup and saves a JSON-LD evidence snapshot.
+
+## DIO/ODI external evidence discovery
+
+- Workflow: `.github/workflows/dio-discovery-runner.yml`
+- `operation=validate` checks out the canonical Reference Model repository and runs the discovery-intake unit tests. It makes no search-provider calls and changes no rotation state.
+- `operation=discover` runs the existing canonical `scripts/prepare_scf_discovery_candidates.py` collector from `dan-beranek/dio-odi-reference-model`; the discovery implementation and query inventory are not duplicated in this repository.
+- Provider credentials remain repository secrets here: `TAVILY_API_KEY`, `BRAVE_SEARCH_API_KEY`, `BING_WEBMASTER_API_KEY`, and optional `BRAVE_ADMIN_API_KEY`.
+- The GitHub App credentials `DIO_DISCOVERY_APP_ID` and `DIO_DISCOVERY_APP_PRIVATE_KEY` mint a short-lived installation token restricted to `dio-odi-reference-model`. That token is used to check out the source repository and persist its rotation state.
+- `discovery/rotation-state.json` remains canonical in the Reference Model repository. Successful provider batches advance independently; failed providers do not advance their state. The workflow commits only this state file when it changes.
+- Candidate JSON and Markdown reports are retained as 30-day Actions artifacts and the Markdown report is added to the run summary. The collector remains review-only: it does not write to SCF events or External Reception.
+- The workflow is intentionally manual-only during migration. The existing scheduled workflow in `dio-odi-reference-model` remains active until the central workflow has passed validation and a controlled discovery run. Do not enable both schedules.
 
 ## Architecture principles
 
