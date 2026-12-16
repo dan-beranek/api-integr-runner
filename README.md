@@ -34,7 +34,7 @@ The repository is the **execution and integration layer**, not a public API-key 
 | Central task dispatch from other repositories | Design documented; not enabled |
 | Dispatch from systems outside GitHub | Design documented; gateway not implemented |
 
-**Important:** a secret marked CONFIGURED by the preflight only means a non-empty value exists. It does not prove that the key is valid, funded, unexpired, or authorized. The preflight makes no external API calls and incurs no provider charges.
+**Important:** a secret marked CONFIGURED by the secret-presence preflight only means a non-empty value exists. It does not prove that the key is valid, funded, unexpired, or authorized. That particular preflight makes no external API calls. Live provider checks are separate, explicitly scoped operations; the SocioPortal check performs only read-only GET requests.
 
 ## Repository secrets
 
