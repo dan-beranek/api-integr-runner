@@ -301,7 +301,7 @@ def run_pilot(
                     "error": item.get("error", "unknown error"),
                 })
     else:
-        report["errors"].append({"provider": "Brave Answers", "error": "BRAVE_SEARCH_API_KEY is not configured"})
+        report["errors"].append({"provider": "Brave Answers", "error": "BRAVE_ANSWERS_API_KEY is not configured"})
     if bing_key:
         try:
             report["bing"] = collect_bing_data(
@@ -344,7 +344,7 @@ def main() -> int:
     try:
         report = run_pilot(
             args.source_repo_dir, args.output_dir,
-            answers_key=os.environ.get("BRAVE_SEARCH_API_KEY", ""),
+            answers_key=os.environ.get("BRAVE_ANSWERS_API_KEY", ""),
             bing_key=os.environ.get("BING_WEBMASTER_API_KEY", ""),
         )
     except (OSError, json.JSONDecodeError, PilotError) as exc:
