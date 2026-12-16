@@ -10,23 +10,36 @@ This is a central execution migration, not a rewrite of the discovery engine.
 
 Workflow: `.github/workflows/dio-discovery-runner.yml`
 
-Discovery is manually dispatched and has two operations. A push to `main` that changes this workflow or this document runs `validate` automatically; that event does not call any provider:
+Discovery is manually dispatched and has three operations: validation, general discovery, and the focused Bing/Answers pilot. A push to `main` that changes this workflow or this document runs `validate` automatically; that event does not call any provider:
 
 ### `validate` (default)
 
 - Mints a short-lived GitHub App installation token.
 - Checks out `dan-beranek/dio-odi-reference-model` using that token.
-- Runs the six existing discovery test suites:
+- Runs the seven source-repository test suites:
   - `test_scf_discovery_candidates.py`
   - `test_scf_query_rotation.py`
   - `test_bing_webmaster_backlinks.py`
   - `test_brave_admin_usage.py`
+  - `test_brave_answers.py`
   - `test_serper_one_off.py`
   - `test_deduplicate_serper_review.py`
 - Makes no Tavily, Brave, or Bing API calls.
 - Does not modify or persist query rotation state.
 
 A push to `main` that changes this workflow or this document also runs the validation operation.
+
+### `answers-bing` (focused manual pilot)
+
+- Runs the pilot orchestrator from this central repository: `scripts/dio_bing_answers_pilot.py`.
+- Checks out the canonical Reference Model repository only to read metadata and reuse its existing, tested `run_brave_answers.py` and `bing_webmaster_backlinks.py` adapters. The pilot itself, provider calls, workflow execution, credentials, and report handling stay in `api-integr-runner`.
+- Sends eight fixed DIO/ODI questions to Brave Answers, one user message per request, sequentially, with citations enabled and Research Mode disabled.
+- Uses `BRAVE_SEARCH_API_KEY` for the Answers endpoint. The same key is accepted by the endpoint, but the subscription must have the Answers plan enabled. The first request will verify entitlement; authentication, plan, or quota failures stop the remaining question requests.
+- Uses per-question geographic localization: `country=US` for the seven broad/global prompts and `country=CZ` for the multilingual / Central European prompt. The API's country parameter localizes the underlying search; it does not set the answer language. The response-language parameter is left unspecified, so Brave Answers can detect the language from each English prompt.
+- Uses Bing Webmaster JSON/HTTP `GetUserSites`, `GetQueryStats`, and `GetUrlLinks` through the verified `BING_WEBMASTER_API_KEY`. Query statistics are limited to verified first-party properties matching canonical DIO/ODI URLs. Inbound-link reports are limited to canonical first-party target pages.
+- Bing Webmaster data is not a general Bing search index: query statistics describe searches that generated traffic to verified sites; inbound-link reports describe links into canonical pages.
+- Does not call Tavily, standard Brave Web Search, or Brave Admin usage telemetry. The Admin key is not a search credential.
+- Produces JSON and Markdown review-only reports as 30-day artifacts. It does not write SCF, External Reception, or query-rotation state.
 
 ### `discover`
 
@@ -67,7 +80,7 @@ The token is scoped to the single source repository and is used for checkout plu
 
 ## Migration and scheduling
 
-The central workflow deliberately has no discovery `schedule` trigger yet. The `push` trigger is validation-only; it never runs provider searches. The original daily schedule in `dio-odi-reference-model/.github/workflows/scf-discovery-intake.yml` remains in place until the central workflow has passed its validation run and one controlled discovery run.
+The central workflow deliberately has no discovery `schedule` trigger yet. The `answers-bing` pilot is manual-only and independent of the scheduled general discovery. The `push` trigger is validation-only; it never runs provider searches. The original daily schedule in `dio-odi-reference-model/.github/workflows/scf-discovery-intake.yml` remains in place until the central workflow has passed its validation run and one controlled discovery run.
 
 Do not enable both schedules. The cutover should be one coordinated change:
 
