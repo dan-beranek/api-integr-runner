@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Read-only authentication check for the SocioPortal OntoPortal REST API.
+"""Read-only authentication and acronym-availability check for SocioPortal.
 
-The API key is read from the SOCIOPORTAL_API_KEY environment variable, sent
-only in the Authorization header, and never printed, persisted, or added to
-the request URL. This module performs no write operations.
+The API key is read from SOCIOPORTAL_API_KEY, sent only in the Authorization
+header, and never printed, persisted, or added to a request URL. No writes occur.
 """
 from __future__ import annotations
 
@@ -17,14 +16,14 @@ from urllib.request import Request, urlopen
 
 API_BASE_URL = "https://api.socioportal.org"
 API_ENDPOINT = "/ontologies"
+TARGET_ACRONYM = "DIOODI"
 TIMEOUT_SECONDS = 30
 
 
-def perform_check(api_key: str) -> dict[str, Any]:
-    """Make one bounded GET request and return a sanitized result."""
-    query = urlencode({"page": 1, "pagesize": 1, "display": "acronym,name"})
+def get_response(path: str, api_key: str) -> tuple[int | None, bytes | None]:
+    """Return HTTP status and body; never expose response bodies from errors."""
     request = Request(
-        f"{API_BASE_URL}{API_ENDPOINT}?{query}",
+        f"{API_BASE_URL}{path}",
         headers={
             "Accept": "application/json",
             "Authorization": f"apikey token={api_key}",
@@ -32,29 +31,41 @@ def perform_check(api_key: str) -> dict[str, Any]:
         },
         method="GET",
     )
-
     try:
         with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            status_code = getattr(response, "status", 200)
-            raw_body = response.read()
+            return int(getattr(response, "status", 200)), response.read()
     except HTTPError as error:
-        code = int(error.code)
-        if code in (401, 403):
-            status = "REJECTED"
-        elif code == 429:
-            status = "RATE_LIMITED"
-        else:
-            status = "HTTP_ERROR"
+        return int(error.code), None
+    except (URLError, TimeoutError, OSError):
+        return None, None
+
+
+def perform_check(api_key: str) -> dict[str, Any]:
+    """Authenticate with one collection GET and check the planned acronym."""
+    query = urlencode({"page": 1, "pagesize": 1, "display": "acronym,name"})
+    status_code, raw_body = get_response(f"{API_ENDPOINT}?{query}", api_key)
+
+    if status_code is None:
+        return {"provider": "socioportal", "status": "UNREACHABLE", "read_only": True}
+    if status_code in (401, 403):
         return {
             "provider": "socioportal",
-            "status": status,
-            "http_status": code,
+            "status": "REJECTED",
+            "http_status": status_code,
             "read_only": True,
         }
-    except (URLError, TimeoutError, OSError):
+    if status_code == 429:
         return {
             "provider": "socioportal",
-            "status": "UNREACHABLE",
+            "status": "RATE_LIMITED",
+            "http_status": status_code,
+            "read_only": True,
+        }
+    if status_code != 200 or raw_body is None:
+        return {
+            "provider": "socioportal",
+            "status": "HTTP_ERROR",
+            "http_status": status_code,
             "read_only": True,
         }
 
@@ -68,16 +79,8 @@ def perform_check(api_key: str) -> dict[str, Any]:
             "read_only": True,
         }
 
-    if isinstance(payload, dict):
-        if payload.get("error"):
-            return {
-                "provider": "socioportal",
-                "status": "API_ERROR",
-                "http_status": status_code,
-                "read_only": True,
-            }
-        collection = payload.get("collection")
-        item_count = len(collection) if isinstance(collection, list) else None
+    if isinstance(payload, dict) and isinstance(payload.get("collection"), list):
+        item_count = len(payload["collection"])
         total_count = payload.get("totalCount")
     elif isinstance(payload, list):
         item_count = len(payload)
@@ -90,14 +93,23 @@ def perform_check(api_key: str) -> dict[str, Any]:
             "read_only": True,
         }
 
+    acronym_code, _ = get_response(f"{API_ENDPOINT}/{TARGET_ACRONYM}", api_key)
+    if acronym_code == 404:
+        acronym_status = "AVAILABLE"
+    elif acronym_code == 200:
+        acronym_status = "IN_USE"
+    else:
+        acronym_status = "INDETERMINATE"
+
     result: dict[str, Any] = {
         "provider": "socioportal",
         "status": "AUTHENTICATED",
         "http_status": status_code,
         "read_only": True,
+        "target_acronym": TARGET_ACRONYM,
+        "target_acronym_status": acronym_status,
+        "returned_items": item_count,
     }
-    if item_count is not None:
-        result["returned_items"] = item_count
     if isinstance(total_count, int):
         result["reported_total"] = total_count
     return result
@@ -111,12 +123,16 @@ def write_summary(result: dict[str, Any]) -> None:
     lines = [
         "## SocioPortal API check",
         "",
-        f"- Result: **{result['status']}**",
+        f"- Authentication: **{result['status']}**",
         f"- Endpoint: `GET {API_ENDPOINT}`",
         "- Access: read-only; no ontology or submission was created or changed.",
     ]
     if result.get("http_status") is not None:
         lines.append(f"- HTTP status: `{result['http_status']}`")
+    if result.get("target_acronym_status") is not None:
+        lines.append(
+            f"- Acronym `{TARGET_ACRONYM}`: **{result['target_acronym_status']}**"
+        )
     if result.get("returned_items") is not None:
         lines.append(f"- Returned items in sample page: `{result['returned_items']}`")
     if result.get("reported_total") is not None:
