@@ -106,7 +106,7 @@ jobs:
           python scripts/prepare_scf_discovery_candidates.py "${args[@]}"
 
       - name: Persist successful provider rotation state
-        if: always() && inputs.operation == 'discover' && hashFiles('dio-odi-reference-model/discovery/rotation-state.json') != ''
+        if: always() && env.OPERATION == 'discover' && hashFiles('dio-odi-reference-model/discovery/rotation-state.json') != ''
         shell: bash
         run: |
           set -euo pipefail
@@ -122,7 +122,7 @@ jobs:
           fi
 
       - name: Upload discovery review report
-        if: always() && inputs.operation == 'discover' && hashFiles('dio-odi-reference-model/scf-discovery-output/*') != ''
+        if: always() && env.OPERATION == 'discover' && hashFiles('dio-odi-reference-model/scf-discovery-output/*') != ''
         uses: actions/upload-artifact@v4
         with:
           name: scf-discovery-candidates-${{ github.run_id }}
@@ -131,6 +131,6 @@ jobs:
           retention-days: 30
 
       - name: Add discovery report to workflow summary
-        if: always() && inputs.operation == 'discover' && hashFiles('dio-odi-reference-model/scf-discovery-output/scf-discovery-candidates.md') != ''
+        if: always() && env.OPERATION == 'discover' && hashFiles('dio-odi-reference-model/scf-discovery-output/scf-discovery-candidates.md') != ''
         shell: bash
         run: cat dio-odi-reference-model/scf-discovery-output/scf-discovery-candidates.md >> "$GITHUB_STEP_SUMMARY"
