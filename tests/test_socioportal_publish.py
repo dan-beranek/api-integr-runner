@@ -61,6 +61,16 @@ class SocioPortalPublisherTests(unittest.TestCase):
         self.assertEqual(publisher.submission_id({"submissionId": 3}), "3")
         self.assertEqual(publisher.submission_id({"submissionId": 0}), "0")
 
+    def test_uri_values_in_link_serialization(self) -> None:
+        self.assertEqual(
+            publisher.uri_value({"@id": "https://example.org/vocabulary"}),
+            "https://example.org/vocabulary",
+        )
+        self.assertEqual(
+            publisher.uri_value("https://example.org/vocabulary"),
+            "https://example.org/vocabulary",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
