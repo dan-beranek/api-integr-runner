@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 
 API_BASE_URL = "https://api.socioportal.org"
 API_ENDPOINT = "/ontologies"
-TARGET_ACRONYM = "DIOODI"
+TARGET_ACRONYM = "DIO-ODI"
 TIMEOUT_SECONDS = 30
 
 
