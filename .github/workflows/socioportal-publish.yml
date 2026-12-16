@@ -2,6 +2,15 @@ name: Publish DIO-ODI to SocioPortal
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/socioportal-publish.yml
+      - scripts/socioportal_publish.py
+      - scripts/socioportal_publication_preflight.py
+      - tests/test_socioportal_publish.py
+      - tests/test_socioportal_publication_preflight.py
   push:
     branches:
       - main
@@ -40,12 +49,14 @@ jobs:
           python -m unittest discover -s tests -p "test_socioportal_publish.py" -v
 
       - name: Create ontology record (idempotent, read-back verified)
+        if: github.event_name != 'pull_request'
         env:
           SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
         run: python scripts/socioportal_publish.py create_ontology
         shell: bash
 
       - name: Submit canonical vocabulary v0.2.2 (idempotent, read-back verified)
+        if: github.event_name != 'pull_request'
         env:
           SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
         run: python scripts/socioportal_publish.py create_submission
