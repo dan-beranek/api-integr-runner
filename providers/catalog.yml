@@ -89,13 +89,18 @@ providers:
     role: semantic_vocabulary_publication
     service: api.socioportal.org
     live_auth_check: verified_2026-12-16
-    publication_preflight: implemented_pending_execution
+    publication_preflight: verified_read_only_2026-12-16
+    publication_adapter: implemented_pending_execution
+    write_scope:
+      - create_ontology
+      - create_first_submission
     billing_review: not_assessed
     notes:
       - Read-only GET checks verified API-key access and DIO-ODI acronym availability on 2026-12-16; no content was created.
       - An extended read-only preflight additionally checks account identity, name availability, OpenAPI and the canonical SKOS source.
       - Authentication uses the Authorization header; the key is never included in the URL or logs.
-      - Submission operations remain disabled until the instance-specific create and upload semantics are verified.
+      - The publication workflow creates only the new ontology record and version submission; no update or delete operations are implemented.
+      - Version submission uses the verified canonical remote SKOS/Turtle distribution through pullLocation, not a second local file copy.
       - The DIO/ODI vocabulary is intended to be published using its canonical SKOS source and existing concept URIs.
 
   google_knowledge_graph:
