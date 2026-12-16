@@ -33,12 +33,13 @@ A pull request or push to `main` that changes this workflow, the central pilot s
 
 - Runs the pilot orchestrator from this central repository: `scripts/dio_bing_answers_pilot.py`.
 - Checks out the canonical Reference Model repository only to read metadata and reuse its existing, tested `run_brave_answers.py` and `bing_webmaster_backlinks.py` adapters. The pilot itself, provider calls, workflow execution, credentials, and report handling stay in `api-integr-runner`.
-- Sends eight fixed DIO/ODI questions to Brave Answers, one user message per request, sequentially, with citations enabled and Research Mode disabled.
+- Sends eight fixed DIO/ODI questions to Brave Answers, one user message per request, sequentially, with citations enabled and Research Mode disabled. Each question includes a compact, query-specific baseline from the current External Reception Registry, Corpus Metadata Registry, Distribution Registry, and Semantic Change Feed. The prompt asks for new records, changes, or conflicts rather than a fresh unscoped inventory.
 - Uses the dedicated `BRAVE_ANSWERS_API_KEY` secret for the Answers endpoint. It is separate from `BRAVE_SEARCH_API_KEY`, which remains reserved for the general discovery operation. The key must be assigned to the Answers plan. The first request verifies entitlement; authentication, plan, or quota failures stop the remaining question requests.
 - Uses per-question geographic localization: `country=US` for the seven broad/global prompts and `country=CZ` for the multilingual / Central European prompt. The API's country parameter localizes the underlying search; it does not set the answer language. The response-language parameter is left unspecified, so Brave Answers can detect the language from each English prompt.
 - Uses Bing Webmaster JSON/HTTP `GetUserSites`, `GetQueryStats`, and `GetUrlLinks` through the verified `BING_WEBMASTER_API_KEY`. Query statistics are limited to verified first-party properties matching canonical DIO/ODI URLs. Inbound-link reports are limited to canonical first-party target pages.
 - Bing Webmaster data is not a general Bing search index: query statistics describe searches that generated traffic to verified sites; inbound-link reports describe links into canonical pages.
 - Does not call Tavily, standard Brave Web Search, or Brave Admin usage telemetry. The Admin key is not a search credential.
+- Compares every cited URL/DOI deterministically against the canonical baseline and classifies it as already in External Reception, already in SCF, a known corpus/distribution reference, author-controlled, or a new external URL candidate. The report also emits conservative rule-based consistency flags for selected stale-version and omission patterns; these flags require human review.
 - Produces JSON and Markdown review-only reports as 30-day artifacts. It does not write SCF, External Reception, or query-rotation state.
 
 ### `discover`
