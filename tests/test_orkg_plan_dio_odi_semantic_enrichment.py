@@ -127,11 +127,17 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
         definition = plan["definition_candidates"][0]
         self.assertEqual(definition["candidate_predicate"]["id"], "P24009")
+        self.assertEqual(definition["value"], "A\nmeaningful concept.")
         self.assertEqual(definition["language"], "en")
+        self.assertNotIn("datatype", definition)
         self.assertEqual(
             definition["projection_status"], "blocked_pending_language_tag_fidelity"
         )
         self.assertIn("language-tag field", definition["blocking_reason"])
+        self.assertEqual(
+            plan["summary"]["definition_candidates_blocked_for_language_fidelity"], 1
+        )
+        self.assertEqual(plan["summary"]["definition_write_operations_planned"], 0)
 
     def test_source_resolution_distinguishes_paper_from_taxonomy_provenance(self):
         plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
