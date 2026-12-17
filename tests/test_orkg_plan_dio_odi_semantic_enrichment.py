@@ -137,7 +137,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         taxonomy_source = plan["source_reference_index"][
             "https://doi.org/10.5281/zenodo.22222222"
         ]
-        self.assertEqual(taxonomy_source["mapping_status"], "taxonomy_provenance_only")
+        self.assertEqual(taxonomy_source["mapping_status"], "taxonomy_provenance_registry_only")
         self.assertIsNone(taxonomy_source["orkg_resource_id"])
 
     def test_unmapped_doi_is_flagged_instead_of_guessed_from_title_or_near_match(self):
@@ -146,7 +146,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             plan["source_reference_index"]["https://doi.org/10.5281/zenodo.22222222"][
                 "mapping_status"
             ],
-            "taxonomy_provenance_only",
+            "taxonomy_provenance_registry_only",
         )
         altered = SAMPLE_TTL.replace("22222222", "33333333")
         changed_plan = MODULE["build_plan"](altered, SAMPLE_REGISTRY, validate_release_shape=False)
