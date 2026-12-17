@@ -62,6 +62,17 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
             },
         ]
 
+        def snapshot(token, paper_id):
+            return [
+                {
+                    "id": row["statement_id"],
+                    "subject": {"id": row["subject_id"]},
+                    "predicate": {"id": "P0" if row["statement_id"] == "S1" else "hasSubject"},
+                    "object": {"id": row["object_id"]},
+                }
+                for row in rows if row["subject_id"] == paper_id
+            ]
+
         def get_statement(url, headers):
             statement_id = url.rsplit("/", 1)[-1]
             row = next(item for item in rows if item["statement_id"] == statement_id)
@@ -76,6 +87,10 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
         with (
             mock.patch.object(MODULE["common"], "verify_entity") as verify,
             mock.patch.object(MODULE["common"], "get_json", side_effect=get_statement),
+            mock.patch.dict(
+                MODULE["live_preflight"].__globals__,
+                {"outgoing_statement_snapshot": snapshot},
+            ),
         ):
             result = MODULE["live_preflight"]("token", rows)
 
@@ -83,6 +98,8 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
         self.assertEqual(result["already_migrated_count"], 1)
         self.assertEqual(result["ready_to_update"][0]["statement_id"], "S1")
         self.assertEqual(result["already_migrated"][0]["statement_id"], "S2")
+        self.assertEqual(result["paper_statement_snapshots_checked"], 2)
+        self.assertEqual(result["duplicate_hasSubject_conflicts"], [])
         self.assertFalse(result["production_writes_performed"])
         self.assertEqual(verify.call_count, 6)
 
@@ -100,12 +117,102 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
             "predicate": {"id": "P0"},
             "object": {"id": "R2000500"},
         }
+        def snapshot(token, paper_id):
+            return [{
+                "id": "S1",
+                "subject": {"id": "R2000482"},
+                "predicate": {"id": "P0"},
+                "object": {"id": "R2000483"},
+            }]
         with (
             mock.patch.object(MODULE["common"], "verify_entity"),
             mock.patch.object(MODULE["common"], "get_json", return_value=changed),
+            mock.patch.dict(
+                MODULE["live_preflight"].__globals__,
+                {"outgoing_statement_snapshot": snapshot},
+            ),
         ):
             with self.assertRaisesRegex(MODULE["MigrationError"], "Statement drift"):
                 MODULE["live_preflight"]("token", rows)
+
+    def test_live_preflight_blocks_parallel_has_subject_statement(self):
+        rows = [{
+            "statement_id": "S1",
+            "subject_id": "R2000482",
+            "subject_label": "MVDIO",
+            "object_id": "R2000483",
+            "object_label": "Digital Identity Optimization",
+        }]
+        def snapshot(token, paper_id):
+            return [
+                {
+                    "id": "S1",
+                    "subject": {"id": "R2000482"},
+                    "predicate": {"id": "P0"},
+                    "object": {"id": "R2000483"},
+                },
+                {
+                    "id": "S_DUP",
+                    "subject": {"id": "R2000482"},
+                    "predicate": {"id": "hasSubject"},
+                    "object": {"id": "R2000483"},
+                },
+            ]
+        with (
+            mock.patch.object(MODULE["common"], "verify_entity"),
+            mock.patch.dict(
+                MODULE["live_preflight"].__globals__,
+                {"outgoing_statement_snapshot": snapshot},
+            ),
+        ):
+            with self.assertRaisesRegex(MODULE["MigrationError"], "Existing hasSubject statements"):
+                MODULE["live_preflight"]("token", rows)
+
+    def test_live_preflight_rejects_unexpected_p0_statement_outside_manifest(self):
+        rows = [{
+            "statement_id": "S1",
+            "subject_id": "R2000482",
+            "subject_label": "MVDIO",
+            "object_id": "R2000483",
+            "object_label": "Digital Identity Optimization",
+        }]
+        def snapshot(token, paper_id):
+            return [
+                {
+                    "id": "S1",
+                    "subject": {"id": "R2000482"},
+                    "predicate": {"id": "P0"},
+                    "object": {"id": "R2000483"},
+                },
+                {
+                    "id": "S_EXTRA",
+                    "subject": {"id": "R2000482"},
+                    "predicate": {"id": "P0"},
+                    "object": {"id": "R2000484"},
+                },
+            ]
+        with (
+            mock.patch.object(MODULE["common"], "verify_entity"),
+            mock.patch.dict(
+                MODULE["live_preflight"].__globals__,
+                {"outgoing_statement_snapshot": snapshot},
+            ),
+        ):
+            with self.assertRaisesRegex(MODULE["MigrationError"], "outside the reviewed manifest"):
+                MODULE["live_preflight"]("token", rows)
+
+    def test_outgoing_snapshot_fails_closed_if_more_than_one_page_is_required(self):
+        payload = {
+            "content": [],
+            "page": {"number": 0, "size": 100, "total_pages": 2},
+        }
+        with mock.patch.object(
+            MODULE["common"],
+            "get_json",
+            return_value=payload,
+        ):
+            with self.assertRaisesRegex(MODULE["MigrationError"], "more than 100 outgoing statements"):
+                MODULE["outgoing_statement_snapshot"]("token", "R2000482")
 
     def test_update_uses_put_and_read_back_verification(self):
         row = {
