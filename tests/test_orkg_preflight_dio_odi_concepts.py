@@ -236,7 +236,13 @@ class LivePreflightTests(unittest.TestCase):
                         "object_label": f"Concept {i}",
                     }
                     for i in range(30)
-                ]
+                ] + [{
+                    "statement_id": "S_EXISTING_SUBJECT",
+                    "subject_id": "R2000482",
+                    "predicate_id": "hasSubject",
+                    "object_id": "R0",
+                    "object_label": "Concept 0",
+                }]
             },
             "R2000463": {
                 "statements": [{
@@ -265,12 +271,21 @@ class LivePreflightTests(unittest.TestCase):
         self.assertEqual(result["paper_ids_with_P0"], ["R2000463", "R2000482"])
         self.assertEqual(result["statement_count"], 31)
         self.assertEqual(result["candidate_count"], 31)
+        self.assertEqual(result["existing_hasSubject_duplicate_count"], 1)
+        self.assertEqual(result["clear_candidate_count"], 30)
         self.assertEqual(result["plans_by_paper"]["R2000482"]["candidate_count"], 30)
+        self.assertEqual(result["plans_by_paper"]["R2000482"]["existing_hasSubject_duplicate_count"], 1)
         self.assertEqual(result["plans_by_paper"]["R2000463"]["candidate_count"], 1)
         crisis_candidate = result["plans_by_paper"]["R2000463"]["candidates"][0]
         self.assertEqual(crisis_candidate["statement_id"], "S_CRI")
         self.assertEqual(crisis_candidate["object_resource_id"], "R2000510")
         self.assertFalse(result["production_writes_performed"])
+        duplicate = next(
+            item for item in result["plans_by_paper"]["R2000482"]["candidates"]
+            if item["statement_id"] == "S0"
+        )
+        self.assertEqual(duplicate["decision"], "blocked_existing_hasSubject_duplicate")
+        self.assertEqual(duplicate["duplicate_statement_ids"], ["S_EXISTING_SUBJECT"])
 
     def test_paper_metadata_extracts_dois_without_reclassifying_them(self):
         payload = {
