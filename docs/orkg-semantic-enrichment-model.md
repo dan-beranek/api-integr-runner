@@ -109,13 +109,13 @@ The registry now records both relationships separately; a taxonomy provenance en
 
 Zenodo record `10.5281/zenodo.23580733` has the same title as ORKG Paper `R2001008`. However, the Zenodo record lists SSRN, ResearchGate and Figshare in its `Is identical to` relations, while it lists arXiv DOI `10.48550/arXiv.2610.37407` as a cited work. The live ORKG Paper `R2001008` currently lists only that arXiv DOI. Thus the matching title and citation do not establish that the Zenodo record is another manifestation of the ORKG Paper. The registry records it only as a candidate, without `verified_at`; no source edge should be written until the work/version relationship is independently established. <Cite refs={["turn130878search1"]} />
 
-The live preflight report is available from [workflow run 50153172225](https://github.com/dan-beranek/api-integr-runner/actions/runs/50153172225), artifact `orkg-dio-odi-live-preflight`. It confirmed all five existing publication resources were available and all exact identifier evidence described above. The preflight was read-only.
+The live preflight report is available from [workflow run 50153172225](https://github.com/dan-beranek/api-integr-runner/actions/runs/50153172225), artifact `orkg-dio-odi-live-preflight`. It confirmed all five existing publication resources were available and all exact identifier evidence described above. The preflight was read-only. The expanded live report also contains `legacy_P0_migration_audit`, with per-Paper counts and candidate statement IDs; it supersedes the earlier MVDIO-only inventory once its new run completes.
 
 Mapping-registry `source_artifacts` remain evidence for a mapping or taxonomy. They do not automatically replace or exhaust a concept's `dcterms:source` assertions. A Paper used as a source may also be provenance for a taxonomy; those are separate relationships and need separate graph semantics.
 
 ## 7. Legacy MVDIO subject-link correction candidates
 
-The same live preflight found **30** outgoing statements from MVDIO Paper `R2000482` using ORKG predicate `P0 – addresses`. The current ORKG definition of `P0` is a physical address, not a scholarly subject relation. All 30 statements point to canonical DIO/ODI concept resources:
+The live preflight found **30** outgoing statements from MVDIO Paper `R2000482` using ORKG predicate `P0 – addresses`. A source-code audit of `scripts/orkg_publish_mvdio.py` also found that the same publisher links Crisis Paper `R2000463` to `Identity Collapse` through the same `addresses` predicate. This means the complete historical footprint may extend beyond the 30 MVDIO statements. The updated preflight therefore scans every Paper resource in scope and produces a per-Paper migration manifest; the exact total outside MVDIO remains pending that live scan. The current ORKG definition of `P0` is a physical address, not a scholarly subject relation. All 30 MVDIO statements point to canonical DIO/ODI concept resources:
 
 | Statement IDs | Concept Resource IDs | Count |
 |---|---|---:|
