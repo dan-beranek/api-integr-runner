@@ -113,19 +113,29 @@ The live preflight report is available from [workflow run 50153172225](https://g
 
 Mapping-registry `source_artifacts` remain evidence for a mapping or taxonomy. They do not automatically replace or exhaust a concept's `dcterms:source` assertions. A Paper used as a source may also be provenance for a taxonomy; those are separate relationships and need separate graph semantics.
 
-## 7. Legacy MVDIO subject-link correction candidates
+## 7. Legacy P0 subject-link correction candidates
 
-The live preflight found **30** outgoing statements from MVDIO Paper `R2000482` using ORKG predicate `P0 – addresses`. A source-code audit of `scripts/orkg_publish_mvdio.py` also found that the same publisher links Crisis Paper `R2000463` to `Identity Collapse` through the same `addresses` predicate. This means the complete historical footprint may extend beyond the 30 MVDIO statements. The updated preflight therefore scans every Paper resource in scope and produces a per-Paper migration manifest; the exact total outside MVDIO remains pending that live scan. The current ORKG definition of `P0` is a physical address, not a scholarly subject relation. All 30 MVDIO statements point to canonical DIO/ODI concept resources:
+The expanded live preflight audited all Paper resources in scope and found **32** outgoing statements using ORKG predicate P0 – addresses. The current ORKG definition of P0 is a physical address, not a scholarly subject relation. All 32 statements point to canonical DIO/ODI concept resources and are candidates for an in-place conversion to hasSubject, subject to source-content review.
 
-| Statement IDs | Concept Resource IDs | Count |
-|---|---|---:|
-| `S6838536–S6838565` | `R2000483–R2000512` | 30 |
+| Source Paper | Resource ID | Statement IDs | Concept targets | Count |
+|---|---|---|---|---:|
+| Minimum Viable Digital Identity Optimization (DIO) | R2000482 | S6838536–S6838565 | R2000483–R2000512 (30 concepts) | 30 |
+| The Crisis of Entity Resolution in Heterogeneous AI Environments | R2000463 | S6838566, S6838575 | R2000510 Identity Collapse; R2000525 Entity Resolution Anomaly | 2 |
+| **Total** | **2 Papers** |  |  | **32** |
 
-The proposed replacement is the existing ORKG predicate `hasSubject` (ID `hasSubject`, label `has subject`). Its current live identity has been checked. The preflight emits a **review-only migration plan** proposing an in-place predicate update for each existing statement, preserving its statement ID, subject Paper and object concept. It does not create replacement statements, delete anything, or perform a production write.
+### Source-content assessment
 
-The earlier six-edge MVDIO subset recorded in the initial graph audit was incomplete. The live outgoing-statement scan establishes 30 current P0 links, including all six Reconstruction Failure leaf concepts in that earlier subset. This corrected inventory supersedes the earlier count.
+**MVDIO (R2000482):** the original MVDIO publisher explicitly defines the 30-concept collection as the set of concepts substantively addressed by the paper and creates a Paper-to-concept statement for each one using a predicate found by the label addresses. This is direct evidence of intended subject coverage, while the selected ORKG predicate ID P0 is semantically wrong. The Zenodo description also discusses the K6 dimensions and the named failure concepts including merge/split failure, semantic fragmentation, temporal discontinuity/misalignment, contextual displacement and reconstruction capture. <Cite refs={["turn820710search0","turn820710search5"]} />
 
-The prior Taxonomic Note repair is a procedural precedent: its five P0 `addresses` statements were converted in place to `hasSubject`, with statement IDs and target Resources preserved. It does not authorize an automatic migration of MVDIO's separate 30 edges. Each MVDIO target still requires source-content review before a mutation is approved. The migration plan is recorded in the live-preflight JSON under `mvdio_P0_migration_plan`.
+**Crisis Paper (R2000463):** the two existing links target Identity Collapse and Entity Resolution Anomaly. The published description explicitly identifies Identity Collapse as one of the four anomalies; the broader Entity Resolution Anomaly term is the historical grouping introduced in this paper and recorded as such in the current Reference Vocabulary. Both targets are therefore appropriate subject concepts, but must be represented by hasSubject, not by a physical-address predicate. <Cite refs={["turn820710search1","turn820710search2"]} />
+
+### Proposed correction
+
+The proposed replacement is the existing ORKG predicate hasSubject (ID hasSubject, label has subject). Its current live identity has been checked. The preflight emits a **review-only migration plan** proposing an in-place predicate update for each existing statement, preserving its statement ID, subject Paper and object concept. It does not create replacement statements, delete anything, or perform a production write.
+
+The earlier six-edge MVDIO subset recorded in the initial graph audit was incomplete. The live outgoing-statement scan establishes 30 current P0 links on MVDIO and two further links on the Crisis Paper. The expanded live report now records all 32 statements and separates the candidates by Paper in legacy_P0_migration_audit.plans_by_paper.
+
+The prior Taxonomic Note repair is a procedural precedent: its five P0 addresses statements were converted in place to hasSubject, with statement IDs and target Resources preserved. It does not authorize an automatic migration of these 32 separate edges. The correction remains pending explicit approval and final per-edge review. No production ORKG write has been performed.
 
 ## 8. Missing definitions are review items, not publication errors
 
