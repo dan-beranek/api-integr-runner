@@ -7,12 +7,14 @@ on:
       - scripts/orkg_plan_*.py
       - scripts/orkg_enrich_*.py
       - scripts/orkg_repair_*.py
+      - scripts/orkg_preflight_*.py
       - scripts/orkg_dio_graph_audit.py
       - tests/test_orkg_dio_graph_audit.py
       - tests/test_orkg_plan_*.py
       - tests/test_orkg_publish_*.py
       - tests/test_orkg_enrich_*.py
       - tests/test_orkg_repair_*.py
+      - tests/test_orkg_preflight_*.py
       - .github/workflows/validate-orkg-publisher.yml
   push:
     branches:
@@ -46,7 +48,7 @@ jobs:
           python-version: "3.12"
 
       - name: Compile ORKG publishers
-        run: python -m py_compile scripts/orkg_publish_concept_fw.py scripts/orkg_publish_manifest_dataset.py scripts/orkg_publish_mvdio.py scripts/orkg_publish_reconstruction_taxonomy.py scripts/orkg_publish_taxonomic_note.py scripts/orkg_publish_paper_authors.py scripts/orkg_publish_constraining_commit_boundary.py scripts/orkg_publish_reference_model_relations.py scripts/orkg_publish_corpus_relations.py scripts/orkg_publish_mcp_software.py scripts/orkg_publish_dio_hub.py scripts/orkg_publish_dio_mf.py scripts/orkg_repair_dio_mf_paper.py scripts/orkg_repair_paper_contributions.py scripts/orkg_plan_dio_mf_import.py scripts/orkg_plan_dio_odi_semantic_enrichment.py scripts/orkg_dio_graph_audit.py
+        run: python -m py_compile scripts/orkg_publish_concept_fw.py scripts/orkg_publish_manifest_dataset.py scripts/orkg_publish_mvdio.py scripts/orkg_publish_reconstruction_taxonomy.py scripts/orkg_publish_taxonomic_note.py scripts/orkg_publish_paper_authors.py scripts/orkg_publish_constraining_commit_boundary.py scripts/orkg_publish_reference_model_relations.py scripts/orkg_publish_corpus_relations.py scripts/orkg_publish_mcp_software.py scripts/orkg_publish_dio_hub.py scripts/orkg_publish_dio_mf.py scripts/orkg_repair_dio_mf_paper.py scripts/orkg_repair_paper_contributions.py scripts/orkg_plan_dio_mf_import.py scripts/orkg_plan_dio_odi_semantic_enrichment.py scripts/orkg_preflight_dio_odi_concepts.py scripts/orkg_dio_graph_audit.py
 
       - name: Test publisher payloads
         run: python -m unittest discover -s tests -p "test_orkg_*.py" -v
