@@ -22,6 +22,7 @@ owl:versionInfo "0.2.2" .
 
 dio-odi:Alpha a skos:Concept ;
   skos:prefLabel "Alpha"@en ;
+  skos:altLabel "First"@en ;
   skos:definition "A\\nmeaningful concept."@en ;
   skos:scopeNote "A scope boundary."@en ;
   skos:historyNote "Historical note."@en ;
@@ -76,6 +77,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
 
         alpha, beta = concepts
         self.assertEqual(alpha["preferred_label"], "Alpha")
+        self.assertEqual(alpha["alt_labels"][0]["value"], "First")
         self.assertEqual(alpha["definition"]["value"], "A\nmeaningful concept.")
         self.assertEqual(alpha["definition"]["language"], "en")
         self.assertEqual(alpha["scope_notes"][0]["value"], "A scope boundary.")
@@ -99,6 +101,19 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertEqual(summary["unique_term_source_uris"], 2)
         self.assertFalse(summary["production_writes_performed"])
         self.assertEqual(summary["definition_write_operations_planned"], 0)
+        self.assertEqual(summary["normalized_relation_edge_count"], 1)
+        self.assertEqual(plan["existing_relation_projection"]["expected_normalized_edges"], 1)
+        self.assertEqual(
+            plan["existing_relation_projection"]["edges"][0]["subject_orkg_resource_id"],
+            "R100",
+        )
+        self.assertEqual(
+            plan["existing_relation_projection"]["edges"][0]["object_orkg_resource_id"],
+            "R101",
+        )
+        self.assertEqual(
+            plan["concepts"][0]["source_relations"][0]["target_local_id"], "Beta"
+        )
 
     def test_definition_is_not_projected_when_language_tag_cannot_be_preserved(self):
         plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
