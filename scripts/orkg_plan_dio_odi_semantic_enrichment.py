@@ -28,6 +28,45 @@ EXPECTED_VOCABULARY_VERSION = "0.2.2"
 EXPECTED_MAPPING_VERSION = "0.4.2"
 EXPECTED_CONCEPT_COUNT = 40
 EXPECTED_RELATION_EDGE_COUNT = 47
+
+# Read-only evidence from the DIO-focused ORKG graph inventory generated
+# on 2026-12-14. These are candidates, not current verified mappings.
+GRAPH_AUDIT_EVIDENCE = {
+    "generated_at": "2026-12-14T22:59:32.553634+00:00",
+    "artifact_id": "16819691232",
+    "run_url": "https://github.com/dan-beranek/api-integr-runner/actions/runs/49414250390",
+}
+SOURCE_CROSSWALK_EVIDENCE = {
+    "https://doi.org/10.5281/zenodo.22257504": {
+        "candidate_orkg_resource_id": "R2000463",
+        "candidate_resource_type": "Paper",
+        "mapping_status": "observed_secondary_identifier_pending_live_preflight",
+        "evidence": (
+            "The 2026-12-14 graph snapshot contains a P26 DOI statement "
+            "with this exact identifier on R2000463. The mapping registry "
+            "currently records 10.5281/zenodo.22257503 as the primary DOI."
+        ),
+    },
+    "https://doi.org/10.5281/zenodo.23269323": {
+        "candidate_orkg_resource_id": "R2000524",
+        "candidate_resource_type": "Paper",
+        "mapping_status": "observed_exact_identifier_pending_live_preflight",
+        "evidence": (
+            "The 2026-12-14 graph snapshot contains both a P26 DOI statement "
+            "and a URL statement with this exact DOI on R2000524."
+        ),
+    },
+    "https://doi.org/10.5281/zenodo.23580733": {
+        "candidate_orkg_resource_id": "R2001008",
+        "candidate_resource_type": "Paper",
+        "mapping_status": "bibliographic_candidate_no_identifier_link",
+        "evidence": (
+            "The Zenodo record has the same title as R2001008, but the "
+            "2026-12-14 ORKG snapshot records an arXiv DOI on R2001008 and "
+            "does not show this Zenodo DOI as an identifier."
+        ),
+    },
+}
 VOCABULARY_NAMESPACE = "https://vocab.danielberanek.cz/dio-odi/#"
 ORKG_RESOURCE_BASE = "https://orkg.org/resource/"
 
@@ -196,12 +235,34 @@ def _source_mapping(uri: str, publications: dict[str, dict], taxonomy_sources: s
             "resource_type": publication.get("resource_type"),
             "publication_key": publication.get("publication_key"),
         }
+
+    # Do not let a taxonomy-provenance record mask a distinct Paper identity
+    # already observed in the graph. The evidence remains a candidate until
+    # live preflight verifies the exact current ORKG resource and identifier.
+    candidate = SOURCE_CROSSWALK_EVIDENCE.get(key)
+    if candidate:
+        resource_id = candidate.get("candidate_orkg_resource_id")
+        return {
+            "source_uri": uri,
+            **candidate,
+            "candidate_orkg_resource_uri": (
+                f"{ORKG_RESOURCE_BASE}{resource_id}" if resource_id else None
+            ),
+            "taxonomy_provenance_registry_entry": key in taxonomy_sources,
+            "live_preflight_required": True,
+            "verified_mapping": False,
+            "graph_audit_evidence": GRAPH_AUDIT_EVIDENCE,
+        }
+
     if key in taxonomy_sources:
         return {
             "source_uri": uri,
-            "mapping_status": "taxonomy_provenance_only",
+            "mapping_status": "taxonomy_provenance_registry_only",
             "orkg_resource_id": None,
-            "note": "The taxonomy registry records this as provenance, not as a publication-resource mapping.",
+            "note": (
+                "The taxonomy registry records this as provenance. No exact "
+                "publication mapping or separate graph-audit candidate is configured."
+            ),
         }
     if urlparse(uri).hostname and urlparse(uri).hostname.lower() in DOI_HOSTS:
         status = "unmapped_doi"
@@ -418,6 +479,7 @@ def build_plan(
             "term_source_assertions": source_assertion_count,
             "unique_term_source_uris": len(all_source_uris),
             "source_mapping_status_counts": source_status_counts,
+            "source_crosswalk_candidates": sum(1 for x in source_index.values() if x.get("live_preflight_required")),
             "definition_candidates_blocked_for_language_fidelity": len(definition_candidates),
             "source_relation_triple_count": len(source_relation_triples),
             "normalized_relation_edge_count": relation_summary["projected_edge_count"],
@@ -428,6 +490,8 @@ def build_plan(
         "definition_candidates": definition_candidates,
         "missing_definitions": missing_definitions,
         "source_reference_index": source_index,
+        "graph_audit_evidence": GRAPH_AUDIT_EVIDENCE,
+        "source_crosswalk_evidence": SOURCE_CROSSWALK_EVIDENCE,
         "concepts": enriched,
         "existing_relation_projection": {
             "publisher": "scripts/orkg_publish_reference_model_relations.py",
