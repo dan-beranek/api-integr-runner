@@ -2,6 +2,12 @@ name: ORKG — Plan DIO/ODI Semantic Enrichment
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/orkg_plan_dio_odi_semantic_enrichment.py
+      - scripts/orkg_publish_reference_model_relations.py
+      - scripts/orkg_publish_manifest_dataset.py
+      - .github/workflows/orkg-plan-dio-odi-semantic-enrichment.yml
 
 permissions:
   contents: read
