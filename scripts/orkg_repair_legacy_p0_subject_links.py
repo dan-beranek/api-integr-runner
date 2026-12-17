@@ -12,6 +12,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlencode
 
 import orkg_publish_manifest_dataset as common
 
@@ -153,6 +154,28 @@ def statement_tuple(statement: dict) -> tuple[str | None, str | None, str | None
     )
 
 
+def outgoing_statement_snapshot(token: str, subject_id: str) -> list[dict]:
+    """Fetch the complete first page of outgoing statements or fail closed."""
+    query = urlencode({"page": 0, "size": 100, "subject_id": subject_id})
+    payload = common.get_json(
+        f"{common.ORKG_BASE}/api/statements?{query}",
+        headers=common.api_headers(token),
+    )
+    statements = common.page_content(payload, "ORKG outgoing statement preflight")
+    page = payload.get("page") or {}
+    total_pages = page.get("total_pages")
+    if isinstance(total_pages, int) and total_pages > 1:
+        raise MigrationError(
+            f"Paper {subject_id} has more than 100 outgoing statements; "
+            "complete duplicate detection is not possible with this page limit."
+        )
+    if len(statements) >= 100 and not isinstance(total_pages, int):
+        raise MigrationError(
+            f"Paper {subject_id} reached the statement page limit without pagination metadata."
+        )
+    return statements
+
+
 def live_preflight(token: str, rows: list[dict]) -> dict:
     """Verify all resources, predicates and statements before any mutation."""
     common.verify_entity(token, "predicates", OLD_PREDICATE_ID, OLD_PREDICATE_LABEL)
@@ -172,6 +195,60 @@ def live_preflight(token: str, rows: list[dict]) -> dict:
         common.verify_entity(
             token, "resources", resource_id, label,
             expected_class=common.CONCEPT_CLASS_ID,
+        )
+
+    # Read every outgoing statement for each source Paper. This proves that the
+    # manifest is complete for P0 and detects an existing hasSubject duplicate
+    # before any individual statement is considered writable.
+    expected_by_paper: dict[str, dict[str, dict]] = {}
+    for row in rows:
+        expected_by_paper.setdefault(row["subject_id"], {})[row["statement_id"]] = row
+
+    duplicate_conflicts = []
+    for paper_id, expected_rows in expected_by_paper.items():
+        snapshot = outgoing_statement_snapshot(token, paper_id)
+        snapshot_by_id = {statement.get("id"): statement for statement in snapshot}
+        missing_ids = sorted(set(expected_rows) - set(snapshot_by_id))
+        if missing_ids:
+            raise MigrationError(
+                f"Paper {paper_id} is missing expected manifest statements: {missing_ids}."
+            )
+
+        unexpected_p0_ids = sorted(
+            statement.get("id")
+            for statement in snapshot
+            if (statement.get("predicate") or {}).get("id") == OLD_PREDICATE_ID
+            and statement.get("id") not in expected_rows
+        )
+        if unexpected_p0_ids:
+            raise MigrationError(
+                f"Paper {paper_id} has P0 statements outside the reviewed manifest: "
+                f"{unexpected_p0_ids}."
+            )
+
+        expected_object_to_id = {
+            row["object_id"]: row["statement_id"]
+            for row in expected_rows.values()
+        }
+        for statement in snapshot:
+            predicate_id = (statement.get("predicate") or {}).get("id")
+            object_id = (statement.get("object") or {}).get("id")
+            statement_id = statement.get("id")
+            if predicate_id != NEW_PREDICATE_ID:
+                continue
+            expected_statement_id = expected_object_to_id.get(object_id)
+            if expected_statement_id and statement_id != expected_statement_id:
+                duplicate_conflicts.append({
+                    "paper_id": paper_id,
+                    "object_id": object_id,
+                    "existing_hasSubject_statement_id": statement_id,
+                    "manifest_statement_id": expected_statement_id,
+                })
+
+    if duplicate_conflicts:
+        raise MigrationError(
+            "Existing hasSubject statements already cover one or more migration targets; "
+            f"no writes were made. Conflicts: {duplicate_conflicts}."
         )
 
     ready: list[dict] = []
@@ -211,6 +288,8 @@ def live_preflight(token: str, rows: list[dict]) -> dict:
         "already_migrated": already_migrated,
         "ready_count": len(ready),
         "already_migrated_count": len(already_migrated),
+        "paper_statement_snapshots_checked": len(expected_by_paper),
+        "duplicate_hasSubject_conflicts": duplicate_conflicts,
         "preflight_complete": True,
         "production_writes_performed": False,
     }
