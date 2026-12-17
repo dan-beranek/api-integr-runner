@@ -226,8 +226,8 @@ def _publication_doi_aliases(item: dict) -> list[tuple[str, str]]:
     # Deduplicate aliases within the same mapping while preserving their
     # strongest, most explicit role. A version-history role outranks legacy doi.
     priority = {
-        "version_history": 0,
-        "current_version_doi": 1,
+        "current_version_doi": 0,
+        "version_history": 1,
         "concept_doi": 2,
         "legacy_publication_doi": 3,
     }
