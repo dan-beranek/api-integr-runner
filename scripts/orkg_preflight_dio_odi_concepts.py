@@ -281,7 +281,7 @@ def verify_predicate(predicate_id: str, expected_label: str) -> dict:
 
 
 def normalize_relation_projection(ttl: str, registry: dict) -> tuple[list[dict], dict, dict[str, str]]:
-    version_match = re.search(r'owl:versionInfo\\s+"([^"]+)"', ttl)
+    version_match = re.search(r'owl:versionInfo\s+"([^"]+)"', ttl)
     if not version_match:
         raise PreflightError("The pinned Reference Vocabulary is missing owl:versionInfo.")
     vocabulary_version = version_match.group(1)
