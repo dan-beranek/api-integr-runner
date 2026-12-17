@@ -148,35 +148,108 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
                 )
         update.assert_not_called()
 
-    def test_default_cli_mode_does_not_obtain_token_or_write(self):
+    def test_apply_tracks_each_read_back_verified_statement_id(self):
+        row = {
+            "statement_id": "S1",
+            "subject_id": "R2000482",
+            "object_id": "R2000483",
+        }
+        preflight = {
+            "ready_to_update": [row],
+            "already_migrated_count": 0,
+        }
+        current = {
+            "id": "S1",
+            "subject": {"id": "R2000482"},
+            "predicate": {"id": "P0"},
+            "object": {"id": "R2000483"},
+        }
+        updated_ids = []
+        with (
+            mock.patch.object(MODULE["common"], "get_json", return_value=current),
+            mock.patch.dict(
+                MODULE["apply_migration"].__globals__,
+                {"update_statement_in_place": lambda token, item: None},
+            ),
+        ):
+            result = MODULE["apply_migration"](
+                "token",
+                preflight,
+                confirmation=MODULE["CONFIRMATION_PHRASE"],
+                approval_reference="approved-change-record-42",
+                updated_statement_ids=updated_ids,
+            )
+        self.assertEqual(updated_ids, ["S1"])
+        self.assertEqual(result["updated_count"], 1)
+        self.assertTrue(result["production_writes_performed"])
+        self.assertEqual(result["automatic_retries"], 0)
+
+    def test_apply_aborts_if_statement_changes_after_global_preflight(self):
+        row = {
+            "statement_id": "S1",
+            "subject_id": "R2000482",
+            "object_id": "R2000483",
+        }
+        preflight = {"ready_to_update": [row], "already_migrated_count": 0}
+        changed = {
+            "id": "S1",
+            "subject": {"id": "R2000482"},
+            "predicate": {"id": "hasSubject"},
+            "object": {"id": "R2000483"},
+        }
+        update = mock.Mock()
+        with (
+            mock.patch.object(MODULE["common"], "get_json", return_value=changed),
+            mock.patch.dict(
+                MODULE["apply_migration"].__globals__,
+                {"update_statement_in_place": update},
+            ),
+        ):
+            with self.assertRaisesRegex(MODULE["MigrationError"], "changed after preflight"):
+                MODULE["apply_migration"](
+                    "token",
+                    preflight,
+                    confirmation=MODULE["CONFIRMATION_PHRASE"],
+                    approval_reference="approved-change-record-42",
+                )
+        update.assert_not_called()
+
+    def test_default_cli_mode_does_not_update_any_statement(self):
         import contextlib
         import io
 
         original_argv = sys.argv
+        namespace = MODULE["main"].__globals__
+        preflight = {
+            "manifest_statement_count": 32,
+            "ready_count": 32,
+            "already_migrated_count": 0,
+            "preflight_complete": True,
+            "ready_to_update": [],
+            "already_migrated": [],
+        }
+        update = mock.Mock()
         try:
             sys.argv = ["orkg_repair_legacy_p0_subject_links.py"]
             with (
-                mock.patch.object(MODULE["common"], "obtain_token") as obtain,
-                mock.patch.object(MODULE, "live_preflight") as preflight,
+                mock.patch.object(MODULE["common"], "obtain_token", return_value="token") as obtain,
+                mock.patch.dict(
+                    namespace,
+                    {
+                        "live_preflight": lambda token, rows: preflight,
+                        "update_statement_in_place": update,
+                    },
+                ),
                 contextlib.redirect_stdout(io.StringIO()),
             ):
-                # The default command is validated in dry-run mode after
-                # loading the manifest; token acquisition is needed for GETs,
-                # but the script never invokes the PUT path in this test.
-                preflight.return_value = {
-                    "manifest_statement_count": 32,
-                    "ready_count": 32,
-                    "already_migrated_count": 0,
-                    "preflight_complete": True,
-                    "ready_to_update": [],
-                    "already_migrated": [],
-                }
-                with mock.patch.object(MODULE["common"], "obtain_token", return_value="token") as obtain:
-                    result = MODULE["main"]()
+                result = MODULE["main"]()
             self.assertEqual(result, 0)
             obtain.assert_called_once()
+            update.assert_not_called()
         finally:
             sys.argv = original_argv
+
+
 
 
 if __name__ == "__main__":
