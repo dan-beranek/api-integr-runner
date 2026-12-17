@@ -179,20 +179,28 @@ def parse_vocabulary(ttl: str) -> tuple[str, list[dict]]:
         scope_notes = _literal_values(body, "scopeNote")
         history_notes = _literal_values(body, "historyNote")
 
-        # The canonical DIO/ODI vocabulary is English-language. Preserve the
-        # language tag for every lexical annotation; never silently flatten
-        # an untagged value into a language-tagged projection.
+        # ORKG projection is deliberately English-only. This limits language
+        # proliferation without limiting the semantic profile: every SKOS
+        # annotation type remains in scope, and its @en tag is retained.
+        # Non-English source values require an explicit policy review rather
+        # than being silently published as additional language variants.
         for property_name, values in (
             ("altLabel", alt_labels),
             ("definition", definitions),
             ("scopeNote", scope_notes),
             ("historyNote", history_notes),
         ):
-            if any(not value["language"] for value in values):
-                raise PlanError(
-                    f"Every skos:{property_name} for concept {local_id!r} "
-                    "must have an explicit language tag."
-                )
+            for value in values:
+                if not value["language"]:
+                    raise PlanError(
+                        f"Every skos:{property_name} for concept {local_id!r} "
+                        "must have an explicit language tag."
+                    )
+                if value["language"].lower() != "en":
+                    raise PlanError(
+                        f"ORKG projection is English-only; skos:{property_name} "
+                        f"for concept {local_id!r} uses {value['language']!r}."
+                    )
 
         source_match = re.search(r"dcterms:source\s+(.+)\.\s*$", body, re.DOTALL)
         source_uris = URI_RE.findall(source_match.group(1)) if source_match else []
