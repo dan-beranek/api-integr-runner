@@ -73,26 +73,31 @@ The Contribution predicate \`P14\` is already used for a contribution summary an
 
 ## 6. Source provenance resolution
 
-The current vocabulary contains 59 \`dcterms:source\` assertions across six distinct source URIs:
+The current vocabulary contains 59 \`dcterms:source\` assertions across six distinct source URIs. The current mapping registry is not the only evidence source: a read-only ORKG graph snapshot generated on 2026-12-14 also contains useful identifier statements. These observations are added to the planner as **unverified crosswalk candidates**, not promoted to verified publication mappings.
 
-| Source URI / DOI | Current mapping result | Handling |
+| Source URI / DOI | Evidence as currently available | Handling |
 |---|---|---|
-| https://doi.org/10.5281/zenodo.21610934 | Exact publication mapping: Dataset \`R2000442\` | Candidate for source linkage after live identity/predicate preflight |
-| https://doi.org/10.5281/zenodo.23226205 | Exact publication mapping: Paper \`R2000482\` | Candidate for source linkage after live identity/predicate preflight |
-| https://doi.org/10.5281/zenodo.23269323 | Taxonomy provenance only | Do not treat as a Paper mapping; taxonomy registry records it as provenance |
-| https://doi.org/10.5281/zenodo.22257504 | No exact publication mapping | Unresolved; do not substitute a different DOI by title similarity |
-| https://doi.org/10.5281/zenodo.23580733 | No exact publication mapping | Unresolved; check its current ORKG identity before any link |
-| https://danielberanek.cz/manifesto-of-digital-identity-optimization-dio-and-ontology-of-digital-identity-odi/ | No exact publication mapping | Unresolved web source; no inferred ORKG Paper |
+| https://doi.org/10.5281/zenodo.21610934 | Exact publication mapping: Dataset \`R2000442\` | Exact identity is already in the registry; verify current resource and predicate before publishing a source edge |
+| https://doi.org/10.5281/zenodo.23226205 | Exact publication mapping: Paper \`R2000482\` | Exact identity is already in the registry; verify current resource and predicate before publishing a source edge |
+| https://doi.org/10.5281/zenodo.22257504 | Snapshot records this exact DOI as a secondary \`P26\` identifier on Paper \`R2000463\`; registry currently lists \`22257503\` as its primary DOI | Candidate \`R2000463\`; live preflight and registry update required; do not treat as verified yet |
+| https://doi.org/10.5281/zenodo.23269323 | Snapshot records this exact DOI in both \`P26\` and \`url\` statements on Paper \`R2000524\`; registry also lists it as the Reconstruction Failures taxonomy's provenance artifact | Candidate \`R2000524\`; preserve its taxonomy-provenance role while adding a separate publication mapping only after live preflight |
+| https://doi.org/10.5281/zenodo.23580733 | Zenodo record title matches Paper \`R2001008\`; snapshot shows an arXiv DOI on \`R2001008\`, not this Zenodo DOI | Bibliographic candidate only; no identifier link is established; do not create a mapping or statement until live evidence confirms it |
+| https://danielberanek.cz/manifesto-of-digital-identity-optimization-dio-and-ontology-of-digital-identity-odi/ | Canonical Manifest page URL appears as a vocabulary source; no exact publication mapping in the current registry or inspected snapshot | Unresolved web source; no inferred ORKG Paper |
 
-The mapping registry currently records the Crisis of Entity Resolution paper under DOI \`10.5281/zenodo.22257503\`, while the SKOS source assertion is \`10.5281/zenodo.22257504\`. This discrepancy is intentionally preserved as unresolved. A title match or a nearby DOI is not sufficient to choose an ORKG target.
+The underlying evidence is the [ORKG graph-audit workflow run](https://github.com/dan-beranek/api-integr-runner/actions/runs/49414250390), artifact \`orkg-dio-graph-audit\` (\`16819691232\`), generated \`2026-12-14T22:59:32Z\`. The artifact is a bounded DIO-focused inventory, not a live query and not a complete traversal of every broad \`related to\` or citation edge. Therefore, its observations are useful discovery evidence but cannot independently establish today's publication mapping status.
+
+The earlier apparent DOI discrepancy is now more specific: the mapping registry identifies \`10.5281/zenodo.22257503\` as the primary DOI for Paper \`R2000463\`, while the graph snapshot also contains a separate \`P26\` literal \`10.5281/zenodo.22257504\` on that same resource. This may represent an alternate or version DOI. The two identifiers should remain distinct and both be preserved until their publisher metadata and current ORKG statements are checked.
+
+Likewise, \`10.5281/zenodo.23269323\` has two independent roles that must not be conflated: it is recorded as provenance for the Reconstruction Failures taxonomy, and the graph snapshot also associates it with the source Paper \`R2000524\`. The taxonomy provenance entry is not a substitute for the publication-resource mapping.
 
 The source-resolution step must eventually verify:
 1. exact DOI/URL identity and current publisher metadata;
 2. exact ORKG resource ID, resource class and identifying metadata;
-3. predicate meaning, direction and range;
-4. read-back of each resulting statement.
+3. whether the identifier is primary, alternate, version-specific or a repository manifestation;
+4. predicate meaning, direction and range;
+5. read-back of each resulting statement.
 
-Mapping-registry \`source_artifacts\` are evidence used to validate an identity mapping. They do not automatically replace or exhaust a concept's \`dcterms:source\` assertions.
+Mapping-registry \`source_artifacts\` are evidence used to validate an identity mapping. They do not automatically replace or exhaust a concept's \`dcterms:source\` assertions. A Paper used as a source may also be a taxonomy's provenance artifact; those are separate relationships and need separate graph semantics.
 
 ## 7. Missing definitions are review items, not publication errors
 
