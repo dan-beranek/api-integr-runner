@@ -26,6 +26,8 @@ VOCABULARY_PATH = "vocabulary/dio-odi-skos.ttl"
 MAPPING_PATH = "integrations/orkg/concept-mapping.json"
 EXPECTED_VOCABULARY_VERSION = "0.2.2"
 EXPECTED_MAPPING_VERSION = "0.4.2"
+EXPECTED_CONCEPT_COUNT = 40
+EXPECTED_RELATION_EDGE_COUNT = 47
 VOCABULARY_NAMESPACE = "https://vocab.danielberanek.cz/dio-odi/#"
 ORKG_RESOURCE_BASE = "https://orkg.org/resource/"
 
@@ -212,7 +214,9 @@ def _source_mapping(uri: str, publications: dict[str, dict], taxonomy_sources: s
     }
 
 
-def build_plan(ttl: str, registry: dict) -> dict:
+def build_plan(
+    ttl: str, registry: dict, *, validate_release_shape: bool = True
+) -> dict:
     """Validate identities and derive a reviewable enrichment manifest."""
     vocabulary_version, concepts = parse_vocabulary(ttl)
 
@@ -229,6 +233,10 @@ def build_plan(ttl: str, registry: dict) -> dict:
     if registry_vocabulary != vocabulary_version:
         raise PlanError(
             "The ORKG mapping registry and Reference Vocabulary versions do not match."
+        )
+    if validate_release_shape and len(concepts) != EXPECTED_CONCEPT_COUNT:
+        raise PlanError(
+            f"Expected {EXPECTED_CONCEPT_COUNT} canonical concepts; parsed {len(concepts)}."
         )
 
     mappings = registry.get("concept_mappings")
@@ -253,14 +261,18 @@ def build_plan(ttl: str, registry: dict) -> dict:
     # Reuse the canonical relation parser/projection; this planner records the
     # full edge manifest but never publishes those edges itself.
     _, source_relation_triples = relation_mapper.parse_vocabulary_ttl(
-        ttl, require_canonical_concepts=False
+        ttl, require_canonical_concepts=validate_release_shape
     )
     relation_projection, relation_summary = relation_mapper.project_relations(
         source_relation_triples, require_canonical_shape=False
     )
-    if len(concepts) == 40 and relation_summary["projected_edge_count"] != 47:
+    if (
+        validate_release_shape
+        and relation_summary["projected_edge_count"] != EXPECTED_RELATION_EDGE_COUNT
+    ):
         raise PlanError(
-            "The 40-concept Reference Vocabulary no longer yields the reviewed 47-edge projection."
+            f"The canonical vocabulary no longer yields the expected "
+            f"{EXPECTED_RELATION_EDGE_COUNT}-edge relation projection."
         )
     relations_by_subject: dict[str, list[dict]] = {}
     for subject_id, predicate, object_id in source_relation_triples:
