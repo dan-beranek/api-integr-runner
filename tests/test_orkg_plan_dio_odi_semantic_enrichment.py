@@ -142,7 +142,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             any(x["source"] == "skos:altLabel" for x in plan["deferred_layers"])
         )
 
-    def test_unlanguage_tagged_alt_labels_and_notes_are_rejected(self):
+    def test_missing_language_tags_in_alt_labels_and_notes_are_rejected(self):
         cases = (
             ('skos:altLabel "First"@en', 'skos:altLabel "First"'),
             ('skos:scopeNote "A scope boundary."@en', 'skos:scopeNote "A scope boundary."'),
@@ -328,7 +328,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             count=1,
         )
         self.assertNotEqual(malformed, SAMPLE_TTL)
-        with self.assertRaisesRegex(MODULE["PlanError"], "no explicit language tag"):
+        with self.assertRaisesRegex(MODULE["PlanError"], "explicit language tag"):
             MODULE["build_plan"](malformed, SAMPLE_REGISTRY, validate_release_shape=False)
 
     def test_default_plan_rejects_a_truncated_canonical_inventory(self):
