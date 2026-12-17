@@ -204,7 +204,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             ],
         }
         with self.assertRaisesRegex(MODULE["PlanError"], "duplicate concept URI"):
-            MODULE["build_plan"](SAMPLE_TTL, registry)
+            MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
 
 
 if __name__ == "__main__":
