@@ -241,9 +241,9 @@ class LivePreflightTests(unittest.TestCase):
             [
                 "10.5281/zenodo.22257503",
                 "10.5281/zenodo.22257504",
-                "10.5281/zenodo.23269323",
             ],
         )
+        self.assertEqual(result["identifiers"]["doi"], result["doi_values"])
 
     def test_predicate_identity_is_checked_by_id_and_exact_label(self):
         with mock.patch.dict(
