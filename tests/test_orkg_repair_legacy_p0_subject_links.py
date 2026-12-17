@@ -49,11 +49,13 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
             {
                 "statement_id": "S1",
                 "subject_id": "R2000482",
+                "subject_label": "MVDIO",
                 "object_id": "R2000483",
             },
             {
                 "statement_id": "S2",
                 "subject_id": "R2000463",
+                "subject_label": "Crisis",
                 "object_id": "R2000510",
             },
         ]
@@ -80,12 +82,13 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
         self.assertEqual(result["ready_to_update"][0]["statement_id"], "S1")
         self.assertEqual(result["already_migrated"][0]["statement_id"], "S2")
         self.assertFalse(result["production_writes_performed"])
-        self.assertEqual(verify.call_count, 4)
+        self.assertEqual(verify.call_count, 6)
 
     def test_live_preflight_fails_closed_on_statement_drift(self):
         rows = [{
             "statement_id": "S1",
             "subject_id": "R2000482",
+            "subject_label": "MVDIO",
             "object_id": "R2000483",
         }]
         changed = {
@@ -131,7 +134,11 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
         )
 
     def test_apply_requires_exact_confirmation_and_approval_reference(self):
-        with mock.patch.object(MODULE, "update_statement_in_place") as update:
+        update = mock.Mock()
+        with mock.patch.dict(
+            MODULE["apply_migration"].__globals__,
+            {"update_statement_in_place": update},
+        ):
             with self.assertRaisesRegex(MODULE["MigrationError"], "confirmation phrase"):
                 MODULE["apply_migration"](
                     "token",
