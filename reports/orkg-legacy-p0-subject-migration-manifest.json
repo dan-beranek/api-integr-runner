@@ -474,6 +474,6 @@
     ],
     "run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50181933605",
     "artifact_id": 17176000735,
-    "note": "Latest successful read-only outgoing-statement scan for both source Papers; no different hasSubject statement exists for any of the 32 target concept pairs. Production writes remain disabled."
+    "note": "Successful read-only outgoing-statement scan used as the evidence anchor for this manifest; no different hasSubject statement exists for any of the 32 target concept pairs. Production writes remain disabled."
   }
 }
