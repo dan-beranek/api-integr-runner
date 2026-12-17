@@ -3,12 +3,12 @@
   "generated_at": "2026-12-17",
   "source": {
     "integration_runner_repository": "dan-beranek/api-integr-runner",
-    "live_preflight_run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50157633981",
-    "live_preflight_artifact_id": 17162979319,
+    "live_preflight_run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50181933605",
+    "live_preflight_artifact_id": 17176000735,
     "reference_vocabulary_version": "0.2.2",
     "mapping_registry_version": "0.4.2",
     "evidence_note": "Registry 0.4.3 is proposed in Reference Model PR #184 and is not yet merged into main.",
-    "live_preflight_generated_at": "2026-12-17T21:06:31Z"
+    "live_preflight_generated_at": "2026-12-17T23:20:19Z"
   },
   "current_predicate": {
     "id": "P0",
@@ -472,8 +472,8 @@
       "R2000463",
       "R2000482"
     ],
-    "run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50157633981",
-    "artifact_id": 17162979319,
-    "note": "Outgoing statements for both source Papers were scanned; no different hasSubject statement already exists for any target concept."
+    "run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50181933605",
+    "artifact_id": 17176000735,
+    "note": "Latest successful read-only outgoing-statement scan for both source Papers; no different hasSubject statement exists for any of the 32 target concept pairs. Production writes remain disabled."
   }
 }
