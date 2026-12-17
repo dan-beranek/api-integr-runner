@@ -179,6 +179,21 @@ def parse_vocabulary(ttl: str) -> tuple[str, list[dict]]:
         scope_notes = _literal_values(body, "scopeNote")
         history_notes = _literal_values(body, "historyNote")
 
+        # The canonical DIO/ODI vocabulary is English-language. Preserve the
+        # language tag for every lexical annotation; never silently flatten
+        # an untagged value into a language-tagged projection.
+        for property_name, values in (
+            ("altLabel", alt_labels),
+            ("definition", definitions),
+            ("scopeNote", scope_notes),
+            ("historyNote", history_notes),
+        ):
+            if any(not value["language"] for value in values):
+                raise PlanError(
+                    f"Every skos:{property_name} for concept {local_id!r} "
+                    "must have an explicit language tag."
+                )
+
         source_match = re.search(r"dcterms:source\s+(.+)\.\s*$", body, re.DOTALL)
         source_uris = URI_RE.findall(source_match.group(1)) if source_match else []
 
@@ -500,6 +515,7 @@ def build_plan(
             "local_id": concept["local_id"],
             "concept_uri": concept["concept_uri"],
             "preferred_label": label,
+            "preferred_label_language": concept["preferred_label_language"],
             "alt_labels": concept["alt_labels"],
             "orkg_resource_id": resource_id,
             "orkg_resource_uri": resource_uri,
@@ -564,8 +580,18 @@ def build_plan(
             ),
             "definitions_available": len(definition_candidates),
             "definitions_missing": len(missing_definitions),
+            "alt_label_count": sum(len(x["alt_labels"]) for x in concepts),
             "scope_note_count": sum(len(x["scope_notes"]) for x in concepts),
             "history_note_count": sum(len(x["history_notes"]) for x in concepts),
+            "language_tagged_lexical_annotation_count": sum(
+                1
+                + len(x["alt_labels"])
+                + (1 if x["definition"] else 0)
+                + len(x["scope_notes"])
+                + len(x["history_notes"])
+                for x in concepts
+            ),
+            "lexical_annotation_write_operations_planned": 0,
             "term_source_assertions": source_assertion_count,
             "unique_term_source_uris": len(all_source_uris),
             "source_mapping_status_counts": source_status_counts,
@@ -608,14 +634,37 @@ def build_plan(
         },
         "deferred_layers": [
             {
+                "source": "skos:prefLabel",
+                "count": len(concepts),
+                "status": (
+                    "text mirrored by ORKG Resource labels; language tag is not "
+                    "represented in the ORKG Literal/RDF export model; canonical "
+                    "concept URI remains the authoritative language-aware lookup"
+                ),
+            },
+            {
+                "source": "skos:altLabel",
+                "count": sum(len(x["alt_labels"]) for x in concepts),
+                "status": (
+                    "preserve in plan; no ORKG alternative-label predicate approved; "
+                    "do not publish language-tagged literals through the current model"
+                ),
+            },
+            {
                 "source": "skos:scopeNote",
                 "count": sum(len(x["scope_notes"]) for x in concepts),
-                "status": "preserve_in_plan; predicate mapping not approved",
+                "status": (
+                    "preserve in plan; predicate mapping not approved; language-tag "
+                    "cannot be represented by the current Literal model"
+                ),
             },
             {
                 "source": "skos:historyNote",
                 "count": sum(len(x["history_notes"]) for x in concepts),
-                "status": "preserve_in_plan; historical/editorial note mapping not approved",
+                "status": (
+                    "preserve in plan; historical/editorial note mapping not approved; "
+                    "language-tag cannot be represented by the current Literal model"
+                ),
             },
             {
                 "source": "dcterms:source",
