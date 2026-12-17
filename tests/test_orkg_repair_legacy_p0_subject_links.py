@@ -51,12 +51,14 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
                 "subject_id": "R2000482",
                 "subject_label": "MVDIO",
                 "object_id": "R2000483",
+                "object_label": "Digital Identity Optimization",
             },
             {
                 "statement_id": "S2",
                 "subject_id": "R2000463",
                 "subject_label": "Crisis",
                 "object_id": "R2000510",
+                "object_label": "Identity Collapse",
             },
         ]
 
@@ -90,6 +92,7 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
             "subject_id": "R2000482",
             "subject_label": "MVDIO",
             "object_id": "R2000483",
+            "object_label": "Digital Identity Optimization",
         }]
         changed = {
             "id": "S1",
