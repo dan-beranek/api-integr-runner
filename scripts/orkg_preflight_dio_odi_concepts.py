@@ -420,6 +420,9 @@ def plan_legacy_subject_migration(
     statements: list[dict],
     concept_resource_ids: set[str],
     replacement_predicate: dict,
+    *,
+    source_paper_resource_id: str,
+    source_paper_title: str | None = None,
 ) -> dict:
     """Describe candidate in-place corrections for legacy P0 concept links.
 
@@ -465,7 +468,8 @@ def plan_legacy_subject_migration(
                 ),
             })
     return {
-        "source_paper_resource_id": "R2000482",
+        "source_paper_resource_id": source_paper_resource_id,
+        "source_paper_title": source_paper_title,
         "current_predicate": {"id": "P0", "label": "addresses"},
         "proposed_replacement_predicate": replacement_predicate,
         "migration_strategy": "in_place_update",
@@ -475,11 +479,66 @@ def plan_legacy_subject_migration(
         "candidates": candidates,
         "excluded": excluded,
         "policy_note": (
-            "Do not execute automatically. Review each concept against MVDIO source content "
+            "Do not execute automatically. Review each concept against the source Paper "
             "before any production mutation. Preserve statement IDs and object targets; "
             "do not delete/recreate statements."
         ),
     }
+
+
+def plan_legacy_p0_by_paper(
+    statement_records: dict[str, dict],
+    resource_payloads: dict[str, dict],
+    concept_resource_ids: set[str],
+    replacement_predicate: dict,
+) -> dict:
+    """Audit P0 subject-link errors across all live Paper resources in scope."""
+    plans = {}
+    for resource_id, payload in sorted(resource_payloads.items()):
+        if "Paper" not in (payload.get("classes") or []):
+            continue
+        statements = statement_records.get(resource_id, {}).get("statements", [])
+        p0_statements = [
+            statement for statement in statements
+            if statement.get("predicate_id") == "P0"
+        ]
+        if not p0_statements:
+            continue
+        plans[resource_id] = plan_legacy_subject_migration(
+            p0_statements,
+            concept_resource_ids,
+            replacement_predicate,
+            source_paper_resource_id=resource_id,
+            source_paper_title=payload.get("label"),
+        )
+    all_candidates = [
+        candidate
+        for plan in plans.values()
+        for candidate in plan["candidates"]
+    ]
+    all_excluded = [
+        excluded
+        for plan in plans.values()
+        for excluded in plan["excluded"]
+    ]
+    return {
+        "paper_count_with_P0": len(plans),
+        "paper_ids_with_P0": sorted(plans),
+        "statement_count": sum(
+            plan["candidate_count"] + plan["excluded_count"]
+            for plan in plans.values()
+        ),
+        "candidate_count": len(all_candidates),
+        "excluded_count": len(all_excluded),
+        "production_writes_performed": False,
+        "plans_by_paper": plans,
+        "policy_note": (
+            "Repository publisher code shows that P0 was selected by the label 'addresses' "
+            "for Paper-to-concept subject links. Live P0 semantics describe a physical address. "
+            "Each candidate still requires content review before a mutation."
+        ),
+    }
+
 
 
 def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dict:
@@ -628,15 +687,27 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
         for resource_id in source_paper_ids
     }
 
+    legacy_p0_migration_audit = plan_legacy_p0_by_paper(
+        statement_records,
+        resource_payloads,
+        concept_resource_ids,
+        predicate_records.get("hasSubject", {}),
+    )
     mvdio_resource_id = "R2000482"
     mvdio_legacy_address_edges = [
         statement for statement in statement_records.get(mvdio_resource_id, {}).get("statements", [])
         if statement.get("predicate_id") == "P0"
     ]
-    mvdio_p0_migration_plan = plan_legacy_subject_migration(
-        mvdio_legacy_address_edges,
-        concept_resource_ids,
-        predicate_records.get("hasSubject", {}),
+    mvdio_p0_migration_plan = legacy_p0_migration_audit["plans_by_paper"].get(
+        mvdio_resource_id,
+        {
+            "source_paper_resource_id": mvdio_resource_id,
+            "candidate_count": 0,
+            "excluded_count": 0,
+            "candidates": [],
+            "excluded": [],
+            "production_writes_performed": False,
+        },
     )
 
     summary = {
@@ -653,6 +724,9 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
         "duplicate_relation_edges": len(relation_result["duplicate_edges"]),
         "mvdio_outgoing_P0_statement_count": len(mvdio_legacy_address_edges),
         "mvdio_P0_concept_migration_candidates": mvdio_p0_migration_plan["candidate_count"],
+        "all_paper_P0_statement_count": legacy_p0_migration_audit["statement_count"],
+        "all_paper_P0_migration_candidates": legacy_p0_migration_audit["candidate_count"],
+        "all_papers_with_P0_statements": legacy_p0_migration_audit["paper_ids_with_P0"],
         "mvdio_P0_replacement_predicate_verified": predicate_records.get("hasSubject", {}).get("status") == "verified",
         "mvdio_P0_migration_is_plan_only": not mvdio_p0_migration_plan["production_writes_performed"],
         "predicate_count_checked": len(predicate_records),
@@ -681,6 +755,7 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
         "source_crosswalk_resources": source_crosswalk,
         "mvdio_P0_statements": mvdio_legacy_address_edges,
         "mvdio_P0_migration_plan": mvdio_p0_migration_plan,
+        "legacy_P0_migration_audit": legacy_p0_migration_audit,
     }
 
 
