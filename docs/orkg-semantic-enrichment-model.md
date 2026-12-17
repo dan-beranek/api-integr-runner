@@ -33,10 +33,11 @@ Every concept should be considered against the following fields. A field may be 
 | Semantic element | Canonical source | ORKG handling | Policy |
 |---|---|---|---|
 | Identity | Concept URI / SKOS subject | Existing verified ORKG Resource | Required identity anchor; never resolve by label alone |
-| Preferred label | `skos:prefLabel` | Resource label | Preserve exact canonical label; detect mismatch |
-| Definition | `skos:definition` | Candidate: `P24009 Has definition` | Do not write until literal language semantics are preserved |
-| Scope | `skos:scopeNote` | No predicate approved yet | Preserve exact text in the plan; do not confuse with definition |
-| Editorial history | `skos:historyNote` | No predicate approved yet | Preserve separately; do not publish as a concept definition |
+| Preferred label | `skos:prefLabel` | ORKG Resource label | Preserve exact canonical text and its `en` tag in the plan; Resource label mirrors text for display/identity checks but is not a language-tagged RDF literal |
+| Alternative labels | `skos:altLabel` | No predicate approved yet | Preserve text and language tag in the plan; do not invent a synonym/alias predicate |
+| Definition | `skos:definition` | Candidate: `P24009 Has definition` | Keep blocked until the literal language tag can be preserved end to end |
+| Scope | `skos:scopeNote` | No predicate approved yet | Preserve text and language tag in the plan; do not confuse with definition |
+| Editorial history | `skos:historyNote` | No predicate approved yet | Preserve separately with its language tag; do not publish as a concept definition |
 | Hierarchy | `skos:broader` / `skos:narrower` | `P231048 has subcategory` | Existing publisher owns this projection |
 | Part–whole | `dcterms:hasPart` / `dcterms:isPartOf` | `P17 has part` | Existing publisher owns this projection |
 | Relatedness | `skos:related` | `P15001 related to` | Existing publisher owns this projection; do not infer equivalence |
@@ -45,9 +46,11 @@ Every concept should be considered against the following fields. A field may be 
 
 The current relationship publisher in `scripts/orkg_publish_reference_model_relations.py` projects 47 normalized edges from the canonical vocabulary: 29 relatedness pairs, 6 part–whole pairs and 12 hierarchy pairs. The enrichment planner does not duplicate those statements.
 
-## 4. Definition language fidelity is a write blocker
+## 4. Language-tag fidelity across lexical annotations
 
-The current vocabulary encodes definitions as English language-tagged Turtle literals, for example `"definition text"@en`.
+The pinned Reference Vocabulary 0.2.2 contains 40 concept preferred labels, 4 alternative labels, 32 definitions, 7 scope notes and 2 history notes. Every one of these lexical values is explicitly tagged `@en`; the Concept Scheme also declares English with `dcterms:language`. The planner must retain the tag for each value rather than infer it later or silently flatten the value.
+
+The concept's preferred-label text is mirrored in the ORKG Resource label for display and identity validation. That Resource label is not itself an RDF language-tagged literal. Its language-aware meaning remains recoverable through the exact canonical concept URI and the authoritative Reference Vocabulary, but the ORKG label field alone is not a lossless SKOS `prefLabel` representation.
 
 The backend inspection now covers the complete relevant path:
 
@@ -69,11 +72,11 @@ Implementation references (pinned backend revision `07187d2ced98707002bb8240681f
 
 Accordingly:
 
-- `P24009 Has definition` is a predicate candidate, not an authorization to write.
-- All definition candidates remain marked `blocked_pending_language_tag_fidelity`.
-- Do not flatten language-tagged SKOS definitions into untagged `xsd:string` literals.
+- `P24009 Has definition` is a predicate candidate, not an authorization to write. All 32 definition candidates remain marked `blocked_pending_language_tag_fidelity`.
+- Do not flatten language-tagged definitions, alternative labels, scope notes or history notes into untagged `xsd:string` literals.
 - Do not claim that `rdf:langString` alone preserves a language-tagged literal.
-- Revisit definition publication only after a supported representation has been verified end to end, including API write, read-back and export.
+- Alternative labels, scope notes and history notes remain preserved in the plan; no ORKG predicates have been approved for them.
+- No lexical-annotation write operation is planned. Revisit projection only after a supported representation has been verified end to end, including API write, read-back and RDF export.
 
 Relevant implementation references:
 - ORKG backend Literal REST controller: https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-adapter-input-rest-spring-mvc/src/main/kotlin/org/orkg/graph/adapter/input/rest/LiteralController.kt
