@@ -157,6 +157,48 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             "unmapped_doi",
         )
 
+    def test_graph_audit_crosswalk_candidates_are_explicit_and_unverified(self):
+        publications = MODULE["_publication_index"](SAMPLE_REGISTRY)
+        taxonomy_sources = MODULE["_taxonomy_source_keys"](SAMPLE_REGISTRY)
+
+        secondary = MODULE["_source_mapping"](
+            "https://doi.org/10.5281/zenodo.22257504",
+            publications,
+            taxonomy_sources,
+        )
+        self.assertEqual(
+            secondary["mapping_status"],
+            "observed_secondary_identifier_pending_live_preflight",
+        )
+        self.assertEqual(secondary["candidate_orkg_resource_id"], "R2000463")
+        self.assertTrue(secondary["live_preflight_required"])
+        self.assertFalse(secondary["verified_mapping"])
+
+        taxonomy_paper = MODULE["_source_mapping"](
+            "https://doi.org/10.5281/zenodo.23269323",
+            publications,
+            taxonomy_sources,
+        )
+        self.assertEqual(
+            taxonomy_paper["mapping_status"],
+            "observed_exact_identifier_pending_live_preflight",
+        )
+        self.assertEqual(taxonomy_paper["candidate_orkg_resource_id"], "R2000524")
+        self.assertTrue(taxonomy_paper["taxonomy_provenance_registry_entry"])
+        self.assertFalse(taxonomy_paper["verified_mapping"])
+
+        bibliographic = MODULE["_source_mapping"](
+            "https://doi.org/10.5281/zenodo.23580733",
+            publications,
+            taxonomy_sources,
+        )
+        self.assertEqual(
+            bibliographic["mapping_status"],
+            "bibliographic_candidate_no_identifier_link",
+        )
+        self.assertEqual(bibliographic["candidate_orkg_resource_id"], "R2001008")
+        self.assertFalse(bibliographic["verified_mapping"])
+
     def test_mapping_status_must_be_verified(self):
         registry = {
             **SAMPLE_REGISTRY,
