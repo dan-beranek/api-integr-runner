@@ -58,6 +58,14 @@ SAMPLE_REGISTRY = {
         {
             "publication_key": "alpha-paper",
             "doi": "10.5281/zenodo.11111111",
+            "concept_doi": "10.5281/zenodo.11111000",
+            "version_doi": "10.5281/zenodo.11111111",
+            "version_history": [
+                {"version": "0.9.0", "version_doi": "10.5281/zenodo.11111099"},
+                {"version": "1.0.0", "version_doi": "10.5281/zenodo.11111111"},
+            ],
+            "status": "verified",
+            "verified_at": "2026-12-17",
             "orkg_resource_id": "R200",
             "orkg_resource_uri": "https://orkg.org/resource/R200",
             "resource_type": "Paper",
@@ -158,13 +166,19 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         )
 
     def test_graph_audit_crosswalk_candidates_are_explicit_and_unverified(self):
-        publications = MODULE["_publication_index"](SAMPLE_REGISTRY)
+        publications = MODULE["_publication_index"](
+            SAMPLE_REGISTRY, accepted_status="verified"
+        )
+        candidate_publications = MODULE["_publication_index"](
+            SAMPLE_REGISTRY, accepted_status="candidate"
+        )
         taxonomy_sources = MODULE["_taxonomy_source_keys"](SAMPLE_REGISTRY)
 
         secondary = MODULE["_source_mapping"](
             "https://doi.org/10.5281/zenodo.22257504",
             publications,
             taxonomy_sources,
+            candidate_publications,
         )
         self.assertEqual(
             secondary["mapping_status"],
@@ -180,6 +194,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             "https://doi.org/10.5281/zenodo.23269323",
             publications,
             taxonomy_sources,
+            candidate_publications,
         )
         self.assertEqual(
             taxonomy_paper["mapping_status"],
@@ -193,6 +208,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             "https://doi.org/10.5281/zenodo.23580733",
             publications,
             taxonomy_sources,
+            candidate_publications,
         )
         self.assertEqual(
             bibliographic["mapping_status"],
@@ -200,6 +216,53 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         )
         self.assertEqual(bibliographic["candidate_orkg_resource_id"], "R2001008")
         self.assertFalse(bibliographic["verified_mapping"])
+
+    def test_publication_index_resolves_concept_and_version_doi_aliases(self):
+        verified = MODULE["_publication_index"](
+            SAMPLE_REGISTRY, accepted_status="verified"
+        )
+        for doi, role in (
+            ("10.5281/zenodo.11111111", "current_version_doi"),
+            ("10.5281/zenodo.11111000", "concept_doi"),
+            ("10.5281/zenodo.11111099", "version_history:0.9.0"),
+        ):
+            result = MODULE["_source_mapping"](
+                f"https://doi.org/{doi}", verified, set()
+            )
+            self.assertEqual(result["mapping_status"], "exact_publication_mapping")
+            self.assertEqual(result["orkg_resource_id"], "R200")
+            self.assertEqual(result["identifier_role"], role)
+            self.assertTrue(result["verified_mapping"])
+
+    def test_candidate_publication_is_never_promoted_to_verified_source(self):
+        registry = {
+            **SAMPLE_REGISTRY,
+            "publication_mappings": [
+                {
+                    "publication_key": "candidate-paper",
+                    "title": "Possible paper match",
+                    "doi": "10.5281/zenodo.33333333",
+                    "orkg_resource_id": "R300",
+                    "orkg_resource_uri": "https://orkg.org/resource/R300",
+                    "status": "candidate",
+                    "resource_type": "Paper",
+                    "notes": "Same title only; no shared identifier yet.",
+                }
+            ],
+        }
+        candidates = MODULE["_publication_index"](
+            registry, accepted_status="candidate"
+        )
+        result = MODULE["_source_mapping"](
+            "https://doi.org/10.5281/zenodo.33333333",
+            {},
+            set(),
+            candidates,
+        )
+        self.assertEqual(result["mapping_status"], "candidate_publication_mapping")
+        self.assertEqual(result["candidate_orkg_resource_id"], "R300")
+        self.assertFalse(result["verified_mapping"])
+        self.assertTrue(result["live_preflight_required"])
 
     def test_mapping_status_must_be_verified(self):
         registry = {
