@@ -199,7 +199,7 @@ class LivePreflightTests(unittest.TestCase):
 
     def test_predicate_identity_is_checked_by_id_and_exact_label(self):
         with mock.patch.dict(
-            MODULE["resource_identity"].__globals__,
+            MODULE["verify_predicate"].__globals__,
             {"fetch_api": lambda path: {"id": "P24009", "label": "Has definition", "description": "Definition"}},
         ):
             result = MODULE["verify_predicate"]("P24009", "Has definition")
@@ -207,11 +207,12 @@ class LivePreflightTests(unittest.TestCase):
         self.assertEqual(result["actual_label"], "Has definition")
 
         with mock.patch.dict(
-            MODULE["resource_identity"].__globals__,
+            MODULE["verify_predicate"].__globals__,
             {"fetch_api": lambda path: {"id": "P24009", "label": "description", "description": "Generic"}},
         ):
             result = MODULE["verify_predicate"]("P24009", "Has definition")
         self.assertEqual(result["status"], "label_mismatch")
+
 
 
 if __name__ == "__main__":
