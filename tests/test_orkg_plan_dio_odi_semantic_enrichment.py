@@ -1,0 +1,187 @@
+"""Tests for the read-only DIO/ODI ORKG semantic-enrichment planner."""
+from __future__ import annotations
+
+import runpy
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+MODULE = runpy.run_path(
+    str(ROOT / "scripts/orkg_plan_dio_odi_semantic_enrichment.py")
+)
+
+SAMPLE_TTL = '''\
+@prefix dio-odi: <https://vocab.danielberanek.cz/dio-odi/#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+owl:versionInfo "0.2.2" .
+
+dio-odi:Alpha a skos:Concept ;
+  skos:prefLabel "Alpha"@en ;
+  skos:definition "A\\nmeaningful concept."@en ;
+  skos:scopeNote "A scope boundary."@en ;
+  skos:historyNote "Historical note."@en ;
+  skos:related dio-odi:Beta ;
+  dcterms:source <https://doi.org/10.5281/zenodo.11111111> .
+
+dio-odi:Beta a skos:Concept ; skos:inScheme dio-odi:ReferenceVocabulary ; skos:prefLabel "Beta"@en ;
+  dcterms:source <https://doi.org/10.5281/zenodo.22222222> .
+'''
+
+SAMPLE_REGISTRY = {
+    "registry_version": "0.4.2",
+    "vocabulary": {"version": "0.2.2"},
+    "concept_mappings": [
+        {
+            "concept_uri": "https://vocab.danielberanek.cz/dio-odi/#Alpha",
+            "preferred_label": "Alpha",
+            "orkg_resource_id": "R100",
+            "orkg_resource_uri": "https://orkg.org/resource/R100",
+            "status": "verified",
+            "source_artifacts": ["https://doi.org/10.5281/zenodo.11111111"],
+        },
+        {
+            "concept_uri": "https://vocab.danielberanek.cz/dio-odi/#Beta",
+            "preferred_label": "Beta",
+            "orkg_resource_id": "R101",
+            "orkg_resource_uri": "https://orkg.org/resource/R101",
+            "status": "verified",
+            "source_artifacts": [],
+        },
+    ],
+    "publication_mappings": [
+        {
+            "publication_key": "alpha-paper",
+            "doi": "10.5281/zenodo.11111111",
+            "orkg_resource_id": "R200",
+            "orkg_resource_uri": "https://orkg.org/resource/R200",
+            "resource_type": "Paper",
+        }
+    ],
+    "taxonomy_mappings": [
+        {"source_artifacts": ["https://doi.org/10.5281/zenodo.22222222"]}
+    ],
+}
+
+
+class SemanticEnrichmentPlannerTests(unittest.TestCase):
+    def test_parser_reads_all_semantic_fields_and_inline_concept_headers(self):
+        version, concepts = MODULE["parse_vocabulary"](SAMPLE_TTL)
+        self.assertEqual(version, "0.2.2")
+        self.assertEqual([x["local_id"] for x in concepts], ["Alpha", "Beta"])
+
+        alpha, beta = concepts
+        self.assertEqual(alpha["preferred_label"], "Alpha")
+        self.assertEqual(alpha["definition"]["value"], "A\nmeaningful concept.")
+        self.assertEqual(alpha["definition"]["language"], "en")
+        self.assertEqual(alpha["scope_notes"][0]["value"], "A scope boundary.")
+        self.assertEqual(alpha["history_notes"][0]["value"], "Historical note.")
+        self.assertEqual(
+            alpha["source_uris"], ["https://doi.org/10.5281/zenodo.11111111"]
+        )
+        self.assertIsNone(beta["definition"])
+        self.assertEqual(beta["source_uris"], ["https://doi.org/10.5281/zenodo.22222222"])
+
+    def test_plan_requires_exact_verified_identity_mapping_coverage(self):
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
+        summary = plan["summary"]
+        self.assertEqual(summary["concept_count"], 2)
+        self.assertEqual(summary["verified_identity_mappings"], 2)
+        self.assertEqual(summary["definitions_available"], 1)
+        self.assertEqual(summary["definitions_missing"], 1)
+        self.assertEqual(summary["scope_note_count"], 1)
+        self.assertEqual(summary["history_note_count"], 1)
+        self.assertEqual(summary["term_source_assertions"], 2)
+        self.assertEqual(summary["unique_term_source_uris"], 2)
+        self.assertFalse(summary["production_writes_performed"])
+        self.assertEqual(summary["definition_write_operations_planned"], 0)
+
+    def test_definition_is_not_projected_when_language_tag_cannot_be_preserved(self):
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
+        definition = plan["definition_candidates"][0]
+        self.assertEqual(definition["candidate_predicate"]["id"], "P24009")
+        self.assertEqual(definition["language"], "en")
+        self.assertEqual(
+            definition["projection_status"], "blocked_pending_language_tag_fidelity"
+        )
+        self.assertIn("language-tag field", definition["blocking_reason"])
+
+    def test_source_resolution_distinguishes_paper_from_taxonomy_provenance(self):
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
+        self.assertEqual(
+            plan["source_reference_index"]["https://doi.org/10.5281/zenodo/11111111"]
+            if "https://doi.org/10.5281/zenodo/11111111" in plan["source_reference_index"]
+            else plan["source_reference_index"]["https://doi.org/10.5281/zenodo.11111111"]["mapping_status"],
+            "exact_publication_mapping",
+        )
+        taxonomy_source = plan["source_reference_index"][
+            "https://doi.org/10.5281/zenodo.22222222"
+        ]
+        self.assertEqual(taxonomy_source["mapping_status"], "taxonomy_provenance_only")
+        self.assertIsNone(taxonomy_source["orkg_resource_id"])
+
+    def test_unmapped_doi_is_flagged_instead_of_guessed_from_title_or_near_match(self):
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
+        self.assertEqual(
+            plan["source_reference_index"]["https://doi.org/10.5281/zenodo.22222222"][
+                "mapping_status"
+            ],
+            "taxonomy_provenance_only",
+        )
+        altered = SAMPLE_TTL.replace("22222222", "33333333")
+        changed_plan = MODULE["build_plan"](altered, SAMPLE_REGISTRY)
+        self.assertEqual(
+            changed_plan["source_reference_index"]["https://doi.org/10.5281/zenodo.33333333"][
+                "mapping_status"
+            ],
+            "unmapped_doi",
+        )
+
+    def test_mapping_status_must_be_verified(self):
+        registry = {
+            **SAMPLE_REGISTRY,
+            "concept_mappings": [dict(x) for x in SAMPLE_REGISTRY["concept_mappings"]],
+        }
+        registry["concept_mappings"][0]["status"] = "candidate"
+        with self.assertRaisesRegex(MODULE["PlanError"], "not verified"):
+            MODULE["build_plan"](SAMPLE_TTL, registry)
+
+    def test_label_mismatch_rejects_an_identity_mapping(self):
+        registry = {
+            **SAMPLE_REGISTRY,
+            "concept_mappings": [dict(x) for x in SAMPLE_REGISTRY["concept_mappings"]],
+        }
+        registry["concept_mappings"][0]["preferred_label"] = "Another Alpha"
+        with self.assertRaisesRegex(MODULE["PlanError"], "Label mismatch"):
+            MODULE["build_plan"](SAMPLE_TTL, registry)
+
+    def test_missing_definition_language_tag_is_rejected(self):
+        malformed = SAMPLE_TTL.replace(
+            'skos:definition "A\\\\nmeaningful concept."@en',
+            'skos:definition "A\\\\nmeaningful concept."',
+        )
+        with self.assertRaisesRegex(MODULE["PlanError"], "no explicit language tag"):
+            MODULE["build_plan"](malformed, SAMPLE_REGISTRY)
+
+    def test_registry_and_vocabulary_versions_must_match(self):
+        registry = {**SAMPLE_REGISTRY, "registry_version": "0.4.1"}
+        with self.assertRaisesRegex(MODULE["PlanError"], "Expected ORKG mapping registry"):
+            MODULE["build_plan"](SAMPLE_TTL, registry)
+
+    def test_duplicate_concept_uris_are_rejected(self):
+        registry = {
+            **SAMPLE_REGISTRY,
+            "concept_mappings": [
+                *SAMPLE_REGISTRY["concept_mappings"],
+                dict(SAMPLE_REGISTRY["concept_mappings"][0]),
+            ],
+        }
+        with self.assertRaisesRegex(MODULE["PlanError"], "duplicate concept URI"):
+            MODULE["build_plan"](SAMPLE_TTL, registry)
+
+
+if __name__ == "__main__":
+    unittest.main()
