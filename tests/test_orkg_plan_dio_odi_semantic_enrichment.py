@@ -168,9 +168,11 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         )
         self.assertEqual(
             secondary["mapping_status"],
-            "observed_secondary_identifier_pending_live_preflight",
+            "observed_version_identifier_pending_live_preflight",
         )
         self.assertEqual(secondary["candidate_orkg_resource_id"], "R2000463")
+        self.assertEqual(secondary["candidate_identifier_role"], "Zenodo version-specific DOI (Version 1.0.0)")
+        self.assertEqual(secondary["registry_primary_doi"], "10.5281/zenodo.22257503")
         self.assertTrue(secondary["live_preflight_required"])
         self.assertFalse(secondary["verified_mapping"])
 
