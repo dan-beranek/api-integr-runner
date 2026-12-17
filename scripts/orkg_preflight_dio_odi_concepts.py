@@ -153,6 +153,49 @@ def resource_identity(mapping: dict) -> dict:
     return result
 
 
+def fetch_paper_metadata(resource_id: str) -> dict:
+    url = f"{RESOURCE_BASE}/papers/{resource_id}"
+    try:
+        status, _, body = common.request_bytes(
+            url,
+            headers={
+                "Accept": common.PAPER_MEDIA_TYPE,
+                "User-Agent": USER_AGENT,
+            },
+        )
+        if status != 200:
+            return {"status": "unavailable", "http_status": status}
+        payload = common.parse_json(body, "ORKG Paper metadata")
+        if not isinstance(payload, dict):
+            return {"status": "invalid_response"}
+        title = payload.get("title")
+        doi_values: set[str] = set()
+
+        def walk(value) -> None:
+            if isinstance(value, dict):
+                for child in value.values():
+                    walk(child)
+            elif isinstance(value, list):
+                for child in value:
+                    walk(child)
+            elif isinstance(value, str):
+                doi_values.update(
+                    match.group(0).rstrip(".,);")
+                    for match in re.finditer(r"10\.\d{4,9}/[^\s,;\"<>]+", value)
+                )
+
+        walk(payload)
+        return {
+            "status": "available",
+            "title": title,
+            "doi_values": sorted(doi_values),
+            "response_keys": sorted(payload.keys()),
+            "metadata": payload,
+        }
+    except common.SafeFailure as exc:
+        return {"status": "request_failed", "error": str(exc)}
+
+
 def resource_record(resource_id: str) -> dict:
     result = {"resource_id": resource_id, "resource": None, "paper_record": None, "status": "not_checked", "errors": []}
     try:
@@ -398,6 +441,19 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
             except common.SafeFailure as exc:
                 resource_payloads[resource_id] = {"_preflight_error": str(exc)}
 
+        paper_resource_ids = {
+            item["orkg_resource_id"]
+            for item in publication_mappings
+            if item.get("resource_type") == "Paper"
+        } | {"R2001008", "R2000463", "R2000524", "R2000482"}
+        paper_futures = {
+            pool.submit(fetch_paper_metadata, resource_id): resource_id
+            for resource_id in sorted(paper_resource_ids)
+        }
+        paper_records = {}
+        for future, resource_id in paper_futures.items():
+            paper_records[resource_id] = future.result()
+
         statement_futures = {
             pool.submit(outgoing_statements, resource_id): resource_id
             for resource_id in all_resource_ids
@@ -480,6 +536,7 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
             ),
             "outgoing_statement_count": statement_records.get(resource_id, {}).get("statement_count", 0),
             "identifier_statements": identifier_statements(statement_records, [resource_id]).get(resource_id, []),
+            "paper_metadata": paper_records.get(resource_id),
             "status": "resource_available" if resource.get("id") == resource_id else "resource_mismatch_or_unavailable",
         }
         publication_results.append(record)
@@ -499,6 +556,7 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
             ),
             "status": "available" if resource_payloads.get(resource_id, {}).get("id") == resource_id else "unavailable_or_mismatched",
             "identifier_statements": identifier_statements(statement_records, [resource_id]).get(resource_id, []),
+            "paper_metadata": paper_records.get(resource_id),
             "outgoing_statement_count": statement_records.get(resource_id, {}).get("statement_count", 0),
         }
         for resource_id in source_paper_ids
