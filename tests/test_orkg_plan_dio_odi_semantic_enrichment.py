@@ -155,6 +155,15 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
                 with self.assertRaisesRegex(MODULE["PlanError"], "explicit language tag"):
                     MODULE["parse_vocabulary"](malformed)
 
+    def test_non_english_lexical_annotation_is_rejected_without_narrowing_semantic_fields(self):
+        multilingual = SAMPLE_TTL.replace(
+            'skos:scopeNote "A scope boundary."@en',
+            'skos:scopeNote "A scope boundary."@cs',
+            1,
+        )
+        with self.assertRaisesRegex(MODULE["PlanError"], "English-only"):
+            MODULE["parse_vocabulary"](multilingual)
+
     def test_definition_is_not_projected_when_language_tag_cannot_be_preserved(self):
         plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
         definition = plan["definition_candidates"][0]
