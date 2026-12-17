@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""Build a read-only semantic-enrichment plan from the canonical DIO/ODI sources.
+
+This planner does not authenticate to ORKG and never creates or updates data.
+The Reference Vocabulary is authoritative for concept meaning and relations;
+the ORKG mapping registry is authoritative for verified Resource identities.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from urllib.parse import urlparse
+
+import orkg_publish_manifest_dataset as common
+
+REFERENCE_MODEL_COMMIT = "0400d3f728b4e8dda1e9f5a60a85b0509f067f15"
+REFERENCE_MODEL_BASE = (
+    "https://raw.githubusercontent.com/dan-beranek/dio-odi-reference-model/"
+    f"{REFERENCE_MODEL_COMMIT}/"
+)
+VOCABULARY_PATH = "vocabulary/dio-odi-skos.ttl"
+MAPPING_PATH = "integrations/orkg/concept-mapping.json"
+EXPECTED_VOCABULARY_VERSION = "0.2.2"
+EXPECTED_MAPPING_VERSION = "0.4.2"
+VOCABULARY_NAMESPACE = "https://vocab.danielberanek.cz/dio-odi/#"
+ORKG_RESOURCE_BASE = "https://orkg.org/resource/"
+
+# P24009 is an existing ORKG predicate candidate for natural-language
+# definitions. The production publisher must verify its live identity first.
+DEFINITION_PREDICATE = {
+    "id": "P24009",
+    "label": "Has definition",
+    "source_property": "skos:definition",
+}
+
+K6_DIMENSION_IDS = {
+    "EntityDimension",
+    "RepresentationDimension",
+    "InterpretationDimension",
+    "ReconstructionDimension",
+}
+UNDEFINED_RECONSTRUCTION_BRANCH_IDS = {
+    "SemanticCoherenceFailure",
+    "TemporalReconstructionFailure",
+    "ContextualAdequacyFailure",
+}
+KNOWN_SOURCE_ONLY_TAXONOMY_DOIS: set[str] = set()
+
+CONCEPT_HEADER_RE = re.compile(
+    r"^dio-odi:(?P<local>[A-Za-z0-9_-]+)\s+a\s+skos:Concept\s*;\s*(?P<inline>.*)$"
+)
+VERSION_RE = re.compile(r'owl:versionInfo\s+"([^"]+)"')
+URI_RE = re.compile(r"<([^>]+)>")
+DOI_HOSTS = {"doi.org", "dx.doi.org"}
+
+
+class PlanError(common.SafeFailure):
+    """The canonical sources cannot be safely projected into an ORKG plan."""
+
+
+def _decode_turtle_string(value: str) -> str:
+    """Decode the Turtle escapes used by the controlled vocabulary source."""
+    def replace(match: re.Match[str]) -> str:
+        escape = match.group(1)
+        if escape.startswith("u"):
+            return chr(int(escape[1:], 16))
+        if escape.startswith("U"):
+            return chr(int(escape[1:], 16))
+        return {
+            "\\": "\\",
+            '"': '"',
+            "n": "\n",
+            "r": "\r",
+            "t": "\t",
+        }[escape]
+
+    return re.sub(r"\\(u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|[\\\"nrt])", replace, value)
+
+
+def _literal_values(body: str, property_name: str) -> list[dict[str, str | None]]:
+    pattern = re.compile(
+        rf'skos:{re.escape(property_name)}\s+"((?:\\.|[^"\\])*)"(?:@(?P<lang>[A-Za-z][A-Za-z0-9-]*))?',
+        re.DOTALL,
+    )
+    return [
+        {
+            "value": _decode_turtle_string(match.group(1)),
+            "language": match.group("lang"),
+        }
+        for match in pattern.finditer(body)
+    ]
+
+
+def parse_vocabulary(ttl: str) -> tuple[str, list[dict]]:
+    """Parse the constrained, line-oriented Turtle serialization used by DIO/ODI."""
+    version_match = VERSION_RE.search(ttl)
+    if not version_match:
+        raise PlanError("The Reference Vocabulary has no owl:versionInfo.")
+    version = version_match.group(1)
+
+    lines = ttl.splitlines()
+    starts: list[tuple[int, re.Match[str]]] = []
+    for index, line in enumerate(lines):
+        match = CONCEPT_HEADER_RE.match(line)
+        if match:
+            starts.append((index, match))
+
+    concepts: list[dict] = []
+    seen_local_ids: set[str] = set()
+
+    for position, (start, header) in enumerate(starts):
+        end = starts[position + 1][0] if position + 1 < len(starts) else len(lines)
+        body = "\n".join([header.group("inline"), *lines[start + 1 : end]])
+        local_id = header.group("local")
+        if local_id in seen_local_ids:
+            raise PlanError(f"Duplicate SKOS concept identifier {local_id!r}.")
+        seen_local_ids.add(local_id)
+
+        labels = _literal_values(body, "prefLabel")
+        if len(labels) != 1 or labels[0]["language"] != "en":
+            raise PlanError(
+                f"Concept {local_id!r} must have exactly one English skos:prefLabel."
+            )
+
+        definitions = _literal_values(body, "definition")
+        if len(definitions) > 1:
+            raise PlanError(
+                f"Concept {local_id!r} has multiple skos:definition values; review is required."
+            )
+        scope_notes = _literal_values(body, "scopeNote")
+        history_notes = _literal_values(body, "historyNote")
+
+        source_match = re.search(r"dcterms:source\s+(.+)\.\s*$", body, re.DOTALL)
+        source_uris = URI_RE.findall(source_match.group(1)) if source_match else []
+
+        concepts.append({
+            "local_id": local_id,
+            "concept_uri": f"{VOCABULARY_NAMESPACE}{local_id}",
+            "preferred_label": labels[0]["value"],
+            "preferred_label_language": labels[0]["language"],
+            "definition": definitions[0] if definitions else None,
+            "scope_notes": scope_notes,
+            "history_notes": history_notes,
+            "source_uris": source_uris,
+        })
+
+    if not concepts:
+        raise PlanError("No DIO/ODI skos:Concept records were parsed.")
+    return version, concepts
+
+
+def _canonical_source_key(uri: str) -> str:
+    parsed = urlparse(uri)
+    host = (parsed.hostname or "").lower()
+    if host in DOI_HOSTS:
+        return f"https://doi.org/{parsed.path.lstrip('/').casefold()}"
+    return uri.rstrip("/")
+
+
+def _publication_index(registry: dict) -> dict[str, dict]:
+    index: dict[str, dict] = {}
+    for item in registry.get("publication_mappings", []):
+        doi = item.get("doi")
+        if not doi:
+            continue
+        key = _canonical_source_key(f"https://doi.org/{doi}")
+        if key in index:
+            raise PlanError(f"More than one publication mapping uses DOI {doi!r}.")
+        index[key] = item
+    return index
+
+
+def _taxonomy_source_keys(registry: dict) -> set[str]:
+    return {
+        _canonical_source_key(uri)
+        for taxonomy in registry.get("taxonomy_mappings", [])
+        for uri in taxonomy.get("source_artifacts", [])
+    }
+
+
+def _source_mapping(uri: str, publications: dict[str, dict], taxonomy_sources: set[str]) -> dict:
+    key = _canonical_source_key(uri)
+    publication = publications.get(key)
+    if publication:
+        return {
+            "source_uri": uri,
+            "mapping_status": "exact_publication_mapping",
+            "orkg_resource_id": publication.get("orkg_resource_id"),
+            "orkg_resource_uri": publication.get("orkg_resource_uri"),
+            "resource_type": publication.get("resource_type"),
+            "publication_key": publication.get("publication_key"),
+        }
+    if key in taxonomy_sources:
+        return {
+            "source_uri": uri,
+            "mapping_status": "taxonomy_provenance_only",
+            "orkg_resource_id": None,
+            "note": "The taxonomy registry records this as provenance, not as a publication-resource mapping.",
+        }
+    if urlparse(uri).hostname and urlparse(uri).hostname.lower() in DOI_HOSTS:
+        status = "unmapped_doi"
+    else:
+        status = "unmapped_non_doi_source"
+    return {
+        "source_uri": uri,
+        "mapping_status": status,
+        "orkg_resource_id": None,
+    }
+
+
+def build_plan(ttl: str, registry: dict) -> dict:
+    """Validate identities and derive a reviewable enrichment manifest."""
+    vocabulary_version, concepts = parse_vocabulary(ttl)
+
+    if vocabulary_version != EXPECTED_VOCABULARY_VERSION:
+        raise PlanError(
+            f"Expected vocabulary {EXPECTED_VOCABULARY_VERSION}; found {vocabulary_version}."
+        )
+    if registry.get("registry_version") != EXPECTED_MAPPING_VERSION:
+        raise PlanError(
+            f"Expected ORKG mapping registry {EXPECTED_MAPPING_VERSION}; "
+            f"found {registry.get('registry_version')!r}."
+        )
+    registry_vocabulary = (registry.get("vocabulary") or {}).get("version")
+    if registry_vocabulary != vocabulary_version:
+        raise PlanError(
+            "The ORKG mapping registry and Reference Vocabulary versions do not match."
+        )
+
+    mappings = registry.get("concept_mappings")
+    if not isinstance(mappings, list):
+        raise PlanError("The ORKG registry has no concept_mappings array.")
+    mapping_by_uri: dict[str, dict] = {}
+    for mapping in mappings:
+        uri = mapping.get("concept_uri")
+        if not isinstance(uri, str) or uri in mapping_by_uri:
+            raise PlanError("The ORKG registry contains a missing or duplicate concept URI.")
+        mapping_by_uri[uri] = mapping
+
+    concept_uris = {concept["concept_uri"] for concept in concepts}
+    if concept_uris != set(mapping_by_uri):
+        missing = sorted(concept_uris - set(mapping_by_uri))
+        extra = sorted(set(mapping_by_uri) - concept_uris)
+        raise PlanError(
+            "Vocabulary/ORKG registry coverage differs; "
+            f"unmapped vocabulary URIs={missing}; registry-only URIs={extra}."
+        )
+
+    enriched: list[dict] = []
+    definition_candidates: list[dict] = []
+    all_source_uris: set[str] = set()
+    source_assertion_count = 0
+
+    publications = _publication_index(registry)
+    taxonomy_sources = _taxonomy_source_keys(registry)
+
+    for concept in concepts:
+        mapping = mapping_by_uri[concept["concept_uri"]]
+        label = concept["preferred_label"]
+        resource_id = mapping.get("orkg_resource_id")
+        resource_uri = mapping.get("orkg_resource_uri")
+
+        if mapping.get("status") != "verified":
+            raise PlanError(
+                f"ORKG identity for {label!r} is not verified; no plan may be built."
+            )
+        if mapping.get("preferred_label") != label:
+            raise PlanError(f"Label mismatch for canonical concept {concept['concept_uri']!r}.")
+        if not isinstance(resource_id, str) or not resource_id.startswith("R"):
+            raise PlanError(f"Invalid ORKG Resource ID for {label!r}.")
+        if resource_uri != f"{ORKG_RESOURCE_BASE}{resource_id}":
+            raise PlanError(f"ORKG Resource URI mismatch for {label!r}.")
+
+        source_mappings = [
+            _source_mapping(uri, publications, taxonomy_sources)
+            for uri in concept["source_uris"]
+        ]
+        all_source_uris.update(concept["source_uris"])
+        source_assertion_count += len(concept["source_uris"])
+
+        definition = concept["definition"]
+        definition_profile = None
+        if definition:
+            language = definition.get("language")
+            if not language:
+                raise PlanError(
+                    f"Definition for {label!r} has no explicit language tag."
+                )
+            definition_profile = {
+                "source_property": "skos:definition",
+                "candidate_predicate": DEFINITION_PREDICATE,
+                "value": definition["value"],
+                "language": language,
+                "projection_status": "blocked_pending_language_tag_fidelity",
+                "blocking_reason": (
+                    "The inspected ORKG Literal API model exposes label and datatype "
+                    "but no language-tag field. Publishing as xsd:string would discard "
+                    "the SKOS language tag; publishing as rdf:langString without a tag "
+                    "would not preserve RDF 1.1 literal semantics."
+                ),
+            }
+            definition_candidates.append({
+                "concept_uri": concept["concept_uri"],
+                "preferred_label": label,
+                "orkg_resource_id": resource_id,
+                **definition_profile,
+            })
+
+        enriched.append({
+            "local_id": concept["local_id"],
+            "concept_uri": concept["concept_uri"],
+            "preferred_label": label,
+            "orkg_resource_id": resource_id,
+            "orkg_resource_uri": resource_uri,
+            "identity_mapping_status": "verified",
+            "definition": definition_profile,
+            "scope_notes": concept["scope_notes"],
+            "history_notes": concept["history_notes"],
+            "source_uris": concept["source_uris"],
+            "source_mappings": source_mappings,
+            "mapping_evidence_source_artifacts": mapping.get("source_artifacts", []),
+        })
+
+    source_index = {}
+    for uri in sorted(all_source_uris):
+        source_index[uri] = _source_mapping(uri, publications, taxonomy_sources)
+
+    source_status_counts: dict[str, int] = {}
+    for item in source_index.values():
+        key = item["mapping_status"]
+        source_status_counts[key] = source_status_counts.get(key, 0) + 1
+
+    missing_definitions = [
+        {
+            "local_id": concept["local_id"],
+            "preferred_label": concept["preferred_label"],
+            "review_category": (
+                "undefined_reconstruction_failure_branch"
+                if concept["local_id"] in UNDEFINED_RECONSTRUCTION_BRANCH_IDS
+                else "K6_dimension_requires_source_review"
+                if concept["local_id"] in K6_DIMENSION_IDS
+                else "historical_term_requires_source_review"
+            ),
+        }
+        for concept in concepts
+        if concept["definition"] is None
+    ]
+
+    return {
+        "schema": "dio-orkg-semantic-enrichment-plan/0.1.0",
+        "mode": "read_only_preview",
+        "source": {
+            "reference_model_repository": "https://github.com/dan-beranek/dio-odi-reference-model",
+            "reference_model_commit": REFERENCE_MODEL_COMMIT,
+            "vocabulary_file": VOCABULARY_PATH,
+            "vocabulary_version": vocabulary_version,
+            "mapping_registry_file": MAPPING_PATH,
+            "mapping_registry_version": registry["registry_version"],
+        },
+        "predicate_candidates": {
+            "definition": {
+                **DEFINITION_PREDICATE,
+                "candidate_status": "existing_predicate_identity_observed",
+                "live_preflight_required": True,
+                "literal_language_fidelity": "not_supported_by_inspected_literal_api_shape",
+            }
+        },
+        "summary": {
+            "concept_count": len(enriched),
+            "verified_identity_mappings": sum(
+                1 for concept in enriched if concept["identity_mapping_status"] == "verified"
+            ),
+            "definitions_available": len(definition_candidates),
+            "definitions_missing": len(missing_definitions),
+            "scope_note_count": sum(len(x["scope_notes"]) for x in concepts),
+            "history_note_count": sum(len(x["history_notes"]) for x in concepts),
+            "term_source_assertions": source_assertion_count,
+            "unique_term_source_uris": len(all_source_uris),
+            "source_mapping_status_counts": source_status_counts,
+            "definition_candidates_blocked_for_language_fidelity": len(definition_candidates),
+            "definition_write_operations_planned": 0,
+            "production_writes_performed": False,
+            "live_orkg_preflight_performed": False,
+        },
+        "definition_candidates": definition_candidates,
+        "missing_definitions": missing_definitions,
+        "source_reference_index": source_index,
+        "concepts": enriched,
+        "existing_relation_projection": {
+            "publisher": "scripts/orkg_publish_reference_model_relations.py",
+            "expected_normalized_edges": 47,
+            "status": "maintained_separately_to_avoid_duplicate_projection",
+        },
+        "deferred_layers": [
+            {
+                "source": "skos:scopeNote",
+                "count": sum(len(x["scope_notes"]) for x in concepts),
+                "status": "preserve_in_plan; predicate mapping not approved",
+            },
+            {
+                "source": "skos:historyNote",
+                "count": sum(len(x["history_notes"]) for x in concepts),
+                "status": "preserve_in_plan; historical/editorial note mapping not approved",
+            },
+            {
+                "source": "dcterms:source",
+                "count": source_assertion_count,
+                "status": "resolve every DOI/URL to an exact ORKG publication Resource before linking",
+            },
+        ],
+    }
+
+
+def fetch_reference_sources() -> tuple[str, dict]:
+    ttl_url = REFERENCE_MODEL_BASE + VOCABULARY_PATH
+    mapping_url = REFERENCE_MODEL_BASE + MAPPING_PATH
+
+    status, _, body = common.request_bytes(ttl_url, headers={"Accept": "text/turtle"})
+    if status != 200:
+        raise PlanError(f"Could not fetch the pinned Reference Vocabulary (HTTP {status}).")
+    try:
+        ttl = body.decode("utf-8")
+    except UnicodeDecodeError:
+        raise PlanError("The pinned Reference Vocabulary is not valid UTF-8.") from None
+
+    status, _, body = common.request_bytes(mapping_url, headers={"Accept": "application/json"})
+    if status != 200:
+        raise PlanError(f"Could not fetch the pinned ORKG mapping registry (HTTP {status}).")
+    registry = common.parse_json(body, "ORKG mapping registry")
+    if not isinstance(registry, dict):
+        raise PlanError("The ORKG mapping registry is not a JSON object.")
+    return ttl, registry
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Build a read-only ORKG semantic-enrichment plan from canonical DIO/ODI sources."
+    )
+    parser.add_argument(
+        "--output",
+        help="Optional JSON output path. Without it, the full plan is written to stdout.",
+    )
+    args = parser.parse_args()
+
+    try:
+        ttl, registry = fetch_reference_sources()
+        plan = build_plan(ttl, registry)
+        encoded = json.dumps(plan, ensure_ascii=False, indent=2) + "\n"
+        if args.output:
+            output_dir = os.path.dirname(args.output)
+            if output_dir:
+                os.makedirs(output_dir, exist_ok=True)
+            with open(args.output, "w", encoding="utf-8") as handle:
+                handle.write(encoded)
+            print(json.dumps({
+                "result": "PLAN_CREATED",
+                "output": args.output,
+                "summary": plan["summary"],
+            }, ensure_ascii=False, indent=2))
+        else:
+            sys.stdout.write(encoded)
+        return 0
+    except common.SafeFailure as exc:
+        print(f"PLAN_RESULT: FAILED — {exc}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, TypeError) as exc:
+        print(
+            f"PLAN_RESULT: FAILED — unexpected {type(exc).__name__}; "
+            "sensitive details omitted.",
+            file=sys.stderr,
+        )
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
