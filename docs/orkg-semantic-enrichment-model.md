@@ -1,7 +1,7 @@
 # ORKG semantic-enrichment model for DIO/ODI
 
 **Status:** implementation specification, read-only planning stage  
-**Planner:** \`scripts/orkg_plan_dio_odi_semantic_enrichment.py\`  
+**Planner:** `scripts/orkg_plan_dio_odi_semantic_enrichment.py`  
 **Canonical vocabulary:** DIO/ODI Reference Vocabulary 0.2.2  
 **ORKG mapping registry:** 0.4.2
 
@@ -33,30 +33,30 @@ Every concept should be considered against the following fields. A field may be 
 | Semantic element | Canonical source | ORKG handling | Policy |
 |---|---|---|---|
 | Identity | Concept URI / SKOS subject | Existing verified ORKG Resource | Required identity anchor; never resolve by label alone |
-| Preferred label | \`skos:prefLabel\` | Resource label | Preserve exact canonical label; detect mismatch |
-| Definition | \`skos:definition\` | Candidate: \`P24009 Has definition\` | Do not write until literal language semantics are preserved |
-| Scope | \`skos:scopeNote\` | No predicate approved yet | Preserve exact text in the plan; do not confuse with definition |
-| Editorial history | \`skos:historyNote\` | No predicate approved yet | Preserve separately; do not publish as a concept definition |
-| Hierarchy | \`skos:broader\` / \`skos:narrower\` | \`P231048 has subcategory\` | Existing publisher owns this projection |
-| Part–whole | \`dcterms:hasPart\` / \`dcterms:isPartOf\` | \`P17 has part\` | Existing publisher owns this projection |
-| Relatedness | \`skos:related\` | \`P15001 related to\` | Existing publisher owns this projection; do not infer equivalence |
-| Source provenance | \`dcterms:source\` | Candidate link to exact ORKG publication Resource | Requires one-to-one source identity resolution and predicate-direction review |
-| Mapping evidence | Registry \`source_artifacts\` | Maintained in mapping registry | Evidence for the mapping itself; not automatically the concept's full source list |
+| Preferred label | `skos:prefLabel` | Resource label | Preserve exact canonical label; detect mismatch |
+| Definition | `skos:definition` | Candidate: `P24009 Has definition` | Do not write until literal language semantics are preserved |
+| Scope | `skos:scopeNote` | No predicate approved yet | Preserve exact text in the plan; do not confuse with definition |
+| Editorial history | `skos:historyNote` | No predicate approved yet | Preserve separately; do not publish as a concept definition |
+| Hierarchy | `skos:broader` / `skos:narrower` | `P231048 has subcategory` | Existing publisher owns this projection |
+| Part–whole | `dcterms:hasPart` / `dcterms:isPartOf` | `P17 has part` | Existing publisher owns this projection |
+| Relatedness | `skos:related` | `P15001 related to` | Existing publisher owns this projection; do not infer equivalence |
+| Source provenance | `dcterms:source` | Candidate link to exact ORKG publication Resource | Requires one-to-one source identity resolution and predicate-direction review |
+| Mapping evidence | Registry `source_artifacts` | Maintained in mapping registry | Evidence for the mapping itself; not automatically the concept's full source list |
 
-The current relationship publisher in \`scripts/orkg_publish_reference_model_relations.py\` projects 47 normalized edges from the canonical vocabulary: 29 relatedness pairs, 6 part–whole pairs and 12 hierarchy pairs. The enrichment planner does not duplicate those statements.
+The current relationship publisher in `scripts/orkg_publish_reference_model_relations.py` projects 47 normalized edges from the canonical vocabulary: 29 relatedness pairs, 6 part–whole pairs and 12 hierarchy pairs. The enrichment planner does not duplicate those statements.
 
 ## 4. Definition language fidelity is a write blocker
 
-The current vocabulary encodes definitions as English language-tagged Turtle literals, for example \`"definition text"@en\`.
+The current vocabulary encodes definitions as English language-tagged Turtle literals, for example `"definition text"@en`.
 
-The inspected ORKG backend's Literal model and REST request/representation expose a literal label and datatype, but no language-tag field. An ordinary \`xsd:string\` literal would lose the \`@en\` language tag. A literal typed \`rdf:langString\` without carrying its language tag would also fail to preserve the original RDF literal.
+The inspected ORKG backend's Literal model and REST request/representation expose a literal label and datatype, but no language-tag field. An ordinary `xsd:string` literal would lose the `@en` language tag. A literal typed `rdf:langString` without carrying its language tag would also fail to preserve the original RDF literal.
 
 Accordingly:
 
-- \`P24009 Has definition\` is a predicate candidate, not an authorization to write.
-- All definition candidates remain marked \`blocked_pending_language_tag_fidelity\`.
-- Do not flatten language-tagged SKOS definitions into untagged \`xsd:string\` literals.
-- Do not claim that \`rdf:langString\` alone preserves a language-tagged literal.
+- `P24009 Has definition` is a predicate candidate, not an authorization to write.
+- All definition candidates remain marked `blocked_pending_language_tag_fidelity`.
+- Do not flatten language-tagged SKOS definitions into untagged `xsd:string` literals.
+- Do not claim that `rdf:langString` alone preserves a language-tagged literal.
 - Revisit definition publication only after a supported representation has been verified end to end, including API write, read-back and export.
 
 Relevant implementation references:
@@ -65,43 +65,71 @@ Relevant implementation references:
 
 ## 5. Notes are not definitions
 
-The vocabulary currently contains 7 \`skos:scopeNote\` values and 2 \`skos:historyNote\` values. The planner preserves them independently.
+The vocabulary currently contains 7 `skos:scopeNote` values and 2 `skos:historyNote` values. The planner preserves them independently.
 
-A scope note constrains interpretation or use. A history note records editorial or historical information. Neither should be merged into \`P24009 Has definition\` or the general ORKG \`description\` field without an explicit semantics decision.
+A scope note constrains interpretation or use. A history note records editorial or historical information. Neither should be merged into `P24009 Has definition` or the general ORKG `description` field without an explicit semantics decision.
 
-The Contribution predicate \`P14\` is already used for a contribution summary and must not be repurposed for concept-level definitions. Predicate \`P7037 Description\` has a distinct explanatory/comment role and is not assumed to be interchangeable with a SKOS definition.
+The Contribution predicate `P14` is already used for a contribution summary and must not be repurposed for concept-level definitions. Predicate `P7037 Description` has a distinct explanatory/comment role and is not assumed to be interchangeable with a SKOS definition.
 
 ## 6. Source provenance resolution
 
-The current vocabulary contains 59 \`dcterms:source\` assertions across six distinct source URIs. The current mapping registry is not the only evidence source: a read-only ORKG graph snapshot generated on 2026-12-14 also contains useful identifier statements. These observations are added to the planner as **unverified crosswalk candidates**, not promoted to verified publication mappings.
+The current vocabulary contains 59 `dcterms:source` assertions across six distinct source URIs. The read-only live preflight completed on 2026-12-17 and checked all relevant Paper and Dataset resources, their identifiers and their current statements. It confirms the following crosswalk:
 
-| Source URI / DOI | Evidence as currently available | Handling |
+| Source URI / DOI | Live ORKG evidence | Mapping treatment |
 |---|---|---|
-| https://doi.org/10.5281/zenodo.21610934 | Exact publication mapping: Dataset \`R2000442\` | Exact identity is already in the registry; verify current resource and predicate before publishing a source edge |
-| https://doi.org/10.5281/zenodo.23226205 | Exact publication mapping: Paper \`R2000482\` | Exact identity is already in the registry; verify current resource and predicate before publishing a source edge |
-| https://doi.org/10.5281/zenodo.22257504 | Snapshot records this exact DOI in `P26` on Paper `R2000463`; Zenodo record 22257504 is Version 1.0.0, while the registry uses 22257503 | Candidate version-specific DOI for `R2000463`; confirm version / all-versions roles live before extending the registry |
-| https://doi.org/10.5281/zenodo.23269323 | Snapshot records this exact DOI in both \`P26\` and \`url\` statements on Paper \`R2000524\`; registry also lists it as the Reconstruction Failures taxonomy's provenance artifact | Candidate \`R2000524\`; preserve its taxonomy-provenance role while adding a separate publication mapping only after live preflight |
-| https://doi.org/10.5281/zenodo.23580733 | Zenodo record title matches Paper \`R2001008\`; snapshot shows an arXiv DOI on \`R2001008\`, not this Zenodo DOI | Bibliographic candidate only; no identifier link is established; do not create a mapping or statement until live evidence confirms it |
-| https://danielberanek.cz/manifesto-of-digital-identity-optimization-dio-and-ontology-of-digital-identity-odi/ | Canonical Manifest page URL appears as a vocabulary source; no exact publication mapping in the current registry or inspected snapshot | Unresolved web source; no inferred ORKG Paper |
+| https://doi.org/10.5281/zenodo.21610934 | Dataset `R2000442` is available and matches the Manifest resource mapping | Verified publication mapping |
+| https://doi.org/10.5281/zenodo.23226205 | Paper `R2000482` is available; its Paper metadata lists this exact DOI | Verified publication mapping |
+| https://doi.org/10.5281/zenodo.22257503 | Paper `R2000463` lists this as an identifier alongside version DOIs `22257504` and `22416026` | All-versions / concept DOI for the Crisis paper |
+| https://doi.org/10.5281/zenodo.22257504 | Paper `R2000463` lists this DOI; Zenodo identifies record 22257504 as Version 1.0.0 | Version DOI for v1.0.0 |
+| https://doi.org/10.5281/zenodo.22416026 | Paper `R2000463` lists this DOI; the Reference Model archive cites it as Crisis paper v1.1.0 | Version DOI for v1.1.0 and current mapped version |
+| https://doi.org/10.5281/zenodo.23269323 | Paper `R2000524` lists this exact DOI; the title matches the Reconstruction Failures Taxonomic Note | Verified publication mapping **and**, separately, taxonomy provenance |
+| https://doi.org/10.5281/zenodo.23580733 | Zenodo record title matches Paper `R2001008`; the ORKG Paper currently lists only arXiv DOI `10.48550/arXiv.2610.37407` | Candidate only; no common identity identifier is established |
+| https://danielberanek.cz/manifesto-of-digital-identity-optimization-dio-and-ontology-of-digital-identity-odi/ | Canonical Manifest page URL appears as a vocabulary source; no ORKG Paper mapping is established | Preserve as a web source; do not infer a Paper identity |
 
-The underlying evidence is the [ORKG graph-audit workflow run](https://github.com/dan-beranek/api-integr-runner/actions/runs/49414250390), artifact \`orkg-dio-graph-audit\` (\`16819691232\`), generated \`2026-12-14T22:59:32Z\`. The artifact is a bounded DIO-focused inventory, not a live query and not a complete traversal of every broad \`related to\` or citation edge. Therefore, its observations are useful discovery evidence but cannot independently establish today's publication mapping status.
+### Version DOI normalization
 
-The DOI relationship is more specific than a simple mismatch. The mapping registry identifies \`10.5281/zenodo.22257503\` as the publication DOI for Paper \`R2000463\`, while the graph snapshot also contains \`10.5281/zenodo.22257504\` on that resource. Zenodo documents separate DOIs for a specific version and for all versions; the \`22257504\` record is explicitly Version 1.0.0. It is therefore a strong candidate for the version-specific DOI, while \`22257503\` is likely the all-versions DOI. The exact role assignment must still be confirmed in the live Zenodo version metadata and ORKG statements before the registry is changed. See [Zenodo DOI versioning](https://support.zenodo.org/help/en-gb/1/97).
+The live Paper metadata for `R2000463` contains all three Zenodo identifiers: `10.5281/zenodo.22257503`, `10.5281/zenodo.22257504` and `10.5281/zenodo.22416026`. Zenodo record 22257504 is explicitly Version 1.0.0. The DIO/ODI Reference Model archive record 23643845 cites the Crisis paper as Version 1.1.0 with DOI 22416026. The registry therefore models:
 
-Likewise, \`10.5281/zenodo.23269323\` has two independent roles that must not be conflated: it is recorded as provenance for the Reconstruction Failures taxonomy, and the graph snapshot also associates it with the source Paper \`R2000524\`. The taxonomy provenance entry is not a substitute for the publication-resource mapping.
+- `concept_doi`: `10.5281/zenodo.22257503` (work across versions);
+- `version_doi` and legacy `doi`: `10.5281/zenodo.22416026` (mapped version 1.1.0);
+- `version_history`: v1.0.0 / `22257504` and v1.1.0 / `22416026`.
 
-The source-resolution step must eventually verify:
-1. exact DOI/URL identity and current publisher metadata;
-2. exact ORKG resource ID, resource class and identifying metadata;
-3. whether the identifier is primary, alternate, version-specific or a repository manifestation;
-4. predicate meaning, direction and range;
-5. read-back of each resulting statement.
+The exact v1.1.0 assignment is supported by the archived Reference Model citation and the live ORKG identifier list. It remains distinct from the version-specific DOI of v1.0.0. <Cite refs={["turn130878search0","turn130878search2"]} />
 
-Mapping-registry \`source_artifacts\` are evidence used to validate an identity mapping. They do not automatically replace or exhaust a concept's \`dcterms:source\` assertions. A Paper used as a source may also be a taxonomy's provenance artifact; those are separate relationships and need separate graph semantics.
+### Taxonomic Note as publication and taxonomy provenance
+
+The live Paper metadata for `R2000524` confirms its exact title and lists `10.5281/zenodo.23269323` as a Paper identifier, alongside SSRN, ResearchGate and Figshare identifiers. The same DOI remains in `taxonomy_mappings.source_artifacts` as the source artifact for the Reconstruction Failures taxonomy. These are independent semantic roles:
+
+1. the DOI identifies the Taxonomic Note Paper;
+2. the same Paper is provenance for the taxonomy mapping.
+
+The registry now records both relationships separately; a taxonomy provenance entry is not a substitute for a publication mapping.
+
+### Constraining the Commit Boundary candidate
+
+Zenodo record `10.5281/zenodo.23580733` has the same title as ORKG Paper `R2001008`. However, the Zenodo record lists SSRN, ResearchGate and Figshare in its `Is identical to` relations, while it lists arXiv DOI `10.48550/arXiv.2610.37407` as a cited work. The live ORKG Paper `R2001008` currently lists only that arXiv DOI. Thus the matching title and citation do not establish that the Zenodo record is another manifestation of the ORKG Paper. The registry records it only as a candidate, without `verified_at`; no source edge should be written until the work/version relationship is independently established. <Cite refs={["turn130878search1"]} />
+
+The live preflight report is available from [workflow run 50153172225](https://github.com/dan-beranek/api-integr-runner/actions/runs/50153172225), artifact `orkg-dio-odi-live-preflight`. It confirmed all five existing publication resources were available and all exact identifier evidence described above. The preflight was read-only.
+
+Mapping-registry `source_artifacts` remain evidence for a mapping or taxonomy. They do not automatically replace or exhaust a concept's `dcterms:source` assertions. A Paper used as a source may also be provenance for a taxonomy; those are separate relationships and need separate graph semantics.
+
+## 7. Legacy MVDIO subject-link correction candidates
+
+The same live preflight found **30** outgoing statements from MVDIO Paper `R2000482` using ORKG predicate `P0 – addresses`. The current ORKG definition of `P0` is a physical address, not a scholarly subject relation. All 30 statements point to canonical DIO/ODI concept resources:
+
+| Statement IDs | Concept Resource IDs | Count |
+|---|---|---:|
+| `S6838536–S6838565` | `R2000483–R2000512` | 30 |
+
+The proposed replacement is the existing ORKG predicate `hasSubject` (ID `hasSubject`, label `has subject`). Its current live identity has been checked. The preflight emits a **review-only migration plan** proposing an in-place predicate update for each existing statement, preserving its statement ID, subject Paper and object concept. It does not create replacement statements, delete anything, or perform a production write.
+
+The earlier six-edge MVDIO subset recorded in the initial graph audit was incomplete. The live outgoing-statement scan establishes 30 current P0 links, including all six Reconstruction Failure leaf concepts in that earlier subset. This corrected inventory supersedes the earlier count.
+
+The prior Taxonomic Note repair is a procedural precedent: its five P0 `addresses` statements were converted in place to `hasSubject`, with statement IDs and target Resources preserved. It does not authorize an automatic migration of MVDIO's separate 30 edges. Each MVDIO target still requires source-content review before a mutation is approved. The migration plan is recorded in the live-preflight JSON under `mvdio_P0_migration_plan`.
 
 ## 7. Missing definitions are review items, not publication errors
 
-The current 40-concept vocabulary has 32 definitions and 8 terms without \`skos:definition\`:
+The current 40-concept vocabulary has 32 definitions and 8 terms without `skos:definition`:
 
 | Term | Review treatment |
 |---|---|
@@ -131,6 +159,6 @@ The production writer will be a separate module from this planner. A successful 
 
 ## 9. Current implementation boundary
 
-The planner is pinned to Reference Model commit \`0400d3f728b4e8dda1e9f5a60a85b0509f067f15\`, vocabulary 0.2.2 and mapping registry 0.4.2. A later source version must not be silently consumed. When the canonical source is updated, the pin and expected versions must be reviewed together.
+The planner is pinned to Reference Model commit `0400d3f728b4e8dda1e9f5a60a85b0509f067f15`, vocabulary 0.2.2 and mapping registry 0.4.2. A later source version must not be silently consumed. When the canonical source is updated, the pin and expected versions must be reviewed together.
 
 The first pilot is the complete 40-concept Core Vocabulary. Once the profile is validated, the same data model can be applied to a newly proposed concept before it receives an ORKG publication mapping. No new concept should be published without a canonical semantic identity and provenance review.
