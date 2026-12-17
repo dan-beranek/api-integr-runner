@@ -191,7 +191,9 @@ class LivePreflightTests(unittest.TestCase):
         ]
         predicate = {"id": "hasSubject", "actual_label": "has subject", "status": "verified"}
         plan = MODULE["plan_legacy_subject_migration"](
-            statements, {"R2000483"}, predicate
+            statements, {"R2000483"}, predicate,
+            source_paper_resource_id="R2000482",
+            source_paper_title="Minimum Viable Digital Identity Optimization (DIO)",
         )
         self.assertEqual(plan["candidate_count"], 1)
         self.assertEqual(plan["excluded_count"], 1)
@@ -214,11 +216,61 @@ class LivePreflightTests(unittest.TestCase):
             statements,
             {"R2000483"},
             {"id": "hasSubject", "actual_label": "incorrect", "status": "label_mismatch"},
+            source_paper_resource_id="R2000482",
+            source_paper_title="Minimum Viable Digital Identity Optimization (DIO)",
         )
         self.assertEqual(
             plan["candidates"][0]["decision"],
             "blocked_replacement_predicate_not_live_verified",
         )
+
+    def test_p0_audit_covers_every_paper_and_keeps_migration_per_paper(self):
+        statement_records = {
+            "R2000482": {
+                "statements": [
+                    {
+                        "statement_id": f"S{i}",
+                        "subject_id": "R2000482",
+                        "predicate_id": "P0",
+                        "object_id": f"R{i}",
+                        "object_label": f"Concept {i}",
+                    }
+                    for i in range(30)
+                ]
+            },
+            "R2000463": {
+                "statements": [{
+                    "statement_id": "S_CRI",
+                    "subject_id": "R2000463",
+                    "predicate_id": "P0",
+                    "object_id": "R2000510",
+                    "object_label": "Identity Collapse",
+                }]
+            },
+            "R2000524": {"statements": []},
+        }
+        resource_payloads = {
+            "R2000482": {"id": "R2000482", "label": "MVDIO", "classes": ["Paper"]},
+            "R2000463": {"id": "R2000463", "label": "Crisis", "classes": ["Paper"]},
+            "R2000524": {"id": "R2000524", "label": "Taxonomic Note", "classes": ["Paper"]},
+            "R2001070": {"id": "R2001070", "label": "Contribution", "classes": ["Contribution"]},
+        }
+        result = MODULE["plan_legacy_p0_by_paper"](
+            statement_records,
+            resource_payloads,
+            {f"R{i}" for i in range(30)} | {"R2000510"},
+            {"id": "hasSubject", "actual_label": "has subject", "status": "verified"},
+        )
+        self.assertEqual(result["paper_count_with_P0"], 2)
+        self.assertEqual(result["paper_ids_with_P0"], ["R2000463", "R2000482"])
+        self.assertEqual(result["statement_count"], 31)
+        self.assertEqual(result["candidate_count"], 31)
+        self.assertEqual(result["plans_by_paper"]["R2000482"]["candidate_count"], 30)
+        self.assertEqual(result["plans_by_paper"]["R2000463"]["candidate_count"], 1)
+        crisis_candidate = result["plans_by_paper"]["R2000463"]["candidates"][0]
+        self.assertEqual(crisis_candidate["statement_id"], "S_CRI")
+        self.assertEqual(crisis_candidate["object_resource_id"], "R2000510")
+        self.assertFalse(result["production_writes_performed"])
 
     def test_paper_metadata_extracts_dois_without_reclassifying_them(self):
         payload = {
