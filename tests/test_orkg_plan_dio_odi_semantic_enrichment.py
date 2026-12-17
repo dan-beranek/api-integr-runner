@@ -111,12 +111,13 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
 
     def test_source_resolution_distinguishes_paper_from_taxonomy_provenance(self):
         plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
-        self.assertEqual(
-            plan["source_reference_index"]["https://doi.org/10.5281/zenodo/11111111"]
-            if "https://doi.org/10.5281/zenodo/11111111" in plan["source_reference_index"]
-            else plan["source_reference_index"]["https://doi.org/10.5281/zenodo.11111111"]["mapping_status"],
-            "exact_publication_mapping",
-        )
+        paper_source = plan["source_reference_index"][
+            "https://doi.org/10.5281/zenodo.11111111"
+        ]
+        self.assertEqual(paper_source["mapping_status"], "exact_publication_mapping")
+        self.assertEqual(paper_source["orkg_resource_id"], "R200")
+        self.assertEqual(paper_source["resource_type"], "Paper")
+
         taxonomy_source = plan["source_reference_index"][
             "https://doi.org/10.5281/zenodo.22222222"
         ]
