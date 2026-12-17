@@ -64,6 +64,16 @@ jobs:
                   "target phenomenon",
                   "has version",
                   "version",
+                  "scope note",
+                  "has scope note",
+                  "history note",
+                  "has history note",
+                  "alternate label",
+                  "has alternate label",
+                  "language",
+                  "has language",
+                  "language tag",
+                  "has language tag",
               ],
           }
 
