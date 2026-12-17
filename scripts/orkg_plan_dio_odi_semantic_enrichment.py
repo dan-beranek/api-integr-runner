@@ -554,7 +554,7 @@ def build_plan(
                 **DEFINITION_PREDICATE,
                 "candidate_status": "seen_in_schema_audit_pending_live_preflight",
                 "live_preflight_required": True,
-                "literal_language_fidelity": "not_supported_by_inspected_literal_api_shape",
+                "literal_language_fidelity": "blocked_by_current_literal_model_and_rdf_export",
             }
         },
         "summary": {
