@@ -492,7 +492,7 @@ def plan_legacy_p0_by_paper(
     concept_resource_ids: set[str],
     replacement_predicate: dict,
 ) -> dict:
-    """Audit P0 subject-link errors across all live Paper resources in scope."""
+    """Audit P0 subject-link errors and detect existing hasSubject duplicates."""
     plans = {}
     for resource_id, payload in sorted(resource_payloads.items()):
         if "Paper" not in (payload.get("classes") or []):
@@ -504,13 +504,44 @@ def plan_legacy_p0_by_paper(
         ]
         if not p0_statements:
             continue
-        plans[resource_id] = plan_legacy_subject_migration(
+        plan = plan_legacy_subject_migration(
             p0_statements,
             concept_resource_ids,
             replacement_predicate,
             source_paper_resource_id=resource_id,
             source_paper_title=payload.get("label"),
         )
+
+        existing_subject_by_object: dict[str, list[str]] = {}
+        for statement in statements:
+            if statement.get("predicate_id") != "hasSubject":
+                continue
+            object_id = statement.get("object_id")
+            if object_id:
+                existing_subject_by_object.setdefault(object_id, []).append(
+                    statement.get("statement_id")
+                )
+
+        duplicates = []
+        clear_candidates = []
+        for candidate in plan["candidates"]:
+            existing_ids = [
+                sid for sid in existing_subject_by_object.get(candidate["object_resource_id"], [])
+                if sid and sid != candidate["statement_id"]
+            ]
+            candidate["existing_hasSubject_statement_ids"] = existing_ids
+            if existing_ids:
+                candidate["decision"] = "blocked_existing_hasSubject_duplicate"
+                candidate["duplicate_statement_ids"] = existing_ids
+                candidate["review_required"] = True
+                duplicates.append(candidate)
+            else:
+                clear_candidates.append(candidate)
+
+        plan["existing_hasSubject_duplicate_count"] = len(duplicates)
+        plan["clear_candidate_count"] = len(clear_candidates)
+        plans[resource_id] = plan
+
     all_candidates = [
         candidate
         for plan in plans.values()
@@ -521,6 +552,12 @@ def plan_legacy_p0_by_paper(
         for plan in plans.values()
         for excluded in plan["excluded"]
     ]
+    all_duplicates = [
+        candidate
+        for plan in plans.values()
+        for candidate in plan["candidates"]
+        if candidate.get("decision") == "blocked_existing_hasSubject_duplicate"
+    ]
     return {
         "paper_count_with_P0": len(plans),
         "paper_ids_with_P0": sorted(plans),
@@ -530,12 +567,15 @@ def plan_legacy_p0_by_paper(
         ),
         "candidate_count": len(all_candidates),
         "excluded_count": len(all_excluded),
+        "existing_hasSubject_duplicate_count": len(all_duplicates),
+        "clear_candidate_count": len(all_candidates) - len(all_duplicates),
         "production_writes_performed": False,
         "plans_by_paper": plans,
         "policy_note": (
             "Repository publisher code shows that P0 was selected by the label 'addresses' "
             "for Paper-to-concept subject links. Live P0 semantics describe a physical address. "
-            "Each candidate still requires content review before a mutation."
+            "Potential duplicate hasSubject statements are blocked; every remaining candidate "
+            "still requires explicit approval before a mutation."
         ),
     }
 
@@ -726,6 +766,8 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
         "mvdio_P0_concept_migration_candidates": mvdio_p0_migration_plan["candidate_count"],
         "all_paper_P0_statement_count": legacy_p0_migration_audit["statement_count"],
         "all_paper_P0_migration_candidates": legacy_p0_migration_audit["candidate_count"],
+        "all_paper_P0_hasSubject_duplicates": legacy_p0_migration_audit["existing_hasSubject_duplicate_count"],
+        "all_paper_P0_clear_candidates": legacy_p0_migration_audit["clear_candidate_count"],
         "all_papers_with_P0_statements": legacy_p0_migration_audit["paper_ids_with_P0"],
         "mvdio_P0_replacement_predicate_verified": predicate_records.get("hasSubject", {}).get("status") == "verified",
         "mvdio_P0_migration_is_plan_only": not mvdio_p0_migration_plan["production_writes_performed"],
