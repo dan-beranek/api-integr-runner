@@ -45,6 +45,7 @@ PREDICATE_PREFLIGHT = {
     "P24009": "Has definition",
     "P26": "doi",
     "P0": "addresses",
+    "hasSubject": "has subject",
 }
 
 EXTRA_RESOURCE_IDS = {
@@ -416,6 +417,72 @@ def identifier_statements(statement_records: dict[str, dict], resource_ids: list
     return result
 
 
+def plan_legacy_subject_migration(
+    statements: list[dict],
+    concept_resource_ids: set[str],
+    replacement_predicate: dict,
+) -> dict:
+    """Describe candidate in-place corrections for legacy P0 concept links.
+
+    This function prepares a review manifest only. It never writes statements.
+    """
+    candidates = []
+    excluded = []
+    for statement in statements:
+        if statement.get("predicate_id") != "P0":
+            continue
+        object_id = statement.get("object_id")
+        row = {
+            "statement_id": statement.get("statement_id"),
+            "subject_resource_id": statement.get("subject_id"),
+            "current_predicate_id": "P0",
+            "current_predicate_label": "addresses",
+            "object_resource_id": object_id,
+            "object_label": statement.get("object_label"),
+            "proposed_predicate_id": "hasSubject",
+            "proposed_predicate_label": "has subject",
+            "proposed_operation": "update_existing_statement_predicate_in_place",
+            "production_write_performed": False,
+        }
+        if object_id not in concept_resource_ids:
+            excluded.append({**row, "decision": "excluded_non_vocabulary_object"})
+            continue
+        if replacement_predicate.get("status") != "verified":
+            candidates.append({
+                **row,
+                "decision": "blocked_replacement_predicate_not_live_verified",
+                "review_required": True,
+            })
+        else:
+            candidates.append({
+                **row,
+                "decision": "candidate_for_content_review",
+                "review_required": True,
+                "semantic_basis": (
+                    "The live ORKG definition for P0 is a physical address; "
+                    "the target is a canonical DIO/ODI concept resource. "
+                    "hasSubject is the existing subject-link predicate used "
+                    "for equivalent Paper-to-concept relations."
+                ),
+            })
+    return {
+        "source_paper_resource_id": "R2000482",
+        "current_predicate": {"id": "P0", "label": "addresses"},
+        "proposed_replacement_predicate": replacement_predicate,
+        "migration_strategy": "in_place_update",
+        "candidate_count": len(candidates),
+        "excluded_count": len(excluded),
+        "production_writes_performed": False,
+        "candidates": candidates,
+        "excluded": excluded,
+        "policy_note": (
+            "Do not execute automatically. Review each concept against MVDIO source content "
+            "before any production mutation. Preserve statement IDs and object targets; "
+            "do not delete/recreate statements."
+        ),
+    }
+
+
 def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dict:
     expected_edges, relation_summary, concept_resource_by_local_id = normalize_relation_projection(ttl, registry)
     concept_mappings = registry["concept_mappings"]
@@ -567,6 +634,11 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
         statement for statement in statement_records.get(mvdio_resource_id, {}).get("statements", [])
         if statement.get("predicate_id") == "P0"
     ]
+    mvdio_p0_migration_plan = plan_legacy_subject_migration(
+        mvdio_legacy_address_edges,
+        concept_resource_ids,
+        predicate_records.get("hasSubject", {}),
+    )
 
     summary = {
         "concept_count": len(concept_results),
@@ -581,6 +653,9 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
         "extra_relation_edges": len(relation_result["extra_edges"]),
         "duplicate_relation_edges": len(relation_result["duplicate_edges"]),
         "mvdio_outgoing_P0_statement_count": len(mvdio_legacy_address_edges),
+        "mvdio_P0_concept_migration_candidates": mvdio_p0_migration_plan["candidate_count"],
+        "mvdio_P0_replacement_predicate_verified": predicate_records.get("hasSubject", {}).get("status") == "verified",
+        "mvdio_P0_migration_is_plan_only": not mvdio_p0_migration_plan["production_writes_performed"],
         "predicate_count_checked": len(predicate_records),
         "predicate_mismatches_or_unavailable": sum(1 for item in predicate_records.values() if item["status"] != "verified"),
         "production_writes_performed": False,
@@ -606,6 +681,7 @@ def build_preflight(ttl: str, registry: dict, max_workers: int = WORKERS) -> dic
         "publication_resources": publication_results,
         "source_crosswalk_resources": source_crosswalk,
         "mvdio_P0_statements": mvdio_legacy_address_edges,
+        "mvdio_P0_migration_plan": mvdio_p0_migration_plan,
     }
 
 
