@@ -207,17 +207,74 @@ def _canonical_source_key(uri: str) -> str:
     return uri.rstrip("/")
 
 
-def _publication_index(registry: dict) -> dict[str, dict]:
+def _publication_doi_aliases(item: dict) -> list[tuple[str, str]]:
+    """Return all DOI identifiers represented by a publication mapping."""
+    values: list[tuple[str, str]] = []
+    for field, role in (
+        ("doi", "legacy_publication_doi"),
+        ("version_doi", "current_version_doi"),
+        ("concept_doi", "concept_doi"),
+    ):
+        doi = item.get(field)
+        if isinstance(doi, str) and doi.strip():
+            values.append((doi.strip(), role))
+    for entry in item.get("version_history", []):
+        doi = entry.get("version_doi")
+        version = entry.get("version")
+        if isinstance(doi, str) and doi.strip():
+            values.append((doi.strip(), f"version_history:{version or 'unspecified'}"))
+    # Deduplicate aliases within the same mapping while preserving their
+    # strongest, most explicit role. A version-history role outranks legacy doi.
+    priority = {
+        "version_history": 0,
+        "current_version_doi": 1,
+        "concept_doi": 2,
+        "legacy_publication_doi": 3,
+    }
+    deduplicated: dict[str, str] = {}
+    for doi, role in values:
+        key = _canonical_source_key(f"https://doi.org/{doi}")
+        current = deduplicated.get(key)
+        new_priority = next(
+            (value for prefix, value in priority.items() if role == prefix or role.startswith(prefix + ":")),
+            99,
+        )
+        current_priority = next(
+            (value for prefix, value in priority.items() if current == prefix or (current and current.startswith(prefix + ":"))),
+            99,
+        )
+        if current is None or new_priority < current_priority:
+            deduplicated[key] = role
+    return [
+        (key, role)
+        for key, role in deduplicated.items()
+    ]
+
+
+def _publication_index(registry: dict, *, accepted_status: str) -> dict[str, dict]:
+    """Index all DOI aliases, preserving whether the registry mapping is verified or candidate."""
     index: dict[str, dict] = {}
     for item in registry.get("publication_mappings", []):
-        doi = item.get("doi")
-        if not doi:
+        if item.get("status") != accepted_status:
             continue
-        key = _canonical_source_key(f"https://doi.org/{doi}")
-        if key in index:
-            raise PlanError(f"More than one publication mapping uses DOI {doi!r}.")
-        index[key] = item
+        for key, role in _publication_doi_aliases(item):
+            previous = index.get(key)
+            if previous:
+                previous_mapping = previous["mapping"]
+                same_identity = (
+                    previous_mapping.get("orkg_resource_id")
+                    == item.get("orkg_resource_id")
+                    and previous_mapping.get("publication_key")
+                    == item.get("publication_key")
+                )
+                if not same_identity:
+                    raise PlanError(
+                        f"DOI {key!r} maps to more than one {accepted_status} publication mapping."
+                    )
+                continue
+            index[key] = {"mapping": item, "identifier_role": role}
     return index
+
 
 
 def _taxonomy_source_keys(registry: dict) -> set[str]:
@@ -228,28 +285,55 @@ def _taxonomy_source_keys(registry: dict) -> set[str]:
     }
 
 
-def _source_mapping(uri: str, publications: dict[str, dict], taxonomy_sources: set[str]) -> dict:
+def _source_mapping(
+    uri: str,
+    publications: dict[str, dict],
+    taxonomy_sources: set[str],
+    candidate_publications: dict[str, dict] | None = None,
+) -> dict:
     key = _canonical_source_key(uri)
-    publication = publications.get(key)
-    if publication:
+    verified = publications.get(key)
+    if verified:
+        publication = verified["mapping"]
         return {
             "source_uri": uri,
             "mapping_status": "exact_publication_mapping",
+            "identifier_role": verified["identifier_role"],
             "orkg_resource_id": publication.get("orkg_resource_id"),
             "orkg_resource_uri": publication.get("orkg_resource_uri"),
             "resource_type": publication.get("resource_type"),
             "publication_key": publication.get("publication_key"),
+            "verified_mapping": True,
+        }
+
+    # Candidate publication mappings remain visible but are never promoted to
+    # verified source links merely because they contain an ORKG Resource ID.
+    candidate_mapping = (candidate_publications or {}).get(key)
+    if candidate_mapping:
+        publication = candidate_mapping["mapping"]
+        return {
+            "source_uri": uri,
+            "mapping_status": "candidate_publication_mapping",
+            "identifier_role": candidate_mapping["identifier_role"],
+            "candidate_orkg_resource_id": publication.get("orkg_resource_id"),
+            "candidate_orkg_resource_uri": publication.get("orkg_resource_uri"),
+            "resource_type": publication.get("resource_type"),
+            "publication_key": publication.get("publication_key"),
+            "verified_mapping": False,
+            "live_preflight_required": True,
+            "notes": publication.get("notes"),
+            "taxonomy_provenance_registry_entry": key in taxonomy_sources,
         }
 
     # Do not let a taxonomy-provenance record mask a distinct Paper identity
     # already observed in the graph. The evidence remains a candidate until
     # live preflight verifies the exact current ORKG resource and identifier.
-    candidate = SOURCE_CROSSWALK_EVIDENCE.get(key)
-    if candidate:
-        resource_id = candidate.get("candidate_orkg_resource_id")
+    graph_candidate = SOURCE_CROSSWALK_EVIDENCE.get(key)
+    if graph_candidate:
+        resource_id = graph_candidate.get("candidate_orkg_resource_id")
         return {
             "source_uri": uri,
-            **candidate,
+            **graph_candidate,
             "candidate_orkg_resource_uri": (
                 f"{ORKG_RESOURCE_BASE}{resource_id}" if resource_id else None
             ),
@@ -266,7 +350,7 @@ def _source_mapping(uri: str, publications: dict[str, dict], taxonomy_sources: s
             "orkg_resource_id": None,
             "note": (
                 "The taxonomy registry records this as provenance. No exact "
-                "publication mapping or separate graph-audit candidate is configured."
+                "verified publication mapping or separate graph-audit candidate is configured."
             ),
         }
     if urlparse(uri).hostname and urlparse(uri).hostname.lower() in DOI_HOSTS:
@@ -356,7 +440,8 @@ def build_plan(
     all_source_uris: set[str] = set()
     source_assertion_count = 0
 
-    publications = _publication_index(registry)
+    publications = _publication_index(registry, accepted_status="verified")
+    candidate_publications = _publication_index(registry, accepted_status="candidate")
     taxonomy_sources = _taxonomy_source_keys(registry)
 
     for concept in concepts:
@@ -377,7 +462,7 @@ def build_plan(
             raise PlanError(f"ORKG Resource URI mismatch for {label!r}.")
 
         source_mappings = [
-            _source_mapping(uri, publications, taxonomy_sources)
+            _source_mapping(uri, publications, taxonomy_sources, candidate_publications)
             for uri in concept["source_uris"]
         ]
         all_source_uris.update(concept["source_uris"])
