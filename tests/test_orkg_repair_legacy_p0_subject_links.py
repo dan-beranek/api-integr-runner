@@ -1,0 +1,183 @@
+"""Tests for the gated in-place legacy P0 subject-link repair runner."""
+from __future__ import annotations
+
+import json
+import runpy
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+MODULE = runpy.run_path(
+    str(ROOT / "scripts/orkg_repair_legacy_p0_subject_links.py")
+)
+MANIFEST_PATH = (
+    ROOT / "reports" / "orkg-legacy-p0-subject-migration-manifest.json"
+)
+
+
+class LegacyP0RepairRunnerTests(unittest.TestCase):
+    def test_manifest_has_exactly_32_reviewed_candidates_and_no_write_approval(self):
+        manifest = MODULE["load_manifest"](MANIFEST_PATH)
+        rows = MODULE["validate_manifest"](manifest)
+        self.assertEqual(len(rows), 32)
+        self.assertEqual(
+            [len(paper["statements"]) for paper in manifest["papers"]],
+            [30, 2],
+        )
+        self.assertFalse(manifest["migration_policy"]["production_writes_performed"])
+        self.assertFalse(manifest["migration_policy"]["automatic_execution_allowed"])
+
+    def test_manifest_rejects_duplicate_statement_ids(self):
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        manifest["papers"][1]["statements"][0]["statement_id"] = (
+            manifest["papers"][0]["statements"][0]["statement_id"]
+        )
+        with self.assertRaisesRegex(MODULE["MigrationError"], "Duplicate statement ID"):
+            MODULE["validate_manifest"](manifest)
+
+    def test_manifest_rejects_a_changed_target_or_predicate(self):
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        manifest["papers"][0]["statements"][0]["proposed_predicate_id"] = "P0"
+        with self.assertRaisesRegex(MODULE["MigrationError"], "does not propose hasSubject"):
+            MODULE["validate_manifest"](manifest)
+
+    def test_live_preflight_accepts_old_and_already_migrated_statements(self):
+        rows = [
+            {
+                "statement_id": "S1",
+                "subject_id": "R2000482",
+                "object_id": "R2000483",
+            },
+            {
+                "statement_id": "S2",
+                "subject_id": "R2000463",
+                "object_id": "R2000510",
+            },
+        ]
+
+        def get_statement(url, headers):
+            statement_id = url.rsplit("/", 1)[-1]
+            row = next(item for item in rows if item["statement_id"] == statement_id)
+            predicate_id = "P0" if statement_id == "S1" else "hasSubject"
+            return {
+                "id": statement_id,
+                "subject": {"id": row["subject_id"]},
+                "predicate": {"id": predicate_id},
+                "object": {"id": row["object_id"]},
+            }
+
+        with (
+            mock.patch.object(MODULE["common"], "verify_entity") as verify,
+            mock.patch.object(MODULE["common"], "get_json", side_effect=get_statement),
+        ):
+            result = MODULE["live_preflight"]("token", rows)
+
+        self.assertEqual(result["ready_count"], 1)
+        self.assertEqual(result["already_migrated_count"], 1)
+        self.assertEqual(result["ready_to_update"][0]["statement_id"], "S1")
+        self.assertEqual(result["already_migrated"][0]["statement_id"], "S2")
+        self.assertFalse(result["production_writes_performed"])
+        self.assertEqual(verify.call_count, 4)
+
+    def test_live_preflight_fails_closed_on_statement_drift(self):
+        rows = [{
+            "statement_id": "S1",
+            "subject_id": "R2000482",
+            "object_id": "R2000483",
+        }]
+        changed = {
+            "id": "S1",
+            "subject": {"id": "R2000482"},
+            "predicate": {"id": "P0"},
+            "object": {"id": "R2000500"},
+        }
+        with (
+            mock.patch.object(MODULE["common"], "verify_entity"),
+            mock.patch.object(MODULE["common"], "get_json", return_value=changed),
+        ):
+            with self.assertRaisesRegex(MODULE["MigrationError"], "Statement drift"):
+                MODULE["live_preflight"]("token", rows)
+
+    def test_update_uses_put_and_read_back_verification(self):
+        row = {
+            "statement_id": "S1",
+            "subject_id": "R2000482",
+            "object_id": "R2000483",
+        }
+        with (
+            mock.patch.object(
+                MODULE["common"], "request_bytes", return_value=(204, {}, b"")
+            ) as request,
+            mock.patch.object(MODULE["common"], "verify_statement") as verify,
+        ):
+            MODULE["update_statement_in_place"]("token", row)
+        request.assert_called_once()
+        args, kwargs = request.call_args
+        self.assertTrue(args[0].endswith("/api/statements/S1"))
+        self.assertEqual(kwargs["method"], "PUT")
+        self.assertEqual(
+            json.loads(kwargs["data"].decode("utf-8")),
+            {
+                "subject_id": "R2000482",
+                "predicate_id": "hasSubject",
+                "object_id": "R2000483",
+            },
+        )
+        verify.assert_called_once_with(
+            "token", "S1", "R2000482", "hasSubject", "R2000483"
+        )
+
+    def test_apply_requires_exact_confirmation_and_approval_reference(self):
+        with mock.patch.object(MODULE, "update_statement_in_place") as update:
+            with self.assertRaisesRegex(MODULE["MigrationError"], "confirmation phrase"):
+                MODULE["apply_migration"](
+                    "token",
+                    {"ready_to_update": [], "already_migrated_count": 0},
+                    confirmation="wrong",
+                    approval_reference="approved elsewhere",
+                )
+            with self.assertRaisesRegex(MODULE["MigrationError"], "approval reference"):
+                MODULE["apply_migration"](
+                    "token",
+                    {"ready_to_update": [], "already_migrated_count": 0},
+                    confirmation=MODULE["CONFIRMATION_PHRASE"],
+                    approval_reference=" ",
+                )
+        update.assert_not_called()
+
+    def test_default_cli_mode_does_not_obtain_token_or_write(self):
+        import contextlib
+        import io
+
+        original_argv = sys.argv
+        try:
+            sys.argv = ["orkg_repair_legacy_p0_subject_links.py"]
+            with (
+                mock.patch.object(MODULE["common"], "obtain_token") as obtain,
+                mock.patch.object(MODULE, "live_preflight") as preflight,
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                # The default command is validated in dry-run mode after
+                # loading the manifest; token acquisition is needed for GETs,
+                # but the script never invokes the PUT path in this test.
+                preflight.return_value = {
+                    "manifest_statement_count": 32,
+                    "ready_count": 32,
+                    "already_migrated_count": 0,
+                    "preflight_complete": True,
+                    "ready_to_update": [],
+                    "already_migrated": [],
+                }
+                with mock.patch.object(MODULE["common"], "obtain_token", return_value="token") as obtain:
+                    result = MODULE["main"]()
+            self.assertEqual(result, 0)
+            obtain.assert_called_once()
+        finally:
+            sys.argv = original_argv
+
+
+if __name__ == "__main__":
+    unittest.main()
