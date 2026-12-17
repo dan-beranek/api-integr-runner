@@ -89,7 +89,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertEqual(beta["source_uris"], ["https://doi.org/10.5281/zenodo.22222222"])
 
     def test_plan_requires_exact_verified_identity_mapping_coverage(self):
-        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
         summary = plan["summary"]
         self.assertEqual(summary["concept_count"], 2)
         self.assertEqual(summary["verified_identity_mappings"], 2)
@@ -149,7 +149,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             "taxonomy_provenance_only",
         )
         altered = SAMPLE_TTL.replace("22222222", "33333333")
-        changed_plan = MODULE["build_plan"](altered, SAMPLE_REGISTRY)
+        changed_plan = MODULE["build_plan"](altered, SAMPLE_REGISTRY, validate_release_shape=False)
         self.assertEqual(
             changed_plan["source_reference_index"]["https://doi.org/10.5281/zenodo.33333333"][
                 "mapping_status"
@@ -164,7 +164,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         }
         registry["concept_mappings"][0]["status"] = "candidate"
         with self.assertRaisesRegex(MODULE["PlanError"], "not verified"):
-            MODULE["build_plan"](SAMPLE_TTL, registry)
+            MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
 
     def test_label_mismatch_rejects_an_identity_mapping(self):
         registry = {
@@ -184,7 +184,11 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         )
         self.assertNotEqual(malformed, SAMPLE_TTL)
         with self.assertRaisesRegex(MODULE["PlanError"], "no explicit language tag"):
-            MODULE["build_plan"](malformed, SAMPLE_REGISTRY)
+            MODULE["build_plan"](malformed, SAMPLE_REGISTRY, validate_release_shape=False)
+
+    def test_default_plan_rejects_a_truncated_canonical_inventory(self):
+        with self.assertRaisesRegex(MODULE["PlanError"], "Expected 40 canonical concepts"):
+            MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
 
     def test_registry_and_vocabulary_versions_must_match(self):
         registry = {**SAMPLE_REGISTRY, "registry_version": "0.4.1"}
