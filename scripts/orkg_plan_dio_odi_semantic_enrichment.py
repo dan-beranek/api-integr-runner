@@ -40,11 +40,16 @@ SOURCE_CROSSWALK_EVIDENCE = {
     "https://doi.org/10.5281/zenodo.22257504": {
         "candidate_orkg_resource_id": "R2000463",
         "candidate_resource_type": "Paper",
-        "mapping_status": "observed_secondary_identifier_pending_live_preflight",
+        "mapping_status": "observed_version_identifier_pending_live_preflight",
+        "candidate_identifier_role": "Zenodo version-specific DOI (Version 1.0.0)",
+        "registry_primary_doi": "10.5281/zenodo.22257503",
         "evidence": (
             "The 2026-12-14 graph snapshot contains a P26 DOI statement "
-            "with this exact identifier on R2000463. The mapping registry "
-            "currently records 10.5281/zenodo.22257503 as the primary DOI."
+            "with this exact identifier on R2000463. Zenodo identifies this "
+            "record as Version 1.0.0; its versioning model distinguishes a "
+            "version DOI from an all-versions DOI. The registry currently "
+            "uses 10.5281/zenodo.22257503 as the publication DOI. Confirm "
+            "the exact concept/version DOI roles in live metadata."
         ),
     },
     "https://doi.org/10.5281/zenodo.23269323": {
