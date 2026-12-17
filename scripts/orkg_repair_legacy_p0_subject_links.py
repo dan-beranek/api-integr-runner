@@ -55,6 +55,8 @@ def validate_manifest(manifest: dict) -> list[dict]:
         raise MigrationError("Manifest must not claim that production writes were performed.")
     if manifest.get("migration_policy", {}).get("automatic_execution_allowed") is not False:
         raise MigrationError("Automatic execution must remain disabled.")
+    if manifest.get("validation", {}).get("production_approval") is not False:
+        raise MigrationError("Manifest must not claim production approval.")
     if manifest.get("current_predicate") != {
         "id": OLD_PREDICATE_ID,
         "label": OLD_PREDICATE_LABEL,
@@ -135,6 +137,11 @@ def validate_manifest(manifest: dict) -> list[dict]:
         )
     if summary.get("paper_count") != len(papers):
         raise MigrationError("Paper count does not match the manifest.")
+    if {paper.get("subject_id") for paper in papers} != {"R2000482", "R2000463"}:
+        raise MigrationError("Manifest Paper scope differs from the reviewed 2-Paper migration.")
+    actual_counts = {paper["subject_id"]: len(paper["statements"]) for paper in papers}
+    if actual_counts != {"R2000482": 30, "R2000463": 2}:
+        raise MigrationError("Manifest per-Paper statement counts differ from the live review.")
     return rows
 
 
@@ -241,6 +248,7 @@ def apply_migration(
     *,
     confirmation: str,
     approval_reference: str,
+    updated_statement_ids: list[str] | None = None,
 ) -> dict:
     """Update only preflighted statements, sequentially and without retries."""
     if confirmation != CONFIRMATION_PHRASE:
@@ -248,7 +256,7 @@ def apply_migration(
     if not approval_reference.strip():
         raise MigrationError("A non-empty approval reference is required.")
 
-    updated: list[str] = []
+    updated = updated_statement_ids if updated_statement_ids is not None else []
     for row in preflight["ready_to_update"]:
         # This GET is repeated immediately before the PUT to reduce the
         # time-of-check/time-of-use window. Any drift aborts the remaining run.
@@ -318,8 +326,8 @@ def main() -> int:
                 preflight,
                 confirmation=args.confirmation,
                 approval_reference=args.approval_reference,
+                updated_statement_ids=updated,
             )
-            updated = applied["updated_statement_ids"]
             result["application"] = applied
             result["production_writes_performed"] = applied["production_writes_performed"]
 
