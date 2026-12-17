@@ -33,11 +33,11 @@ Every concept should be considered against the following fields. A field may be 
 | Semantic element | Canonical source | ORKG handling | Policy |
 |---|---|---|---|
 | Identity | Concept URI / SKOS subject | Existing verified ORKG Resource | Required identity anchor; never resolve by label alone |
-| Preferred label | `skos:prefLabel` | ORKG Resource label | Preserve exact canonical text and its `en` tag in the plan; Resource label mirrors text for display/identity checks but is not a language-tagged RDF literal |
-| Alternative labels | `skos:altLabel` | No predicate approved yet | Preserve text and language tag in the plan; do not invent a synonym/alias predicate |
+| Preferred label | `skos:prefLabel` | ORKG Resource label | Preserve exact canonical English text and its `@en` tag in the plan; Resource label mirrors text for display/identity checks but is not a language-tagged RDF literal |
+| Alternative labels | `skos:altLabel` | No predicate approved yet | Preserve English text and its `@en` tag in the plan; do not invent a synonym/alias predicate |
 | Definition | `skos:definition` | Candidate: `P24009 Has definition` | Keep blocked until the literal language tag can be preserved end to end |
-| Scope | `skos:scopeNote` | No predicate approved yet | Preserve text and language tag in the plan; do not confuse with definition |
-| Editorial history | `skos:historyNote` | No predicate approved yet | Preserve separately with its language tag; do not publish as a concept definition |
+| Scope | `skos:scopeNote` | No predicate approved yet | Preserve English text and its `@en` tag in the plan; do not confuse with definition |
+| Editorial history | `skos:historyNote` | No predicate approved yet | Preserve separately with its `@en` tag; do not publish as a concept definition |
 | Hierarchy | `skos:broader` / `skos:narrower` | `P231048 has subcategory` | Existing publisher owns this projection |
 | Part–whole | `dcterms:hasPart` / `dcterms:isPartOf` | `P17 has part` | Existing publisher owns this projection |
 | Relatedness | `skos:related` | `P15001 related to` | Existing publisher owns this projection; do not infer equivalence |
@@ -48,7 +48,9 @@ The current relationship publisher in `scripts/orkg_publish_reference_model_rela
 
 ## 4. Language-tag fidelity across lexical annotations
 
-The pinned Reference Vocabulary 0.2.2 contains 40 concept preferred labels, 4 alternative labels, 32 definitions, 7 scope notes and 2 history notes. Every one of these lexical values is explicitly tagged `@en`; the Concept Scheme also declares English with `dcterms:language`. The planner must retain the tag for each value rather than infer it later or silently flatten the value.
+The pinned Reference Vocabulary 0.2.2 contains 40 concept preferred labels, 4 alternative labels, 32 definitions, 7 scope notes and 2 history notes. Every one of these 85 lexical values is explicitly tagged `@en`; the Concept Scheme also declares English with `dcterms:language`.
+
+**Projection language policy: English only.** ORKG enrichment will not create parallel Czech, German or other language variants. This is a language-scope decision, not a reduction in semantic coverage: all 40 concepts and every available annotation category remain in scope. The planner requires an explicit language tag and rejects any lexical annotation whose tag is not `en` (case-insensitive). It preserves the source `@en` tag in the review profile. A future non-English addition to the canonical vocabulary therefore triggers review rather than silently expanding the ORKG projection.
 
 The concept's preferred-label text is mirrored in the ORKG Resource label for display and identity validation. That Resource label is not itself an RDF language-tagged literal. Its language-aware meaning remains recoverable through the exact canonical concept URI and the authoritative Reference Vocabulary, but the ORKG label field alone is not a lossless SKOS `prefLabel` representation.
 
