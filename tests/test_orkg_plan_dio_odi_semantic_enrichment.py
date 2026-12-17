@@ -123,6 +123,38 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             plan["concepts"][0]["source_relations"][0]["target_local_id"], "Beta"
         )
 
+    def test_all_lexical_annotation_languages_are_preserved_in_the_plan(self):
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
+        alpha = plan["concepts"][0]
+        self.assertEqual(alpha["preferred_label_language"], "en")
+        self.assertEqual(alpha["alt_labels"][0]["language"], "en")
+        self.assertEqual(alpha["definition"]["language"], "en")
+        self.assertEqual(alpha["scope_notes"][0]["language"], "en")
+        self.assertEqual(alpha["history_notes"][0]["language"], "en")
+        self.assertEqual(plan["summary"]["alt_label_count"], 1)
+        self.assertEqual(
+            plan["summary"]["language_tagged_lexical_annotation_count"], 6
+        )
+        self.assertEqual(
+            plan["summary"]["lexical_annotation_write_operations_planned"], 0
+        )
+        self.assertTrue(
+            any(x["source"] == "skos:altLabel" for x in plan["deferred_layers"])
+        )
+
+    def test_unlanguage_tagged_alt_labels_and_notes_are_rejected(self):
+        cases = (
+            ('skos:altLabel "First"@en', 'skos:altLabel "First"'),
+            ('skos:scopeNote "A scope boundary."@en', 'skos:scopeNote "A scope boundary."'),
+            ('skos:historyNote "Historical note."@en', 'skos:historyNote "Historical note."'),
+        )
+        for tagged, untagged in cases:
+            with self.subTest(property=tagged.split()[0]):
+                malformed = SAMPLE_TTL.replace(tagged, untagged, 1)
+                self.assertNotEqual(malformed, SAMPLE_TTL)
+                with self.assertRaisesRegex(MODULE["PlanError"], "explicit language tag"):
+                    MODULE["parse_vocabulary"](malformed)
+
     def test_definition_is_not_projected_when_language_tag_cannot_be_preserved(self):
         plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
         definition = plan["definition_candidates"][0]
