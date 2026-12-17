@@ -116,7 +116,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         )
 
     def test_definition_is_not_projected_when_language_tag_cannot_be_preserved(self):
-        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
         definition = plan["definition_candidates"][0]
         self.assertEqual(definition["candidate_predicate"]["id"], "P24009")
         self.assertEqual(definition["language"], "en")
@@ -126,7 +126,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertIn("language-tag field", definition["blocking_reason"])
 
     def test_source_resolution_distinguishes_paper_from_taxonomy_provenance(self):
-        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
         paper_source = plan["source_reference_index"][
             "https://doi.org/10.5281/zenodo.11111111"
         ]
@@ -141,7 +141,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertIsNone(taxonomy_source["orkg_resource_id"])
 
     def test_unmapped_doi_is_flagged_instead_of_guessed_from_title_or_near_match(self):
-        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY)
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
         self.assertEqual(
             plan["source_reference_index"]["https://doi.org/10.5281/zenodo.22222222"][
                 "mapping_status"
@@ -173,7 +173,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         }
         registry["concept_mappings"][0]["preferred_label"] = "Another Alpha"
         with self.assertRaisesRegex(MODULE["PlanError"], "Label mismatch"):
-            MODULE["build_plan"](SAMPLE_TTL, registry)
+            MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
 
     def test_missing_definition_language_tag_is_rejected(self):
         malformed = re.sub(
@@ -193,7 +193,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
     def test_registry_and_vocabulary_versions_must_match(self):
         registry = {**SAMPLE_REGISTRY, "registry_version": "0.4.1"}
         with self.assertRaisesRegex(MODULE["PlanError"], "Expected ORKG mapping registry"):
-            MODULE["build_plan"](SAMPLE_TTL, registry)
+            MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
 
     def test_duplicate_concept_uris_are_rejected(self):
         registry = {
