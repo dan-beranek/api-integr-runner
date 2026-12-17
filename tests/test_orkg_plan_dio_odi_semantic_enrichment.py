@@ -64,7 +64,7 @@ SAMPLE_REGISTRY = {
         }
     ],
     "taxonomy_mappings": [
-        {"source_artifacts": ["https://doi.org/10.5281/zenodo.22222222"]}
+        {"source_artifacts": ["https://doi.org/10.5281/zenodo.22222222", "https://doi.org/10.5281/zenodo.23269323"]}
     ],
 }
 
