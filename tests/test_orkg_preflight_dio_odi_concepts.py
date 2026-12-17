@@ -172,6 +172,54 @@ class LivePreflightTests(unittest.TestCase):
         self.assertIn("canonical_uri_mismatch", result["errors"])
         self.assertIn("concept_class_missing", result["errors"])
 
+    def test_legacy_p0_migration_plan_preserves_statement_ids_and_never_writes(self):
+        statements = [
+            {
+                "statement_id": "S1",
+                "subject_id": "R2000482",
+                "predicate_id": "P0",
+                "object_id": "R2000483",
+                "object_label": "Digital Identity Optimization",
+            },
+            {
+                "statement_id": "S2",
+                "subject_id": "R2000482",
+                "predicate_id": "P0",
+                "object_id": "R_NOT_IN_VOCAB",
+                "object_label": "Unknown resource",
+            },
+        ]
+        predicate = {"id": "hasSubject", "actual_label": "has subject", "status": "verified"}
+        plan = MODULE["plan_legacy_subject_migration"](
+            statements, {"R2000483"}, predicate
+        )
+        self.assertEqual(plan["candidate_count"], 1)
+        self.assertEqual(plan["excluded_count"], 1)
+        self.assertEqual(plan["candidates"][0]["statement_id"], "S1")
+        self.assertEqual(plan["candidates"][0]["proposed_operation"], "update_existing_statement_predicate_in_place")
+        self.assertEqual(plan["candidates"][0]["proposed_predicate_id"], "hasSubject")
+        self.assertFalse(plan["production_writes_performed"])
+        self.assertFalse(plan["candidates"][0]["production_write_performed"])
+        self.assertEqual(plan["excluded"][0]["statement_id"], "S2")
+
+    def test_legacy_p0_migration_is_blocked_if_has_subject_is_not_verified(self):
+        statements = [{
+            "statement_id": "S1",
+            "subject_id": "R2000482",
+            "predicate_id": "P0",
+            "object_id": "R2000483",
+            "object_label": "Digital Identity Optimization",
+        }]
+        plan = MODULE["plan_legacy_subject_migration"](
+            statements,
+            {"R2000483"},
+            {"id": "hasSubject", "actual_label": "incorrect", "status": "label_mismatch"},
+        )
+        self.assertEqual(
+            plan["candidates"][0]["decision"],
+            "blocked_replacement_predicate_not_live_verified",
+        )
+
     def test_paper_metadata_extracts_dois_without_reclassifying_them(self):
         payload = {
             "title": "Crisis of Entity Resolution",
@@ -205,6 +253,13 @@ class LivePreflightTests(unittest.TestCase):
             result = MODULE["verify_predicate"]("P24009", "Has definition")
         self.assertEqual(result["status"], "verified")
         self.assertEqual(result["actual_label"], "Has definition")
+
+        with mock.patch.dict(
+            MODULE["verify_predicate"].__globals__,
+            {"fetch_api": lambda path: {"id": "hasSubject", "label": "has subject", "description": "A resource is a subject of another resource."}},
+        ):
+            result = MODULE["verify_predicate"]("hasSubject", "has subject")
+        self.assertEqual(result["status"], "verified")
 
         with mock.patch.dict(
             MODULE["verify_predicate"].__globals__,
