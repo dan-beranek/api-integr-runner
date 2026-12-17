@@ -515,7 +515,7 @@ def build_plan(
 
     source_index = {}
     for uri in sorted(all_source_uris):
-        source_index[uri] = _source_mapping(uri, publications, taxonomy_sources)
+        source_index[uri] = _source_mapping(uri, publications, taxonomy_sources, candidate_publications)
 
     source_status_counts: dict[str, int] = {}
     for item in source_index.values():
