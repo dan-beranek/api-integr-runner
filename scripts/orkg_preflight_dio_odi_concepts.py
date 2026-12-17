@@ -170,31 +170,30 @@ def fetch_paper_metadata(resource_id: str) -> dict:
         if not isinstance(payload, dict):
             return {"status": "invalid_response"}
         title = payload.get("title")
-        doi_values: set[str] = set()
-
-        def walk(value) -> None:
-            if isinstance(value, dict):
-                for child in value.values():
-                    walk(child)
-            elif isinstance(value, list):
-                for child in value:
-                    walk(child)
-            elif isinstance(value, str):
-                doi_values.update(
-                    match.group(0).rstrip(".,);")
-                    for match in re.finditer(r"10\.\d{4,9}/[^\s,;\"<>]+", value)
-                )
-
-        walk(payload)
+        identifiers = payload.get("identifiers") or {}
+        doi_values = identifiers.get("doi") if isinstance(identifiers, dict) else []
+        if isinstance(doi_values, str):
+            doi_values = [doi_values]
+        if not isinstance(doi_values, list):
+            doi_values = []
+        normalized_dois = sorted({
+            item.strip()
+            for item in doi_values
+            if isinstance(item, str) and item.strip()
+        })
         return {
             "status": "available",
             "title": title,
-            "doi_values": sorted(doi_values),
+            "doi_values": normalized_dois,
+            "identifiers": {
+                "doi": normalized_dois,
+            },
             "response_keys": sorted(payload.keys()),
             "metadata": payload,
         }
     except common.SafeFailure as exc:
         return {"status": "request_failed", "error": str(exc)}
+
 
 
 def resource_record(resource_id: str) -> dict:
