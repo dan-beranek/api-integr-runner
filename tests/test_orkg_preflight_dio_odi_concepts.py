@@ -139,7 +139,7 @@ class LivePreflightTests(unittest.TestCase):
             "concept_uri": "https://vocab.danielberanek.cz/dio-odi/#Alpha",
         }
         with mock.patch.dict(
-            MODULE,
+            MODULE["resource_identity"].__globals__,
             {"fetch_api": lambda path: {
                 "id": "R1",
                 "label": "Alpha",
@@ -159,7 +159,7 @@ class LivePreflightTests(unittest.TestCase):
             "concept_uri": "https://vocab.danielberanek.cz/dio-odi/#Alpha",
         }
         with mock.patch.dict(
-            MODULE,
+            MODULE["resource_identity"].__globals__,
             {"fetch_api": lambda path: {
                 "id": "R1",
                 "label": "Alpha",
@@ -199,7 +199,7 @@ class LivePreflightTests(unittest.TestCase):
 
     def test_predicate_identity_is_checked_by_id_and_exact_label(self):
         with mock.patch.dict(
-            MODULE,
+            MODULE["resource_identity"].__globals__,
             {"fetch_api": lambda path: {"id": "P24009", "label": "Has definition", "description": "Definition"}},
         ):
             result = MODULE["verify_predicate"]("P24009", "Has definition")
@@ -207,7 +207,7 @@ class LivePreflightTests(unittest.TestCase):
         self.assertEqual(result["actual_label"], "Has definition")
 
         with mock.patch.dict(
-            MODULE,
+            MODULE["resource_identity"].__globals__,
             {"fetch_api": lambda path: {"id": "P24009", "label": "description", "description": "Generic"}},
         ):
             result = MODULE["verify_predicate"]("P24009", "Has definition")
