@@ -1,6 +1,7 @@
 """Tests for the read-only DIO/ODI ORKG semantic-enrichment planner."""
 from __future__ import annotations
 
+import re
 import runpy
 import sys
 import unittest
@@ -160,10 +161,13 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             MODULE["build_plan"](SAMPLE_TTL, registry)
 
     def test_missing_definition_language_tag_is_rejected(self):
-        malformed = SAMPLE_TTL.replace(
-            'skos:definition "A\\\\nmeaningful concept."@en',
-            'skos:definition "A\\\\nmeaningful concept."',
+        malformed = re.sub(
+            r'(skos:definition\s+"(?:\\.|[^"\\])*")@en',
+            r'\1',
+            SAMPLE_TTL,
+            count=1,
         )
+        self.assertNotEqual(malformed, SAMPLE_TTL)
         with self.assertRaisesRegex(MODULE["PlanError"], "no explicit language tag"):
             MODULE["build_plan"](malformed, SAMPLE_REGISTRY)
 
