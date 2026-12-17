@@ -10,6 +10,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import re
 import sys
 from collections import Counter
 from urllib.parse import urlencode
@@ -237,8 +238,12 @@ def verify_predicate(predicate_id: str, expected_label: str) -> dict:
 
 
 def normalize_relation_projection(ttl: str, registry: dict) -> tuple[list[dict], dict, dict[str, str]]:
-    vocabulary_version, concepts, source_triples = (
-        relation_mapper.parse_vocabulary_ttl(ttl, require_canonical_concepts=True)
+    version_match = re.search(r'owl:versionInfo\\s+"([^"]+)"', ttl)
+    if not version_match:
+        raise PreflightError("The pinned Reference Vocabulary is missing owl:versionInfo.")
+    vocabulary_version = version_match.group(1)
+    concepts, source_triples = relation_mapper.parse_vocabulary_ttl(
+        ttl, require_canonical_concepts=True
     )
     if vocabulary_version != EXPECTED_VOCABULARY_VERSION:
         raise PreflightError(
