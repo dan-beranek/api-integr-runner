@@ -47,8 +47,6 @@ UNDEFINED_RECONSTRUCTION_BRANCH_IDS = {
     "TemporalReconstructionFailure",
     "ContextualAdequacyFailure",
 }
-KNOWN_SOURCE_ONLY_TAXONOMY_DOIS: set[str] = set()
-
 CONCEPT_HEADER_RE = re.compile(
     r"^dio-odi:(?P<local>[A-Za-z0-9_-]+)\s+a\s+skos:Concept\s*;\s*(?P<inline>.*)$"
 )
@@ -363,7 +361,7 @@ def build_plan(ttl: str, registry: dict) -> dict:
         "predicate_candidates": {
             "definition": {
                 **DEFINITION_PREDICATE,
-                "candidate_status": "existing_predicate_identity_observed",
+                "candidate_status": "seen_in_schema_audit_pending_live_preflight",
                 "live_preflight_required": True,
                 "literal_language_fidelity": "not_supported_by_inspected_literal_api_shape",
             }
