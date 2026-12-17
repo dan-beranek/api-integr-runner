@@ -57,9 +57,11 @@ The backend inspection now covers the complete relevant path:
 1. The REST `CreateLiteralRequest` accepts `label`, `datatype` and `extraction_method`; it has no language-tag field.
 2. The graph-domain `Literal` stores `label` and `datatype`, but no separate language value. The Neo4j persistence adapter maps the same fields.
 3. The RDF exporter serializes a literal as a quoted lexical value followed by `^^<datatype-IRI>`. Its serializer has no language-tag branch and cannot emit the `@en` form from the stored Literal object.
-4. The backend does define `xsd:language` as a datatype and validates values such as `en` and `de-CH`. That datatype describes a literal whose own value is the language tag; it does not attach a language tag to a separate definition string.
+4. The RDF importer receives an RDF4J `Literal`, but creates the ORKG literal from `literal.label` and `literal.datatype` only. It does not copy RDF4J's separate language value.
+5. The same importer checks for an existing statement by subject, predicate and `objectLabel`. The Neo4j statement query compares only the object's `label` property; it does not include datatype or language in that lookup. Identical lexical text with different language tags can therefore be treated as an already imported value.
+6. The backend does define `xsd:language` as a datatype and validates values such as `en` and `de-CH`. That datatype describes a literal whose own value is the language tag; it does not attach a language tag to a separate definition string.
 
-This is therefore not just a limitation of the REST request shape: the current domain model, persistence mapping and RDF export all lack the language component needed for a lossless language-tagged literal. An ordinary `xsd:string` projection discards `@en`. Setting the datatype to `rdf:langString` alone also cannot preserve the tag, because the model has nowhere to store it and the exporter only emits the datatype suffix.
+This is therefore not just a limitation of the REST request shape: the current domain model, persistence mapping, RDF importer and RDF exporter do not preserve the language component needed for a lossless language-tagged literal. The import path can discard that component and may collapse same-text values across languages during duplicate detection. An ordinary `xsd:string` projection discards `@en`. Setting the datatype to `rdf:langString` alone also cannot preserve the tag, because the model has nowhere to store it and the exporter only emits the datatype suffix.
 
 Implementation references (pinned backend revision `07187d2ced98707002bb8240681fc2d0b5e08408`):
 
@@ -67,6 +69,8 @@ Implementation references (pinned backend revision `07187d2ced98707002bb8240681f
 - [Graph-domain Literal](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-core-model/src/main/kotlin/org/orkg/graph/domain/Literal.kt)
 - [Neo4j Literal mapping](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-adapter-output-spring-data-neo4j/src/main/kotlin/org/orkg/graph/adapter/output/neo4j/internal/Neo4jLiteral.kt)
 - [XSD datatype definitions, including `xsd:language`](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-core-model/src/main/kotlin/org/orkg/graph/domain/Constants.kt)
+- [RDF triple importer](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/data-import/data-import-core-services/src/main/kotlin/org/orkg/dataimport/domain/rdf/RdfTripleProcessor.kt)
+- [Statement lookup by object label](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-adapter-output-spring-data-neo4j/src/main/kotlin/org/orkg/graph/adapter/output/neo4j/SpringDataNeo4jStatementAdapter.kt)
 - [RDF/N-Triples exporter](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/data-export/data-export-core/src/main/kotlin/org/orkg/export/domain/RDFService.kt)
 - [W3C RDF 1.1 Concepts — Literals](https://www.w3.org/TR/rdf11-concepts/#section-Graph-Literal)
 
