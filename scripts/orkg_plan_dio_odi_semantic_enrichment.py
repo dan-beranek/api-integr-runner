@@ -217,7 +217,10 @@ def _source_mapping(uri: str, publications: dict[str, dict], taxonomy_sources: s
 def build_plan(
     ttl: str, registry: dict, *, validate_release_shape: bool = True
 ) -> dict:
-    """Validate identities and derive a reviewable enrichment manifest."""
+    """Validate identities and derive a reviewable enrichment manifest.
+
+    Production uses strict source-shape checks; reduced fixtures are test-only.
+    """
     vocabulary_version, concepts = parse_vocabulary(ttl)
 
     if vocabulary_version != EXPECTED_VOCABULARY_VERSION:
