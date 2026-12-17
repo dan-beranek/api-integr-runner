@@ -15,6 +15,7 @@ import sys
 from urllib.parse import urlparse
 
 import orkg_publish_manifest_dataset as common
+import orkg_publish_reference_model_relations as relation_mapper
 
 REFERENCE_MODEL_COMMIT = "0400d3f728b4e8dda1e9f5a60a85b0509f067f15"
 REFERENCE_MODEL_BASE = (
@@ -123,6 +124,7 @@ def parse_vocabulary(ttl: str) -> tuple[str, list[dict]]:
                 f"Concept {local_id!r} must have exactly one English skos:prefLabel."
             )
 
+        alt_labels = _literal_values(body, "altLabel")
         definitions = _literal_values(body, "definition")
         if len(definitions) > 1:
             raise PlanError(
@@ -139,6 +141,7 @@ def parse_vocabulary(ttl: str) -> tuple[str, list[dict]]:
             "concept_uri": f"{VOCABULARY_NAMESPACE}{local_id}",
             "preferred_label": labels[0]["value"],
             "preferred_label_language": labels[0]["language"],
+            "alt_labels": alt_labels,
             "definition": definitions[0] if definitions else None,
             "scope_notes": scope_notes,
             "history_notes": history_notes,
@@ -247,6 +250,26 @@ def build_plan(ttl: str, registry: dict) -> dict:
             f"unmapped vocabulary URIs={missing}; registry-only URIs={extra}."
         )
 
+    # Reuse the canonical relation parser/projection; this planner records the
+    # full edge manifest but never publishes those edges itself.
+    _, source_relation_triples = relation_mapper.parse_vocabulary_ttl(
+        ttl, require_canonical_concepts=False
+    )
+    relation_projection, relation_summary = relation_mapper.project_relations(
+        source_relation_triples, require_canonical_shape=False
+    )
+    if len(concepts) == 40 and relation_summary["projected_edge_count"] != 47:
+        raise PlanError(
+            "The 40-concept Reference Vocabulary no longer yields the reviewed 47-edge projection."
+        )
+    relations_by_subject: dict[str, list[dict]] = {}
+    for subject_id, predicate, object_id in source_relation_triples:
+        relations_by_subject.setdefault(subject_id, []).append({
+            "source_predicate": predicate,
+            "target_local_id": object_id,
+            "target_concept_uri": f"{VOCABULARY_NAMESPACE}{object_id}",
+        })
+
     enriched: list[dict] = []
     definition_candidates: list[dict] = []
     all_source_uris: set[str] = set()
@@ -311,6 +334,7 @@ def build_plan(ttl: str, registry: dict) -> dict:
             "local_id": concept["local_id"],
             "concept_uri": concept["concept_uri"],
             "preferred_label": label,
+            "alt_labels": concept["alt_labels"],
             "orkg_resource_id": resource_id,
             "orkg_resource_uri": resource_uri,
             "identity_mapping_status": "verified",
@@ -320,6 +344,7 @@ def build_plan(ttl: str, registry: dict) -> dict:
             "source_uris": concept["source_uris"],
             "source_mappings": source_mappings,
             "mapping_evidence_source_artifacts": mapping.get("source_artifacts", []),
+            "source_relations": relations_by_subject.get(concept["local_id"], []),
         })
 
     source_index = {}
@@ -379,6 +404,8 @@ def build_plan(ttl: str, registry: dict) -> dict:
             "unique_term_source_uris": len(all_source_uris),
             "source_mapping_status_counts": source_status_counts,
             "definition_candidates_blocked_for_language_fidelity": len(definition_candidates),
+            "source_relation_triple_count": len(source_relation_triples),
+            "normalized_relation_edge_count": relation_summary["projected_edge_count"],
             "definition_write_operations_planned": 0,
             "production_writes_performed": False,
             "live_orkg_preflight_performed": False,
@@ -389,8 +416,26 @@ def build_plan(ttl: str, registry: dict) -> dict:
         "concepts": enriched,
         "existing_relation_projection": {
             "publisher": "scripts/orkg_publish_reference_model_relations.py",
-            "expected_normalized_edges": 47,
-            "status": "maintained_separately_to_avoid_duplicate_projection",
+            "source_triple_counts": relation_summary["source_triple_counts"],
+            "unique_related_pairs": relation_summary["unique_related_pairs"],
+            "part_whole_pairs": relation_summary["part_whole_pairs"],
+            "hierarchy_pairs": relation_summary["hierarchy_pairs"],
+            "expected_normalized_edges": relation_summary["projected_edge_count"],
+            "status": "planned_only; existing publisher owns production projection",
+            "edges": [
+                {
+                    **edge,
+                    "subject_concept_uri": f'{VOCABULARY_NAMESPACE}{edge["subject_local_id"]}',
+                    "subject_orkg_resource_id": mapping_by_uri[
+                        f'{VOCABULARY_NAMESPACE}{edge["subject_local_id"]}'
+                    ]["orkg_resource_id"],
+                    "object_concept_uri": f'{VOCABULARY_NAMESPACE}{edge["object_local_id"]}',
+                    "object_orkg_resource_id": mapping_by_uri[
+                        f'{VOCABULARY_NAMESPACE}{edge["object_local_id"]}'
+                    ]["orkg_resource_id"],
+                }
+                for edge in relation_projection
+            ],
         },
         "deferred_layers": [
             {
