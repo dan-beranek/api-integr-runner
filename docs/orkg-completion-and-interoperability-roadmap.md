@@ -1,6 +1,6 @@
 # DIO/ODI ORKG completion and downstream interoperability roadmap
 
-**Sequence:** finish the ORKG graph first; export and downstream ingestion follow only after complete production read-back verification.
+**Sequence:** ORKG production annotations and final graph audit are complete; the source-pinned v2 export is built and validated. Downstream ingestion remains a separate, not-yet-authorized phase.
 
 **Status date:** 2026-12-18.
 
@@ -57,35 +57,34 @@ The exact batch was explicitly approved in the conversation and applied by workf
 
 The production publisher performed direct read-back verification. No further ORKG note write is pending.
  
-### C. Final ORKG graph audit — first pass verified; DIO-MF coverage extension required
+### C. Final ORKG graph audit — complete and verified
 
-The first post-publication read-only audit is [run #50262990215](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262990215), artifact [#17212450302](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262990215/artifacts/17212450302). It completed successfully with `truncated=false`:
+The first post-publication audit [#50262990215](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262990215) verified the ten new SKOS note assertions but did not yet include all DIO-MF Statement references. That traversal gap was closed by [PR #158](https://github.com/dan-beranek/api-integr-runner/pull/158), merged as `bc8781eeb58465a9533806ab1ecc91d8248b56af`. The default audit seeds now include `P232023` and all twelve Resource IDs used by the DIO-MF method catalogue.
 
-| Audit measure | Result |
+The final read-only audit is [run #50264378650](https://github.com/dan-beranek/api-integr-runner/actions/runs/50264378650), artifact [#17211697772](https://github.com/dan-beranek/api-integr-runner/actions/runs/50264378650/artifacts/17211697772). It completed successfully with no traversal truncation:
+
+| Audit measure | Verified result |
 |---|---:|
-| Seed IDs | 69 |
-| Visited Resources | 98 |
-| Nodes | 429 |
-| ORKG Statements | 632 |
-| Unique Statement IDs | 632 |
+| Seed IDs | 81 |
+| Visited Resources | 104 |
+| Nodes | 456 |
+| ORKG Statements | 662 |
+| Raw Statement snapshots | 662 |
+| DIO-MF import Statement references present | 167 / 167 |
+| DIO-MF method Resources present | 12 / 12 |
+| `truncated` | `false` |
 
-The artifact directly verifies both external SKOS Predicate URI bindings and all ten note assertions, including exact subject, Predicate, Literal and datatype. Every seed ID is present in the graph snapshot.
+Both SKOS Predicate identities are present as exact ORKG `SAME_AS` → `xsd:anyURI` bindings: `P232022` → `scopeNote` and `P232023` → `historyNote`. All ten new note Statements and their Literal values are present in the same graph snapshot.
 
-The DIO-MF metric graph import is independently documented by [run #49610080408](https://github.com/dan-beranek/api-integr-runner/actions/runs/49610080408), artifact [#16914531618](https://github.com/dan-beranek/api-integr-runner/actions/runs/49610080408/artifacts/16914531618). It records a pinned source commit `4ce97b93df727e95aa44f843b8d4ef18656b2e20`, 12 metric specifications, 12 method resources, 44 directed related-metric assertions and 21 method-usage links.
+The corresponding DIO-MF import is [run #49615405181](https://github.com/dan-beranek/api-integr-runner/actions/runs/49615405181), artifact [#16915669096](https://github.com/dan-beranek/api-integr-runner/actions/runs/49615405181/artifacts/16915669096). Its source commit is `4ce97b93df727e95aa44f843b8d4ef18656b2e20`; its read-back-verified result contains 12 metrics, 12 methods, 44 related-metric assertions, 21 method-usage links and 167 distinct Statement references. Every one of those references is present in the final audit.
 
-**Export completeness check:** 149 of the 167 distinct Statement IDs referenced by the DIO-MF import result are present in audit #50262990215. The remaining 18 are metadata Statements attached to pre-existing generic ORKG method Resources. They are outside the current default traversal because those generic method Resources are neither first-party URI nodes nor members of the automatically expanded classes.
+## Canonical ORKG export v2.0.0 — generated and verified
 
-To close this gap, the audit seed set is being extended to include:
-- the `skos:historyNote` Predicate `P232023` by default;
-- all 12 method Resource IDs from the verified DIO-MF import result.
+The current v2 package was built by [workflow #50267468133](https://github.com/dan-beranek/api-integr-runner/actions/runs/50267468133), artifact [#17213159389](https://github.com/dan-beranek/api-integr-runner/actions/runs/50267468133/artifacts/17213159389), from pinned source commits and the final non-truncated audit. Its six named graphs contain 11,142 dataset quads: 661 direct ORKG assertion triples, 662 reified source Statements with all 662 raw payload snapshots, 40 verified concept mappings, five whole-vocabulary registry records, and a separate DIO-MF graph with 12 metrics, 12 methods and 167 verified Statement references. The artifact includes TriG, N-Quads, flattened Turtle/N-Triples/JSON-LD, per-graph Turtle files, CSV/JSON crosswalks, exact source snapshots, generator, README, manifest, validation report and SHA-256 checksums.
 
-A fresh audit after that seed change must confirm all 167 import-result Statement IDs are represented, retain `truncated=false`, and preserve both SKOS URI identity edges and the ten note assertions. The first audit remains valid for the note-publication read-back, but it is not yet the final complete export snapshot.
+All builder validation gates and RDF serialization round-trips passed. The internal checksum list contains 46 entries; all 46 were independently rechecked. The package SHA-256 is `353639fe402022a5f7bda12135e0d3bd6d6c0a3cb0a3bdaefaf767510fb2b31c`. The workflow artifact has 90-day retention; this is not yet a durable public release or a downstream registry submission. The source/delivery contract is specified in [ORKG interoperability export v2 — source and delivery contract](orkg-export-contract-v2.md).
 
-## Canonical ORKG export after the final audit
-
-The existing 2026-12-15 package is a useful reproducible starting point. Its primary TriG dataset preserves six named graphs: ORKG assertions, ORKG provenance, identity crosswalk, registry records, DIO-MF identities and export metadata. It also supplies N-Quads, flattened Turtle/N-Triples/JSON-LD, a 40-concept CSV/JSON crosswalk, registry-record metadata, DIO-MF crosswalk, raw source snapshots, validation report, manifest and checksums. The source and delivery requirements for the new snapshot are specified in [ORKG interoperability export v2 — source and delivery contract](orkg-export-contract-v2.md).
-
-The new export should preserve that useful shape while making it source-driven and current:
+The current export preserves the intended source-driven structure and semantics:
 
 ### Authoritative inputs
 
@@ -184,8 +183,9 @@ Official reference: [NFDI4ING Data Search Index](https://nfdi4ing.de/).
 
 ## Strict sequencing / release policy
 
-- ORKG code corrections, tests, dry-run planning and read-only audits can be prepared without production approval.
-- The ORKG note batch itself remains blocked until explicit approval for the exact action.
-- The fresh export is blocked until ORKG writes and direct read-back have succeeded.
-- Knowledge Loom, KGI4NFDI and RESODATE submissions are blocked until the fresh export is validated and each target's fit and entry route are confirmed.
-- External submissions are separate operations. Approval for ORKG does not authorize them.
+- The approved ORKG production note batch is complete and direct read-back verified.
+- The expanded final graph audit is complete and non-truncated; every DIO-MF Statement reference is present.
+- Export v2.0.0 is generated and independently checked, including all 46 internal SHA-256 entries.
+- No Knowledge Loom, KGI4NFDI or RESODATE submission has been made. Each target still requires its own fit/schema/eligibility review and separate explicit approval before external ingestion.
+- The GitHub Actions artifact is temporary (90-day retention). Durable public publication/hosting of the export is a separate release decision.
+

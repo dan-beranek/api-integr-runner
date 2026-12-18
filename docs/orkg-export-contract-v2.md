@@ -1,7 +1,7 @@
 # ORKG interoperability export v2 — source and delivery contract
 
-**Status:** prepared specification; export generation is blocked until the ORKG annotation batch is written and read-back verified.  
-**Ordering:** ORKG completion → final graph audit → versioned export → target-specific integrations.  
+**Status:** implemented; export v2.0.0 generated and validated by workflow [#50267468133](https://github.com/dan-beranek/api-integr-runner/actions/runs/50267468133), artifact [#17213159389](https://github.com/dan-beranek/api-integr-runner/actions/runs/50267468133/artifacts/17213159389).  
+**Ordering:** ORKG completion → final graph audit → versioned export (complete) → target-specific integrations (not yet submitted).  
 **Reference date:** 2026-12-18.
 
 ## 1. Why the 2026-12-15 package is a baseline, not a release candidate
@@ -36,27 +36,65 @@ The current Reference Model source has vocabulary **0.2.3** and ORKG mapping reg
 
 The five whole-vocabulary registry/interoperability records currently reside in the External Reception registry under `registry-interoperability`: BioRegistry, Semantic Farm, BARTOC, FAIRsharing and TIB Terminology Service. The exporter must derive these records from the current registry JSON, not use the historical five-record hard-coded list. Their record URLs identify external registry entries about the ConceptScheme; they are not alternate concept identifiers and must not be linked to each individual SKOS concept.
 
-## 3. ORKG completion and audit prerequisites
+## 3. ORKG production completion, final audit and export result
 
-The current read-only dry-run is [workflow run #50219902230](https://github.com/dan-beranek/api-integr-runner/actions/runs/50219902230); its dry-run artifact is [#17192662788](https://github.com/dan-beranek/api-integr-runner/actions/runs/50219902230/artifacts/17192662788). It confirms:
+### 3.1 Production annotation batch — complete
 
-| Item | Result |
+The explicit user approval covered one OLS import of `skos:historyNote` plus ten note assertions (seven `scopeNote`, three `historyNote`). The production workflow [#50262359765](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262359765), artifact [#17210154651](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262359765/artifacts/17210154651), reports `mode=production_apply`, `production_writes_performed=true` and `verification=VERIFIED`.
+
+- `P232022` — `skos:scopeNote`; exact URI identity via Statement `S6843009` → Literal `L4130731`.
+- `P232023` — `skos:historyNote`; exact URI identity via Statement `S6843067` → Literal `L4130767`.
+- 10 new `xsd:string` Literals and 10 new Statements; no note Literal or Statement reuse.
+- Note Statement IDs: `S6843068`, `S6843069`, `S6843070`, `S6843071`, `S6843072`, `S6843091`, `S6843092`, `S6843093`, `S6843094`, `S6843095`.
+- Note approval reference: `chat-approval-2026-12-18-skos-notes-01`.
+
+### 3.2 Final graph audit — complete and non-truncated
+
+The initial final-note audit [#50262990215](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262990215) covered all ten notes but did not yet include every DIO-MF source Statement. That traversal gap was resolved by [PR #158](https://github.com/dan-beranek/api-integr-runner/pull/158), merged as `bc8781eeb58465a9533806ab1ecc91d8248b56af`. The updated default seed set includes `P232023` and all twelve DIO-MF method Resource IDs.
+
+Final read-only audit: [run #50264378650](https://github.com/dan-beranek/api-integr-runner/actions/runs/50264378650), artifact [#17211697772](https://github.com/dan-beranek/api-integr-runner/actions/runs/50264378650/artifacts/17211697772).
+
+| Final audit measure | Verified result |
 |---|---:|
-| Canonical note values | 10 (7 `scopeNote`, 3 `historyNote`) |
-| Target ORKG Resources | 10, all identity-verified |
-| `scopeNote` Predicate | Reuse `P232022`; URI identity verified through `S6843009` → `L4130731` |
-| `historyNote` Predicate | Not yet imported; one OLS import required |
-| Note Literal creations | 10 |
-| Note Statement creations | 10 |
-| Literal / Statement reuses | 0 / 0 |
-| Production writes in dry-run | **false** |
+| Seed IDs | 81 |
+| Visited Resources | 104 |
+| Nodes | 456 |
+| ORKG Statements | 662 |
+| Raw Statement snapshots | 662 |
+| DIO-MF import Statement references present | 167 / 167 |
+| DIO-MF method Resources present | 12 / 12 |
+| `truncated` | `false` |
 
-The OLS import operation also establishes the imported Predicate's external-URI identity through an ORKG `SAME_AS` Statement to an `xsd:anyURI` Literal. The dry-run's `predicate_imports_planned=1` does not count those internal OLS identity objects as separate note Literals/Statements. The production plan therefore includes: one external Predicate import, its ORKG-managed URI identity binding, ten note Literals and ten note Statements. The exact final IDs are not known until the write and read-back occur.
+Both SKOS Predicate URI identity bindings and all ten note assertions appear in this snapshot. Each of the 167 DIO-MF Statement references resolves to a source Statement present in the audit.
 
-**No write has been authorized by this dry-run.** The current artifact is preparation evidence only. A fresh dry-run is mandatory immediately before any approved production batch. The user must explicitly approve that exact batch; the approval must not be inferred from this document or a successful CI run.
+The verified DIO-MF import is [run #49615405181](https://github.com/dan-beranek/api-integr-runner/actions/runs/49615405181), artifact [#16915669096](https://github.com/dan-beranek/api-integr-runner/actions/runs/49615405181/artifacts/16915669096). It pins source commit `4ce97b93df727e95aa44f843b8d4ef18656b2e20`, catalogue versions metrics `1.0.0`, methods `1.0.0`, application vocabulary `0.1.0`; it verifies 12 metrics, 12 methods, 44 related-metric assertions, 21 method-use links and 167 distinct Statement references.
 
-The graph audit now includes `P232022` among its default seeds so the ORKG-managed external URI identity Statement is retained in the final snapshot. Its manual-dispatch input `additional_seed_ids` accepts up to twenty additional ORKG Resource/Predicate IDs. Once the history-note Predicate ID is known, it must be passed there as an additional seed, alongside any other new Predicate whose identity edge must appear in the export.
+### 3.3 Export v2.0.0 — generated and verified
 
+The source-pinned package was built by [workflow #50267468133](https://github.com/dan-beranek/api-integr-runner/actions/runs/50267468133), artifact [#17213159389](https://github.com/dan-beranek/api-integr-runner/actions/runs/50267468133/artifacts/17213159389). The builder and validation workflow are merged into `main`; source pins are recorded in `manifest.json`.
+
+| Package measure | Result |
+|---|---:|
+| ORKG nodes / source Statements | 456 / 662 |
+| Direct ORKG assertion triples | 661 (one duplicate direct triple; both source Statement IDs retained) |
+| Provenance Statement records / raw Statement payloads | 662 / 662 |
+| Canonical DIO/ODI concept mappings | 40 |
+| SKOS notes | 7 `scopeNote` + 3 `historyNote` |
+| Whole-vocabulary registry records | 5 |
+| DIO-MF metrics / methods | 12 / 12 |
+| DIO-MF verified source Statement references | 167 |
+| Named RDF graphs | 6 |
+| Named-graph dataset quads | 11,142 |
+| Internal SHA-256 entries | 46; all verified |
+
+All six named graphs and five RDF serializations (TriG, N-Quads, flattened Turtle, N-Triples and JSON-LD) were generated. Dataset-preserving and flattened round-trip validation passed. The two CSV crosswalks contain 40 DIO/ODI rows and 24 DIO-MF rows; the DIO-MF CSV uses the union of metric and method fields.
+
+Package SHA-256:
+
+`353639fe402022a5f7bda12135e0d3bd6d6c0a3cb0a3bdaefaf767510fb2b31c`
+
+The GitHub Actions artifact currently has 90-day retention. It is an execution artifact, not a durable public release. Public repository/DOI publication or downstream registry ingestion remains a separate decision and is not performed by this build.
+ 
 ## 4. RDF dataset structure
 
 The six-graph layout from v1 remains the preferred default because it distinguishes source assertions from identity mappings, provenance and descriptive metadata without fragmenting the package into too many graph contexts.
@@ -114,6 +152,8 @@ Fail the build rather than emit a partial or misleading package when any of the 
 - every RDF serialization parses back; TriG/N-Quads retain the same dataset graph boundaries;
 - named-graph triple counts, direct assertion counts and provenance Statement counts reconcile, with duplicates called out rather than silently removed;
 - all generated checksums validate.
+
+**v2.0.0 outcome:** all listed gates passed in build #50267468133. Its machine-readable `validation-report.json` records a non-truncated 456-node / 662-Statement audit, 40 verified mappings, exact URI bindings for both SKOS note Predicates, ten read-back-verified note edges, all 167 DIO-MF source Statement references, six named graphs and successful serialization round-trips. The 46 package checksum entries were independently recomputed with no missing or mismatched files.
 
 ## 7. Target-specific delivery profiles
 
