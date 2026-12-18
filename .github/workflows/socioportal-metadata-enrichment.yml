@@ -1,0 +1,53 @@
+name: Enrich DIO-ODI SocioPortal metadata
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/socioportal-metadata-enrichment.yml
+      - scripts/socioportal_metadata_enrichment.py
+      - tests/test_socioportal_metadata_enrichment.py
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/socioportal-metadata-enrichment.yml
+      - scripts/socioportal_metadata_enrichment.py
+      - tests/test_socioportal_metadata_enrichment.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socioportal-dio-odi-metadata-enrichment
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    name: Enrich existing DIO-ODI metadata only
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run publisher and enrichment tests
+        run: |
+          python -m py_compile scripts/socioportal_publication_preflight.py scripts/socioportal_publish.py scripts/socioportal_metadata_enrichment.py
+          python -m unittest discover -s tests -p "test_socioportal_publication_preflight.py" -v
+          python -m unittest discover -s tests -p "test_socioportal_publish.py" -v
+          python -m unittest discover -s tests -p "test_socioportal_metadata_enrichment.py" -v
+
+      - name: Additively enrich the existing ontology and submission metadata
+        if: github.event_name != 'pull_request'
+        env:
+          SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
+        run: python scripts/socioportal_metadata_enrichment.py
+        shell: bash
