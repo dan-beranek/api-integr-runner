@@ -2,6 +2,12 @@ name: ORKG DIO Graph Audit
 
 on:
   workflow_dispatch:
+    inputs:
+      additional_seed_ids:
+        description: "Optional comma-separated ORKG Resource/Predicate IDs to include in this read-only audit"
+        required: false
+        type: string
+        default: ""
   push:
     branches:
       - main
@@ -31,6 +37,8 @@ jobs:
       - name: Compile audit script
         run: python -m py_compile scripts/orkg_dio_graph_audit.py
       - name: Extract bounded DIO/ODI subgraph
+        env:
+          ORKG_ADDITIONAL_SEED_IDS: ${{ inputs.additional_seed_ids }}
         run: python scripts/orkg_dio_graph_audit.py
       - name: Upload graph inventory
         uses: actions/upload-artifact@v4
