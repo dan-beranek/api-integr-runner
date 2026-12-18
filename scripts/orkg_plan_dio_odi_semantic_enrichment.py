@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 import orkg_publish_manifest_dataset as common
 import orkg_publish_reference_model_relations as relation_mapper
 
-REFERENCE_MODEL_COMMIT = "11fd805001b524c560568a1db3483c8910378f70"
+REFERENCE_MODEL_COMMIT = "2affca69eddbdcdda8d9b8612f53becb042dd878"
 REFERENCE_MODEL_BASE = (
     "https://raw.githubusercontent.com/dan-beranek/dio-odi-reference-model/"
     f"{REFERENCE_MODEL_COMMIT}/"
@@ -25,10 +25,12 @@ REFERENCE_MODEL_BASE = (
 VOCABULARY_PATH = "vocabulary/dio-odi-skos.ttl"
 MAPPING_PATH = "integrations/orkg/concept-mapping.json"
 EXPECTED_VOCABULARY_VERSION = "0.2.3"
-EXPECTED_MAPPING_VERSION = "0.4.5"
+EXPECTED_MAPPING_VERSION = "0.4.6"
 EXPECTED_CONCEPT_COUNT = 40
 EXPECTED_ALT_LABELS = {("DIO", "DIO"), ("ODI", "ODI"), ("MVDIO", "MVDIO")}
 EXPECTED_RELATION_EDGE_COUNT = 47
+EXPECTED_SCOPE_NOTE_COUNT = 7
+EXPECTED_HISTORY_NOTE_COUNT = 3
 
 # Read-only evidence from the DIO-focused ORKG graph inventory generated
 # on 2026-12-14. These are candidates, not current verified mappings.
@@ -366,6 +368,56 @@ def _verified_alt_label_mapping(registry: dict) -> dict:
     }
 
 
+def _candidate_note_mapping(registry: dict, property_name: str) -> dict:
+    """Load one exact-URI SKOS note mapping that is still awaiting ORKG import."""
+    property_uri = f"http://www.w3.org/2004/02/skos/core#{property_name}"
+    property_label = "scope note" if property_name == "scopeNote" else "history note"
+    matches = [
+        item for item in registry.get("annotation_mappings", [])
+        if item.get("source_property_uri") == property_uri
+    ]
+    if len(matches) != 1:
+        raise PlanError(
+            f"The ORKG registry must contain exactly one mapping for skos:{property_name}."
+        )
+    mapping = matches[0]
+    if (
+        mapping.get("source_property_label") != property_label
+        or mapping.get("orkg_predicate_uri") != property_uri
+        or mapping.get("orkg_predicate_label") != property_label
+        or mapping.get("mapping_relation") != "exact_uri_identity"
+        or mapping.get("formal_property_equivalence") is not False
+        or mapping.get("direction") != "resource-to-literal"
+        or mapping.get("object_kind") != "literal"
+        or mapping.get("object_datatype") != "xsd:string"
+        or mapping.get("status") != "candidate"
+        or "orkg_predicate_id" in mapping
+        or "verified_at" in mapping
+        or not mapping.get("evidence")
+        or not isinstance(mapping.get("language_policy"), dict)
+    ):
+        raise PlanError(
+            f"The skos:{property_name} mapping must remain an exact-URI candidate "
+            "without an ORKG predicate ID or verification date until import and read-back."
+        )
+    return {
+        "id": None,
+        "uri": property_uri,
+        "label": property_label,
+        "source_property": f"skos:{property_name}",
+        "source_property_uri": property_uri,
+        "mapping_relation": "exact_uri_identity",
+        "formal_property_equivalence": False,
+        "direction": mapping["direction"],
+        "object_kind": mapping["object_kind"],
+        "datatype": mapping["object_datatype"],
+        "status": "candidate",
+        "verified": False,
+        "evidence_count": len(mapping["evidence"]),
+        "language_policy": mapping["language_policy"],
+    }
+
+
 def _source_mapping(
     uri: str,
     publications: dict[str, dict],
@@ -469,6 +521,8 @@ def build_plan(
             "The ORKG mapping registry and Reference Vocabulary versions do not match."
         )
     alt_label_mapping = _verified_alt_label_mapping(registry)
+    scope_note_mapping = _candidate_note_mapping(registry, "scopeNote")
+    history_note_mapping = _candidate_note_mapping(registry, "historyNote")
     if validate_release_shape and len(concepts) != EXPECTED_CONCEPT_COUNT:
         raise PlanError(
             f"Expected {EXPECTED_CONCEPT_COUNT} canonical concepts; parsed {len(concepts)}."
@@ -486,6 +540,16 @@ def build_plan(
             raise PlanError(
                 "The canonical altLabel inventory changed; "
                 f"missing={missing}; unexpected={unexpected}."
+            )
+        scope_count = sum(len(concept["scope_notes"]) for concept in concepts)
+        history_count = sum(len(concept["history_notes"]) for concept in concepts)
+        if scope_count != EXPECTED_SCOPE_NOTE_COUNT:
+            raise PlanError(
+                f"Expected {EXPECTED_SCOPE_NOTE_COUNT} canonical scope notes; found {scope_count}."
+            )
+        if history_count != EXPECTED_HISTORY_NOTE_COUNT:
+            raise PlanError(
+                f"Expected {EXPECTED_HISTORY_NOTE_COUNT} canonical history notes; found {history_count}."
             )
 
     mappings = registry.get("concept_mappings")
@@ -534,6 +598,8 @@ def build_plan(
     enriched: list[dict] = []
     definition_candidates: list[dict] = []
     alt_label_candidates: list[dict] = []
+    scope_note_candidates: list[dict] = []
+    history_note_candidates: list[dict] = []
     all_source_uris: set[str] = set()
     source_assertion_count = 0
 
@@ -592,6 +658,38 @@ def build_plan(
                 "orkg_resource_id": resource_id,
                 **profile,
             })
+
+        for property_name, annotations, mapping_profile, target_candidates in (
+            ("scopeNote", concept["scope_notes"], scope_note_mapping, scope_note_candidates),
+            ("historyNote", concept["history_notes"], history_note_mapping, history_note_candidates),
+        ):
+            for annotation in annotations:
+                if annotation.get("language") != "en":
+                    raise PlanError(
+                        f"Only English skos:{property_name} values may be projected to ORKG."
+                    )
+                target_candidates.append({
+                    "concept_uri": concept["concept_uri"],
+                    "preferred_label": label,
+                    "orkg_resource_id": resource_id,
+                    "source_property": f"skos:{property_name}",
+                    "source_property_uri": mapping_profile["source_property_uri"],
+                    "candidate_predicate": mapping_profile,
+                    "mapping_relation": "exact_uri_identity",
+                    "mapping_status": "exact_uri_identity_candidate",
+                    "formal_property_equivalence": False,
+                    "value": annotation["value"],
+                    "source_language": annotation["language"],
+                    "projection_language": "en",
+                    "datatype": "xsd:string",
+                    "projection_status": "blocked_pending_ols_import_and_read_back",
+                    "language_policy": (
+                        "The canonical SKOS source retains @en. ORKG receives an xsd:string "
+                        "Literal; the language tag is not represented in the current ORKG "
+                        "Literal model. Do not write until the exact SKOS predicate URI has "
+                        "been imported and read back from ORKG."
+                    ),
+                })
 
         definition = concept["definition"]
         definition_profile = None
@@ -681,13 +779,25 @@ def build_plan(
         "predicate_candidates": {
             "definition": {
                 **DEFINITION_PREDICATE,
-                "candidate_status": "seen_in_schema_audit_pending_live_preflight",
-                "live_preflight_required": True,
+                "candidate_status": "published_and_read_back_verified",
+                "live_preflight_required": False,
                 "literal_language_fidelity": "english_only_projection_to_xsd_string",
+            },
+            "scope_note": {
+                **scope_note_mapping,
+                "candidate_status": "exact_uri_not_yet_imported",
+                "live_preflight_required": True,
+            },
+            "history_note": {
+                **history_note_mapping,
+                "candidate_status": "exact_uri_not_yet_imported",
+                "live_preflight_required": True,
             },
         },
         "predicate_mappings": {
             "alternative_label": alt_label_mapping,
+            "scope_note": scope_note_mapping,
+            "history_note": history_note_mapping,
         },
         "summary": {
             "concept_count": len(enriched),
@@ -707,6 +817,13 @@ def build_plan(
             "alt_label_write_operations_planned": 0,
             "scope_note_count": sum(len(x["scope_notes"]) for x in concepts),
             "history_note_count": sum(len(x["history_notes"]) for x in concepts),
+            "scope_note_mapping_status": "exact_uri_identity_candidate",
+            "history_note_mapping_status": "exact_uri_identity_candidate",
+            "scope_note_candidate_count": len(scope_note_candidates),
+            "history_note_candidate_count": len(history_note_candidates),
+            "note_predicate_imports_planned": 0,
+            "note_literal_creations_planned": 0,
+            "note_statement_creations_planned": 0,
             "language_tagged_lexical_annotation_count": sum(
                 1
                 + len(x["alt_labels"])
@@ -730,6 +847,8 @@ def build_plan(
         },
         "definition_candidates": definition_candidates,
         "alt_label_candidates": alt_label_candidates,
+        "scope_note_candidates": scope_note_candidates,
+        "history_note_candidates": history_note_candidates,
         "missing_definitions": missing_definitions,
         "source_reference_index": source_index,
         "graph_audit_evidence": GRAPH_AUDIT_EVIDENCE,
@@ -781,16 +900,16 @@ def build_plan(
                 "source": "skos:scopeNote",
                 "count": sum(len(x["scope_notes"]) for x in concepts),
                 "status": (
-                    "preserve in plan; predicate mapping not approved; language-tag "
-                    "cannot be represented by the current Literal model"
+                    "exact SKOS URI recorded as a candidate; import original SKOS predicate "
+                    "through ORKG OLS and read back exact URI before publishing note Literals"
                 ),
             },
             {
                 "source": "skos:historyNote",
                 "count": sum(len(x["history_notes"]) for x in concepts),
                 "status": (
-                    "preserve in plan; historical/editorial note mapping not approved; "
-                    "language-tag cannot be represented by the current Literal model"
+                    "exact SKOS URI recorded as a candidate; import original SKOS predicate "
+                    "through ORKG OLS and read back exact URI before publishing note Literals"
                 ),
             },
             {
