@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import unittest
+
+from scripts import socioportal_metadata_enrichment as enrichment
+
+
+def blank_submission() -> dict:
+    return {
+        "submissionId": 1,
+        "version": "0.2.2",
+        "URI": enrichment.ONTOLOGY_URI,
+        "hasOntologyLanguage": {"acronym": "SKOS"},
+        "pullLocation": enrichment.SOURCE_URL,
+        "released": "2026-11-09T00:00:00.000+00:00",
+        "status": "production",
+        "abstract": None,
+        "hasFormalityLevel": None,
+        "hasOntologySyntax": None,
+        "naturalLanguage": [],
+        "isOfType": None,
+        "documentation": None,
+        "repository": None,
+        "bugDatabase": None,
+        "audience": None,
+        "coverage": None,
+        "accrualPeriodicity": None,
+        "accrualPolicy": None,
+        "exampleIdentifier": None,
+        "uriRegexPattern": None,
+        "keywords": [],
+        "metadataVoc": [],
+        "publication": [],
+        "accrualMethod": [],
+        "competencyQuestion": [],
+        "contact": [],
+        "hasCreator": [],
+        "curatedBy": [],
+        "copyrightHolder": None,
+    }
+
+
+class SocioPortalMetadataEnrichmentTests(unittest.TestCase):
+    def test_patch_fills_supported_blank_fields(self) -> None:
+        patch = enrichment.build_submission_patch(blank_submission(), "https://api.socioportal.org/agents/123")
+        self.assertIn("abstract", patch)
+        self.assertIn("hasFormalityLevel", patch)
+        self.assertEqual(patch["hasOntologySyntax"], "http://www.w3.org/ns/formats/Turtle")
+        self.assertEqual(patch["naturalLanguage"], ["http://lexvo.org/id/iso639-1/en"])
+        self.assertEqual(patch["isOfType"], "http://omv.ontoware.org/2005/05/ontology#Vocabulary")
+        self.assertIn("contact", patch)
+        self.assertEqual(patch["hasCreator"], ["https://api.socioportal.org/agents/123"])
+        self.assertEqual(patch["curatedBy"], ["https://api.socioportal.org/agents/123"])
+        self.assertEqual(patch["copyrightHolder"], "https://api.socioportal.org/agents/123")
+
+    def test_release_identity_is_never_patched(self) -> None:
+        patch = enrichment.build_submission_patch(blank_submission(), None)
+        protected = {"version", "versionIRI", "URI", "pullLocation", "released", "status"}
+        self.assertFalse(protected.intersection(patch))
+
+    def test_existing_scalar_metadata_is_preserved(self) -> None:
+        current = blank_submission()
+        current["abstract"] = "Existing authoritative abstract."
+        current["documentation"] = "https://example.org/docs"
+        patch = enrichment.build_submission_patch(current, None)
+        self.assertNotIn("abstract", patch)
+        self.assertNotIn("documentation", patch)
+
+    def test_lists_are_additive_and_idempotent(self) -> None:
+        current = blank_submission()
+        existing_keyword = "https://vocab.danielberanek.cz/dio-odi/#DIO"
+        current["keywords"] = [existing_keyword]
+        first = enrichment.build_submission_patch(current, None)
+        self.assertIn("keywords", first)
+        self.assertEqual(first["keywords"][0], existing_keyword)
+
+        already_enriched = dict(current)
+        for key, value in first.items():
+            already_enriched[key] = value
+        second = enrichment.build_submission_patch(already_enriched, None)
+        self.assertNotIn("keywords", second)
+
+    def test_only_exact_author_agent_matches(self) -> None:
+        record = {
+            "name": enrichment.AUTHOR_NAME,
+            "email": enrichment.AUTHOR_EMAIL,
+            "agentType": "person",
+            "identifiers": [{"notation": enrichment.AUTHOR_ORCID, "schemaAgency": "ORCID"}],
+        }
+        self.assertTrue(enrichment.agent_matches(record))
+        wrong = dict(record)
+        wrong["identifiers"] = [{"notation": "0000-0000-0000-0000", "schemaAgency": "ORCID"}]
+        self.assertFalse(enrichment.agent_matches(wrong))
+
+    def test_contact_readback_requires_presence(self) -> None:
+        expected = {"contact": [{"name": enrichment.AUTHOR_NAME, "email": enrichment.AUTHOR_EMAIL}]}
+        self.assertEqual(enrichment.verify_submission_metadata({}, expected), ["contact"])
+        self.assertEqual(
+            enrichment.verify_submission_metadata({"contact": [{"name": enrichment.AUTHOR_NAME}]}, expected),
+            [],
+        )
+
+    def test_ontology_sample_queries_are_added_only_when_blank(self) -> None:
+        self.assertEqual(enrichment.build_ontology_patch({}), {"sampleQueries": enrichment.SAMPLE_QUERIES})
+        self.assertEqual(
+            enrichment.build_ontology_patch({"sampleQueries": ["Existing query"]}),
+            {},
+        )
+
+    def test_readback_list_values_support_uri_objects(self) -> None:
+        expected = {"naturalLanguage": ["http://lexvo.org/id/iso639-1/en"]}
+        actual = {"naturalLanguage": [{"@id": "http://lexvo.org/id/iso639-1/en"}]}
+        self.assertEqual(enrichment.verify_submission_metadata(actual, expected), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
