@@ -14,6 +14,7 @@ on:
       - tests/test_orkg_publish_*.py
       - tests/test_orkg_enrich_*.py
       - tests/test_orkg_repair_*.py
+      - reports/orkg-legacy-p0-subject-migration-manifest.json
       - tests/test_orkg_preflight_*.py
       - .github/workflows/validate-orkg-publisher.yml
       - .github/workflows/orkg-dio-odi-definition-dry-run.yml
@@ -35,6 +36,7 @@ on:
       - tests/test_orkg_plan_*.py
       - tests/test_orkg_publish_*.py
       - tests/test_orkg_repair_*.py
+      - reports/orkg-legacy-p0-subject-migration-manifest.json
       - .github/workflows/validate-orkg-publisher.yml
       - .github/workflows/orkg-dio-odi-definition-dry-run.yml
       - .github/workflows/orkg-dio-odi-alt-label-live-preflight.yml
