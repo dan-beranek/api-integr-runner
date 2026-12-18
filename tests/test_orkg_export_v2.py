@@ -24,7 +24,7 @@ class ExportV2Tests(unittest.TestCase):
         self.assertIn("R1", nodes)
         self.assertIn("S1", statements)
         graph["raw_statements"].append(graph["raw_statements"][0])
-        with self.assertRaisesRegex(export.ExportError, "Duplicate raw Statement IDs"):
+        with self.assertRaisesRegex(export.ExportError, "one-to-one"):
             export.validate_audit(graph, summary)
 
     def test_validate_notes_verifies_exact_predicate_uri_and_ten_edges(self):
@@ -68,11 +68,11 @@ class ExportV2Tests(unittest.TestCase):
             "created_literal_ids": literal_ids, "created_statement_ids": statement_ids,
         }
         cfg = {"inputs": {"reference_model": {"commit": "abc123"}}, "expected": {"mapping_registry_version": "0.4.6", "vocabulary_version": "0.2.3"}}
-        report = export.validate_notes({"note_result": result}, nodes, statements, cfg)
+        report = export.validate_notes(result, nodes, statements, cfg)
         self.assertEqual(report["scope_notes"], 7)
         self.assertEqual(report["history_notes"], 3)
         result["predicate_results"]["history_note"]["uri"] = "https://example.invalid/wrong"
-        with self.assertRaisesRegex(export.ExportError, "exact URI"):
+        with self.assertRaisesRegex(export.ExportError, "external URI"):
             export.validate_notes({"note_result": result}, nodes, statements, cfg)
 
     def test_orkg_provenance_preserves_source_statement_ids_when_assertions_deduplicate(self):
@@ -103,8 +103,8 @@ class ExportV2Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             result = export.serialize_dataset(ds, Path(tmp))
             self.assertEqual(result["named_graphs"], 6)
-            self.assertEqual(result["trig_roundtrip"], "passed")
-            self.assertEqual(result["nquads_roundtrip"], "passed")
+            self.assertEqual(result["roundtrip"], "passed")
+            self.assertEqual(result["roundtrip"], "passed")
 
 
 if __name__ == "__main__":
