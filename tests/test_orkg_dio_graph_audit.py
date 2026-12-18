@@ -8,6 +8,7 @@ import unittest
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "orkg_dio_graph_audit.py"
 SPEC = importlib.util.spec_from_file_location("orkg_dio_graph_audit", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
 SPEC.loader.exec_module(MODULE)
 
 
@@ -41,6 +42,37 @@ class DIOMFGraphAuditTraversalTests(unittest.TestCase):
             {"P232000", "P232001", "P232002", "P232003"}
             <= MODULE.STRUCTURAL_EXPANSION_PREDICATES
         )
+
+
+class ORKGGraphAuditSeedTests(unittest.TestCase):
+    def test_scope_note_predicate_is_in_default_seeds(self):
+        self.assertIn("P232022", MODULE.SEEDS)
+
+    def test_additional_predicate_and_resource_ids_are_accepted(self):
+        result = MODULE.parse_additional_seed_ids("P232023,R2009999")
+        self.assertEqual(result, {"P232023", "R2009999"})
+
+    def test_empty_input_is_accepted(self):
+        self.assertEqual(MODULE.parse_additional_seed_ids("  "), set())
+
+    def test_duplicate_ids_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unique"):
+            MODULE.parse_additional_seed_ids("P232023,P232023")
+
+    def test_more_than_twenty_ids_are_rejected(self):
+        values = ",".join(f"P{i}" for i in range(1, 22))
+        with self.assertRaisesRegex(ValueError, "20 unique"):
+            MODULE.parse_additional_seed_ids(values)
+
+    def test_malformed_ids_are_rejected(self):
+        for value in ("P1,history-note", "R2,,P3", "S6843009"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    MODULE.parse_additional_seed_ids(value)
+
+    def test_additional_predicate_seed_is_expanded(self):
+        node = {"id": "P232023", "uri": None, "classes": []}
+        self.assertTrue(MODULE.should_expand(node, None, {"P232023"}))
 
 
 if __name__ == "__main__":
