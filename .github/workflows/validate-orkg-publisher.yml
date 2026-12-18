@@ -16,6 +16,7 @@ on:
       - tests/test_orkg_repair_*.py
       - tests/test_orkg_preflight_*.py
       - .github/workflows/validate-orkg-publisher.yml
+      - .github/workflows/orkg-dio-odi-definition-dry-run.yml
   push:
     branches:
       - main
@@ -29,6 +30,7 @@ on:
       - tests/test_orkg_publish_*.py
       - tests/test_orkg_repair_*.py
       - .github/workflows/validate-orkg-publisher.yml
+      - .github/workflows/orkg-dio-odi-definition-dry-run.yml
 
 # DIO/ODI definition publication is covered by the publisher compile and test suite below.
 
