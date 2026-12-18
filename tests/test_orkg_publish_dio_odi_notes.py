@@ -201,6 +201,49 @@ class SKOSNotePublicationTests(unittest.TestCase):
             ):
                 MODULE["_verify_predicate"]("token", "P90001", expected)
 
+    def test_predicate_id_inspection_is_read_only_and_returns_actual_metadata(self):
+        actual = {
+            "id": "P232022",
+            "uri": "http://www.w3.org/2004/02/skos/core#scopeNote",
+            "label": "scope note",
+        }
+
+        def fake_get_json(url, headers=None):
+            if url.endswith("/api/user"):
+                return {"id": "test-user"}
+            if url.endswith("/api/predicates/P232022"):
+                return actual
+            raise AssertionError(f"Unexpected GET during Predicate inspection: {url}")
+
+        with (
+            patch.object(MODULE["common"], "obtain_token", return_value="token"),
+            patch.object(MODULE["common"], "get_json", side_effect=fake_get_json),
+            patch.object(MODULE["common"], "post_entity") as post_entity,
+        ):
+            result = MODULE["run"](inspect_predicate_ids=["P232022"])
+
+        self.assertEqual(result["mode"], "read_only_predicate_inspection")
+        self.assertFalse(result["production_writes_performed"])
+        self.assertEqual(
+            result["predicate_inspections"],
+            [{
+                "requested_id": "P232022",
+                "status": "readable",
+                "returned_id": "P232022",
+                "uri": "http://www.w3.org/2004/02/skos/core#scopeNote",
+                "label": "scope note",
+            }],
+        )
+        post_entity.assert_not_called()
+
+    def test_predicate_id_inspection_rejects_invalid_ids_before_network_call(self):
+        with patch.object(MODULE["common"], "obtain_token") as obtain_token:
+            with self.assertRaisesRegex(
+                MODULE["NotePublicationError"], "IDs in the form P followed by digits"
+            ):
+                MODULE["run"](inspect_predicate_ids=["not-a-predicate"])
+        obtain_token.assert_not_called()
+
     def test_import_uses_original_skos_uris_and_ols_identifier(self):
         expected_ids = {
             "scope_note": "P90001",
