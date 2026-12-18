@@ -34,7 +34,7 @@ dio-odi:Beta a skos:Concept ; skos:inScheme dio-odi:ReferenceVocabulary ; skos:p
 '''
 
 SAMPLE_REGISTRY = {
-    "registry_version": "0.4.5",
+    "registry_version": "0.4.6",
     "vocabulary": {"version": "0.2.3"},
     "annotation_mappings": [{
         "source_property_uri": "http://www.w3.org/2004/02/skos/core#altLabel",
@@ -55,6 +55,42 @@ SAMPLE_REGISTRY = {
             "constraint": "English-only projection."
         },
         "notes": "Operational semantic correspondence; not formal property equivalence."
+    }, {
+        "source_property_uri": "http://www.w3.org/2004/02/skos/core#scopeNote",
+        "source_property_label": "scope note",
+        "orkg_predicate_uri": "http://www.w3.org/2004/02/skos/core#scopeNote",
+        "orkg_predicate_label": "scope note",
+        "mapping_relation": "exact_uri_identity",
+        "formal_property_equivalence": False,
+        "direction": "resource-to-literal",
+        "object_kind": "literal",
+        "object_datatype": "xsd:string",
+        "status": "candidate",
+        "evidence": [{"evidence_type": "test", "source_url": "https://example.org/evidence", "finding": "Exact URI candidate."}],
+        "language_policy": {
+            "source": "Keep @en in SKOS.",
+            "projection": "Use xsd:string in ORKG.",
+            "constraint": "English-only projection."
+        },
+        "notes": "Candidate exact-URI identity; no ORKG predicate ID or verification date yet."
+    }, {
+        "source_property_uri": "http://www.w3.org/2004/02/skos/core#historyNote",
+        "source_property_label": "history note",
+        "orkg_predicate_uri": "http://www.w3.org/2004/02/skos/core#historyNote",
+        "orkg_predicate_label": "history note",
+        "mapping_relation": "exact_uri_identity",
+        "formal_property_equivalence": False,
+        "direction": "resource-to-literal",
+        "object_kind": "literal",
+        "object_datatype": "xsd:string",
+        "status": "candidate",
+        "evidence": [{"evidence_type": "test", "source_url": "https://example.org/evidence", "finding": "Exact URI candidate."}],
+        "language_policy": {
+            "source": "Keep @en in SKOS.",
+            "projection": "Use xsd:string in ORKG.",
+            "constraint": "English-only projection."
+        },
+        "notes": "Candidate exact-URI identity; no ORKG predicate ID or verification date yet."
     }],
     "concept_mappings": [
         {
@@ -210,13 +246,73 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
                     MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
 
     def test_alt_label_mapping_must_be_present_exactly_once(self):
-        for annotations in ([], [
-            *SAMPLE_REGISTRY["annotation_mappings"],
-            dict(SAMPLE_REGISTRY["annotation_mappings"][0]),
-        ]):
+        alt_label_mapping = SAMPLE_REGISTRY["annotation_mappings"][0]
+        note_mappings = SAMPLE_REGISTRY["annotation_mappings"][1:]
+        for annotations in (
+            note_mappings,
+            [*SAMPLE_REGISTRY["annotation_mappings"], dict(alt_label_mapping)],
+        ):
             registry = {**SAMPLE_REGISTRY, "annotation_mappings": annotations}
             with self.assertRaisesRegex(MODULE["PlanError"], "exactly one mapping"):
                 MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
+
+    def test_scope_and_history_notes_are_flattened_as_exact_uri_candidates(self):
+        plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
+        self.assertEqual(len(plan["scope_note_candidates"]), 1)
+        self.assertEqual(len(plan["history_note_candidates"]), 1)
+        scope = plan["scope_note_candidates"][0]
+        history = plan["history_note_candidates"][0]
+
+        self.assertEqual(scope["source_property"], "skos:scopeNote")
+        self.assertEqual(
+            scope["source_property_uri"],
+            "http://www.w3.org/2004/02/skos/core#scopeNote",
+        )
+        self.assertEqual(scope["candidate_predicate"]["uri"], scope["source_property_uri"])
+        self.assertIsNone(scope["candidate_predicate"]["id"])
+        self.assertEqual(scope["mapping_relation"], "exact_uri_identity")
+        self.assertEqual(scope["mapping_status"], "exact_uri_identity_candidate")
+        self.assertFalse(scope["formal_property_equivalence"])
+        self.assertEqual(scope["value"], "A scope boundary.")
+        self.assertEqual(scope["source_language"], "en")
+        self.assertEqual(scope["datatype"], "xsd:string")
+        self.assertEqual(scope["projection_status"], "blocked_pending_ols_import_and_read_back")
+
+        self.assertEqual(history["source_property"], "skos:historyNote")
+        self.assertEqual(
+            history["source_property_uri"],
+            "http://www.w3.org/2004/02/skos/core#historyNote",
+        )
+        self.assertEqual(history["candidate_predicate"]["uri"], history["source_property_uri"])
+        self.assertIsNone(history["candidate_predicate"]["id"])
+        self.assertEqual(history["mapping_relation"], "exact_uri_identity")
+        self.assertEqual(history["mapping_status"], "exact_uri_identity_candidate")
+        self.assertEqual(history["value"], "Historical note.")
+        self.assertEqual(plan["summary"]["note_predicate_imports_planned"], 0)
+        self.assertEqual(plan["summary"]["note_literal_creations_planned"], 0)
+        self.assertEqual(plan["summary"]["note_statement_creations_planned"], 0)
+
+    def test_note_mappings_must_remain_exact_uri_candidates_until_import(self):
+        for property_name, index in (("scopeNote", 1), ("historyNote", 2)):
+            base = SAMPLE_REGISTRY["annotation_mappings"][index]
+            variants = (
+                ("orkg_predicate_uri", "http://example.org/not-the-same-property"),
+                ("mapping_relation", "semantic_correspondence"),
+                ("status", "verified"),
+                ("orkg_predicate_id", "P99999"),
+                ("verified_at", "2026-12-18"),
+                ("formal_property_equivalence", True),
+                ("object_datatype", "rdf:langString"),
+            )
+            for field, value in variants:
+                with self.subTest(property=property_name, field=field):
+                    changed = dict(base)
+                    changed[field] = value
+                    annotations = list(SAMPLE_REGISTRY["annotation_mappings"])
+                    annotations[index] = changed
+                    registry = {**SAMPLE_REGISTRY, "annotation_mappings": annotations}
+                    with self.assertRaises(MODULE["PlanError"]):
+                        MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
 
     def test_canonical_alt_label_inventory_excludes_historical_k6_designation(self):
         self.assertEqual(
