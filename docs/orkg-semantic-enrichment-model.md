@@ -215,6 +215,6 @@ The production writer will be a separate module from this planner. A successful 
 
 ## 10. Current implementation boundary
 
-The planner is pinned to Reference Model commit `11fd805001b524c560568a1db3483c8910378f70`, vocabulary 0.2.3 and mapping registry 0.4.6. A later source version must not be silently consumed. When the canonical source is updated, the pin and expected versions must be reviewed together.
+The planner is pinned to Reference Model commit `2affca69eddbdcdda8d9b8612f53becb042dd878`, vocabulary 0.2.3 and mapping registry 0.4.6. A later source version must not be silently consumed. When the canonical source is updated, the pin and expected versions must be reviewed together.
 
 The first pilot is the complete 40-concept Core Vocabulary. Once the profile is validated, the same data model can be applied to a newly proposed concept before it receives an ORKG publication mapping. No new concept should be published without a canonical semantic identity and provenance review.
