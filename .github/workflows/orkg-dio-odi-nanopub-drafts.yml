@@ -8,6 +8,9 @@ on:
         required: true
         default: "50387257562"
         type: string
+  push:
+    branches:
+      - feat/orkg-nanopub-offline-generator
 
 permissions:
   contents: read
@@ -29,7 +32,7 @@ jobs:
       - name: Download validated source export artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPORT_RUN_ID: ${{ inputs.export_run_id }}
+          EXPORT_RUN_ID: ${{ inputs.export_run_id || '50387257562' }}
         run: |
           mkdir -p inputs/export
           gh run download "$EXPORT_RUN_ID" --name orkg-dio-odi-interop-v2.0.0 --dir inputs/export
