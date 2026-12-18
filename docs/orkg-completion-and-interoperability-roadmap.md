@@ -18,6 +18,15 @@ The 2026-12-15 export package version 1.0.0 is a historical baseline, not the fi
 
 ### A. Finish the SKOS scope/history publication code path
 
+**Live inspection result — 2026-12-18, workflow run [#50219673357](https://github.com/dan-beranek/api-integr-runner/actions/runs/50219673357):**
+
+- Predicate `P232022` exists with label `scope note`; its native `Predicate.uri` is null, which is expected for ORKG's OLS import representation.
+- Exact external URI identity is verified through Statement `S6843009` and Literal `L4130731`: `http://www.w3.org/2004/02/skos/core#scopeNote` with datatype `xsd:anyURI`.
+- Predicate is marked `modifiable: true`.
+- The inspection was read-only; `production_writes_performed=false`.
+
+This confirms that `P232022` does not need a URI-field repair. The remaining uncertainty is whether the entire ten-note publication plan reuses this Predicate and whether the history-note Predicate already exists. The push-triggered dry-run job is being added to answer that without production writes.
+
 - Correct ORKG OLS Predicate identity verification to follow the backend's native representation: an ORKG `SAME_AS` Statement to an `xsd:anyURI` Literal may be the authoritative external-URI link even when `Predicate.uri` is null.
 - Extend read-only inspection to show Predicate metadata and all external URI links.
 - Add unit tests for the exact `SAME_AS` graph pattern, datatype verification, ID/label checks, duplicate/missing links, and the no-write inspection mode.
