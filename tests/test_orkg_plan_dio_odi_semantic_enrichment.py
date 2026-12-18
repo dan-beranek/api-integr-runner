@@ -87,7 +87,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertEqual(alpha["preferred_label"], "Alpha")
         self.assertEqual(alpha["alt_labels"][0]["value"], "First")
         self.assertEqual(alpha["definition"]["value"], "A\nmeaningful concept.")
-        self.assertEqual(alpha["definition"]["source_language"], "en")
+        self.assertEqual(alpha["definition"]["language"], "en")
         self.assertEqual(alpha["scope_notes"][0]["value"], "A scope boundary.")
         self.assertEqual(alpha["history_notes"][0]["value"], "Historical note.")
         self.assertEqual(
