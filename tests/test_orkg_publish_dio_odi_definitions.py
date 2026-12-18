@@ -97,6 +97,20 @@ class DefinitionPublisherTests(unittest.TestCase):
             with self.assertRaisesRegex(MODULE.DefinitionPublicationError, "different Has definition"):
                 MODULE.preflight_candidates("token", plan)
 
+    def test_exact_and_conflicting_definition_statements_block_preflight(self):
+        plan = sample_plan()
+        literal = {"id": "L1", "label": "Definition 0", "datatype": "xsd:string"}
+        with (
+            patch.object(MODULE.common, "find_literals_by_exact_label", return_value=[literal]),
+            patch.object(MODULE.common, "get_json", return_value=literal),
+            patch.object(MODULE.common, "get_statements", return_value=[
+                {"id": "S1", "object": {"id": "L1"}},
+                {"id": "S2", "object": {"id": "L999"}},
+            ]),
+        ):
+            with self.assertRaisesRegex(MODULE.DefinitionPublicationError, "different Has definition"):
+                MODULE.preflight_candidates("token", plan)
+
     def test_duplicate_existing_definition_statement_blocks_preflight(self):
         plan = sample_plan()
         literal = {"id": "L1", "label": "Definition 0", "datatype": "xsd:string"}
