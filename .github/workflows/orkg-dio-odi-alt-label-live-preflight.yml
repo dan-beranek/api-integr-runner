@@ -1,0 +1,48 @@
+name: ORKG — DIO/ODI Alt-Label Live Preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-dio-odi-alt-label-live-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Verify the three canonical alt labels (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run read-only ORKG preflight
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: |
+          mkdir -p orkg-enrichment
+          python -m py_compile \
+            scripts/orkg_plan_dio_odi_semantic_enrichment.py \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_preflight_dio_odi_alt_labels.py
+          python scripts/orkg_preflight_dio_odi_alt_labels.py \
+            > orkg-enrichment/alt-label-live-preflight.json
+          cat orkg-enrichment/alt-label-live-preflight.json
+        shell: bash
+
+      - name: Upload preflight report
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-odi-alt-label-live-preflight
+          path: orkg-enrichment/alt-label-live-preflight.json
+          if-no-files-found: error
+          retention-days: 30
