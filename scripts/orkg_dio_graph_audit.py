@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 from collections import deque
@@ -40,7 +41,24 @@ SEEDS = {
     "R2000507", "R2000508", "R2000509", "R2000510", "R2000511",
     "R2000512", "R2000525", "R2000527", "R2000528", "R2000529",
     "R2000530", "R2000531", "R2000532", "R2000533",
+    # External ontology identity for the OLS-imported SKOS scopeNote Predicate.
+    "P232022",
 }
+
+
+def parse_additional_seed_ids(raw: str | None) -> set[str]:
+    """Parse optional, bounded Resource/Predicate IDs for read-only graph traversal."""
+    if not raw or not raw.strip():
+        return set()
+    values = [part.strip() for part in raw.split(",")]
+    if any(not value for value in values):
+        raise ValueError("ORKG_ADDITIONAL_SEED_IDS contains an empty ID.")
+    if len(values) > 20 or len(set(values)) != len(values):
+        raise ValueError("ORKG_ADDITIONAL_SEED_IDS accepts at most 20 unique IDs.")
+    invalid = [value for value in values if not re.fullmatch(r"[PR][0-9]+", value)]
+    if invalid:
+        raise ValueError("Invalid additional ORKG seed ID(s): " + ", ".join(invalid))
+    return set(values)
 
 # These predicates express internal structure, not bibliographic discovery.
 # In particular, P121000 (Cites) and P15001 (related to) are retained as edges
@@ -113,8 +131,8 @@ def node_snapshot(entity: dict | None) -> dict | None:
         "created_by": entity.get("created_by"),
     }
 
-def should_expand(node: dict, predicate_id: str | None) -> bool:
-    if node["id"] in SEEDS:
+def should_expand(node: dict, predicate_id: str | None, seed_ids: set[str] | None = None) -> bool:
+    if node["id"] in (seed_ids if seed_ids is not None else SEEDS):
         return True
     uri = node.get("uri") or ""
     if any(uri.startswith(prefix) for prefix in DIO_URI_PREFIXES):
@@ -128,9 +146,16 @@ def should_expand(node: dict, predicate_id: str | None) -> bool:
     return bool(classes & {"Contribution", "Problem"}) and predicate_id in STRUCTURAL_EXPANSION_PREDICATES
 
 def main() -> int:
+    try:
+        additional_seed_ids = parse_additional_seed_ids(os.getenv("ORKG_ADDITIONAL_SEED_IDS", ""))
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    seed_ids = SEEDS | additional_seed_ids
+
     nodes: dict[str, dict] = {}
     statements: dict[str, dict] = {}
-    queue = deque(sorted(SEEDS))
+    queue = deque(sorted(seed_ids))
     visited = set()
     truncated = False
 
@@ -156,7 +181,7 @@ def main() -> int:
                     if snap:
                         prior = nodes.get(snap["id"], {})
                         nodes[snap["id"]] = {**prior, **{k: v for k, v in snap.items() if v not in (None, [], "")}}
-                        if role != "predicate" and should_expand(nodes[snap["id"]], predicate_id) and snap["id"] not in visited:
+                        if role != "predicate" and should_expand(nodes[snap["id"]], predicate_id, seed_ids) and snap["id"] not in visited:
                             queue.append(snap["id"])
                 if len(statements) >= MAX_STATEMENTS:
                     truncated = True
@@ -187,7 +212,9 @@ def main() -> int:
         "schema": "dio-orkg-subgraph-inventory/0.2.0",
         "source": "https://orkg.org/",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "seed_ids": sorted(SEEDS),
+        "seed_ids": sorted(seed_ids),
+        "default_seed_ids": sorted(SEEDS),
+        "additional_seed_ids": sorted(additional_seed_ids),
         "traversal": {
             "directions": ["subject", "object"],
             "page_size": PAGE_SIZE,
