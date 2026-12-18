@@ -1,4 +1,4 @@
-"""Integrity tests for the reviewed, read-only legacy P0 migration manifest."""
+"""Integrity tests for the completed, auditable legacy P0 migration manifest."""
 from __future__ import annotations
 
 import json
@@ -11,12 +11,20 @@ MANIFEST = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
 
 class LegacyP0MigrationManifestTests(unittest.TestCase):
-    def test_manifest_is_review_only_and_contains_no_production_approval(self):
+    def test_manifest_records_completed_production_migration_and_approval_evidence(self):
         self.assertEqual(MANIFEST["schema"], "dio-odi-orkg-legacy-p0-subject-migration/0.1.0")
-        self.assertEqual(MANIFEST["migration_policy"]["mode"], "manifest_only")
-        self.assertFalse(MANIFEST["migration_policy"]["production_writes_performed"])
+        self.assertEqual(MANIFEST["migration_policy"]["mode"], "completed_in_place_update")
+        self.assertTrue(MANIFEST["migration_policy"]["production_writes_performed"])
         self.assertFalse(MANIFEST["migration_policy"]["automatic_execution_allowed"])
-        self.assertFalse(MANIFEST["validation"]["production_approval"])
+        self.assertTrue(MANIFEST["validation"]["production_approval"])
+        revalidation = MANIFEST["revalidation"]
+        execution = MANIFEST["execution_result"]
+        self.assertEqual(revalidation["live_orkg_revalidation"], "verified")
+        self.assertEqual(revalidation["production_apply_run"], execution["run"])
+        self.assertEqual(revalidation["production_approval_reference"], execution["approval_reference"])
+        self.assertTrue(execution["read_back_verified"])
+        self.assertEqual(execution["updated_count"], 32)
+        self.assertEqual(execution["automatic_retries"], 0)
 
     def test_manifest_contains_all_32_live_preflight_candidates(self):
         papers = MANIFEST["papers"]
@@ -53,7 +61,7 @@ class LegacyP0MigrationManifestTests(unittest.TestCase):
     def test_all_entries_have_semantic_review_evidence(self):
         for paper in MANIFEST["papers"]:
             review = paper["semantic_review"]
-            self.assertEqual(review["status"], "reviewed_candidate_not_production_approved")
+            self.assertEqual(review["status"], "reviewed_and_production_approved")
             self.assertTrue(review["rationale"])
             self.assertTrue(review["source"])
 
