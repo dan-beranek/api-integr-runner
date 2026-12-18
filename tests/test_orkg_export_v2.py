@@ -96,6 +96,41 @@ class ExportV2Tests(unittest.TestCase):
         self.assertIn((URIRef(str(export.ORKG_STATEMENT["S1"])), export.DIO.sourceStatementId, None), provenance)
         self.assertIn((URIRef(str(export.ORKG_STATEMENT["S2"])), export.DIO.sourceStatementId, None), provenance)
 
+    def test_dio_mf_term_namespace_keeps_canonical_trailing_slash(self):
+        graph = __import__("rdflib").Graph()
+        mf = {
+            "vocabulary": {
+                "metric_specification_class": "C164000",
+                "predicates": {
+                    "hasMetricSpecification": "P232000",
+                    "hasSpecificationStatus": "P232001",
+                    "usesMethod": "P232002",
+                    "relatedMetric": "P232003",
+                },
+            },
+            "anchors": {"parent_resource": {"id": "R1"}},
+            "methods": [{"method_id": "cosine", "canonical_uri": "https://method.example/methods/cosine", "orkg_resource_id": "R2", "literal_statement_ids": {}}],
+            "metrics": [{"metric_id": "SCI", "source_uri": "https://example.invalid/SCI.json", "page_url": "https://example.invalid/SCI", "orkg_resource_id": "R3", "literal_statement_ids": {}, "method_links": [], "related_metric_links": []}],
+        }
+        vocab = {
+            "namespace": "https://method.danielberanek.cz/dio-mf/",
+            "ontology_uri": "https://method.danielberanek.cz/dio-mf/",
+            "title": "DIO Measurement Methodology Vocabulary",
+            "vocabulary_version": "0.1.0",
+            "terms": [
+                {"id": "MetricSpecification", "kind": "class", "label": "Metric Specification"},
+                {"id": "hasMetricSpecification", "kind": "object_property", "label": "has metric specification"},
+                {"id": "hasSpecificationStatus", "kind": "datatype_property", "label": "has specification status"},
+                {"id": "usesMethod", "kind": "object_property", "label": "uses method"},
+                {"id": "relatedMetric", "kind": "object_property", "label": "related metric"},
+            ],
+        }
+        export.add_mf(graph, mf, {"metrics": [{"id": "SCI", "name": "Semantic Coherence Index"}]}, {"methods": [{"id": "cosine", "name": "Cosine Similarity"}]}, vocab)
+        metric = URIRef("https://example.invalid/SCI.json")
+        self.assertIn((metric, export.RDF.type, URIRef("https://method.danielberanek.cz/dio-mf/#MetricSpecification")), graph)
+        self.assertIn((URIRef("https://method.danielberanek.cz/dio-mf/#usesMethod"), export.RDF.type, export.OWL.ObjectProperty), graph)
+        self.assertIn((URIRef("https://method.danielberanek.cz/dio-mf/"), export.RDF.type, export.OWL.Ontology), graph)
+
     def test_six_named_graph_rdf_serializations_round_trip(self):
         ds = Dataset()
         for name in ("orkg-assertions", "orkg-provenance", "identity-crosswalk", "registry-records", "dio-mf-identities", "export-metadata"):
