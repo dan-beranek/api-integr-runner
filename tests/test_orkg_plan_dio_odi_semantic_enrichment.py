@@ -138,8 +138,29 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertEqual(
             plan["summary"]["lexical_annotation_write_operations_planned"], 0
         )
+        self.assertEqual(plan["summary"]["alt_label_candidates"], 1)
+        self.assertEqual(plan["summary"]["alt_label_write_operations_planned"], 0)
+        candidate = plan["alt_label_candidates"][0]
+        self.assertEqual(candidate["candidate_predicate"]["id"], "P36018")
+        self.assertEqual(candidate["candidate_predicate"]["label"], "alternative label")
+        self.assertEqual(candidate["value"], "First")
+        self.assertEqual(candidate["source_language"], "en")
+        self.assertEqual(candidate["datatype"], "xsd:string")
+        self.assertEqual(
+            candidate["projection_status"],
+            "candidate_pending_semantic_mapping_approval",
+        )
+        self.assertEqual(candidate["mapping_status"], "candidate_only_not_approved")
+        self.assertEqual(
+            plan["predicate_candidates"]["alternative_label"]["candidate_status"],
+            "live_usage_reviewed_candidate_pending_mapping_approval",
+        )
         self.assertTrue(
-            any(x["source"] == "skos:altLabel" for x in plan["deferred_layers"])
+            any(
+                x["source"] == "skos:altLabel"
+                and "strongest live-reviewed candidate" in x["status"]
+                for x in plan["deferred_layers"]
+            )
         )
 
     def test_missing_language_tags_in_alt_labels_and_notes_are_rejected(self):
