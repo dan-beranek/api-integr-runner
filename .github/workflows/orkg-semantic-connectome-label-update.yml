@@ -1,0 +1,79 @@
+name: ORKG — Semantic Connectome Label Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Enable production update (otherwise read-only dry-run)"
+        required: true
+        default: false
+        type: boolean
+      confirmation:
+        description: "Required only when apply=true: APPLY-SEMANTIC-CONNECTOME-LABEL"
+        required: false
+        type: string
+      approval_reference:
+        description: "Reference to explicit approval for this exact Resource label change"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-semantic-connectome-label-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Preflight or update Semantic Connectome label
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run guarded preflight or production update
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+          APPLY: ${{ inputs.apply }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+        run: |
+          set -euo pipefail
+          mkdir -p orkg-label-update
+          python -m py_compile scripts/orkg_publish_manifest_dataset.py scripts/orkg_publish_semantic_connectome_label.py
+          args=()
+          if [ "$APPLY" = "true" ]; then
+            test "$CONFIRMATION" = "APPLY-SEMANTIC-CONNECTOME-LABEL"
+            test -n "${APPROVAL_REFERENCE//[[:space:]]/}"
+            args+=(--apply --confirm "$CONFIRMATION" --approval-reference "$APPROVAL_REFERENCE")
+          fi
+          set +e
+          python scripts/orkg_publish_semantic_connectome_label.py "${args[@]}" > orkg-label-update/result.json 2> orkg-label-update/error.txt
+          status=$?
+          set -e
+          [ ! -s orkg-label-update/result.json ] || cat orkg-label-update/result.json
+          [ ! -s orkg-label-update/error.txt ] || cat orkg-label-update/error.txt >&2
+          if [ "$status" -ne 0 ]; then
+            echo "::error::Label update failed. Inspect Resource R2000486 before retrying."
+            exit "$status"
+          fi
+        shell: bash
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-semantic-connectome-label-update
+          path: |
+            orkg-label-update/result.json
+            orkg-label-update/error.txt
+          if-no-files-found: warn
+          retention-days: 90
