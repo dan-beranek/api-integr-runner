@@ -93,6 +93,41 @@ class SocioPortalMetadataEnrichmentTests(unittest.TestCase):
         wrong["identifiers"] = [{"notation": "0000-0000-0000-0000", "schemaAgency": "ORCID"}]
         self.assertFalse(enrichment.agent_matches(wrong))
 
+    def test_author_agent_matches_socportal_orcid_identifier_resource_uri(self) -> None:
+        record = {
+            "id": "https://api.socioportal.org/Agents/114e96e0-dcbd-013f-37ac-5ea34561109b",
+            "name": enrichment.AUTHOR_NAME,
+            "email": enrichment.AUTHOR_EMAIL,
+            "agentType": "person",
+            "homepage": enrichment.AUTHOR_HOMEPAGE,
+            "identifiers": [{
+                "id": f"https://api.socioportal.org/Identifiers/ORCID:{enrichment.AUTHOR_ORCID}"
+            }],
+        }
+        self.assertTrue(enrichment.agent_matches(record))
+        summary = enrichment.summarize_agent_candidate(record)
+        self.assertEqual(len(summary["orcid_identifiers"]), 1)
+
+    def test_author_agent_uri_orcid_is_reused_without_duplicate(self) -> None:
+        uri = "https://api.socioportal.org/Agents/114e96e0-dcbd-013f-37ac-5ea34561109b"
+        record = {
+            "id": uri,
+            "name": enrichment.AUTHOR_NAME,
+            "email": enrichment.AUTHOR_EMAIL,
+            "agentType": "person",
+            "homepage": enrichment.AUTHOR_HOMEPAGE,
+            "identifiers": [{
+                "id": f"https://api.socioportal.org/Identifiers/ORCID:{enrichment.AUTHOR_ORCID}"
+            }],
+        }
+        with patch.object(enrichment, "fetch_author_agents", return_value=[record]):
+            with patch.object(enrichment.publisher, "api_request") as mocked:
+                result_uri, status, candidates = enrichment.ensure_author_agent("fake-key")
+        self.assertEqual(result_uri, uri)
+        self.assertEqual(status, "EXISTING_VERIFIED")
+        self.assertEqual(candidates, [])
+        mocked.assert_not_called()
+
     def test_agent_email_conflict_is_reported_without_duplicate_creation(self) -> None:
         candidate = {
             "id": "https://api.socioportal.org/agents/123",
