@@ -35,7 +35,7 @@ Every concept should be considered against the following fields. A field may be 
 | Identity | Concept URI / SKOS subject | Existing verified ORKG Resource | Required identity anchor; never resolve by label alone |
 | Preferred label | `skos:prefLabel` | ORKG Resource label | Preserve exact canonical English text and its `@en` tag in the plan; Resource label mirrors text for display/identity checks but is not a language-tagged RDF literal |
 | Alternative labels | `skos:altLabel` | No predicate approved yet | Preserve English text and its `@en` tag in the plan; do not invent a synonym/alias predicate |
-| Definition | `skos:definition` | Candidate: `P24009 Has definition` | Keep blocked until the literal language tag can be preserved end to end |
+| Definition | `skos:definition` | Candidate: `P24009 Has definition` | Project English lexical value as `xsd:string`; canonical SKOS source retains `@en` |
 | Scope | `skos:scopeNote` | No predicate approved yet | Preserve English text and its `@en` tag in the plan; do not confuse with definition |
 | Editorial history | `skos:historyNote` | No predicate approved yet | Preserve separately with its `@en` tag; do not publish as a concept definition |
 | Hierarchy | `skos:broader` / `skos:narrower` | `P231048 has subcategory` | Existing publisher owns this projection |
@@ -46,47 +46,49 @@ Every concept should be considered against the following fields. A field may be 
 
 The current relationship publisher in `scripts/orkg_publish_reference_model_relations.py` projects 47 normalized edges from the canonical vocabulary: 29 relatedness pairs, 6 part–whole pairs and 12 hierarchy pairs. The enrichment planner does not duplicate those statements.
 
-## 4. Language-tag fidelity across lexical annotations
+## 4. English-only projection and source-language authority
 
 The pinned Reference Vocabulary 0.2.2 contains 40 concept preferred labels, 4 alternative labels, 32 definitions, 7 scope notes and 2 history notes. Every one of these 85 lexical values is explicitly tagged `@en`; the Concept Scheme also declares English with `dcterms:language`.
 
-**Projection language policy: English only.** ORKG enrichment will not create parallel Czech, German or other language variants. This is a language-scope decision, not a reduction in semantic coverage: all 40 concepts and every available annotation category remain in scope. The planner requires an explicit language tag and rejects any lexical annotation whose tag is not `en` (case-insensitive). It preserves the source `@en` tag in the review profile. A future non-English addition to the canonical vocabulary therefore triggers review rather than silently expanding the ORKG projection.
+**Projection policy: English only.** DIO/ODI is an English-first, English-maintained conceptual system. ORKG enrichment will therefore project one English lexical value per available annotation, not parallel Czech, German or other language variants. This does not reduce semantic coverage: all 40 concepts and every available annotation category remain in scope. The planner requires an explicit `@en` tag and rejects untagged or non-English lexical values, so future source-language drift triggers review.
 
-The concept's preferred-label text is mirrored in the ORKG Resource label for display and identity validation. That Resource label is not itself an RDF language-tagged literal. Its language-aware meaning remains recoverable through the exact canonical concept URI and the authoritative Reference Vocabulary, but the ORKG label field alone is not a lossless SKOS `prefLabel` representation.
+### Definition projection
 
-The backend inspection now covers the complete relevant path:
+The 32 canonical `skos:definition` values are eligible for projection through `P24009 Has definition` as `xsd:string`, subject to live predicate/resource preflight. This is an intentional single-language normalization, not a claim that ORKG stores an RDF language-tagged literal:
 
-1. The REST `CreateLiteralRequest` accepts `label`, `datatype` and `extraction_method`; it has no language-tag field.
-2. The graph-domain `Literal` stores `label` and `datatype`, but no separate language value. The Neo4j persistence adapter maps the same fields.
-3. The RDF exporter serializes a literal as a quoted lexical value followed by `^^<datatype-IRI>`. Its serializer has no language-tag branch and cannot emit the `@en` form from the stored Literal object.
-4. The RDF importer receives an RDF4J `Literal`, but creates the ORKG literal from `literal.label` and `literal.datatype` only. It does not copy RDF4J's separate language value.
-5. The same importer checks for an existing statement by subject, predicate and `objectLabel`. The Neo4j statement query compares only the object's `label` property; it does not include datatype or language in that lookup. Identical lexical text with different language tags can therefore be treated as an already imported value.
-6. The backend does define `xsd:language` as a datatype and validates values such as `en` and `de-CH`. That datatype describes a literal whose own value is the language tag; it does not attach a language tag to a separate definition string.
+- The source vocabulary remains authoritative and retains each exact `@en` annotation.
+- The ORKG projection stores the English lexical value as `xsd:string`.
+- The planner records `source_language: en`, `projection_language: en`, the chosen datatype and the normalization policy in its review artifact.
+- The canonical concept URI and the pinned vocabulary version preserve the link back to the authoritative language-tagged source.
+- No translation variants are created. If a non-English annotation is introduced into the canonical vocabulary, the planner fails closed pending policy review.
 
-This is therefore not just a limitation of the REST request shape: the current domain model, persistence mapping, RDF importer and RDF exporter do not preserve the language component needed for a lossless language-tagged literal. The import path can discard that component and may collapse same-text values across languages during duplicate detection. An ordinary `xsd:string` projection discards `@en`. Setting the datatype to `rdf:langString` alone also cannot preserve the tag, because the model has nowhere to store it and the exporter only emits the datatype suffix.
+The ORKG schema audit found `P24009 Has definition` and observed ordinary `xsd:string` literal usage. Its exact live identity and current acceptance must still be checked in the publication preflight before any write. The general `description` predicate is not substituted, and Contribution predicate `P14` is not repurposed for concept definitions.
 
-Implementation references (pinned backend revision `07187d2ced98707002bb8240681fc2d0b5e08408`):
+### Why no backend language extension is required for this DIO projection
+
+The inspected ORKG backend does not preserve RDF language tags end to end:
+
+1. The REST `CreateLiteralRequest` accepts `label`, `datatype` and `extraction_method`, but no language-tag field.
+2. The graph-domain `Literal` and Neo4j persistence mapping store `label` and `datatype`, without a separate language value.
+3. The RDF exporter serializes a literal as a quoted lexical value followed by its datatype IRI; it cannot emit the `@en` form from the stored Literal object.
+4. The RDF importer receives an RDF4J `Literal`, but passes only its label and datatype to the ORKG literal model.
+5. The importer duplicate lookup compares the object label and does not include language or datatype, so same-text literals from different languages may be conflated.
+
+These limitations matter for a multilingual RDF repository and for lossless round-tripping of arbitrary language-tagged literals. They do **not** block the deliberately English-only DIO/ODI projection, because the canonical source is pinned to English and ORKG stores only that one lexical variant. We must describe the projection accurately as `xsd:string`, not as a preserved `@en` literal.
+
+The backend inspection is pinned to revision `07187d2ced98707002bb8240681fc2d0b5e08408`:
 
 - [REST LiteralController](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-adapter-input-rest-spring-mvc/src/main/kotlin/org/orkg/graph/adapter/input/rest/LiteralController.kt)
 - [Graph-domain Literal](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-core-model/src/main/kotlin/org/orkg/graph/domain/Literal.kt)
 - [Neo4j Literal mapping](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-adapter-output-spring-data-neo4j/src/main/kotlin/org/orkg/graph/adapter/output/neo4j/internal/Neo4jLiteral.kt)
-- [XSD datatype definitions, including `xsd:language`](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-core-model/src/main/kotlin/org/orkg/graph/domain/Constants.kt)
 - [RDF triple importer](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/data-import/data-import-core-services/src/main/kotlin/org/orkg/dataimport/domain/rdf/RdfTripleProcessor.kt)
 - [Statement lookup by object label](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-adapter-output-spring-data-neo4j/src/main/kotlin/org/orkg/graph/adapter/output/neo4j/SpringDataNeo4jStatementAdapter.kt)
 - [RDF/N-Triples exporter](https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/data-export/data-export-core/src/main/kotlin/org/orkg/export/domain/RDFService.kt)
 - [W3C RDF 1.1 Concepts — Literals](https://www.w3.org/TR/rdf11-concepts/#section-Graph-Literal)
 
-Accordingly:
+### Other lexical annotations
 
-- `P24009 Has definition` is a predicate candidate, not an authorization to write. All 32 definition candidates remain marked `blocked_pending_language_tag_fidelity`.
-- Do not flatten language-tagged definitions, alternative labels, scope notes or history notes into untagged `xsd:string` literals.
-- Do not claim that `rdf:langString` alone preserves a language-tagged literal.
-- Alternative labels, scope notes and history notes remain preserved in the plan; no ORKG predicates have been approved for them.
-- No lexical-annotation write operation is planned. Revisit projection only after a supported representation has been verified end to end, including API write, read-back and RDF export.
-
-Relevant implementation references:
-- ORKG backend Literal REST controller: https://github.com/TIBHannover/orkg-backend/blob/07187d2ced98707002bb8240681fc2d0b5e08408/graph/graph-adapter-input-rest-spring-mvc/src/main/kotlin/org/orkg/graph/adapter/input/rest/LiteralController.kt
-- W3C RDF 1.1 Concepts: https://www.w3.org/TR/rdf11-concepts/#section-Graph-Literal
+Alternative labels, scope notes and history notes remain independently represented in the planner with their exact English source text and annotation type. Their ORKG predicates and publication treatment still require semantic review; they must not be collapsed into definitions or a generic description field. This is a predicate-mapping question, not a language-support blocker.
 
 ## 5. Notes are not definitions
 
