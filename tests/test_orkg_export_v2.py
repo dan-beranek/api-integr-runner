@@ -73,7 +73,7 @@ class ExportV2Tests(unittest.TestCase):
         self.assertEqual(report["history_notes"], 3)
         result["predicate_results"]["history_note"]["uri"] = "https://example.invalid/wrong"
         with self.assertRaisesRegex(export.ExportError, "external URI"):
-            export.validate_notes({"note_result": result}, nodes, statements, cfg)
+            export.validate_notes(result, nodes, statements, cfg)
 
     def test_orkg_provenance_preserves_source_statement_ids_when_assertions_deduplicate(self):
         nodes = [
