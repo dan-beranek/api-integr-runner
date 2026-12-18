@@ -221,13 +221,15 @@ class SKOSNotePublicationTests(unittest.TestCase):
         with (
             patch.object(MODULE["common"], "post_entity", side_effect=fake_post_entity) as post_entity,
             patch.object(MODULE["common"], "get_json", side_effect=fake_get_json),
-            patch.object(MODULE, "_exact_predicate_matches", side_effect=lambda token, uri: [
-                {
-                    "id": expected_ids["scope_note"] if uri.endswith("#scopeNote") else expected_ids["history_note"],
-                    "label": "scope note" if uri.endswith("#scopeNote") else "history note",
-                    "uri": uri,
-                }
-            ]),
+            patch.dict(MODULE, {
+                "_exact_predicate_matches": lambda token, uri: [
+                    {
+                        "id": expected_ids["scope_note"] if uri.endswith("#scopeNote") else expected_ids["history_note"],
+                        "label": "scope note" if uri.endswith("#scopeNote") else "history note",
+                        "uri": uri,
+                    }
+                ]
+            }),
         ):
             result = MODULE["import_predicates"]("token", preflight)
 
