@@ -242,7 +242,7 @@ def copy_and_crosswalks(out,d,a,cfg_path,requirements):
     }
     for rel,source in sources.items():
         dest=src/rel; dest.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(source,dest)
-    shutil.copy2(cfg_path,src/"build-config/orkg-export-v2.json"); shutil.copytree(a.dio_mf_dir/"data/metrics",src/"dio-measurement-framework/data/metrics",dirs_exist_ok=True)
+    config_copy=src/"build-config/orkg-export-v2.json"; config_copy.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(cfg_path,config_copy); shutil.copytree(a.dio_mf_dir/"data/metrics",src/"dio-measurement-framework/data/metrics",dirs_exist_ok=True)
     sc=out/"source-code"; sc.mkdir(); shutil.copy2(Path(__file__),sc/"build_orkg_interop_export_v2.py"); shutil.copy2(requirements,sc/"requirements-export.txt"); shutil.copy2(cfg_path,sc/"orkg-export-v2.json")
     m=d["mapping"]["concept_mappings"]; registry=[x for x in d["registry"].get("entries",[]) if x.get("category")=="registry-interoperability"]
     identity=[{"concept_uri":x["concept_uri"],"preferred_label":x["preferred_label"],"orkg_resource_id":x["orkg_resource_id"],"orkg_resource_uri":x["orkg_resource_uri"],"status":x["status"],"verified_at":x.get("verified_at"),"source_artifacts":x.get("source_artifacts",[])} for x in m]
