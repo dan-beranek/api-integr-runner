@@ -48,7 +48,7 @@ jobs:
       - name: Restore and verify offline builder
         run: |
           gzip -dc scripts/orkg-export/build_nanopub_drafts.py.gz > scripts/orkg-export/build_nanopub_drafts.py
-          echo 'ef90bf575bfc90bfa00c2e1a746555d20e979a8212fbb1768f7e19ea8dadbe5c  scripts/orkg-export/build_nanopub_drafts.py' | sha256sum --check
+          echo '4e9532d207b503a7ad49c57cb81a6395d04dad9b21c5221ef8e423532b4a4c07  scripts/orkg-export/build_nanopub_drafts.py' | sha256sum --check
           python -m pip install --requirement scripts/orkg-export/requirements-nanopub-drafts.txt
         shell: bash
 
