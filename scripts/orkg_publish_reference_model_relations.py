@@ -28,7 +28,7 @@ EXPECTED_CONCEPTS = {
     "ODI": ("Ontology of Digital Identity", "R2001034"),
     "MVDIO": ("Minimum Viable Digital Identity Optimization", "R2000484"),
     "SemanticField": ("Semantic Field", "R2000485"),
-    "K6": ("K6 Semantic Connectome", "R2000486"),
+    "K6": ("Semantic Connectome", "R2000486"),
     "EntityDimension": ("Entity", "R2000487"),
     "RepresentationDimension": ("Representation", "R2000488"),
     "InterpretationDimension": ("Interpretation", "R2000489"),
