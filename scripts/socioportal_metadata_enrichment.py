@@ -212,10 +212,18 @@ def agent_matches(record: dict[str, Any]) -> bool:
     ):
         return False
     identifiers = record.get("identifiers") or []
-    return any(
-        item.get("notation") == AUTHOR_ORCID and item.get("schemaAgency") == "ORCID"
-        for item in identifiers if isinstance(item, dict)
-    )
+    expected_notation = f"ORCID:{AUTHOR_ORCID}"
+    for item in identifiers:
+        if not isinstance(item, dict):
+            continue
+        if item.get("notation") == AUTHOR_ORCID and item.get("schemaAgency") == "ORCID":
+            return True
+        # SocioPortal may serialize an embedded Agent identifier as only its
+        # identifier resource URI instead of its notation/schemaAgency fields.
+        identifier_uri = str(item.get("id") or item.get("@id") or "")
+        if identifier_uri.rstrip("/").rsplit("/", 1)[-1] == expected_notation:
+            return True
+    return False
 
 
 def fetch_author_agents(api_key: str) -> list[dict[str, Any]]:
@@ -255,7 +263,7 @@ def summarize_agent_candidate(record: dict[str, Any]) -> dict[str, Any]:
         "orcid_identifiers": [
             item for item in identifier_summaries
             if item.get("schemaAgency") == "ORCID"
-            or str(item.get("id", item.get("@id", ""))).startswith("ORCID:")
+            or str(item.get("id", item.get("@id", ""))).rstrip("/").rsplit("/", 1)[-1].startswith("ORCID:")
         ],
         "identifier_count": len(identifier_summaries),
     }
