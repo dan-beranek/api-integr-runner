@@ -53,6 +53,8 @@ jobs:
 
       - name: Build and validate export
         run: |
+          gzip -dc scripts/orkg-export/build_orkg_interop_export_v2.py.gz > scripts/orkg-export/build_orkg_interop_export_v2.py
+          echo 'b59bded9b478401d6deef45c9289590aa1e74dc8d7593f552b5992f289017a47  scripts/orkg-export/build_orkg_interop_export_v2.py' | sha256sum --check
           python -m pip install --requirement scripts/orkg-export/requirements-export.txt
           python scripts/orkg-export/build_orkg_interop_export_v2.py \
             --config scripts/orkg-export/orkg-export-v2.json \
