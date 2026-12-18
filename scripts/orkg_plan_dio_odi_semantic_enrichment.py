@@ -83,6 +83,15 @@ DEFINITION_PREDICATE = {
     "source_property": "skos:definition",
 }
 
+# Read-only live schema/usage review found P36018 to be the strongest
+# alternative-label candidate. It is not an approved mapping: retain the
+# source values and candidate evidence, but plan zero publication writes.
+ALT_LABEL_PREDICATE = {
+    "id": "P36018",
+    "label": "alternative label",
+    "source_property": "skos:altLabel",
+}
+
 K6_DIMENSION_IDS = {
     "EntityDimension",
     "RepresentationDimension",
@@ -460,6 +469,7 @@ def build_plan(
 
     enriched: list[dict] = []
     definition_candidates: list[dict] = []
+    alt_label_candidates: list[dict] = []
     all_source_uris: set[str] = set()
     source_assertion_count = 0
 
@@ -490,6 +500,31 @@ def build_plan(
         ]
         all_source_uris.update(concept["source_uris"])
         source_assertion_count += len(concept["source_uris"])
+
+        alt_label_profiles = []
+        for annotation in concept["alt_labels"]:
+            profile = {
+                "source_property": "skos:altLabel",
+                "candidate_predicate": ALT_LABEL_PREDICATE,
+                "value": annotation["value"],
+                "source_language": annotation["language"],
+                "projection_language": "en",
+                "datatype": "xsd:string",
+                "projection_status": "candidate_pending_semantic_mapping_approval",
+                "mapping_status": "candidate_only_not_approved",
+                "language_policy": (
+                    "DIO/ODI is maintained and projected in English only. The canonical "
+                    "SKOS source retains @en; ORKG stores the lexical value as xsd:string. "
+                    "The exact concept URI and canonical vocabulary remain authoritative."
+                ),
+            }
+            alt_label_profiles.append(profile)
+            alt_label_candidates.append({
+                "concept_uri": concept["concept_uri"],
+                "preferred_label": label,
+                "orkg_resource_id": resource_id,
+                **profile,
+            })
 
         definition = concept["definition"]
         definition_profile = None
@@ -527,6 +562,7 @@ def build_plan(
             "preferred_label": label,
             "preferred_label_language": concept["preferred_label_language"],
             "alt_labels": concept["alt_labels"],
+            "alt_label_candidates": alt_label_profiles,
             "orkg_resource_id": resource_id,
             "orkg_resource_uri": resource_uri,
             "identity_mapping_status": "verified",
@@ -581,7 +617,18 @@ def build_plan(
                 "candidate_status": "seen_in_schema_audit_pending_live_preflight",
                 "live_preflight_required": True,
                 "literal_language_fidelity": "english_only_projection_to_xsd_string",
-            }
+            },
+            "alternative_label": {
+                **ALT_LABEL_PREDICATE,
+                "candidate_status": "live_usage_reviewed_candidate_pending_mapping_approval",
+                "live_usage_statement_count": 6,
+                "live_usage_sample_size": 6,
+                "live_usage_observation": (
+                    "Observed shortened lexical forms for resource labels. "
+                    "This is the strongest candidate, not an approved mapping."
+                ),
+                "literal_language_fidelity": "english_only_projection_to_xsd_string",
+            },
         },
         "summary": {
             "concept_count": len(enriched),
@@ -591,6 +638,8 @@ def build_plan(
             "definitions_available": len(definition_candidates),
             "definitions_missing": len(missing_definitions),
             "alt_label_count": sum(len(x["alt_labels"]) for x in concepts),
+            "alt_label_candidates": len(alt_label_candidates),
+            "alt_label_write_operations_planned": 0,
             "scope_note_count": sum(len(x["scope_notes"]) for x in concepts),
             "history_note_count": sum(len(x["history_notes"]) for x in concepts),
             "language_tagged_lexical_annotation_count": sum(
@@ -615,6 +664,7 @@ def build_plan(
             "live_orkg_preflight_performed": False,
         },
         "definition_candidates": definition_candidates,
+        "alt_label_candidates": alt_label_candidates,
         "missing_definitions": missing_definitions,
         "source_reference_index": source_index,
         "graph_audit_evidence": GRAPH_AUDIT_EVIDENCE,
@@ -657,8 +707,8 @@ def build_plan(
                 "source": "skos:altLabel",
                 "count": sum(len(x["alt_labels"]) for x in concepts),
                 "status": (
-                    "preserve in plan; no ORKG alternative-label predicate approved; "
-                    "do not publish language-tagged literals through the current model"
+                    "preserve in plan; P36018 is the strongest live-reviewed candidate "
+                    "but remains unapproved; do not publish until semantic mapping approval"
                 ),
             },
             {
