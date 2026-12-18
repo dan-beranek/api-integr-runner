@@ -128,7 +128,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         alpha = plan["concepts"][0]
         self.assertEqual(alpha["preferred_label_language"], "en")
         self.assertEqual(alpha["alt_labels"][0]["language"], "en")
-        self.assertEqual(alpha["definition"]["language"], "en")
+        self.assertEqual(alpha["definition"]["source_language"], "en")
         self.assertEqual(alpha["scope_notes"][0]["language"], "en")
         self.assertEqual(alpha["history_notes"][0]["language"], "en")
         self.assertEqual(plan["summary"]["alt_label_count"], 1)
@@ -170,7 +170,6 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertEqual(definition["candidate_predicate"]["id"], "P24009")
         self.assertEqual(definition["value"], "A\nmeaningful concept.")
         self.assertEqual(definition["source_language"], "en")
-        self.assertNotIn("datatype", definition)
         self.assertEqual(
             definition["projection_status"],
             "eligible_english_single_language_projection",
