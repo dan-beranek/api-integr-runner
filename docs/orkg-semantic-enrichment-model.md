@@ -81,7 +81,7 @@ The 32 canonical `skos:definition` values have been projected through `P24009 Ha
 - The canonical concept URI and the pinned vocabulary version preserve the link back to the authoritative language-tagged source.
 - No translation variants are created. If a non-English annotation is introduced into the canonical vocabulary, the planner fails closed pending policy review.
 
-The ORKG schema audit found `P24009 Has definition` and observed ordinary `xsd:string` literal usage. Its exact live identity and current acceptance must still be checked in the publication preflight before any write. The general `description` predicate is not substituted, and Contribution predicate `P14` is not repurposed for concept definitions.
+The ORKG schema audit found `P24009 Has definition` and observed ordinary `xsd:string` literal usage. Its exact live identity and current acceptance were checked in the guarded production preflight before publication and are rechecked by the publisher. The general `description` predicate is not substituted, and Contribution predicate `P14` is not repurposed for concept definitions.
 
 ### Why no backend language extension is required for this DIO projection
 
@@ -159,9 +159,9 @@ The live preflight report is available from [workflow run 50153172225](https://g
 
 Mapping-registry `source_artifacts` remain evidence for a mapping or taxonomy. They do not automatically replace or exhaust a concept's `dcterms:source` assertions. A Paper used as a source may also be provenance for a taxonomy; those are separate relationships and need separate graph semantics.
 
-## 7. Legacy P0 subject-link correction candidates
+## 7. Legacy P0 subject-link correction (completed)
 
-The expanded live preflight audited all Paper resources in scope and found **32** outgoing statements using ORKG predicate P0 – addresses. The current ORKG definition of P0 is a physical address, not a scholarly subject relation. All 32 statements point to canonical DIO/ODI concept resources and are candidates for an in-place conversion to hasSubject, subject to source-content review.
+The expanded live preflight audited all Paper resources in scope and found **32** outgoing statements using ORKG predicate P0 – addresses. The current ORKG definition of P0 is a physical address, not a scholarly subject relation. All 32 statements pointed to canonical DIO/ODI concept resources and were confirmed as subject relations by source-content review. They have now been corrected in place to the ORKG `hasSubject` predicate.
 
 | Source Paper | Resource ID | Statement IDs | Concept targets | Count |
 |---|---|---|---|---:|
@@ -175,11 +175,11 @@ The expanded live preflight audited all Paper resources in scope and found **32*
 
 **Crisis Paper (R2000463):** the two existing links target Identity Collapse and Entity Resolution Anomaly. The published description explicitly identifies Identity Collapse as one of the four anomalies; the broader Entity Resolution Anomaly term is the historical grouping introduced in this paper and recorded as such in the current Reference Vocabulary. Both targets are therefore appropriate subject concepts, but must be represented by hasSubject, not by a physical-address predicate. <Cite refs={["turn820710search1","turn820710search2"]} />
 
-### Proposed correction
+### Production correction and verification
 
-The proposed replacement is the existing ORKG predicate hasSubject (ID hasSubject, label has subject). Its current live identity has been checked. The preflight emits a **review-only migration plan** proposing an in-place predicate update for each existing statement, preserving its statement ID, subject Paper and object concept. It does not create replacement statements, delete anything, or perform a production write.
+The replacement is the existing ORKG predicate `hasSubject` (ID `hasSubject`, label `has subject`). Its live identity was verified during preflight. The guarded publisher updated each existing Statement in place, preserving its Statement ID, subject Paper and object concept. It did not create replacement statements or delete records.
 
-The earlier six-edge MVDIO subset recorded in the initial graph audit was incomplete. The live outgoing-statement scan establishes 30 current P0 links on MVDIO and two further links on the Crisis Paper. The expanded live report now records all 32 statements and separates the candidates by Paper in legacy_P0_migration_audit.plans_by_paper. It also scans all outgoing statements for both Papers and confirms **zero existing parallel hasSubject statements** for the 32 target pairs; all 32 are clear candidates for an in-place update, subject to explicit production approval.
+The earlier six-edge MVDIO subset recorded in the initial graph audit was incomplete. The live outgoing-statement scan established 30 P0 links on MVDIO and two further links on the Crisis Paper. The fresh pre-production scan [#50207349224](https://github.com/dan-beranek/api-integr-runner/actions/runs/50207349224) confirmed **zero existing parallel `hasSubject` statements** for the 32 target pairs.
 
 The prior Taxonomic Note repair is a procedural precedent: its five P0 addresses statements were converted in place to hasSubject, with statement IDs and target Resources preserved. It does not authorize an automatic migration of these 32 separate edges. The migration is now complete. A fresh canonical-label-aligned dry-run [#50207349224](https://github.com/dan-beranek/api-integr-runner/actions/runs/50207349224) verified all 32 candidates and zero parallel `hasSubject` duplicates. The separately approved production apply [#50208863862](https://github.com/dan-beranek/api-integr-runner/actions/runs/50208863862) updated all 32 Statements in place and read each one back successfully. The Statement IDs, subjects and objects were preserved; no delete/recreate operation or automatic retry was used. The current audit record is maintained in [the migration manifest](../reports/orkg-legacy-p0-subject-migration-manifest.json).
 
