@@ -172,11 +172,18 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertEqual(definition["language"], "en")
         self.assertNotIn("datatype", definition)
         self.assertEqual(
-            definition["projection_status"], "blocked_pending_language_tag_fidelity"
+            definition["projection_status"],
+            "eligible_english_single_language_projection",
         )
-        self.assertIn("language-tag field", definition["blocking_reason"])
+        self.assertEqual(definition["source_language"], "en")
+        self.assertEqual(definition["projection_language"], "en")
+        self.assertEqual(definition["datatype"], "xsd:string")
+        self.assertIn("canonical vocabulary remain authoritative", definition["language_policy"])
         self.assertEqual(
-            plan["summary"]["definition_candidates_blocked_for_language_fidelity"], 1
+            plan["summary"]["definition_candidates_blocked_for_language_fidelity"], 0
+        )
+        self.assertEqual(
+            plan["summary"]["definition_candidates_eligible_for_english_projection"], 1
         )
         self.assertEqual(plan["summary"]["definition_write_operations_planned"], 0)
 
