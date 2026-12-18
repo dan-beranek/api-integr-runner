@@ -1,3 +1,4 @@
+import csv
 import tempfile
 import unittest
 from pathlib import Path
@@ -130,6 +131,23 @@ class ExportV2Tests(unittest.TestCase):
         self.assertIn((metric, export.RDF.type, URIRef("https://method.danielberanek.cz/dio-mf/#MetricSpecification")), graph)
         self.assertIn((URIRef("https://method.danielberanek.cz/dio-mf/#usesMethod"), export.RDF.type, export.OWL.ObjectProperty), graph)
         self.assertIn((URIRef("https://method.danielberanek.cz/dio-mf/"), export.RDF.type, export.OWL.Ontology), graph)
+
+    def test_dio_mf_crosswalk_csv_uses_union_of_metric_and_method_fields(self):
+        rows = [
+            {"kind": "method", "identifier": "cosine", "canonical_uri": "https://example.test/method/cosine"},
+            {"kind": "metric", "identifier": "SCI", "canonical_uri": "https://example.test/metric/SCI", "page_url": "https://example.test/SCI", "status": "active"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "crosswalk.csv"
+            export.write_crosswalk_csv(path, rows)
+            with path.open(encoding="utf-8", newline="") as stream:
+                reader = csv.DictReader(stream)
+                records = list(reader)
+                fields = reader.fieldnames
+            self.assertIn("page_url", fields)
+            self.assertIn("status", fields)
+            self.assertEqual(records[0]["page_url"], "")
+            self.assertEqual(records[1]["status"], "active")
 
     def test_six_named_graph_rdf_serializations_round_trip(self):
         ds = Dataset()
