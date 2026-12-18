@@ -6,6 +6,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
+    paths:
+      - ".github/workflows/orkg-schema-read-only-lookup.yml"
 
 permissions:
   contents: read
@@ -198,12 +200,10 @@ jobs:
               "R2000511": "Semantic Vulnerability",
               "R2000512": "Reconstruction Capture",
           }
-          note_candidate_predicates = [
-              "skos:scopeNote", "skos:historyNote", "SKOS:scopeNote", "SKOS:historyNote",
-              "http://www.w3.org/2004/02/skos/core#scopeNote",
-              "http://www.w3.org/2004/02/skos/core#historyNote",
-              "P7037", "P44173", "P7047", "P24009",
-          ]
+          # Exact SKOS URI/QName resolution is handled by the predicate
+          # catalogue queries above. Here we only inspect the three existing
+          # generic predicates most likely to contain legacy note-like values.
+          note_candidate_predicates = ["P7037", "P44173", "P7047"]
           for resource_id, resource_label in note_bearing_resources.items():
               for predicate_id in note_candidate_predicates:
                   key = f"concept_annotation:{resource_id}:{predicate_id}"
