@@ -134,7 +134,7 @@ def summarize_record(record: dict[str, Any]) -> dict[str, Any]:
     out["creator_present"] = bool(record.get("hasCreator"))
     out["publisher_present"] = bool(record.get("publisher"))
     out["contributor_present"] = bool(record.get("hasContributor"))
-    out["submission_status"] = publisher.status_codes(record)
+    out["submission_status"] = sorted(publisher.status_codes(record))
     return out
 
 
