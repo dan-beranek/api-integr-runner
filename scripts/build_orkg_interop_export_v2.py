@@ -226,6 +226,14 @@ def serialize_dataset(ds,out):
     check(len(contexts)==6,f"Expected six named graphs, found {len(contexts)}")
     return {"named_graphs":6,"named_graph_triple_counts":counts,"named_graph_triples":sum(counts.values()),"flattened_union_triples":len(union),"dataset_quads":len(expected),"roundtrip":"passed"}
 
+def write_crosswalk_csv(path: Path, rows: list[dict]) -> None:
+    fields = list(dict.fromkeys(key for row in rows for key in row))
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        if fields:
+            writer.writeheader()
+            writer.writerows(rows)
+
 def copy_and_crosswalks(out,d,a,cfg_path,requirements):
     src=out/"source-inputs"
     sources={
@@ -249,10 +257,8 @@ def copy_and_crosswalks(out,d,a,cfg_path,requirements):
     cross=out/"crosswalks"; cross.mkdir()
     writej(cross/"identity-crosswalk.json",identity); writej(cross/"dio-mf-crosswalk.json",d["mf_crosswalk"]); writej(cross/"registry-records.json",registry)
     for name,rows in (("identity-crosswalk",identity),("dio-mf-crosswalk",d["mf_crosswalk"])):
-        with (cross/f"{name}.csv").open("w",encoding="utf-8",newline="") as f:
-            fields=list(rows[0]); w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
-            for row in rows:
-                x={k:(json.dumps(v,ensure_ascii=False,sort_keys=True) if isinstance(v,(list,dict)) else v) for k,v in row.items()}; w.writerow(x)
+        prepared=[{k:(json.dumps(v,ensure_ascii=False,sort_keys=True) if isinstance(v,(list,dict)) else v) for k,v in row.items()} for row in rows]
+        write_crosswalk_csv(cross/f"{name}.csv",prepared)
 
 def build(a):
     cfg=loadj(a.config); d=load_inputs(a); g=d["audit"]; summary=d["summary"]; stats=validate_sources(d,g,summary,cfg,a)
