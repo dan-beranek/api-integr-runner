@@ -1,0 +1,90 @@
+name: ORKG — DIO/ODI Definition Publisher (Production)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Type exactly: APPLY-32-DIO-ODI-DEFINITIONS"
+        required: true
+        type: string
+      approval_reference:
+        description: "Human approval reference (recorded approval: ChatGPT conversation, 2026-12-18)"
+        required: true
+        default: "ChatGPT conversation approval, 2026-12-18"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-dio-odi-definition-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish and verify the 32 approved DIO/ODI definitions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate explicit production confirmation
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+          APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRMATION" = "APPLY-32-DIO-ODI-DEFINITIONS"
+          test -n "${APPROVAL_REFERENCE//[[:space:]]/}"
+        shell: bash
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Apply definitions with live preflight and read-back verification
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+        run: |
+          set -euo pipefail
+          mkdir -p orkg-enrichment
+          python -m py_compile \
+            scripts/orkg_plan_dio_odi_semantic_enrichment.py \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_publish_dio_odi_definitions.py
+          set +e
+          python scripts/orkg_publish_dio_odi_definitions.py \
+            --apply \
+            --confirm "$CONFIRMATION" \
+            --approval-reference "$APPROVAL_REFERENCE" \
+            > orkg-enrichment/definition-publisher-production.json \
+            2> orkg-enrichment/definition-publisher-production-error.txt
+          status=$?
+          set -e
+          if [ -s orkg-enrichment/definition-publisher-production.json ]; then
+            cat orkg-enrichment/definition-publisher-production.json
+          fi
+          if [ -s orkg-enrichment/definition-publisher-production-error.txt ]; then
+            cat orkg-enrichment/definition-publisher-production-error.txt >&2
+          fi
+          if [ "$status" -ne 0 ]; then
+            echo "::error::Definition publication failed. Some writes may already have succeeded; inspect ORKG before any retry."
+            exit "$status"
+          fi
+        shell: bash
+
+      - name: Upload production result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-odi-definition-publisher-production
+          path: |
+            orkg-enrichment/definition-publisher-production.json
+            orkg-enrichment/definition-publisher-production-error.txt
+          if-no-files-found: warn
+          retention-days: 90
