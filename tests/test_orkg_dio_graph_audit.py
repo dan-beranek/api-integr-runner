@@ -45,8 +45,16 @@ class DIOMFGraphAuditTraversalTests(unittest.TestCase):
 
 
 class ORKGGraphAuditSeedTests(unittest.TestCase):
-    def test_scope_note_predicate_is_in_default_seeds(self):
-        self.assertIn("P232022", MODULE.SEEDS)
+    def test_scope_and_history_note_predicates_are_default_seeds(self):
+        self.assertTrue({"P232022", "P232023"} <= MODULE.SEEDS)
+
+    def test_all_twelve_dio_mf_method_resources_are_default_seeds(self):
+        expected = {
+            "R182151", "R2003228", "R325619", "R691945", "R205032",
+            "R2003229", "R2003230", "R2003231", "R285709", "R2003232",
+            "R2003233", "R371149",
+        }
+        self.assertTrue(expected <= MODULE.SEEDS)
 
     def test_additional_predicate_and_resource_ids_are_accepted(self):
         result = MODULE.parse_additional_seed_ids("P232023,R2009999")
