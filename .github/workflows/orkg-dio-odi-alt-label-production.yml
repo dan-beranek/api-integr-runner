@@ -40,11 +40,11 @@ jobs:
 
       - name: Run guarded publisher
         env:
-          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
-          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
-          APPLY: \${{ inputs.apply }}
-          CONFIRMATION: \${{ inputs.confirmation }}
-          APPROVAL_REFERENCE: \${{ inputs.approval_reference }}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+          APPLY: ${{ inputs.apply }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
         run: |
           mkdir -p orkg-enrichment
           python -m py_compile \
@@ -59,7 +59,7 @@ jobs:
             exit 2
           fi
           set +e
-          python scripts/orkg_publish_dio_odi_alt_labels.py "\${args[@]}" \
+          python scripts/orkg_publish_dio_odi_alt_labels.py "${args[@]}" \
             > orkg-enrichment/alt-label-production-result.json \
             2> orkg-enrichment/alt-label-production-error.txt
           status=$?
