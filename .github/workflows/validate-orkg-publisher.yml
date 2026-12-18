@@ -19,7 +19,6 @@ on:
       - .github/workflows/orkg-dio-odi-definition-dry-run.yml
       - .github/workflows/orkg-dio-odi-alt-label-live-preflight.yml
       - .github/workflows/orkg-semantic-connectome-label-update.yml
-      - .github/workflows/orkg-dio-odi-alt-label-live-preflight.yml
   push:
     branches:
       - main
