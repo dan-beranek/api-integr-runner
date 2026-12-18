@@ -131,3 +131,35 @@ jobs:
           path: orkg-enrichment/
           if-no-files-found: warn
           retention-days: 90
+
+  dry_run:
+    name: Generate a read-only SKOS note publication plan
+    if: github.event_name == 'push'
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run authenticated read-only dry-run
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: |
+          mkdir -p orkg-enrichment-dry-run
+          python scripts/orkg_publish_dio_odi_notes.py \
+            > orkg-enrichment-dry-run/skos-note-dry-run.json
+          cat orkg-enrichment-dry-run/skos-note-dry-run.json
+        shell: bash
+      - name: Upload read-only dry-run plan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-odi-skos-note-read-only-dry-run
+          path: orkg-enrichment-dry-run/
+          if-no-files-found: warn
+          retention-days: 90
