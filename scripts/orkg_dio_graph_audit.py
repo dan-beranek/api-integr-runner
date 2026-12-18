@@ -232,7 +232,7 @@ def main() -> int:
     summary = {
         "schema": "dio-orkg-subgraph-summary/0.2.0",
         "generated_at": graph["generated_at"],
-        "seed_count": len(SEEDS),
+        "seed_count": len(seed_ids),
         "visited_resource_ids": len(visited),
         "node_count": len(nodes),
         "statement_count": len(statements),
