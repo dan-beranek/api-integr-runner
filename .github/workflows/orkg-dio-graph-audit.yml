@@ -8,6 +8,13 @@ on:
         required: false
         type: string
         default: ""
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/orkg_dio_graph_audit.py"
+      - "tests/test_orkg_dio_graph_audit.py"
+      - ".github/workflows/orkg-dio-graph-audit.yml"
   push:
     branches:
       - main
@@ -23,8 +30,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    name: Validate read-only audit seed handling
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile audit script and tests
+        run: python -m py_compile scripts/orkg_dio_graph_audit.py tests/test_orkg_dio_graph_audit.py
+      - name: Test seed validation
+        run: python -m unittest discover -s tests -p "test_orkg_dio_graph_audit.py" -v
+
   audit:
     name: Inventory the DIO/ODI ORKG subgraph
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
