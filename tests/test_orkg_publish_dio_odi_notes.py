@@ -6,6 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -153,7 +154,7 @@ class SKOSNotePublicationTests(unittest.TestCase):
                     "label": concept["preferred_label"],
                     "uri": concept["concept_uri"],
                 }
-            if "/api/predicates?" in url:
+            if "/api/predicates?" in url or "/api/statements?" in url:
                 return {"content": [], "total_elements": 0}
             raise AssertionError(f"Unexpected GET during dry-run: {url}")
 
@@ -201,18 +202,38 @@ class SKOSNotePublicationTests(unittest.TestCase):
             ):
                 MODULE["_verify_predicate"]("token", "P90001", expected)
 
-    def test_predicate_id_inspection_is_read_only_and_returns_actual_metadata(self):
-        actual = {
-            "id": "P232022",
-            "uri": "http://www.w3.org/2004/02/skos/core#scopeNote",
-            "label": "scope note",
+    def test_predicate_id_inspection_verifies_orkg_same_as_identity_read_only(self):
+        scope_uri = "http://www.w3.org/2004/02/skos/core#scopeNote"
+        statement = {
+            "id": "S90001",
+            "subject": {"id": "P232022", "_class": "predicate"},
+            "predicate": {"id": "SAME_AS", "_class": "predicate"},
+            "object": {"id": "L90001", "_class": "literal", "label": scope_uri},
         }
 
         def fake_get_json(url, headers=None):
             if url.endswith("/api/user"):
                 return {"id": "test-user"}
             if url.endswith("/api/predicates/P232022"):
-                return actual
+                return {
+                    "id": "P232022",
+                    "uri": None,
+                    "label": "scope note",
+                    "modifiable": True,
+                    "extraction_method": "UNKNOWN",
+                    "created_at": "2026-12-18T00:00:00Z",
+                }
+            if "/api/statements?" in url:
+                query = parse_qs(urlsplit(url).query)
+                if query.get("subject_id") == ["P232022"]:
+                    return {"content": [statement], "total_elements": 1}
+                return {"content": [], "total_elements": 0}
+            if url.endswith("/api/literals/L90001"):
+                return {
+                    "id": "L90001",
+                    "label": scope_uri,
+                    "datatype": "xsd:anyURI",
+                }
             raise AssertionError(f"Unexpected GET during Predicate inspection: {url}")
 
         with (
@@ -224,16 +245,22 @@ class SKOSNotePublicationTests(unittest.TestCase):
 
         self.assertEqual(result["mode"], "read_only_predicate_inspection")
         self.assertFalse(result["production_writes_performed"])
+        inspection = result["predicate_inspections"][0]
+        self.assertEqual(inspection["returned_id"], "P232022")
+        self.assertIsNone(inspection["uri"])
+        self.assertEqual(inspection["label"], "scope note")
+        self.assertTrue(inspection["modifiable"])
         self.assertEqual(
-            result["predicate_inspections"],
+            inspection["external_uri_links"],
             [{
-                "requested_id": "P232022",
-                "status": "readable",
-                "returned_id": "P232022",
-                "uri": "http://www.w3.org/2004/02/skos/core#scopeNote",
-                "label": "scope note",
+                "statement_id": "S90001",
+                "literal_id": "L90001",
+                "uri": scope_uri,
+                "datatype": "xsd:anyURI",
+                "verified": True,
             }],
         )
+        self.assertIsNone(inspection["external_uri_links_error"])
         post_entity.assert_not_called()
 
     def test_predicate_id_inspection_rejects_invalid_ids_before_network_call(self):
@@ -244,29 +271,73 @@ class SKOSNotePublicationTests(unittest.TestCase):
                 MODULE["run"](inspect_predicate_ids=["not-a-predicate"])
         obtain_token.assert_not_called()
 
-    def test_import_uses_original_skos_uris_and_ols_identifier(self):
+    def test_import_uses_original_skos_uris_and_ols_same_as_identity(self):
         expected_ids = {
             "scope_note": "P90001",
             "history_note": "P90002",
         }
+        literal_ids = {
+            "scope_note": "L90001",
+            "history_note": "L90002",
+        }
+        uris = {
+            key: config["uri"]
+            for key, config in MODULE["PREDICATE_CONFIG"].items()
+        }
+
         def fake_post_entity(token, endpoint, payload, prefix, context):
             self.assertEqual(endpoint, "import/predicates")
             self.assertEqual(payload["ontology"], "skos")
-            if payload["uri"].endswith("#scopeNote"):
+            if payload["uri"] == uris["scope_note"]:
                 return expected_ids["scope_note"]
-            if payload["uri"].endswith("#historyNote"):
+            if payload["uri"] == uris["history_note"]:
                 return expected_ids["history_note"]
             self.fail("Unexpected predicate URI")
 
+        def fake_statement(key):
+            return {
+                "id": f"S{90001 if key == 'scope_note' else 90002}",
+                "subject": {"id": expected_ids[key], "_class": "predicate"},
+                "predicate": {"id": "SAME_AS", "_class": "predicate"},
+                "object": {
+                    "id": literal_ids[key],
+                    "_class": "literal",
+                    "label": uris[key],
+                },
+            }
+
         def fake_get_json(url, headers=None):
-            for key, config in MODULE["PREDICATE_CONFIG"].items():
-                predicate_id = expected_ids[key]
-                if url.endswith(f"/api/predicates/{predicate_id}"):
-                    return {
-                        "id": predicate_id,
-                        "label": config["label"],
-                        "uri": config["uri"],
-                    }
+            if "/api/predicates?" in url:
+                return {"content": [], "total_elements": 0}
+            if "/api/predicates/" in url:
+                predicate_id = url.rsplit("/", 1)[-1]
+                for key, known_id in expected_ids.items():
+                    if predicate_id == known_id:
+                        return {
+                            "id": predicate_id,
+                            "label": MODULE["PREDICATE_CONFIG"][key]["label"],
+                            "uri": None,
+                        }
+            if "/api/statements?" in url:
+                query = parse_qs(urlsplit(url).query)
+                subject_id = query.get("subject_id", [None])[0]
+                uri = query.get("object_label", [None])[0]
+                for key in ("scope_note", "history_note"):
+                    if (
+                        (subject_id is None or subject_id == expected_ids[key])
+                        and (uri is None or uri == uris[key])
+                    ):
+                        return {"content": [fake_statement(key)], "total_elements": 1}
+                return {"content": [], "total_elements": 0}
+            if "/api/literals/" in url:
+                literal_id = url.rsplit("/", 1)[-1]
+                for key, known_id in literal_ids.items():
+                    if literal_id == known_id:
+                        return {
+                            "id": literal_id,
+                            "label": uris[key],
+                            "datatype": "xsd:anyURI",
+                        }
             raise AssertionError(f"Unexpected predicate read-back: {url}")
 
         preflight = {
@@ -278,21 +349,38 @@ class SKOSNotePublicationTests(unittest.TestCase):
         with (
             patch.object(MODULE["common"], "post_entity", side_effect=fake_post_entity) as post_entity,
             patch.object(MODULE["common"], "get_json", side_effect=fake_get_json),
-            patch.dict(MODULE["import_predicates"].__globals__, {
-                "_exact_predicate_matches": lambda token, uri: [
-                    {
-                        "id": expected_ids["scope_note"] if uri.endswith("#scopeNote") else expected_ids["history_note"],
-                        "label": "scope note" if uri.endswith("#scopeNote") else "history note",
-                        "uri": uri,
-                    }
-                ]
-            }),
         ):
             result = MODULE["import_predicates"]("token", preflight)
 
         self.assertEqual(result["scope_note"]["id"], "P90001")
         self.assertEqual(result["history_note"]["id"], "P90002")
+        self.assertEqual(result["scope_note"]["_verified_external_uri_binding"], "ORKG SAME_AS -> xsd:anyURI Literal")
+        self.assertEqual(result["history_note"]["_verified_external_uri_binding"], "ORKG SAME_AS -> xsd:anyURI Literal")
         self.assertEqual(post_entity.call_count, 2)
+
+    def test_exact_predicate_lookup_resolves_ols_import_via_same_as_statement(self):
+        uri = MODULE["PREDICATE_CONFIG"]["scope_note"]["uri"]
+        statement = {
+            "id": "S90001",
+            "subject": {"id": "P232022", "_class": "predicate"},
+            "predicate": {"id": "SAME_AS", "_class": "predicate"},
+            "object": {"id": "L90001", "_class": "literal", "label": uri},
+        }
+
+        def fake_get_json(url, headers=None):
+            if "/api/predicates?" in url:
+                return {"content": [], "total_elements": 0}
+            if "/api/statements?" in url:
+                return {"content": [statement], "total_elements": 1}
+            if url.endswith("/api/predicates/P232022"):
+                return {"id": "P232022", "uri": None, "label": "scope note"}
+            raise AssertionError(f"Unexpected GET during exact predicate lookup: {url}")
+
+        with patch.object(MODULE["common"], "get_json", side_effect=fake_get_json):
+            matches = MODULE["_exact_predicate_matches"]("token", uri)
+
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["id"], "P232022")
 
 
 if __name__ == "__main__":
