@@ -68,10 +68,11 @@ class ExportV2Tests(unittest.TestCase):
             "candidates": candidates, "statement_results": results,
             "created_literal_ids": literal_ids, "created_statement_ids": statement_ids,
         }
-        cfg = {"inputs": {"reference_model": {"commit": "abc123"}}, "expected": {"mapping_registry_version": "0.4.6", "vocabulary_version": "0.2.3"}}
+        cfg = {"inputs": {"reference_model": {"commit": "def456"}, "skos_note_publication": {"reference_model_commit": "abc123"}}, "expected": {"mapping_registry_version": "0.4.6", "vocabulary_version": "0.2.3"}}
         report = export.validate_notes(result, nodes, statements, cfg)
         self.assertEqual(report["scope_notes"], 7)
         self.assertEqual(report["history_notes"], 3)
+        self.assertEqual(report["source_reference_model_commit"], "abc123")
         result["predicate_results"]["history_note"]["uri"] = "https://example.invalid/wrong"
         with self.assertRaisesRegex(export.ExportError, "external URI"):
             export.validate_notes(result, nodes, statements, cfg)

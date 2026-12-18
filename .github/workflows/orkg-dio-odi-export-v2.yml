@@ -134,9 +134,9 @@ jobs:
       - name: Upload versioned export package
         uses: actions/upload-artifact@v4
         with:
-          name: orkg-dio-odi-interop-v2.0.0
+          name: orkg-dio-odi-interop-v2.0.1
           path: |
-            dist/orkg-dio-odi-interop-v2.0.0.zip
-            dist/orkg-dio-odi-interop-v2.0.0.zip.sha256
+            dist/orkg-dio-odi-interop-v2.0.1.zip
+            dist/orkg-dio-odi-interop-v2.0.1.zip.sha256
           if-no-files-found: error
           retention-days: 90

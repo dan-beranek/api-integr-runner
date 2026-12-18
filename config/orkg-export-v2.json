@@ -1,5 +1,5 @@
 {
-  "export_version": "2.0.0",
+  "export_version": "2.0.1",
   "repository": "dan-beranek/api-integr-runner",
   "inputs": {
     "orkg_audit": {
@@ -10,7 +10,8 @@
     "skos_note_publication": {
       "run_id": 50262359765,
       "artifact_id": 17210154651,
-      "artifact_name": "orkg-dio-odi-skos-note-publication-result"
+      "artifact_name": "orkg-dio-odi-skos-note-publication-result",
+      "reference_model_commit": "2affca69eddbdcdda8d9b8612f53becb042dd878"
     },
     "dio_mf_import": {
       "run_id": 49615405181,
@@ -19,7 +20,7 @@
     },
     "reference_model": {
       "repository": "dan-beranek/dio-odi-reference-model",
-      "commit": "2affca69eddbdcdda8d9b8612f53becb042dd878"
+      "commit": "6eac711db5e41ae1576ad7f7052d52cdd6cdf5aa"
     },
     "dio_mf_source": {
       "repository": "dan-beranek/dio-measurement-framework",
@@ -29,7 +30,7 @@
   "expected": {
     "vocabulary_version": "0.2.3",
     "mapping_registry_version": "0.4.6",
-    "external_reception_registry_version": "0.1.26",
+    "external_reception_registry_version": "0.1.27",
     "metric_catalogue_version": "1.0.0",
     "method_catalogue_version": "1.0.0",
     "application_vocabulary_version": "0.1.0",

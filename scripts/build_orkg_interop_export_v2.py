@@ -58,7 +58,7 @@ def validate_notes(n, nodes, stmts, cfg):
     check(n.get("mode")=="production_apply" and n.get("production_writes_performed") is True and n.get("verification")=="VERIFIED","SKOS production note result not VERIFIED")
     check((n.get("note_count"),n.get("scope_note_count"),n.get("history_note_count"))==(10,7,3),"Expected 10 notes: 7 scopeNote + 3 historyNote")
     check((n.get("created_literal_count"),n.get("created_statement_count"),n.get("reused_literal_count"),n.get("reused_statement_count"))==(10,10,0,0),"Unexpected note Literal/Statement create or reuse counts")
-    check(n.get("reference_model_commit")==cfg["inputs"]["reference_model"]["commit"] and n.get("mapping_registry_version")==cfg["expected"]["mapping_registry_version"] and n.get("vocabulary_version")==cfg["expected"]["vocabulary_version"],"Note source pin or vocabulary version mismatch")
+    check(n.get("reference_model_commit")==cfg["inputs"]["skos_note_publication"]["reference_model_commit"] and n.get("mapping_registry_version")==cfg["expected"]["mapping_registry_version"] and n.get("vocabulary_version")==cfg["expected"]["vocabulary_version"],"SKOS note publication source pin or vocabulary version mismatch")
     for key,(pid,uri) in exp.items():
         p=n.get("predicate_results",{}).get(key,{})
         check((p.get("predicate_id"),p.get("uri"),p.get("status"))==(pid,uri,"verified_exact_uri"),f"{key} exact external URI verification failed")
@@ -79,7 +79,7 @@ def validate_notes(n, nodes, stmts, cfg):
         check((l.get("entity_type"),l.get("datatype"),l.get("label"))==("literal","xsd:string",c["value"]),f"Wrong note Literal {lid}")
         check(row.get("created_in_this_run") is True,f"Note Statement {sid} not created in approved batch")
     check(literals==set(n.get("created_literal_ids",[])) and statements==set(n.get("created_statement_ids",[])),"Created note IDs mismatch result rows")
-    return {"scope_note_predicate":"P232022","history_note_predicate":"P232023","scope_notes":7,"history_notes":3,"literal_ids":sorted(literals),"statement_ids":sorted(statements),"approval_reference":n.get("approval_reference")}
+    return {"scope_note_predicate":"P232022","history_note_predicate":"P232023","scope_notes":7,"history_notes":3,"literal_ids":sorted(literals),"statement_ids":sorted(statements),"approval_reference":n.get("approval_reference"),"source_reference_model_commit":n.get("reference_model_commit")}
 
 def validate_sources(d,g,summary,cfg,a):
     checkout(a.reference_model_dir,cfg["inputs"]["reference_model"]["commit"],"Reference Model")
