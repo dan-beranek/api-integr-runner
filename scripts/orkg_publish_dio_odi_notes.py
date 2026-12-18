@@ -281,6 +281,40 @@ def resolve_predicates(token: str) -> dict[str, dict | None]:
     return resolved
 
 
+def inspect_predicate_ids(token: str, predicate_ids: list[str]) -> list[dict]:
+    """Read selected ORKG Predicates by ID without performing any writes."""
+    results = []
+    for predicate_id in predicate_ids:
+        try:
+            predicate = common.get_json(
+                f"{common.ORKG_BASE}/api/predicates/{predicate_id}",
+                headers=common.api_headers(token),
+            )
+        except common.SafeFailure as exc:
+            results.append({
+                "requested_id": predicate_id,
+                "status": "request_failed",
+                "error": str(exc)[:320],
+            })
+            continue
+
+        def safe_field(value: object):
+            if isinstance(value, str):
+                return value[:240] + ("…" if len(value) > 240 else "")
+            if value is None or isinstance(value, (bool, int, float)):
+                return value
+            return f"<{type(value).__name__}>"
+
+        results.append({
+            "requested_id": predicate_id,
+            "status": "readable",
+            "returned_id": safe_field(predicate.get("id")),
+            "uri": safe_field(predicate.get("uri")),
+            "label": safe_field(predicate.get("label")),
+        })
+    return results
+
+
 def _find_literal(token: str, value: str) -> str | None:
     matches = common.find_literals_by_exact_label(token, value, DATATYPE)
     by_id = {
@@ -575,7 +609,28 @@ def publish(token: str, rows: list[dict]) -> dict:
     }
 
 
-def run(*, apply: bool = False, confirmation: str = "", approval_reference: str = "") -> dict:
+def run(
+    *,
+    apply: bool = False,
+    confirmation: str = "",
+    approval_reference: str = "",
+    inspect_predicate_ids: list[str] | None = None,
+) -> dict:
+    inspect_ids = inspect_predicate_ids or []
+    if inspect_ids and apply:
+        raise NotePublicationError("Predicate ID inspection is read-only and cannot be combined with --apply.")
+    if inspect_ids and (confirmation or approval_reference):
+        raise NotePublicationError("Predicate ID inspection cannot be combined with production confirmation.")
+    if len(inspect_ids) > 10 or len(set(inspect_ids)) != len(inspect_ids):
+        raise NotePublicationError("Predicate ID inspection accepts at most ten unique IDs.")
+    if any(
+        not isinstance(predicate_id, str)
+        or not predicate_id.startswith("P")
+        or not predicate_id[1:].isdigit()
+        for predicate_id in inspect_ids
+    ):
+        raise NotePublicationError("Predicate ID inspection requires IDs in the form P followed by digits.")
+
     if apply and (
         confirmation != CONFIRMATION_PHRASE or not approval_reference.strip()
     ):
@@ -586,6 +641,21 @@ def run(*, apply: bool = False, confirmation: str = "", approval_reference: str 
         raise NotePublicationError(
             "Confirmation and approval reference are accepted only with --apply."
         )
+
+    if inspect_ids:
+        token = common.obtain_token()
+        user = common.get_json(
+            f"{common.ORKG_BASE}/api/user",
+            headers=common.api_headers(token),
+        )
+        if not user.get("id"):
+            raise NotePublicationError("Authenticated ORKG profile could not be verified.")
+        return {
+            "mode": "read_only_predicate_inspection",
+            "predicate_inspections": inspect_predicate_ids(token, inspect_ids),
+            "production_writes_performed": False,
+            "approval_reference": None,
+        }
 
     ttl, registry = planner.fetch_reference_sources()
     plan = planner.build_plan(ttl, registry)
@@ -711,12 +781,14 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true", help="Perform production writes after full preflight.")
     parser.add_argument("--confirm", default="", help="Exact production-apply confirmation phrase.")
     parser.add_argument("--approval-reference", default="", help="Reference to explicit human production approval.")
+    parser.add_argument("--inspect-predicate-id", action="append", default=[], metavar="P_ID", help="Read a specific ORKG Predicate ID without writes; repeat for multiple IDs.")
     args = parser.parse_args()
     try:
         result = run(
             apply=args.apply,
             confirmation=args.confirm,
             approval_reference=args.approval_reference,
+            inspect_predicate_ids=args.inspect_predicate_id,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0

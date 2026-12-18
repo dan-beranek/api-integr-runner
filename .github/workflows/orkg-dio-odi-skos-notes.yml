@@ -16,6 +16,11 @@ on:
         description: "Reference to explicit production approval"
         required: false
         type: string
+      predicate_ids_to_inspect:
+        description: "Optional comma-separated Predicate IDs for read-only inspection (e.g. P232022); incompatible with apply"
+        required: false
+        type: string
+        default: ""
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
@@ -82,9 +87,21 @@ jobs:
           APPLY: ${{ inputs.apply }}
           CONFIRMATION: ${{ inputs.confirmation }}
           APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+          PREDICATE_IDS_TO_INSPECT: ${{ inputs.predicate_ids_to_inspect }}
         run: |
           mkdir -p orkg-enrichment
           args=()
+          if [[ -n "$PREDICATE_IDS_TO_INSPECT" ]]; then
+            if [[ "$APPLY" == "true" || -n "$CONFIRMATION" || -n "$APPROVAL_REFERENCE" ]]; then
+              echo "Predicate ID inspection is read-only and cannot be combined with production apply or approval fields." >&2
+              exit 2
+            fi
+            IFS=',' read -r -a predicate_ids <<< "$PREDICATE_IDS_TO_INSPECT"
+            for predicate_id in "${predicate_ids[@]}"; do
+              predicate_id="$(printf '%s' "$predicate_id" | tr -d '[:space:]')"
+              args+=(--inspect-predicate-id "$predicate_id")
+            done
+          fi
           if [[ "$APPLY" == "true" ]]; then
             args+=(--apply --confirm "$CONFIRMATION" --approval-reference "$APPROVAL_REFERENCE")
           elif [[ -n "$CONFIRMATION" || -n "$APPROVAL_REFERENCE" ]]; then
