@@ -9,9 +9,12 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scripts import socioportal_publish as publisher
 
 API_KEY_ENV = "SOCIOPORTAL_API_KEY"
@@ -332,7 +335,13 @@ def verify_submission_metadata(record: dict[str, Any], expected: dict[str, Any])
     for field, value in expected.items():
         actual = record.get(field)
         if field == "contact":
-            if not actual:
+            contacts = actual if isinstance(actual, list) else ([actual] if actual else [])
+            if not any(
+                isinstance(item, dict)
+                and item.get("name") == AUTHOR_NAME
+                and str(item.get("email", "")).casefold() == AUTHOR_EMAIL.casefold()
+                for item in contacts
+            ):
                 missing.append(field)
         elif isinstance(value, list):
             if not verify_list_contains(actual, value):
