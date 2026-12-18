@@ -2,7 +2,7 @@ name: ORKG schema read-only lookup
 
 on:
   push:
-    branches: [orkg-dio-graph-diff-proposal]
+    branches: [orkg-dio-graph-diff-proposal, feat/orkg-semantic-enrichment-planner]
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
@@ -64,6 +64,30 @@ jobs:
                   "target phenomenon",
                   "has version",
                   "version",
+                  "scope note",
+                  "has scope note",
+                  "scope",
+                  "history note",
+                  "has history note",
+                  "history",
+                  "editorial note",
+                  "change note",
+                  "alternate label",
+                  "has alternate label",
+                  "alternative label",
+                  "alternative name",
+                  "alternate name",
+                  "synonym",
+                  "synonyms",
+                  "has synonym",
+                  "alias",
+                  "has alias",
+                  "preferred label",
+                  "label",
+                  "language",
+                  "has language",
+                  "language tag",
+                  "has language tag",
               ],
           }
 
@@ -126,6 +150,9 @@ jobs:
               "P37134", "description", "SCHEMAORG:description", "P18052",
               "P24009", "P17007", "P174490", "P41989", "P49049",
               "P188110", "P7037", "P14",
+              # Lexical annotation candidates: inspect exact predicate metadata and live usage.
+              "P36018", "P163024", "P188038", "P188040", "P188041", "P188044",
+              "hasSynonym", "P4001", "P105060", "P7047", "P44173", "P41708",
           ]
           for predicate_id in candidate_predicate_ids:
               try:

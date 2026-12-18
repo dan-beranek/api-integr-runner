@@ -1,0 +1,80 @@
+name: ORKG — Repair Legacy P0 Subject Links
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Dry-run is the default. Select apply only after explicit production approval."
+        type: choice
+        required: true
+        default: dry-run
+        options:
+          - dry-run
+          - apply
+      confirmation:
+        description: "For apply only, enter APPLY-32-LEGACY-P0-TO-HASSUBJECT exactly."
+        type: string
+        required: false
+      approval_reference:
+        description: "For apply only, enter the approval record or change reference."
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-repair-legacy-p0-subject-links
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    name: Preflight and optionally repair 32 reviewed statements
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile and test the gated repair runner
+        run: |
+          python -m py_compile scripts/orkg_repair_legacy_p0_subject_links.py scripts/orkg_publish_manifest_dataset.py
+          python -m unittest discover -s tests -p "test_orkg_repair_legacy_p0_subject_links.py" -v
+        shell: bash
+
+      - name: Run read-only dry-run or explicitly confirmed apply
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+          REPAIR_MODE: ${{ inputs.mode }}
+          REPAIR_CONFIRMATION: ${{ inputs.confirmation }}
+          REPAIR_APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+        run: |
+          mkdir -p orkg-enrichment
+          if [ "$REPAIR_MODE" = "apply" ]; then
+            python scripts/orkg_repair_legacy_p0_subject_links.py \
+              --apply \
+              --confirmation "$REPAIR_CONFIRMATION" \
+              --approval-reference "$REPAIR_APPROVAL_REFERENCE" \
+              --manifest reports/orkg-legacy-p0-subject-migration-manifest.json \
+              > orkg-enrichment/legacy-p0-repair-result.json
+          else
+            python scripts/orkg_repair_legacy_p0_subject_links.py \
+              --manifest reports/orkg-legacy-p0-subject-migration-manifest.json \
+              > orkg-enrichment/legacy-p0-repair-result.json
+          fi
+        shell: bash
+
+      - name: Upload repair report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-legacy-p0-repair-report
+          path: orkg-enrichment/legacy-p0-repair-result.json
+          if-no-files-found: warn
+          retention-days: 14

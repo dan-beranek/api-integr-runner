@@ -1,0 +1,51 @@
+name: ORKG — Live DIO/ODI Preflight
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/orkg_preflight_dio_odi_concepts.py
+      - scripts/orkg_publish_reference_model_relations.py
+      - scripts/orkg_publish_manifest_dataset.py
+      - .github/workflows/orkg-preflight-dio-odi-concepts.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-live-dio-odi-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Verify live DIO/ODI ORKG identities and relationships
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out integration runner
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile preflight and run unit tests
+        run: |
+          python -m py_compile scripts/orkg_preflight_dio_odi_concepts.py
+          python -m unittest discover -s tests -p "test_orkg_preflight_*.py" -v
+
+      - name: Run read-only live preflight
+        run: |
+          python scripts/orkg_preflight_dio_odi_concepts.py \
+            --output orkg-enrichment/live-preflight.json
+        shell: bash
+
+      - name: Upload live preflight report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-odi-live-preflight
+          path: orkg-enrichment/live-preflight.json
+          if-no-files-found: warn
+          retention-days: 14

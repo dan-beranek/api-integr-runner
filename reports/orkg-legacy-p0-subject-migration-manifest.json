@@ -1,0 +1,479 @@
+{
+  "schema": "dio-odi-orkg-legacy-p0-subject-migration/0.1.0",
+  "generated_at": "2026-12-17",
+  "source": {
+    "integration_runner_repository": "dan-beranek/api-integr-runner",
+    "live_preflight_run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50181933605",
+    "live_preflight_artifact_id": 17176000735,
+    "reference_vocabulary_version": "0.2.2",
+    "mapping_registry_version": "0.4.2",
+    "evidence_note": "Registry 0.4.3 is proposed in Reference Model PR #184 and is not yet merged into main.",
+    "live_preflight_generated_at": "2026-12-17T23:20:19Z"
+  },
+  "current_predicate": {
+    "id": "P0",
+    "label": "addresses",
+    "live_description": "Physical address of the item."
+  },
+  "proposed_predicate": {
+    "id": "hasSubject",
+    "label": "has subject",
+    "live_status": "verified"
+  },
+  "migration_policy": {
+    "mode": "manifest_only",
+    "production_writes_performed": false,
+    "automatic_execution_allowed": false,
+    "required_before_write": [
+      "Review every source Paper-to-concept relation against its content.",
+      "Re-fetch every statement and verify exact subject, P0 predicate and object.",
+      "Verify hasSubject identity again.",
+      "Update the existing statement in place; preserve its statement ID and object.",
+      "Read the updated statement back and verify the full triple."
+    ],
+    "no_delete_recreate": true
+  },
+  "summary": {
+    "paper_count": 2,
+    "statement_count": 32,
+    "mvdio_statement_count": 30,
+    "crisis_statement_count": 2
+  },
+  "papers": [
+    {
+      "subject_id": "R2000482",
+      "subject_label": "Minimum Viable Digital Identity Optimization (DIO)",
+      "source_identifier_doi": "10.5281/zenodo.23226205",
+      "semantic_review": {
+        "status": "reviewed_candidate_not_production_approved",
+        "rationale": "The MVDIO publisher's curated MVDIO_CONCEPTS list identifies these 30 canonical concepts as substantively addressed by the Paper; the publisher created each Paper-to-concept edge using the predicate label 'addresses'. This establishes the intended subject relation, while live ORKG confirms P0's actual meaning is a physical address.",
+        "source": [
+          "scripts/orkg_publish_mvdio.py",
+          "https://zenodo.org/records/23226205"
+        ]
+      },
+      "statements": [
+        {
+          "statement_id": "S6838536",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000483",
+          "object_label": "Digital Identity Optimization",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838537",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000484",
+          "object_label": "Minimum Viable Digital Identity Optimization",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838538",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000485",
+          "object_label": "Semantic Field",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838539",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000486",
+          "object_label": "K6 Semantic Connectome",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838540",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000487",
+          "object_label": "Entity",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838541",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000488",
+          "object_label": "Representation",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838542",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000489",
+          "object_label": "Interpretation",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838543",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000490",
+          "object_label": "Trust",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838544",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000491",
+          "object_label": "Relationship",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838545",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000492",
+          "object_label": "Reconstruction",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838546",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000493",
+          "object_label": "Referential Continuity",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838547",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000494",
+          "object_label": "Distributed Digital Representational State",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838548",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000495",
+          "object_label": "Observer",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838549",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000496",
+          "object_label": "Observation Domain",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838550",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000497",
+          "object_label": "Reconstruction Mechanism",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838551",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000498",
+          "object_label": "DIO Problem",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838552",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000499",
+          "object_label": "DIO Intervention",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838553",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000500",
+          "object_label": "Identity-Preserving Constraint",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838554",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000501",
+          "object_label": "Identity-Preserving Constraints",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838555",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000502",
+          "object_label": "Essential Vector",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838556",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000503",
+          "object_label": "Identity-Preserving Variation",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838557",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000504",
+          "object_label": "Merge Failure",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838558",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000505",
+          "object_label": "Split Failure",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838559",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000506",
+          "object_label": "Semantic Fragmentation",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838560",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000507",
+          "object_label": "Temporal Discontinuity",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838561",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000508",
+          "object_label": "Temporal Misalignment",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838562",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000509",
+          "object_label": "Contextual Displacement",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838563",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000510",
+          "object_label": "Identity Collapse",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838564",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000511",
+          "object_label": "Semantic Vulnerability",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838565",
+          "subject_id": "R2000482",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000512",
+          "object_label": "Reconstruction Capture",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        }
+      ]
+    },
+    {
+      "subject_id": "R2000463",
+      "subject_label": "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions",
+      "source_identifier_doi": "10.5281/zenodo.22257503",
+      "semantic_review": {
+        "status": "reviewed_candidate_not_production_approved",
+        "rationale": "Identity Collapse is explicitly one of the four anomalies described by the published Paper. Entity Resolution Anomaly is the historical grouping term introduced in this Paper and recorded as such in the current Reference Vocabulary. Both targets are appropriate subject concepts, but the P0 predicate is not.",
+        "source": [
+          "https://zenodo.org/records/22416026",
+          "https://zenodo.org/records/22257504"
+        ]
+      },
+      "statements": [
+        {
+          "statement_id": "S6838566",
+          "subject_id": "R2000463",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000510",
+          "object_label": "Identity Collapse",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        },
+        {
+          "statement_id": "S6838575",
+          "subject_id": "R2000463",
+          "current_predicate_id": "P0",
+          "current_predicate_label": "addresses",
+          "object_id": "R2000525",
+          "object_label": "Entity Resolution Anomaly",
+          "proposed_predicate_id": "hasSubject",
+          "proposed_predicate_label": "has subject",
+          "proposed_operation": "update_existing_statement_predicate_in_place",
+          "statement_id_must_be_preserved": true
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "statement_ids_unique": true,
+    "subject_statement_consistency": true,
+    "target_resource_ids_canonical": true,
+    "current_predicate_exact": true,
+    "replacement_predicate_live_verified": true,
+    "reviewed_content_basis_recorded": true,
+    "production_approval": false
+  },
+  "live_duplicate_check": {
+    "status": "verified_live",
+    "hasSubject_duplicates": 0,
+    "clear_migration_candidates": 32,
+    "papers_checked": [
+      "R2000463",
+      "R2000482"
+    ],
+    "run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50181933605",
+    "artifact_id": 17176000735,
+    "note": "Successful read-only outgoing-statement scan used as the evidence anchor for this manifest; no different hasSubject statement exists for any of the 32 target concept pairs. Production writes remain disabled."
+  }
+}
