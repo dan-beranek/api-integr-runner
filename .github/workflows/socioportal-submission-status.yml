@@ -54,6 +54,6 @@ jobs:
       - name: Inspect existing SocioPortal metadata (GET only)
         if: github.event_name != 'pull_request'
         env:
-          SOCIOPORTAL_API_KEY: \${{ secrets.SOCIOPORTAL_API_KEY }}
+          SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
         run: python scripts/socioportal_metadata_audit.py
         shell: bash
