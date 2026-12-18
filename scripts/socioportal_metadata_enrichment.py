@@ -251,6 +251,7 @@ def summarize_agent_candidate(record: dict[str, Any]) -> dict[str, Any]:
         "name": record.get("name"),
         "agent_type": record.get("agentType"),
         "homepage": record.get("homepage"),
+        "identifiers": identifier_summaries,
         "orcid_identifiers": [
             item for item in identifier_summaries
             if item.get("schemaAgency") == "ORCID"
