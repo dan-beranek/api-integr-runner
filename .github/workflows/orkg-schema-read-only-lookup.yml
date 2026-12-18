@@ -157,6 +157,19 @@ jobs:
                   except Exception as exc:
                       output["queries"][f"{entity_type}_id:{entity_id}"] = {"error": str(exc)}
 
+          # Resolve the canonical SKOS note properties by ORKG's exact URI filter.
+          # Label text search is not sufficient for identity resolution.
+          for source_property_uri in [
+              "http://www.w3.org/2004/02/skos/core#scopeNote",
+              "http://www.w3.org/2004/02/skos/core#historyNote",
+          ]:
+              try:
+                  output["queries"][f"predicate_uri:{source_property_uri}"] = get(
+                      "/predicates", {"uri": source_property_uri, "size": 100}
+                  )
+              except Exception as exc:
+                  output["queries"][f"predicate_uri:{source_property_uri}"] = {"error": str(exc)}
+
           # Inspect generic predicate candidates for the minimal Metric Specification template.
           candidate_predicate_ids = [
               "P37134", "description", "SCHEMAORG:description", "P18052",
