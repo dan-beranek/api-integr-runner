@@ -2,7 +2,7 @@ name: ORKG schema read-only lookup
 
 on:
   push:
-    branches: [orkg-dio-graph-diff-proposal]
+    branches: [orkg-dio-graph-diff-proposal, feat/orkg-semantic-enrichment-planner]
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
