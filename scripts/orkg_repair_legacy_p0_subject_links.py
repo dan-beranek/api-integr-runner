@@ -50,14 +50,56 @@ def load_manifest(path: str | Path) -> dict:
 def validate_manifest(manifest: dict) -> list[dict]:
     if manifest.get("schema") != EXPECTED_SCHEMA:
         raise MigrationError("Unsupported migration manifest schema.")
-    if manifest.get("migration_policy", {}).get("mode") != "manifest_only":
-        raise MigrationError("Manifest is not marked as a review-only migration manifest.")
-    if manifest.get("migration_policy", {}).get("production_writes_performed") is not False:
-        raise MigrationError("Manifest must not claim that production writes were performed.")
-    if manifest.get("migration_policy", {}).get("automatic_execution_allowed") is not False:
+    policy = manifest.get("migration_policy") or {}
+    validation = manifest.get("validation") or {}
+    migration_mode = policy.get("mode")
+    if migration_mode not in {"manifest_only", "completed_in_place_update"}:
+        raise MigrationError("Unsupported legacy P0 migration manifest mode.")
+    if policy.get("automatic_execution_allowed") is not False:
         raise MigrationError("Automatic execution must remain disabled.")
-    if manifest.get("validation", {}).get("production_approval") is not False:
-        raise MigrationError("Manifest must not claim production approval.")
+
+    if migration_mode == "manifest_only":
+        if policy.get("production_writes_performed") is not False:
+            raise MigrationError("A review-only manifest must not claim production writes.")
+        if validation.get("production_approval") is not False:
+            raise MigrationError("A review-only manifest must not claim production approval.")
+        expected_review_status = "reviewed_candidate_not_production_approved"
+    else:
+        if policy.get("production_writes_performed") is not True:
+            raise MigrationError("A completed manifest must record its production writes.")
+        if validation.get("production_approval") is not True:
+            raise MigrationError("A completed manifest must retain its production approval evidence.")
+        revalidation = manifest.get("revalidation") or {}
+        execution = manifest.get("execution_result") or {}
+        live_check = manifest.get("live_duplicate_check") or {}
+        required_urls = (
+            revalidation.get("production_apply_run"),
+            execution.get("run"),
+            revalidation.get("triggering_dry_run"),
+            live_check.get("run"),
+        )
+        if (
+            revalidation.get("live_orkg_revalidation") != "verified"
+            or revalidation.get("production_writes_performed") is not True
+            or not revalidation.get("production_approval_reference")
+            or not revalidation.get("production_applied_at")
+            or execution.get("mode") != "production_apply"
+            or execution.get("production_writes_performed") is not True
+            or execution.get("read_back_verified") is not True
+            or execution.get("updated_count") != EXPECTED_STATEMENT_COUNT
+            or execution.get("automatic_retries") != 0
+            or execution.get("approval_reference") != revalidation.get("production_approval_reference")
+            or execution.get("run") != revalidation.get("production_apply_run")
+            or live_check.get("status") != "verified_live"
+            or live_check.get("hasSubject_duplicates") != 0
+            or live_check.get("clear_migration_candidates") != EXPECTED_STATEMENT_COUNT
+            or not all(isinstance(url, str) and url.startswith("https://github.com/") for url in required_urls)
+            or not isinstance(execution.get("updated_statement_ids"), list)
+            or len(execution["updated_statement_ids"]) != EXPECTED_STATEMENT_COUNT
+            or len(set(execution["updated_statement_ids"])) != EXPECTED_STATEMENT_COUNT
+        ):
+            raise MigrationError("Completed migration evidence is incomplete or inconsistent.")
+        expected_review_status = "reviewed_and_production_approved"
     if manifest.get("current_predicate") != {
         "id": OLD_PREDICATE_ID,
         "label": OLD_PREDICATE_LABEL,
@@ -84,8 +126,8 @@ def validate_manifest(manifest: dict) -> list[dict]:
             raise MigrationError("Manifest contains an invalid source Paper Resource ID.")
         if not isinstance(paper_label, str) or not paper_label.strip():
             raise MigrationError(f"Paper {paper_id} has no expected label.")
-        if (paper.get("semantic_review") or {}).get("status") != "reviewed_candidate_not_production_approved":
-            raise MigrationError(f"Paper {paper_id} has no reviewed-but-not-approved semantic assessment.")
+        if (paper.get("semantic_review") or {}).get("status") != expected_review_status:
+            raise MigrationError(f"Paper {paper_id} semantic-review status does not match the manifest mode.")
 
         statements = paper.get("statements")
         if not isinstance(statements, list):
@@ -136,6 +178,11 @@ def validate_manifest(manifest: dict) -> list[dict]:
         raise MigrationError(
             f"Expected {EXPECTED_STATEMENT_COUNT} statements; found {len(rows)}."
         )
+    if migration_mode == "completed_in_place_update":
+        execution_ids = set((manifest.get("execution_result") or {}).get("updated_statement_ids", []))
+        manifest_ids = {row["statement_id"] for row in rows}
+        if execution_ids != manifest_ids:
+            raise MigrationError("Completed migration IDs do not match the exact manifest Statement set.")
     if summary.get("paper_count") != len(papers):
         raise MigrationError("Paper count does not match the manifest.")
     if {paper.get("subject_id") for paper in papers} != {"R2000482", "R2000463"}:
