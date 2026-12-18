@@ -18,21 +18,32 @@ The 2026-12-15 export package version 1.0.0 is a historical baseline, not the fi
 
 ### A. Finish the SKOS scope/history publication code path
 
-**Live inspection result — 2026-12-18, workflow run [#50219673357](https://github.com/dan-beranek/api-integr-runner/actions/runs/50219673357):**
+**OR KG OLS identity behavior is now understood and verified.** ORKG's OLS import may leave native `Predicate.uri` null; its external URI is instead represented by an ORKG `SAME_AS` Statement to an `xsd:anyURI` Literal. The publisher was corrected in [PR #155](https://github.com/dan-beranek/api-integr-runner/pull/155), merged as `1c7be5157fed7ff8e94604669fd86e11a3faf892`. Focused tests passed (10 publisher tests, 22 planner tests); the broader validation suite passed 317 tests with one skip.
 
-- Predicate `P232022` exists with label `scope note`; its native `Predicate.uri` is null, which is expected for ORKG's OLS import representation.
-- Exact external URI identity is verified through Statement `S6843009` and Literal `L4130731`: `http://www.w3.org/2004/02/skos/core#scopeNote` with datatype `xsd:anyURI`.
-- Predicate is marked `modifiable: true`.
-- The inspection was read-only; `production_writes_performed=false`.
+**Live Predicate identity read-back — run [#50219673357](https://github.com/dan-beranek/api-integr-runner/actions/runs/50219673357):**
 
-This confirms that `P232022` does not need a URI-field repair. The remaining uncertainty is whether the entire ten-note publication plan reuses this Predicate and whether the history-note Predicate already exists. The push-triggered dry-run job is being added to answer that without production writes.
+- `P232022` exists with label `scope note`; native `Predicate.uri=null` is expected.
+- Exact SKOS URI: `http://www.w3.org/2004/02/skos/core#scopeNote`.
+- ORKG identity link: Statement `S6843009` → Literal `L4130731`, datatype `xsd:anyURI`.
+- `modifiable=true`; no production writes were performed.
 
-- Correct ORKG OLS Predicate identity verification to follow the backend's native representation: an ORKG `SAME_AS` Statement to an `xsd:anyURI` Literal may be the authoritative external-URI link even when `Predicate.uri` is null.
-- Extend read-only inspection to show Predicate metadata and all external URI links.
-- Add unit tests for the exact `SAME_AS` graph pattern, datatype verification, ID/label checks, duplicate/missing links, and the no-write inspection mode.
-- Automatically run a read-only inspection of the already encountered `P232022` after the code change reaches `main`. This inspection must not combine with apply or approval inputs.
-- Run the publisher in authenticated dry-run mode after the correction. Expected scope remains exactly two SKOS properties and ten canonical note values; the dry-run artifact must reveal whether the existing scope-note Predicate is reusable and whether history-note still needs importing. Do not assume the number of Predicate imports before that result is read.
-- Review exact target Resources and any pre-existing Literal/Statement matches. The publisher must stop on conflicting or ambiguous graph state and must never retry a possibly successful write blindly.
+**Full authenticated read-only dry-run — run [#50219902230](https://github.com/dan-beranek/api-integr-runner/actions/runs/50219902230), artifact [#17192662788](https://github.com/dan-beranek/api-integr-runner/actions/runs/50219902230/artifacts/17192662788):**
+
+| Item | Verified dry-run result |
+|---|---:|
+| Canonical note values | 10 (7 `scopeNote`, 3 `historyNote`) |
+| Target Resources | 10, all identity-verified |
+| `scopeNote` Predicate | Reuse `P232022`; exact external URI identity verified |
+| `historyNote` Predicate | Not imported; one OLS import required |
+| New note Literals | 10 |
+| Reused note Literals | 0 |
+| New note Statements | 10 |
+| Reused note Statements | 0 |
+| Production writes | **false** |
+
+The production batch is therefore bounded to one missing external Predicate import plus ten note Literals and ten note Statements. The OLS import also creates the external-URI identity link for the new Predicate (an ORKG `SAME_AS` Statement and `xsd:anyURI` Literal); those internal OLS side effects are not counted among the ten note Literals/Statements above. The exact IDs will be known only after the write and read-back.
+
+**No production operation has been authorized.** The current artifact is preparation evidence only; a fresh dry-run is required immediately before a production write. The explicit-approval gate in Section B remains in force.
 
 ### B. Production completion gate
 
@@ -63,7 +74,7 @@ No downstream import is started while this gate remains open.
 
 ## Canonical ORKG export after the final audit
 
-The existing 2026-12-15 package is a useful reproducible starting point. Its primary TriG dataset preserves six named graphs: ORKG assertions, ORKG provenance, identity crosswalk, registry records, DIO-MF identities and export metadata. It also supplies N-Quads, flattened Turtle/N-Triples/JSON-LD, a 40-concept CSV/JSON crosswalk, registry-record metadata, DIO-MF crosswalk, raw source snapshots, validation report, manifest and checksums.
+The existing 2026-12-15 package is a useful reproducible starting point. Its primary TriG dataset preserves six named graphs: ORKG assertions, ORKG provenance, identity crosswalk, registry records, DIO-MF identities and export metadata. It also supplies N-Quads, flattened Turtle/N-Triples/JSON-LD, a 40-concept CSV/JSON crosswalk, registry-record metadata, DIO-MF crosswalk, raw source snapshots, validation report, manifest and checksums. The source and delivery requirements for the new snapshot are specified in [ORKG interoperability export v2 — source and delivery contract](orkg-export-contract-v2.md).
 
 The new export should preserve that useful shape while making it source-driven and current:
 
