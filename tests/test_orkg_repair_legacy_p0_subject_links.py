@@ -30,6 +30,29 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
         self.assertFalse(manifest["migration_policy"]["production_writes_performed"])
         self.assertFalse(manifest["migration_policy"]["automatic_execution_allowed"])
 
+    def test_manifest_uses_current_canonical_orkg_labels(self):
+        manifest = MODULE["load_manifest"](MANIFEST_PATH)
+        self.assertEqual(
+            manifest["papers"][0]["subject_label"],
+            "Minimum Viable Digital Identity Optimization (DIO): "
+            "From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity",
+        )
+        semantic_connectome = next(
+            row
+            for row in manifest["papers"][0]["statements"]
+            if row["object_id"] == "R2000486"
+        )
+        self.assertEqual(semantic_connectome["object_label"], "Semantic Connectome")
+        self.assertEqual(
+            manifest["revalidation"]["mapping_registry_version"],
+            "0.4.5",
+        )
+        self.assertFalse(manifest["revalidation"]["production_writes_performed"])
+        self.assertEqual(
+            manifest["revalidation"]["live_orkg_revalidation"],
+            "pending",
+        )
+
     def test_manifest_rejects_duplicate_statement_ids(self):
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         manifest["papers"][1]["statements"][0]["statement_id"] = (
