@@ -22,6 +22,8 @@ EXPECTED_SCOPE_NOTE_COUNT = 7
 EXPECTED_HISTORY_NOTE_COUNT = 3
 OLS_ONTOLOGY_ID = "skos"
 DATATYPE = "xsd:string"
+EXTERNAL_URI_PREDICATE_ID = "SAME_AS"
+EXTERNAL_URI_DATATYPE = "xsd:anyURI"
 PAGE_SIZE = 100
 PREDICATE_CONFIG = {
     "scope_note": {
@@ -64,14 +66,130 @@ def _paged_items(token: str, url: str, context: str) -> list[dict]:
     return items
 
 
+def _same_as_uri_statements(
+    token: str,
+    *,
+    uri: str | None = None,
+    subject_id: str | None = None,
+) -> list[dict]:
+    """Find ORKG's external-URI identity links for Predicate entities.
+
+    ORKG's OLS import endpoint does not populate Predicate.uri. The backend
+    creates a Predicate with its external label and represents the imported
+    URI using a SAME_AS Statement whose object is an xsd:anyURI Literal.
+    This follows ORKG ImportService.createExternalPredicate().
+    """
+    params = {
+        "subject_classes": "Predicate",
+        "predicate_id": EXTERNAL_URI_PREDICATE_ID,
+        "object_classes": "Literal",
+        "page": 0,
+        "size": PAGE_SIZE,
+    }
+    if uri is not None:
+        params["object_label"] = uri
+    if subject_id is not None:
+        params["subject_id"] = subject_id
+
+    items = _paged_items(
+        token,
+        f"{common.ORKG_BASE}/api/statements?{urlencode(params)}",
+        "ORKG external Predicate URI identity lookup",
+    )
+    matches = []
+    for statement in items:
+        subject = statement.get("subject") or {}
+        predicate = statement.get("predicate") or {}
+        obj = statement.get("object") or {}
+        if (
+            predicate.get("id") != EXTERNAL_URI_PREDICATE_ID
+            or not isinstance(subject.get("id"), str)
+            or not subject.get("id", "").startswith("P")
+            or obj.get("_class") not in {"literal", "Literal"}
+            or not isinstance(obj.get("id"), str)
+            or not obj.get("id", "").startswith("L")
+        ):
+            continue
+        if subject_id is not None and subject.get("id") != subject_id:
+            continue
+        if uri is not None and obj.get("label") != uri:
+            continue
+        matches.append(statement)
+    return matches
+
+
+def _verify_same_as_uri(token: str, predicate_id: str, uri: str) -> dict:
+    """Verify one exact ORKG SAME_AS -> xsd:anyURI Literal identity link."""
+    statements = _same_as_uri_statements(
+        token,
+        uri=uri,
+        subject_id=predicate_id,
+    )
+    if len(statements) != 1:
+        raise NotePublicationError(
+            f"ORKG Predicate {predicate_id} must have exactly one SAME_AS Statement "
+            f"to the expected external URI; found {len(statements)}."
+        )
+
+    statement = statements[0]
+    literal_id = (statement.get("object") or {}).get("id")
+    literal = common.get_json(
+        f"{common.ORKG_BASE}/api/literals/{literal_id}",
+        headers=common.api_headers(token),
+    )
+    datatype = literal.get("datatype")
+    accepted_datatypes = {
+        EXTERNAL_URI_DATATYPE,
+        "http://www.w3.org/2001/XMLSchema#anyURI",
+    }
+    if (
+        literal.get("id") != literal_id
+        or literal.get("label") != uri
+        or datatype not in accepted_datatypes
+    ):
+        raise NotePublicationError(
+            f"ORKG Predicate {predicate_id} SAME_AS Literal {literal_id} "
+            "failed exact URI/datatype read-back."
+        )
+    return {
+        "statement_id": statement.get("id"),
+        "literal_id": literal_id,
+        "uri": uri,
+        "datatype": datatype,
+    }
+
+
 def _exact_predicate_matches(token: str, uri: str) -> list[dict]:
+    """Resolve external Predicate identity by native URI or ORKG SAME_AS link.
+
+    ORKG's OLS-import path normally uses SAME_AS plus an xsd:anyURI Literal,
+    not the Predicate.uri field. Both representations are accepted here.
+    """
     params = urlencode({"uri": uri, "page": 0, "size": PAGE_SIZE})
     items = _paged_items(
         token,
         f"{common.ORKG_BASE}/api/predicates?{params}",
         "Exact ORKG predicate URI lookup",
     )
-    return [item for item in items if item.get("uri") == uri]
+    matches_by_id = {
+        item.get("id"): item
+        for item in items
+        if item.get("uri") == uri and isinstance(item.get("id"), str)
+    }
+
+    for statement in _same_as_uri_statements(token, uri=uri):
+        predicate_id = (statement.get("subject") or {}).get("id")
+        predicate = common.get_json(
+            f"{common.ORKG_BASE}/api/predicates/{predicate_id}",
+            headers=common.api_headers(token),
+        )
+        if predicate.get("id") != predicate_id:
+            raise NotePublicationError(
+                "ORKG SAME_AS URI lookup returned a Predicate whose direct ID read-back did not match."
+            )
+        matches_by_id[predicate_id] = predicate
+
+    return [matches_by_id[key] for key in sorted(matches_by_id)]
 
 
 def _readback_value(value: object) -> str:
@@ -94,20 +212,31 @@ def _verify_predicate(token: str, predicate_id: str, expected: dict) -> dict:
     actual_id = predicate.get("id")
     actual_uri = predicate.get("uri")
     actual_label = predicate.get("label")
-    if (
-        actual_id != predicate_id
-        or actual_uri != expected["uri"]
-        or actual_label != expected["label"]
-    ):
+    if actual_id != predicate_id or actual_label != expected["label"]:
         raise NotePublicationError(
-            f"ORKG Predicate {predicate_id} failed exact URI/label read-back. "
+            f"ORKG Predicate {predicate_id} failed ID/label read-back. "
             f"Expected id={_readback_value(predicate_id)}, "
-            f"uri={_readback_value(expected['uri'])}, "
             f"label={_readback_value(expected['label'])}; "
             f"received id={_readback_value(actual_id)}, "
-            f"uri={_readback_value(actual_uri)}, "
             f"label={_readback_value(actual_label)}."
         )
+
+    if actual_uri == expected["uri"]:
+        predicate["_verified_external_uri_binding"] = "predicate.uri"
+        return predicate
+    if actual_uri is not None:
+        raise NotePublicationError(
+            f"ORKG Predicate {predicate_id} has a non-matching native URI. "
+            f"Expected {_readback_value(expected['uri'])}, "
+            f"received {_readback_value(actual_uri)}."
+        )
+
+    # OLS imports are represented by an ORKG SAME_AS Statement whose object is
+    # an xsd:anyURI Literal. A null Predicate.uri is not an import error.
+    link = _verify_same_as_uri(token, predicate_id, expected["uri"])
+    predicate["_verified_external_uri_binding"] = "ORKG SAME_AS -> xsd:anyURI Literal"
+    predicate["_verified_external_uri_statement_id"] = link["statement_id"]
+    predicate["_verified_external_uri_literal_id"] = link["literal_id"]
     return predicate
 
 
@@ -282,7 +411,7 @@ def resolve_predicates(token: str) -> dict[str, dict | None]:
 
 
 def read_predicates_by_id(token: str, predicate_ids: list[str]) -> list[dict]:
-    """Read selected ORKG Predicates by ID without performing any writes."""
+    """Read selected ORKG Predicates and their external-URI links; never write."""
     results = []
     for predicate_id in predicate_ids:
         try:
@@ -305,12 +434,54 @@ def read_predicates_by_id(token: str, predicate_ids: list[str]) -> list[dict]:
                 return value
             return f"<{type(value).__name__}>"
 
+        external_uri_links = []
+        links_error = None
+        try:
+            statements = _same_as_uri_statements(token, subject_id=predicate_id)
+            for statement in statements:
+                literal_id = (statement.get("object") or {}).get("id")
+                object_label = (statement.get("object") or {}).get("label")
+                try:
+                    literal = common.get_json(
+                        f"{common.ORKG_BASE}/api/literals/{literal_id}",
+                        headers=common.api_headers(token),
+                    )
+                    datatype = literal.get("datatype")
+                    external_uri_links.append({
+                        "statement_id": safe_field(statement.get("id")),
+                        "literal_id": safe_field(literal_id),
+                        "uri": safe_field(literal.get("label")),
+                        "datatype": safe_field(datatype),
+                        "verified": (
+                            literal.get("id") == literal_id
+                            and literal.get("label") == object_label
+                            and datatype in {
+                                EXTERNAL_URI_DATATYPE,
+                                "http://www.w3.org/2001/XMLSchema#anyURI",
+                            }
+                        ),
+                    })
+                except common.SafeFailure as exc:
+                    external_uri_links.append({
+                        "statement_id": safe_field(statement.get("id")),
+                        "literal_id": safe_field(literal_id),
+                        "status": "literal_read_failed",
+                        "error": str(exc)[:240],
+                    })
+        except common.SafeFailure as exc:
+            links_error = str(exc)[:240]
+
         results.append({
             "requested_id": predicate_id,
             "status": "readable",
             "returned_id": safe_field(predicate.get("id")),
             "uri": safe_field(predicate.get("uri")),
             "label": safe_field(predicate.get("label")),
+            "modifiable": safe_field(predicate.get("modifiable")),
+            "extraction_method": safe_field(predicate.get("extraction_method")),
+            "created_at": safe_field(predicate.get("created_at")),
+            "external_uri_links": external_uri_links,
+            "external_uri_links_error": links_error,
         })
     return results
 
@@ -438,8 +609,10 @@ def preflight(token: str, plan: dict) -> dict:
             "source_property": config["source_property"],
             "uri": config["uri"],
             "label": config["label"],
-            "status": "verified_exact_uri" if predicate else "not_imported",
+            "status": "verified_external_uri_identity" if predicate else "not_imported",
             "predicate_id": predicate.get("id") if predicate else None,
+            "identity_binding": predicate.get("_verified_external_uri_binding") if predicate else None,
+            "external_uri_statement_id": predicate.get("_verified_external_uri_statement_id") if predicate else None,
             "import_required": predicate is None,
         }
 
