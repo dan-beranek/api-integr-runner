@@ -2,6 +2,9 @@ name: ORKG — DIO/ODI Interoperability Export
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/orkg-interop-export-v2
 
 permissions:
   contents: read
