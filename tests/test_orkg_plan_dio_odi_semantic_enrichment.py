@@ -236,11 +236,11 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         ]
         for key, value in variants:
             with self.subTest(field=key):
+                annotations = [dict(item) for item in SAMPLE_REGISTRY["annotation_mappings"]]
+                annotations[0][key] = value
                 registry = {
                     **SAMPLE_REGISTRY,
-                    "annotation_mappings": [
-                        {**SAMPLE_REGISTRY["annotation_mappings"][0], key: value}
-                    ],
+                    "annotation_mappings": annotations,
                 }
                 with self.assertRaises(MODULE["PlanError"]):
                     MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
