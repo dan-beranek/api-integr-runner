@@ -1,0 +1,79 @@
+name: ORKG — DIO/ODI Alt-Label Production Apply
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Set true only after explicit approval for this exact three-label batch"
+        required: true
+        type: boolean
+        default: false
+      confirmation:
+        description: "Exact phrase: APPLY-3-DIO-ODI-ALT-LABELS"
+        required: false
+        type: string
+      approval_reference:
+        description: "Reference to explicit production approval"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-dio-odi-alt-label-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Preflight or apply the three canonical alt labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run guarded publisher
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+          APPLY: ${{ inputs.apply }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+        run: |
+          mkdir -p orkg-enrichment
+          python -m py_compile \
+            scripts/orkg_plan_dio_odi_semantic_enrichment.py \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_publish_dio_odi_alt_labels.py
+          args=()
+          if [[ "$APPLY" == "true" ]]; then
+            args+=(--apply --confirm "$CONFIRMATION" --approval-reference "$APPROVAL_REFERENCE")
+          elif [[ -n "$CONFIRMATION" || -n "$APPROVAL_REFERENCE" ]]; then
+            echo "Confirmation and approval reference may only be supplied with apply=true." >&2
+            exit 2
+          fi
+          set +e
+          python scripts/orkg_publish_dio_odi_alt_labels.py "${args[@]}" \
+            > orkg-enrichment/alt-label-production-result.json \
+            2> orkg-enrichment/alt-label-production-error.txt
+          status=$?
+          set -e
+          cat orkg-enrichment/alt-label-production-result.json
+          cat orkg-enrichment/alt-label-production-error.txt
+          exit "$status"
+        shell: bash
+
+      - name: Upload production result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-odi-alt-label-production-result
+          path: orkg-enrichment/
+          if-no-files-found: warn
+          retention-days: 90

@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 import orkg_publish_manifest_dataset as common
 import orkg_publish_reference_model_relations as relation_mapper
 
-REFERENCE_MODEL_COMMIT = "b725a4e5a67ea700eb53b93a361807b8cb78802b"
+REFERENCE_MODEL_COMMIT = "11fd805001b524c560568a1db3483c8910378f70"
 REFERENCE_MODEL_BASE = (
     "https://raw.githubusercontent.com/dan-beranek/dio-odi-reference-model/"
     f"{REFERENCE_MODEL_COMMIT}/"
@@ -25,7 +25,7 @@ REFERENCE_MODEL_BASE = (
 VOCABULARY_PATH = "vocabulary/dio-odi-skos.ttl"
 MAPPING_PATH = "integrations/orkg/concept-mapping.json"
 EXPECTED_VOCABULARY_VERSION = "0.2.3"
-EXPECTED_MAPPING_VERSION = "0.4.4"
+EXPECTED_MAPPING_VERSION = "0.4.5"
 EXPECTED_CONCEPT_COUNT = 40
 EXPECTED_ALT_LABELS = {("DIO", "DIO"), ("ODI", "ODI"), ("MVDIO", "MVDIO")}
 EXPECTED_RELATION_EDGE_COUNT = 47
@@ -84,13 +84,10 @@ DEFINITION_PREDICATE = {
     "source_property": "skos:definition",
 }
 
-# Read-only live schema/usage review found P36018 to be the strongest
-# alternative-label candidate. It is not an approved mapping: retain the
-# source values and candidate evidence, but plan zero publication writes.
-ALT_LABEL_PREDICATE = {
+ALT_LABEL_SOURCE_PROPERTY_URI = "http://www.w3.org/2004/02/skos/core#altLabel"
+EXPECTED_ALT_LABEL_PREDICATE = {
     "id": "P36018",
     "label": "alternative label",
-    "source_property": "skos:altLabel",
 }
 
 K6_DIMENSION_IDS = {
@@ -318,6 +315,57 @@ def _taxonomy_source_keys(registry: dict) -> set[str]:
     }
 
 
+def _verified_alt_label_mapping(registry: dict) -> dict:
+    """Load the approved operational SKOS altLabel mapping from the canonical registry."""
+    mappings = registry.get("annotation_mappings")
+    if not isinstance(mappings, list):
+        raise PlanError("The ORKG registry has no annotation_mappings array.")
+    matches = [
+        item for item in mappings
+        if item.get("source_property_uri") == ALT_LABEL_SOURCE_PROPERTY_URI
+    ]
+    if len(matches) != 1:
+        raise PlanError(
+            "The ORKG registry must contain exactly one mapping for skos:altLabel."
+        )
+    mapping = matches[0]
+    predicate = {
+        "id": mapping.get("orkg_predicate_id"),
+        "label": mapping.get("orkg_predicate_label"),
+    }
+    if (
+        predicate != EXPECTED_ALT_LABEL_PREDICATE
+        or mapping.get("source_property_label") != "Alternative Label"
+        or mapping.get("mapping_relation") != "semantic_correspondence"
+        or mapping.get("formal_property_equivalence") is not False
+        or mapping.get("direction") != "resource-to-literal"
+        or mapping.get("object_kind") != "literal"
+        or mapping.get("object_datatype") != "xsd:string"
+        or mapping.get("status") != "verified"
+        or not isinstance(mapping.get("verified_at"), str)
+        or not mapping.get("evidence")
+        or not isinstance(mapping.get("language_policy"), dict)
+    ):
+        raise PlanError(
+            "The canonical skos:altLabel mapping is incomplete, unverified, or semantically out of scope."
+        )
+    return {
+        "id": predicate["id"],
+        "label": predicate["label"],
+        "source_property": "skos:altLabel",
+        "source_property_uri": ALT_LABEL_SOURCE_PROPERTY_URI,
+        "mapping_relation": mapping["mapping_relation"],
+        "formal_property_equivalence": False,
+        "direction": mapping["direction"],
+        "object_kind": mapping["object_kind"],
+        "datatype": mapping["object_datatype"],
+        "status": mapping["status"],
+        "verified_at": mapping["verified_at"],
+        "evidence_count": len(mapping["evidence"]),
+        "language_policy": mapping["language_policy"],
+    }
+
+
 def _source_mapping(
     uri: str,
     publications: dict[str, dict],
@@ -420,6 +468,7 @@ def build_plan(
         raise PlanError(
             "The ORKG mapping registry and Reference Vocabulary versions do not match."
         )
+    alt_label_mapping = _verified_alt_label_mapping(registry)
     if validate_release_shape and len(concepts) != EXPECTED_CONCEPT_COUNT:
         raise PlanError(
             f"Expected {EXPECTED_CONCEPT_COUNT} canonical concepts; parsed {len(concepts)}."
@@ -520,13 +569,16 @@ def build_plan(
         for annotation in concept["alt_labels"]:
             profile = {
                 "source_property": "skos:altLabel",
-                "candidate_predicate": ALT_LABEL_PREDICATE,
+                "source_property_uri": ALT_LABEL_SOURCE_PROPERTY_URI,
+                "mapped_predicate": alt_label_mapping,
+                "mapping_relation": "verified_semantic_correspondence",
+                "formal_property_equivalence": False,
                 "value": annotation["value"],
                 "source_language": annotation["language"],
                 "projection_language": "en",
                 "datatype": "xsd:string",
-                "projection_status": "candidate_pending_semantic_mapping_approval",
-                "mapping_status": "candidate_only_not_approved",
+                "projection_status": "eligible_english_single_language_projection",
+                "mapping_status": "verified_semantic_correspondence",
                 "language_policy": (
                     "DIO/ODI is maintained and projected in English only. The canonical "
                     "SKOS source retains @en; ORKG stores the lexical value as xsd:string. "
@@ -633,17 +685,9 @@ def build_plan(
                 "live_preflight_required": True,
                 "literal_language_fidelity": "english_only_projection_to_xsd_string",
             },
-            "alternative_label": {
-                **ALT_LABEL_PREDICATE,
-                "candidate_status": "live_usage_reviewed_candidate_pending_mapping_approval",
-                "live_usage_statement_count": 6,
-                "live_usage_sample_size": 6,
-                "live_usage_observation": (
-                    "Observed shortened lexical forms for resource labels. "
-                    "This is the strongest candidate, not an approved mapping."
-                ),
-                "literal_language_fidelity": "english_only_projection_to_xsd_string",
-            },
+        },
+        "predicate_mappings": {
+            "alternative_label": alt_label_mapping,
         },
         "summary": {
             "concept_count": len(enriched),
@@ -654,6 +698,12 @@ def build_plan(
             "definitions_missing": len(missing_definitions),
             "alt_label_count": sum(len(x["alt_labels"]) for x in concepts),
             "alt_label_candidates": len(alt_label_candidates),
+            "alt_label_mapping_status": "verified_semantic_correspondence",
+            "verified_annotation_mappings": sum(
+                1
+                for item in registry.get("annotation_mappings", [])
+                if item.get("status") == "verified"
+            ),
             "alt_label_write_operations_planned": 0,
             "scope_note_count": sum(len(x["scope_notes"]) for x in concepts),
             "history_note_count": sum(len(x["history_notes"]) for x in concepts),
@@ -722,8 +772,9 @@ def build_plan(
                 "source": "skos:altLabel",
                 "count": sum(len(x["alt_labels"]) for x in concepts),
                 "status": (
-                    "preserve in plan; P36018 is the strongest live-reviewed candidate "
-                    "but remains unapproved; do not publish until semantic mapping approval"
+                    "verified semantic correspondence to ORKG P36018 is recorded in the "
+                    "canonical mapping registry; the three values remain unpublished until "
+                    "a separate guarded publication apply is explicitly approved"
                 ),
             },
             {

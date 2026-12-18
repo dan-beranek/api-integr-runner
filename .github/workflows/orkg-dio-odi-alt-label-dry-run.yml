@@ -1,0 +1,55 @@
+name: ORKG — DIO/ODI Alt-Label Dry Run
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-dio-odi-alt-label-publication
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    name: Preflight the three canonical alt labels (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run authenticated read-only dry run
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: |
+          mkdir -p orkg-enrichment
+          python -m py_compile \
+            scripts/orkg_plan_dio_odi_semantic_enrichment.py \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_publish_dio_odi_alt_labels.py
+          set +e
+          python scripts/orkg_publish_dio_odi_alt_labels.py \
+            > orkg-enrichment/alt-label-publication-dry-run.json \
+            2> orkg-enrichment/alt-label-publication-dry-run-error.txt
+          status=$?
+          set -e
+          cat orkg-enrichment/alt-label-publication-dry-run.json
+          cat orkg-enrichment/alt-label-publication-dry-run-error.txt
+          exit "$status"
+        shell: bash
+
+      - name: Upload dry-run report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-odi-alt-label-dry-run
+          path: orkg-enrichment/
+          if-no-files-found: warn
+          retention-days: 90

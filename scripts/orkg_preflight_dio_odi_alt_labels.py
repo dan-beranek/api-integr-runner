@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Read-only live preflight for the three canonical DIO/ODI alt labels.
 
-This tool verifies concept identities and inspects the candidate ORKG predicate.
-It never creates literals or statements. P36018 remains a candidate mapping
-until its semantic equivalence to skos:altLabel is explicitly approved.
+This tool verifies concept identities and the registry-approved semantic
+correspondence to ORKG P36018. It never creates literals or statements.
 """
 from __future__ import annotations
 
@@ -89,12 +88,14 @@ def inspect_candidates(token: str, plan: dict) -> list[dict]:
         seen_subjects.add(subject_id)
 
         if (
-            candidate.get("candidate_predicate", {}).get("id") != PREDICATE_ID
-            or candidate.get("candidate_predicate", {}).get("label") != PREDICATE_LABEL
+            candidate.get("mapped_predicate", {}).get("id") != PREDICATE_ID
+            or candidate.get("mapped_predicate", {}).get("label") != PREDICATE_LABEL
+            or candidate.get("mapping_relation") != "verified_semantic_correspondence"
+            or candidate.get("formal_property_equivalence") is not False
             or candidate.get("source_language") != "en"
             or candidate.get("projection_language") != "en"
             or candidate.get("datatype") != DATATYPE
-            or candidate.get("mapping_status") != "candidate_only_not_approved"
+            or candidate.get("mapping_status") != "verified_semantic_correspondence"
         ):
             raise AltLabelPreflightError("An alt-label candidate violates the reviewed projection profile.")
 
@@ -182,6 +183,16 @@ def run() -> dict:
     if not user.get("id"):
         raise AltLabelPreflightError("Authenticated ORKG profile could not be verified.")
 
+    mapping = (plan.get("predicate_mappings") or {}).get("alternative_label")
+    if (
+        not isinstance(mapping, dict)
+        or mapping.get("id") != PREDICATE_ID
+        or mapping.get("label") != PREDICATE_LABEL
+        or mapping.get("status") != "verified"
+        or mapping.get("mapping_relation") != "semantic_correspondence"
+        or mapping.get("formal_property_equivalence") is not False
+    ):
+        raise AltLabelPreflightError("The canonical registry does not contain the verified P36018 semantic correspondence.")
     verify_live_predicate(token)
     verify_concept_resources(token, plan)
     rows = inspect_candidates(token, plan)
@@ -192,16 +203,19 @@ def run() -> dict:
         "mapping_registry_version": planner.EXPECTED_MAPPING_VERSION,
         "concept_count": 40,
         "alt_label_candidate_count": len(rows),
-        "predicate_candidate": {
+        "predicate_mapping": {
             "id": PREDICATE_ID,
             "label": PREDICATE_LABEL,
-            "mapping_status": "candidate_only_not_approved",
+            "mapping_status": "verified_semantic_correspondence",
+            "formal_property_equivalence": False,
+            "registry_version": planner.EXPECTED_MAPPING_VERSION,
         },
         "candidates": rows,
         "literal_creations_planned": 0,
         "statement_creations_planned": 0,
         "production_writes_performed": False,
-        "semantic_mapping_approval_required_before_publication": True,
+        "semantic_mapping_approval_required_before_publication": False,
+        "separate_production_apply_approval_required": True,
     }
 
 

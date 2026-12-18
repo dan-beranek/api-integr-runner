@@ -34,8 +34,28 @@ dio-odi:Beta a skos:Concept ; skos:inScheme dio-odi:ReferenceVocabulary ; skos:p
 '''
 
 SAMPLE_REGISTRY = {
-    "registry_version": "0.4.4",
+    "registry_version": "0.4.5",
     "vocabulary": {"version": "0.2.3"},
+    "annotation_mappings": [{
+        "source_property_uri": "http://www.w3.org/2004/02/skos/core#altLabel",
+        "source_property_label": "Alternative Label",
+        "orkg_predicate_id": "P36018",
+        "orkg_predicate_label": "alternative label",
+        "mapping_relation": "semantic_correspondence",
+        "formal_property_equivalence": False,
+        "direction": "resource-to-literal",
+        "object_kind": "literal",
+        "object_datatype": "xsd:string",
+        "status": "verified",
+        "verified_at": "2026-12-18",
+        "evidence": [{"evidence_type": "test", "source_url": "https://example.org/evidence", "finding": "Test fixture evidence."}],
+        "language_policy": {
+            "source": "Keep @en in SKOS.",
+            "projection": "Use xsd:string in ORKG.",
+            "constraint": "English-only projection."
+        },
+        "notes": "Operational semantic correspondence; not formal property equivalence."
+    }],
     "concept_mappings": [
         {
             "concept_uri": "https://vocab.danielberanek.cz/dio-odi/#Alpha",
@@ -141,27 +161,62 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertEqual(plan["summary"]["alt_label_candidates"], 1)
         self.assertEqual(plan["summary"]["alt_label_write_operations_planned"], 0)
         candidate = plan["alt_label_candidates"][0]
-        self.assertEqual(candidate["candidate_predicate"]["id"], "P36018")
-        self.assertEqual(candidate["candidate_predicate"]["label"], "alternative label")
+        self.assertEqual(candidate["mapped_predicate"]["id"], "P36018")
+        self.assertEqual(candidate["mapped_predicate"]["label"], "alternative label")
+        self.assertEqual(candidate["mapping_relation"], "verified_semantic_correspondence")
+        self.assertFalse(candidate["formal_property_equivalence"])
+        self.assertEqual(candidate["mapping_status"], "verified_semantic_correspondence")
         self.assertEqual(candidate["value"], "First")
         self.assertEqual(candidate["source_language"], "en")
         self.assertEqual(candidate["datatype"], "xsd:string")
         self.assertEqual(
             candidate["projection_status"],
-            "candidate_pending_semantic_mapping_approval",
+            "eligible_english_single_language_projection",
         )
-        self.assertEqual(candidate["mapping_status"], "candidate_only_not_approved")
         self.assertEqual(
-            plan["predicate_candidates"]["alternative_label"]["candidate_status"],
-            "live_usage_reviewed_candidate_pending_mapping_approval",
+            plan["predicate_mappings"]["alternative_label"]["status"],
+            "verified",
+        )
+        self.assertEqual(
+            plan["summary"]["alt_label_mapping_status"],
+            "verified_semantic_correspondence",
         )
         self.assertTrue(
             any(
                 x["source"] == "skos:altLabel"
-                and "strongest live-reviewed candidate" in x["status"]
+                and "verified semantic correspondence" in x["status"]
+                and "guarded publication apply" in x["status"]
                 for x in plan["deferred_layers"]
             )
         )
+
+    def test_alt_label_mapping_requires_verified_operational_correspondence(self):
+        variants = [
+            ("status", "candidate"),
+            ("formal_property_equivalence", True),
+            ("mapping_relation", "owl_equivalent_property"),
+            ("orkg_predicate_id", "P99999"),
+            ("object_datatype", "rdf:langString"),
+        ]
+        for key, value in variants:
+            with self.subTest(field=key):
+                registry = {
+                    **SAMPLE_REGISTRY,
+                    "annotation_mappings": [
+                        {**SAMPLE_REGISTRY["annotation_mappings"][0], key: value}
+                    ],
+                }
+                with self.assertRaises(MODULE["PlanError"]):
+                    MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
+
+    def test_alt_label_mapping_must_be_present_exactly_once(self):
+        for annotations in ([], [
+            *SAMPLE_REGISTRY["annotation_mappings"],
+            dict(SAMPLE_REGISTRY["annotation_mappings"][0]),
+        ]):
+            registry = {**SAMPLE_REGISTRY, "annotation_mappings": annotations}
+            with self.assertRaisesRegex(MODULE["PlanError"], "exactly one mapping"):
+                MODULE["build_plan"](SAMPLE_TTL, registry, validate_release_shape=False)
 
     def test_canonical_alt_label_inventory_excludes_historical_k6_designation(self):
         self.assertEqual(
