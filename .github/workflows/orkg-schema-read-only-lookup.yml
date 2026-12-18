@@ -66,10 +66,20 @@ jobs:
                   "version",
                   "scope note",
                   "has scope note",
+                  "scopeNote",
+                  "skos:scopeNote",
+                  "http://www.w3.org/2004/02/skos/core#scopeNote",
                   "scope",
                   "history note",
                   "has history note",
+                  "historyNote",
+                  "skos:historyNote",
+                  "http://www.w3.org/2004/02/skos/core#historyNote",
                   "history",
+                  "note",
+                  "has note",
+                  "annotation",
+                  "has annotation",
                   "editorial note",
                   "change note",
                   "alternate label",
@@ -150,6 +160,11 @@ jobs:
               "P37134", "description", "SCHEMAORG:description", "P18052",
               "P24009", "P17007", "P174490", "P41989", "P49049",
               "P188110", "P7037", "P14",
+              # SKOS note properties: resolve both the full URI and common
+              # QName forms before proposing any custom ORKG predicate.
+              "skos:scopeNote", "skos:historyNote", "SKOS:scopeNote", "SKOS:historyNote",
+              "http://www.w3.org/2004/02/skos/core#scopeNote",
+              "http://www.w3.org/2004/02/skos/core#historyNote",
               # Lexical annotation candidates: inspect exact predicate metadata and live usage.
               "P36018", "P163024", "P188038", "P188040", "P188041", "P188044",
               "hasSynonym", "P4001", "P105060", "P7047", "P44173", "P41708",
@@ -167,6 +182,38 @@ jobs:
                   )
               except Exception as exc:
                   output["queries"][f"predicate_usage:{predicate_id}"] = {"error": str(exc)}
+
+          # Inspect existing annotation-like statements on the ten mapped concepts
+          # that currently carry skos:scopeNote or skos:historyNote. This is a
+          # read-only duplicate/context check; it does not infer a mapping.
+          note_bearing_resources = {
+              "R2000486": "Semantic Connectome",
+              "R2000500": "Identity-Preserving Constraint",
+              "R2000525": "Entity Resolution Anomaly",
+              "R2000501": "Identity-Preserving Constraints",
+              "R2000526": "Reconstruction Failure Mode",
+              "R2000531": "Entity Substitution",
+              "R2000532": "Entity Omission",
+              "R2000510": "Identity Collapse",
+              "R2000511": "Semantic Vulnerability",
+              "R2000512": "Reconstruction Capture",
+          }
+          note_candidate_predicates = [
+              "skos:scopeNote", "skos:historyNote", "SKOS:scopeNote", "SKOS:historyNote",
+              "http://www.w3.org/2004/02/skos/core#scopeNote",
+              "http://www.w3.org/2004/02/skos/core#historyNote",
+              "P7037", "P44173", "P7047", "P24009",
+          ]
+          for resource_id, resource_label in note_bearing_resources.items():
+              for predicate_id in note_candidate_predicates:
+                  key = f"concept_annotation:{resource_id}:{predicate_id}"
+                  try:
+                      output["queries"][key] = get(
+                          "/statements",
+                          {"subject_id": resource_id, "predicate_id": predicate_id, "size": 20}
+                      )
+                  except Exception as exc:
+                      output["queries"][key] = {"error": str(exc)}
 
           for class_id in ["C14024", "Metric", "C121048", "C14003", "Method", "C20041", "C20129"]:
               try:
