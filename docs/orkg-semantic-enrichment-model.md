@@ -58,7 +58,7 @@ The 32 canonical `skos:definition` values are eligible for projection through `P
 
 - The source vocabulary remains authoritative and retains each exact `@en` annotation.
 - The ORKG projection stores the English lexical value as `xsd:string`.
-- The planner records `source_language: en`, `projection_language: en`, the chosen datatype and the normalization policy in its review artifact.
+- The planner records `source_language: en`, `projection_language: en`, the chosen datatype and the normalization policy in its review artifact. Its latest successful plan reports 32 definitions eligible for this projection, zero definitions blocked for language fidelity, and zero production writes.
 - The canonical concept URI and the pinned vocabulary version preserve the link back to the authoritative language-tagged source.
 - No translation variants are created. If a non-English annotation is introduced into the canonical vocabulary, the planner fails closed pending policy review.
 
