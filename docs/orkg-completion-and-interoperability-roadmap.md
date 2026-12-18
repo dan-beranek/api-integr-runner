@@ -43,34 +43,43 @@ The 2026-12-15 export package version 1.0.0 is a historical baseline, not the fi
 
 The production batch is therefore bounded to one missing external Predicate import plus ten note Literals and ten note Statements. The OLS import also creates the external-URI identity link for the new Predicate (an ORKG `SAME_AS` Statement and `xsd:anyURI` Literal); those internal OLS side effects are not counted among the ten note Literals/Statements above. The exact IDs will be known only after the write and read-back.
 
-**No production operation has been authorized.** The current artifact is preparation evidence only; a fresh dry-run is required immediately before a production write. The explicit-approval gate in Section B remains in force.
+**Historical note:** This dry-run preceded the explicit production approval. The approved batch was subsequently applied and read-back verified in run [#50262359765](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262359765); see Section B.
 
-### B. Production completion gate
+### B. Production completion — verified
 
-The production operation is separate from the code change and is not authorized by a successful CI run, a dry-run, or a request to continue planning.
+The exact batch was explicitly approved in the conversation and applied by workflow [#50262359765](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262359765). The publisher artifact reports `mode=production_apply`, `production_writes_performed=true` and `verification=VERIFIED`.
 
-Before any production apply, the actual read-only artifact must confirm:
+- `P232022` — `skos:scopeNote`; existing Predicate reused.
+- `P232023` — `skos:historyNote`; imported through OLS and externally identified through ORKG `SAME_AS` → `xsd:anyURI`.
+- 10 new `xsd:string` Literals and 10 new Statements; no Literal or Statement reuse.
+- Exact note Statement IDs: `S6843068`, `S6843069`, `S6843070`, `S6843071`, `S6843072`, `S6843091`, `S6843092`, `S6843093`, `S6843094`, `S6843095`.
+- OLS identity bindings: `S6843009` → `L4130731` for `scopeNote`; `S6843067` → `L4130767` for `historyNote`.
 
-- the two exact SKOS URI bindings and Predicate IDs;
-- the ten reviewed target Resources;
-- the ten canonical note values and their property assignments;
-- the number of missing Literal and Statement records;
-- absence of conflicting or duplicate graph assertions.
+The production publisher performed direct read-back verification. No further ORKG note write is pending.
+ 
+### C. Final ORKG graph audit — first pass verified; DIO-MF coverage extension required
 
-Only then request explicit approval for that precise batch. The eventual apply must preserve existing IDs, create only the verified missing entities, perform no automatic retries, and finish with direct read-back verification of every written or reused target. If a write is interrupted, inspect the graph before resuming.
+The first post-publication read-only audit is [run #50262990215](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262990215), artifact [#17212450302](https://github.com/dan-beranek/api-integr-runner/actions/runs/50262990215/artifacts/17212450302). It completed successfully with `truncated=false`:
 
-### C. Final ORKG graph audit
+| Audit measure | Result |
+|---|---:|
+| Seed IDs | 69 |
+| Visited Resources | 98 |
+| Nodes | 429 |
+| ORKG Statements | 632 |
+| Unique Statement IDs | 632 |
 
-After the approved note batch is complete:
+The artifact directly verifies both external SKOS Predicate URI bindings and all ten note assertions, including exact subject, Predicate, Literal and datatype. Every seed ID is present in the graph snapshot.
 
-- run the bounded ORKG DIO/ODI graph audit from `.github/workflows/orkg-dio-graph-audit.yml`;
-- require `truncated=false`;
-- compare source Resource IDs, Predicate IDs, Statement IDs and Literal IDs against the canonical mappings and publication result;
-- verify all 40 canonical concept identities, their current definitions and alternative labels, the 47 normalized relation edges, the 7 scope notes and 3 history notes;
-- retain source Statement identity even when RDF graph set semantics collapse duplicate direct triples;
-- retain diagnostic findings as explicit audit entries; do not silently delete or normalize ORKG duplicates.
+The DIO-MF metric graph import is independently documented by [run #49610080408](https://github.com/dan-beranek/api-integr-runner/actions/runs/49610080408), artifact [#16914531618](https://github.com/dan-beranek/api-integr-runner/actions/runs/49610080408/artifacts/16914531618). It records a pinned source commit `4ce97b93df727e95aa44f843b8d4ef18656b2e20`, 12 metric specifications, 12 method resources, 44 directed related-metric assertions and 21 method-usage links.
 
-No downstream import is started while this gate remains open.
+**Export completeness check:** 149 of the 167 distinct Statement IDs referenced by the DIO-MF import result are present in audit #50262990215. The remaining 18 are metadata Statements attached to pre-existing generic ORKG method Resources. They are outside the current default traversal because those generic method Resources are neither first-party URI nodes nor members of the automatically expanded classes.
+
+To close this gap, the audit seed set is being extended to include:
+- the `skos:historyNote` Predicate `P232023` by default;
+- all 12 method Resource IDs from the verified DIO-MF import result.
+
+A fresh audit after that seed change must confirm all 167 import-result Statement IDs are represented, retain `truncated=false`, and preserve both SKOS URI identity edges and the ten note assertions. The first audit remains valid for the note-publication read-back, but it is not yet the final complete export snapshot.
 
 ## Canonical ORKG export after the final audit
 
