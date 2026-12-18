@@ -47,8 +47,8 @@ class NotePublicationError(common.SafeFailure):
         self.writes_may_have_started = writes_may_have_started
 
 
-def _paged_items(url: str, context: str) -> list[dict]:
-    result = common.get_json(url, headers={"Accept": "application/json"})
+def _paged_items(token: str, url: str, context: str) -> list[dict]:
+    result = common.get_json(url, headers=common.api_headers(token))
     items = common.page_content(result, context)
     total = result.get("total_elements")
     if total is None:
@@ -67,6 +67,7 @@ def _paged_items(url: str, context: str) -> list[dict]:
 def _exact_predicate_matches(token: str, uri: str) -> list[dict]:
     params = urlencode({"uri": uri, "page": 0, "size": PAGE_SIZE})
     items = _paged_items(
+        token,
         f"{common.ORKG_BASE}/api/predicates?{params}",
         "Exact ORKG predicate URI lookup",
     )
@@ -240,8 +241,8 @@ def verify_target_resources(token: str, rows: list[dict]) -> dict[str, dict]:
                 f"ORKG Resource {resource_id} failed canonical URI/label identity verification."
             )
         verified[resource_id] = resource
-    if len(verified) > len(rows):
-        raise NotePublicationError("Unexpected target Resource count during preflight.")
+    if len(verified) != 10:
+        raise NotePublicationError("The reviewed note inventory must target exactly ten canonical Resources.")
     return verified
 
 
@@ -300,6 +301,7 @@ def _statement_page(token: str, subject_id: str, predicate_id: str) -> list[dict
         "size": PAGE_SIZE,
     })
     return _paged_items(
+        token,
         f"{common.ORKG_BASE}/api/statements?{params}",
         "ORKG concept note Statement lookup",
     )
@@ -494,12 +496,10 @@ def publish(token: str, rows: list[dict]) -> dict:
 
         # A final exact-triple check closes the race between the global preflight
         # and this individual create. Writes are never retried automatically.
-        exact_triples = common.get_statements(
-            token,
-            subject_id=row["subject_id"],
-            predicate_id=predicate_id,
-            object_id=literal_id,
-        )
+        exact_triples = [
+            statement for statement in _statement_page(token, row["subject_id"], predicate_id)
+            if (statement.get("object") or {}).get("id") == literal_id
+        ]
         if len(exact_triples) > 1:
             raise NotePublicationError(
                 "Duplicate exact ORKG Statements appeared after preflight."
