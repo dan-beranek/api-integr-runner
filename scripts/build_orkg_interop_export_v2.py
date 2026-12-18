@@ -170,9 +170,9 @@ def add_registry(graph,registry,scheme):
             if x.get(k): graph.add((u,DIO[k],Literal(str(x[k]))))
     return rows
 def add_mf(graph,mf,metrics_src,methods_src,vocab):
-    base=vocab.get("namespace","https://method.danielberanek.cz/dio-mf/").rstrip("/#"); term=lambda x:URIRef(base+"#"+x); ontology=URIRef(base+"/")
+    base=vocab.get("namespace","https://method.danielberanek.cz/dio-mf/").rstrip("#"); base=base if base.endswith("/") else base+"/"; term=lambda x:URIRef(base+"#"+x); ontology=URIRef(vocab.get("ontology_uri",base))
     graph.add((ontology,RDF.type,OWL.Ontology)); graph.add((ontology,DCTERMS.title,Literal(vocab.get("title","DIO Measurement Methodology Vocabulary")))); graph.add((ontology,OWL.versionInfo,Literal(vocab.get("vocabulary_version",""))))
-    predmap=mf.get("vocabulary",{}).get("predicates",{})
+    predmap=mf.get("vocabulary",{}).get("predicates",{}); expected_predicates={"hasMetricSpecification":"P232000","hasSpecificationStatus":"P232001","usesMethod":"P232002","relatedMetric":"P232003"}; check(predmap==expected_predicates and mf.get("vocabulary",{}).get("metric_specification_class")=="C164000","Unexpected DIO-MF ORKG vocabulary mapping")
     for x in vocab.get("terms",[]):
         u=term(x["id"]); kind=x.get("kind")
         if kind=="class": graph.add((u,RDF.type,OWL.Class))
