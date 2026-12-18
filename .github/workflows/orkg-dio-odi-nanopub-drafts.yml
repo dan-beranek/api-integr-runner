@@ -1,0 +1,72 @@
+name: ORKG — DIO/ODI Nanopublication Drafts
+
+on:
+  workflow_dispatch:
+    inputs:
+      export_run_id:
+        description: "Successful ORKG interoperability export workflow run ID"
+        required: true
+        default: "50387257562"
+        type: string
+  push:
+    branches:
+      - feat/orkg-nanopub-offline-generator
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: orkg-dio-odi-nanopub-drafts
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and validate unsigned nanopublication drafts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out integration runner
+        uses: actions/checkout@v4
+
+      - name: Download validated source export artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPORT_RUN_ID: ${{ inputs.export_run_id || '50387257562' }}
+        run: |
+          mkdir -p inputs/export
+          gh run download "$EXPORT_RUN_ID" --name orkg-dio-odi-interop-v2.0.0 --dir inputs/export
+          test -s inputs/export/orkg-dio-odi-interop-v2.0.0.zip
+          test -s inputs/export/orkg-dio-odi-interop-v2.0.0.zip.sha256
+        shell: bash
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore and verify offline builder
+        run: |
+          gzip -dc scripts/orkg-export/build_nanopub_drafts.py.gz > scripts/orkg-export/build_nanopub_drafts.py
+          echo '4e9532d207b503a7ad49c57cb81a6395d04dad9b21c5221ef8e423532b4a4c07  scripts/orkg-export/build_nanopub_drafts.py' | sha256sum --check
+          python -m pip install --requirement scripts/orkg-export/requirements-nanopub-drafts.txt
+        shell: bash
+
+      - name: Build and validate drafts (offline)
+        run: |
+          python scripts/orkg-export/build_nanopub_drafts.py \
+            --input inputs/export \
+            --output-dir dist
+        shell: bash
+
+      - name: Upload unsigned draft package
+        uses: actions/upload-artifact@v4
+        with:
+          name: dio-odi-nanopub-drafts-v2.0.0
+          path: |
+            dist/dio-odi-nanopub-drafts-v2.0.0.trig
+            dist/dio-odi-nanopub-drafts-v2.0.0.trig.sha256
+            dist/nanopub-draft-validation.json
+            dist/nanopub-draft-validation.json.sha256
+          if-no-files-found: error
+          retention-days: 90
