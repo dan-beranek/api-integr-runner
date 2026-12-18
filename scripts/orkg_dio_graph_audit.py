@@ -41,8 +41,13 @@ SEEDS = {
     "R2000507", "R2000508", "R2000509", "R2000510", "R2000511",
     "R2000512", "R2000525", "R2000527", "R2000528", "R2000529",
     "R2000530", "R2000531", "R2000532", "R2000533",
-    # External ontology identity for the OLS-imported SKOS scopeNote Predicate.
-    "P232022",
+    # External ontology identities for the OLS-imported SKOS note Predicates.
+    "P232022", "P232023",
+    # All twelve DIO-MF method resources. Some are pre-existing generic ORKG
+    # resources and therefore need explicit seeds for their method metadata
+    # Statements to enter the bounded DIO-focused audit snapshot.
+    "R182151", "R2003228", "R325619", "R691945", "R205032", "R2003229",
+    "R2003230", "R2003231", "R285709", "R2003232", "R2003233", "R371149",
 }
 
 
