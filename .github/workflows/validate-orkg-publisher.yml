@@ -17,6 +17,7 @@ on:
       - tests/test_orkg_preflight_*.py
       - .github/workflows/validate-orkg-publisher.yml
       - .github/workflows/orkg-dio-odi-definition-dry-run.yml
+      - .github/workflows/orkg-dio-odi-alt-label-live-preflight.yml
       - .github/workflows/orkg-semantic-connectome-label-update.yml
       - .github/workflows/orkg-dio-odi-alt-label-live-preflight.yml
   push:
@@ -33,6 +34,7 @@ on:
       - tests/test_orkg_repair_*.py
       - .github/workflows/validate-orkg-publisher.yml
       - .github/workflows/orkg-dio-odi-definition-dry-run.yml
+      - .github/workflows/orkg-dio-odi-alt-label-live-preflight.yml
 
 # DIO/ODI definition publication is covered by the publisher compile and test suite below.
 
