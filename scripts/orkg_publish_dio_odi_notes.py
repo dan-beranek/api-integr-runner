@@ -74,6 +74,16 @@ def _exact_predicate_matches(token: str, uri: str) -> list[dict]:
     return [item for item in items if item.get("uri") == uri]
 
 
+def _readback_value(value: object) -> str:
+    """Render bounded, non-secret Predicate metadata for reconciliation diagnostics."""
+    if isinstance(value, str):
+        bounded = value[:240] + ("…" if len(value) > 240 else "")
+        return repr(bounded)
+    if value is None or isinstance(value, (bool, int, float)):
+        return repr(value)
+    return f"<{type(value).__name__}>"
+
+
 def _verify_predicate(token: str, predicate_id: str, expected: dict) -> dict:
     if not isinstance(predicate_id, str) or not predicate_id.startswith("P"):
         raise NotePublicationError("ORKG predicate import did not return a valid Predicate ID.")
@@ -81,13 +91,22 @@ def _verify_predicate(token: str, predicate_id: str, expected: dict) -> dict:
         f"{common.ORKG_BASE}/api/predicates/{predicate_id}",
         headers=common.api_headers(token),
     )
+    actual_id = predicate.get("id")
+    actual_uri = predicate.get("uri")
+    actual_label = predicate.get("label")
     if (
-        predicate.get("id") != predicate_id
-        or predicate.get("uri") != expected["uri"]
-        or predicate.get("label") != expected["label"]
+        actual_id != predicate_id
+        or actual_uri != expected["uri"]
+        or actual_label != expected["label"]
     ):
         raise NotePublicationError(
-            f"ORKG Predicate {predicate_id} failed exact URI/label read-back."
+            f"ORKG Predicate {predicate_id} failed exact URI/label read-back. "
+            f"Expected id={_readback_value(predicate_id)}, "
+            f"uri={_readback_value(expected['uri'])}, "
+            f"label={_readback_value(expected['label'])}; "
+            f"received id={_readback_value(actual_id)}, "
+            f"uri={_readback_value(actual_uri)}, "
+            f"label={_readback_value(actual_label)}."
         )
     return predicate
 

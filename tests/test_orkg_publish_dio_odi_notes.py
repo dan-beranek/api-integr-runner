@@ -187,6 +187,20 @@ class SKOSNotePublicationTests(unittest.TestCase):
                 )
         fetch_sources.assert_not_called()
 
+    def test_predicate_readback_mismatch_reports_actual_metadata(self):
+        expected = MODULE["PREDICATE_CONFIG"]["scope_note"]
+        actual = {
+            "id": "P90001",
+            "uri": expected["uri"],
+            "label": "scopeNote",
+        }
+        with patch.object(MODULE["common"], "get_json", return_value=actual):
+            with self.assertRaisesRegex(
+                MODULE["NotePublicationError"],
+                "received id='P90001'.*label='scopeNote'",
+            ):
+                MODULE["_verify_predicate"]("token", "P90001", expected)
+
     def test_import_uses_original_skos_uris_and_ols_identifier(self):
         expected_ids = {
             "scope_note": "P90001",
