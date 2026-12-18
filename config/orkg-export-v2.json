@@ -3,8 +3,8 @@
   "repository": "dan-beranek/api-integr-runner",
   "inputs": {
     "orkg_audit": {
-      "run_id": 50262990215,
-      "artifact_id": 17212450302,
+      "run_id": 50264378650,
+      "artifact_id": 17211697772,
       "artifact_name": "orkg-dio-graph-audit"
     },
     "skos_note_publication": {
