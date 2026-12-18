@@ -11,7 +11,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -354,6 +354,35 @@ def verify_submission_metadata(record: dict[str, Any], expected: dict[str, Any])
     return missing
 
 
+def verify_ontology_metadata(record: dict[str, Any], expected: dict[str, Any]) -> list[str]:
+    missing: list[str] = []
+    for field, value in expected.items():
+        if field == "sampleQueries" and not verify_list_contains(record.get(field), value):
+            missing.append(field)
+    return missing
+
+
+def patch_and_verify(
+    path: str,
+    payload: dict[str, Any],
+    api_key: str,
+    read_back: Callable[[str], dict[str, Any]],
+    verify: Callable[[dict[str, Any], dict[str, Any]], list[str]],
+    label: str,
+) -> int | None:
+    status, _ = publisher.api_request("PATCH", path, api_key, payload)
+    # A server-side error can occur after persistence (e.g. post-save indexing).
+    # Read-after-write is authoritative; never blindly repeat a PATCH.
+    updated = read_back(api_key)
+    missing = verify(updated, payload)
+    if missing:
+        raise EnrichmentError(
+            f"{label} PATCH returned HTTP {status}; read-back verification is incomplete for: "
+            + ", ".join(sorted(set(missing)))
+        )
+    return status
+
+
 def perform_enrichment(api_key: str) -> dict[str, Any]:
     ontology = fetch_ontology(api_key)
     submission = fetch_submission(api_key)
@@ -365,23 +394,28 @@ def perform_enrichment(api_key: str) -> dict[str, Any]:
     writes: list[str] = []
     expected = dict(submission_patch)
 
+    response_statuses: dict[str, int | None] = {}
+
     if ontology_patch:
-        status, _ = publisher.api_request(
-            "PATCH", f"/ontologies/{ACRONYM}", api_key, ontology_patch
+        response_statuses["ontology"] = patch_and_verify(
+            f"/ontologies/{ACRONYM}",
+            ontology_patch,
+            api_key,
+            fetch_ontology,
+            verify_ontology_metadata,
+            "Ontology metadata",
         )
-        if status not in (200, 201, 204):
-            raise EnrichmentError(f"Ontology metadata PATCH returned HTTP {status}.")
         writes.extend(ontology_patch.keys())
 
     if submission_patch:
-        status, _ = publisher.api_request(
-            "PATCH",
+        response_statuses["submission"] = patch_and_verify(
             f"/ontologies/{ACRONYM}/submissions/{SUBMISSION_ID}",
-            api_key,
             submission_patch,
+            api_key,
+            fetch_submission,
+            verify_submission_metadata,
+            "Submission metadata",
         )
-        if status not in (200, 201, 204):
-            raise EnrichmentError(f"Submission metadata PATCH returned HTTP {status}.")
         writes.extend(submission_patch.keys())
 
     # Read-after-write verification; no release identity field was patched.
@@ -412,6 +446,8 @@ def perform_enrichment(api_key: str) -> dict[str, Any]:
         "read_back_verified": True,
         "protected_release_fields_unchanged": True,
         "write_performed": bool(writes) or agent_status == "CREATED_READBACK_VERIFIED",
+        "api_http_statuses": response_statuses,
+        "readback_authoritative": True,
     }
 
 

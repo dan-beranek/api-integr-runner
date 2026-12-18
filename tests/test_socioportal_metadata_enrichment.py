@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 from scripts import socioportal_metadata_enrichment as enrichment
 
@@ -118,6 +119,37 @@ class SocioPortalMetadataEnrichmentTests(unittest.TestCase):
         expected = {"naturalLanguage": ["http://lexvo.org/id/iso639-1/en"]}
         actual = {"naturalLanguage": [{"@id": "http://lexvo.org/id/iso639-1/en"}]}
         self.assertEqual(enrichment.verify_submission_metadata(actual, expected), [])
+
+    def test_patch_http_500_is_accepted_when_readback_proves_persistence(self) -> None:
+        with patch.object(enrichment.publisher, "api_request", return_value=(500, None)):
+            status = enrichment.patch_and_verify(
+                "/ontologies/DIO-ODI",
+                {"sampleQueries": ["Semantic Connectome"]},
+                "fake-key",
+                lambda _key: {"sampleQueries": ["Semantic Connectome"]},
+                lambda record, expected: (
+                    [] if enrichment.verify_list_contains(record.get("sampleQueries"), expected["sampleQueries"])
+                    else ["sampleQueries"]
+                ),
+                "Ontology metadata",
+            )
+        self.assertEqual(status, 500)
+
+    def test_patch_http_500_without_readback_does_not_retry_or_claim_success(self) -> None:
+        with patch.object(enrichment.publisher, "api_request", return_value=(500, None)) as mocked:
+            with self.assertRaises(enrichment.EnrichmentError):
+                enrichment.patch_and_verify(
+                    "/ontologies/DIO-ODI",
+                    {"sampleQueries": ["Semantic Connectome"]},
+                    "fake-key",
+                    lambda _key: {"sampleQueries": []},
+                    lambda record, expected: (
+                        [] if enrichment.verify_list_contains(record.get("sampleQueries"), expected["sampleQueries"])
+                        else ["sampleQueries"]
+                    ),
+                    "Ontology metadata",
+                )
+        self.assertEqual(mocked.call_count, 1)
 
 
 if __name__ == "__main__":
