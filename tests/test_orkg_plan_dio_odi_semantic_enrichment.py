@@ -163,6 +163,13 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
             )
         )
 
+    def test_canonical_alt_label_inventory_excludes_historical_k6_designation(self):
+        self.assertEqual(
+            MODULE["EXPECTED_ALT_LABELS"],
+            {("DIO", "DIO"), ("ODI", "ODI"), ("MVDIO", "MVDIO")},
+        )
+        self.assertNotIn(("K6", "K6 Semantic Connectome"), MODULE["EXPECTED_ALT_LABELS"])
+
     def test_missing_language_tags_in_alt_labels_and_notes_are_rejected(self):
         cases = (
             ('skos:altLabel "First"@en', 'skos:altLabel "First"'),
