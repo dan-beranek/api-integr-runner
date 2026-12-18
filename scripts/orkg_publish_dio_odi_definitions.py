@@ -125,7 +125,10 @@ def preflight_candidates(token: str, plan: dict) -> list[dict]:
         ] if literal_id else []
         # A statement to a different literal under Has definition is a conflict,
         # not an invitation to overwrite an existing assertion.
-        if statements and not exact:
+        if statements and (
+            literal_id is None
+            or any((item.get("object") or {}).get("id") != literal_id for item in statements)
+        ):
             raise DefinitionPublicationError(
                 f"ORKG Resource {subject_id} already has a different Has definition statement."
             )
