@@ -17,7 +17,7 @@ SAMPLE_TTL = '''
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-owl:versionInfo "0.2.2" .
+owl:versionInfo "0.2.3" .
 
 dio-odi:A a skos:Concept ;
   skos:prefLabel "A"@en ;
@@ -108,8 +108,8 @@ class ReferenceModelRelationshipTests(unittest.TestCase):
             MODULE["parse_vocabulary_ttl"](malformed)
 
     def test_parser_rejects_wrong_vocabulary_version(self):
-        malformed = SAMPLE_TTL.replace('owl:versionInfo "0.2.2"', 'owl:versionInfo "0.2.1"')
-        with self.assertRaisesRegex(MODULE["RelationMappingError"], "version 0.2.2"):
+        malformed = SAMPLE_TTL.replace('owl:versionInfo "0.2.3"', 'owl:versionInfo "0.2.1"')
+        with self.assertRaisesRegex(MODULE["RelationMappingError"], "version 0.2.3"):
             MODULE["parse_vocabulary_ttl"](malformed)
 
     def test_predicate_mapping_uses_existing_orkg_predicates(self):
