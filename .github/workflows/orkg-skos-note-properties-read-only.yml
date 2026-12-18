@@ -1,0 +1,40 @@
+name: ORKG SKOS scope/history note URI audit (read-only)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - "scripts/orkg_audit_skos_note_properties.py"
+      - ".github/workflows/orkg-skos-note-properties-read-only.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-skos-note-uri-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Audit exact SKOS note URIs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Run read-only exact-URI audit
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/orkg_audit_skos_note_properties.py
+          python scripts/orkg_audit_skos_note_properties.py
+        shell: bash
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-skos-note-uri-audit
+          path: orkg-skos-note-uri-audit.json
+          if-no-files-found: warn
+          retention-days: 30
