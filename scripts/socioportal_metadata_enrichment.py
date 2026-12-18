@@ -234,21 +234,49 @@ def agent_uri(record: dict[str, Any]) -> str:
     return str(value) if value is not None else ""
 
 
-def ensure_author_agent(api_key: str) -> tuple[str | None, str]:
+def summarize_agent_candidate(record: dict[str, Any]) -> dict[str, Any]:
+    identifiers = record.get("identifiers") or []
+    identifier_summaries = []
+    for item in identifiers:
+        if isinstance(item, dict):
+            identifier_summaries.append({
+                key: item.get(key)
+                for key in ("notation", "schemaAgency", "@id", "id")
+                if item.get(key) is not None
+            })
+        else:
+            identifier_summaries.append({"value": str(item)})
+    return {
+        "id": agent_uri(record),
+        "name": record.get("name"),
+        "agent_type": record.get("agentType"),
+        "homepage": record.get("homepage"),
+        "orcid_identifiers": [
+            item for item in identifier_summaries
+            if item.get("schemaAgency") == "ORCID"
+            or str(item.get("id", item.get("@id", ""))).startswith("ORCID:")
+        ],
+        "identifier_count": len(identifier_summaries),
+    }
+
+
+def ensure_author_agent(api_key: str) -> tuple[str | None, str, list[dict[str, Any]]]:
     matches = fetch_author_agents(api_key)
     exact = [item for item in matches if agent_matches(item)]
     if len(exact) == 1:
         uri = agent_uri(exact[0])
-        if uri:
-            return uri, "EXISTING_VERIFIED"
-        return None, "EXISTING_WITHOUT_READABLE_URI"
+        return (uri, "EXISTING_VERIFIED", []) if uri else (None, "EXISTING_WITHOUT_READABLE_URI", [])
     if len(exact) > 1:
-        return None, "AMBIGUOUS_EXISTING_AGENT"
+        return None, "AMBIGUOUS_EXISTING_AGENT", [
+            summarize_agent_candidate(item) for item in exact
+        ]
 
     # An e-mail match with different identity details is a conflict, not a cue
     # to create a second author record or overwrite the existing one.
     if matches:
-        return None, "EMAIL_MATCH_IDENTITY_CONFLICT"
+        return None, "EMAIL_MATCH_IDENTITY_CONFLICT", [
+            summarize_agent_candidate(item) for item in matches
+        ]
 
     payload = {
         "agentType": "person",
@@ -268,10 +296,14 @@ def ensure_author_agent(api_key: str) -> tuple[str | None, str]:
     after = fetch_author_agents(api_key)
     exact_after = [item for item in after if agent_matches(item)]
     if len(exact_after) == 1 and agent_uri(exact_after[0]):
-        return agent_uri(exact_after[0]), "CREATED_READBACK_VERIFIED"
+        return agent_uri(exact_after[0]), "CREATED_READBACK_VERIFIED", []
     if len(exact_after) > 1:
-        return None, "AMBIGUOUS_AFTER_CREATE"
-    return None, "CREATE_NOT_VERIFIED"
+        return None, "AMBIGUOUS_AFTER_CREATE", [
+            summarize_agent_candidate(item) for item in exact_after
+        ]
+    return None, "CREATE_NOT_VERIFIED", [
+        summarize_agent_candidate(item) for item in after
+    ]
 
 
 def build_submission_patch(
@@ -387,7 +419,7 @@ def perform_enrichment(api_key: str) -> dict[str, Any]:
     ontology = fetch_ontology(api_key)
     submission = fetch_submission(api_key)
 
-    creator_uri, agent_status = ensure_author_agent(api_key)
+    creator_uri, agent_status, agent_candidates = ensure_author_agent(api_key)
     submission_patch = build_submission_patch(submission, creator_uri)
     ontology_patch = build_ontology_patch(ontology)
 
@@ -441,6 +473,7 @@ def perform_enrichment(api_key: str) -> dict[str, Any]:
         "submission_id": SUBMISSION_ID,
         "version": VERSION,
         "agent_status": agent_status,
+        "agent_candidates": agent_candidates,
         "ontology_fields_updated": sorted(ontology_patch),
         "submission_fields_updated": sorted(submission_patch),
         "read_back_verified": True,

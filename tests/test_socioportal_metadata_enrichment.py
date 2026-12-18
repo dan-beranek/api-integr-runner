@@ -93,6 +93,23 @@ class SocioPortalMetadataEnrichmentTests(unittest.TestCase):
         wrong["identifiers"] = [{"notation": "0000-0000-0000-0000", "schemaAgency": "ORCID"}]
         self.assertFalse(enrichment.agent_matches(wrong))
 
+    def test_agent_email_conflict_is_reported_without_duplicate_creation(self) -> None:
+        candidate = {
+            "id": "https://api.socioportal.org/agents/123",
+            "name": enrichment.AUTHOR_NAME,
+            "email": enrichment.AUTHOR_EMAIL,
+            "agentType": "person",
+            "identifiers": [],
+        }
+        with patch.object(enrichment, "fetch_author_agents", return_value=[candidate]):
+            with patch.object(enrichment.publisher, "api_request") as mocked:
+                uri, status, candidates = enrichment.ensure_author_agent("fake-key")
+        self.assertIsNone(uri)
+        self.assertEqual(status, "EMAIL_MATCH_IDENTITY_CONFLICT")
+        self.assertEqual(candidates[0]["name"], enrichment.AUTHOR_NAME)
+        self.assertNotIn("email", candidates[0])
+        mocked.assert_not_called()
+
     def test_contact_readback_requires_presence(self) -> None:
         expected = {"contact": [{"name": enrichment.AUTHOR_NAME, "email": enrichment.AUTHOR_EMAIL}]}
         self.assertEqual(enrichment.verify_submission_metadata({}, expected), ["contact"])
