@@ -331,11 +331,11 @@ def verify_submission_metadata(record: dict[str, Any], expected: dict[str, Any])
     missing: list[str] = []
     for field, value in expected.items():
         actual = record.get(field)
-        if isinstance(value, list):
-            if not verify_list_contains(actual, value):
-                missing.append(field)
-        elif field == "contact":
+        if field == "contact":
             if not actual:
+                missing.append(field)
+        elif isinstance(value, list):
+            if not verify_list_contains(actual, value):
                 missing.append(field)
         elif field == "copyrightHolder":
             if item_key(actual) != item_key(value):
