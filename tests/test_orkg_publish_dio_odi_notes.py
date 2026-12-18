@@ -221,7 +221,7 @@ class SKOSNotePublicationTests(unittest.TestCase):
         with (
             patch.object(MODULE["common"], "post_entity", side_effect=fake_post_entity) as post_entity,
             patch.object(MODULE["common"], "get_json", side_effect=fake_get_json),
-            patch.dict(MODULE, {
+            patch.dict(MODULE["import_predicates"].__globals__, {
                 "_exact_predicate_matches": lambda token, uri: [
                     {
                         "id": expected_ids["scope_note"] if uri.endswith("#scopeNote") else expected_ids["history_note"],
