@@ -699,7 +699,11 @@ def build_plan(
             "alt_label_count": sum(len(x["alt_labels"]) for x in concepts),
             "alt_label_candidates": len(alt_label_candidates),
             "alt_label_mapping_status": "verified_semantic_correspondence",
-            "verified_annotation_mappings": 1,
+            "verified_annotation_mappings": sum(
+                1
+                for item in registry.get("annotation_mappings", [])
+                if item.get("status") == "verified"
+            ),
             "alt_label_write_operations_planned": 0,
             "scope_note_count": sum(len(x["scope_notes"]) for x in concepts),
             "history_note_count": sum(len(x["history_notes"]) for x in concepts),
