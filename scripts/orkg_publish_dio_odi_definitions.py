@@ -230,8 +230,8 @@ def run(*, apply: bool = False, confirmation: str = "", approval_reference: str 
         "mode": "production_apply" if apply else "read_only_dry_run",
         "concept_count": EXPECTED_CONCEPT_COUNT,
         "definition_count": len(rows),
-        "literal_creations_planned": sum(row["literal_create_required"] for row in rows),
-        "literal_reuses_planned": sum(not row["literal_create_required"] for row in rows),
+        "literal_creations_planned": len({row["value"] for row in rows if row["literal_create_required"]}),
+        "literal_reuses_planned": len({row["value"] for row in rows if not row["literal_create_required"]}),
         "statement_creations_planned": sum(row["statement_create_required"] for row in rows),
         "statement_reuses_planned": sum(not row["statement_create_required"] for row in rows),
         "predicate": {"id": PREDICATE_ID, "label": PREDICATE_LABEL},
@@ -257,6 +257,8 @@ def main() -> int:
         return 0
     except common.SafeFailure as exc:
         print(f"DEFINITION_PUBLICATION_RESULT: FAILED — {exc}", file=sys.stderr)
+        if args.apply:
+            print("IMPORTANT: One or more ORKG writes may already have succeeded. Inspect the affected concept Resources before retrying; do not blindly repeat the apply.", file=sys.stderr)
         return 1
 
 
