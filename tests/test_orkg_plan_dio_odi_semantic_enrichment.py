@@ -87,7 +87,7 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         self.assertEqual(alpha["preferred_label"], "Alpha")
         self.assertEqual(alpha["alt_labels"][0]["value"], "First")
         self.assertEqual(alpha["definition"]["value"], "A\nmeaningful concept.")
-        self.assertEqual(alpha["definition"]["language"], "en")
+        self.assertEqual(alpha["definition"]["source_language"], "en")
         self.assertEqual(alpha["scope_notes"][0]["value"], "A scope boundary.")
         self.assertEqual(alpha["history_notes"][0]["value"], "Historical note.")
         self.assertEqual(
@@ -164,12 +164,12 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
         with self.assertRaisesRegex(MODULE["PlanError"], "English-only"):
             MODULE["parse_vocabulary"](multilingual)
 
-    def test_definition_is_not_projected_when_language_tag_cannot_be_preserved(self):
+    def test_definition_is_eligible_for_english_single_language_projection(self):
         plan = MODULE["build_plan"](SAMPLE_TTL, SAMPLE_REGISTRY, validate_release_shape=False)
         definition = plan["definition_candidates"][0]
         self.assertEqual(definition["candidate_predicate"]["id"], "P24009")
         self.assertEqual(definition["value"], "A\nmeaningful concept.")
-        self.assertEqual(definition["language"], "en")
+        self.assertEqual(definition["source_language"], "en")
         self.assertNotIn("datatype", definition)
         self.assertEqual(
             definition["projection_status"],
