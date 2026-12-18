@@ -18,7 +18,7 @@ SAMPLE_TTL = '''\
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-owl:versionInfo "0.2.2" .
+owl:versionInfo "0.2.3" .
 
 dio-odi:Alpha a skos:Concept ;
   skos:prefLabel "Alpha"@en ;
@@ -34,8 +34,8 @@ dio-odi:Beta a skos:Concept ; skos:inScheme dio-odi:ReferenceVocabulary ; skos:p
 '''
 
 SAMPLE_REGISTRY = {
-    "registry_version": "0.4.2",
-    "vocabulary": {"version": "0.2.2"},
+    "registry_version": "0.4.4",
+    "vocabulary": {"version": "0.2.3"},
     "concept_mappings": [
         {
             "concept_uri": "https://vocab.danielberanek.cz/dio-odi/#Alpha",
@@ -80,7 +80,7 @@ SAMPLE_REGISTRY = {
 class SemanticEnrichmentPlannerTests(unittest.TestCase):
     def test_parser_reads_all_semantic_fields_and_inline_concept_headers(self):
         version, concepts = MODULE["parse_vocabulary"](SAMPLE_TTL)
-        self.assertEqual(version, "0.2.2")
+        self.assertEqual(version, "0.2.3")
         self.assertEqual([x["local_id"] for x in concepts], ["Alpha", "Beta"])
 
         alpha, beta = concepts
@@ -162,6 +162,13 @@ class SemanticEnrichmentPlannerTests(unittest.TestCase):
                 for x in plan["deferred_layers"]
             )
         )
+
+    def test_canonical_alt_label_inventory_excludes_historical_k6_designation(self):
+        self.assertEqual(
+            MODULE["EXPECTED_ALT_LABELS"],
+            {("DIO", "DIO"), ("ODI", "ODI"), ("MVDIO", "MVDIO")},
+        )
+        self.assertNotIn(("K6", "K6 Semantic Connectome"), MODULE["EXPECTED_ALT_LABELS"])
 
     def test_missing_language_tags_in_alt_labels_and_notes_are_rejected(self):
         cases = (

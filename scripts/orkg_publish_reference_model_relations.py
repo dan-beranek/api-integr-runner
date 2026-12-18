@@ -13,7 +13,7 @@ import sys
 
 import orkg_publish_manifest_dataset as common
 
-VOCABULARY_VERSION = "0.2.2"
+VOCABULARY_VERSION = "0.2.3"
 VOCABULARY_COMMIT = "6fbc2af4b7b4c211401a51f7a04eb3edf27a9770"
 VOCABULARY_TTL_URL = (
     "https://raw.githubusercontent.com/dan-beranek/dio-odi-reference-model/"
@@ -28,7 +28,7 @@ EXPECTED_CONCEPTS = {
     "ODI": ("Ontology of Digital Identity", "R2001034"),
     "MVDIO": ("Minimum Viable Digital Identity Optimization", "R2000484"),
     "SemanticField": ("Semantic Field", "R2000485"),
-    "K6": ("K6 Semantic Connectome", "R2000486"),
+    "K6": ("Semantic Connectome", "R2000486"),
     "EntityDimension": ("Entity", "R2000487"),
     "RepresentationDimension": ("Representation", "R2000488"),
     "InterpretationDimension": ("Interpretation", "R2000489"),

@@ -39,7 +39,8 @@ class SemanticConnectomeLabelPublisherTests(unittest.TestCase):
 
     @patch.object(publisher.common, "request_bytes", return_value=(204, {}, b""))
     @patch.object(publisher.common, "get_json")
-    def test_apply_preserves_identity_and_resource_properties(self, get_json, request_bytes):
+    @patch.object(publisher.common, "obtain_token", return_value="token")
+    def test_apply_preserves_identity_and_resource_properties(self, obtain_token, get_json, request_bytes):
         after = {**RESOURCE, "label": "Semantic Connectome"}
         get_json.side_effect = [{"id": "user-1"}, RESOURCE, after]
         result = publisher.run(
@@ -47,6 +48,7 @@ class SemanticConnectomeLabelPublisherTests(unittest.TestCase):
             confirmation=publisher.CONFIRMATION_PHRASE,
             approval_reference="explicit user approval",
         )
+        obtain_token.assert_called_once()
         self.assertTrue(result["production_writes_performed"])
         self.assertEqual(result["verification"], "VERIFIED")
         payload = __import__("json").loads(request_bytes.call_args.kwargs["data"])

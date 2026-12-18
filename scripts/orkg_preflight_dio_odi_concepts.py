@@ -19,15 +19,15 @@ import orkg_publish_manifest_dataset as common
 import orkg_publish_reference_model_relations as relation_mapper
 
 
-REFERENCE_MODEL_COMMIT = "0400d3f728b4e8dda1e9f5a60a85b0509f067f15"
+REFERENCE_MODEL_COMMIT = "b725a4e5a67ea700eb53b93a361807b8cb78802b"
 REFERENCE_MODEL_BASE = (
     "https://raw.githubusercontent.com/dan-beranek/dio-odi-reference-model/"
     f"{REFERENCE_MODEL_COMMIT}/"
 )
 VOCABULARY_PATH = "vocabulary/dio-odi-skos.ttl"
 MAPPING_PATH = "integrations/orkg/concept-mapping.json"
-EXPECTED_VOCABULARY_VERSION = "0.2.2"
-EXPECTED_MAPPING_VERSION = "0.4.2"
+EXPECTED_VOCABULARY_VERSION = "0.2.3"
+EXPECTED_MAPPING_VERSION = "0.4.4"
 CONCEPT_CLASS_ID = "C139003"
 RESOURCE_BASE = f"{common.ORKG_BASE}/api"
 USER_AGENT = "DIO-ODI-ORKG-Live-Preflight/0.1.0"
@@ -43,6 +43,7 @@ RELATION_PREDICATES = {
 PREDICATE_PREFLIGHT = {
     **RELATION_PREDICATES,
     "P24009": "Has definition",
+    "P36018": "alternative label",
     "P26": "doi",
     "P0": "addresses",
     "hasSubject": "has subject",
