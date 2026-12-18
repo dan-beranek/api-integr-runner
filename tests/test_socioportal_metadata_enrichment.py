@@ -97,6 +97,13 @@ class SocioPortalMetadataEnrichmentTests(unittest.TestCase):
         self.assertEqual(enrichment.verify_submission_metadata({}, expected), ["contact"])
         self.assertEqual(
             enrichment.verify_submission_metadata({"contact": [{"name": enrichment.AUTHOR_NAME}]}, expected),
+            ["contact"],
+        )
+        self.assertEqual(
+            enrichment.verify_submission_metadata(
+                {"contact": [{"name": enrichment.AUTHOR_NAME, "email": enrichment.AUTHOR_EMAIL}]},
+                expected,
+            ),
             [],
         )
 
