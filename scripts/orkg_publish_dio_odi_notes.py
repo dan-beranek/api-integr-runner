@@ -281,7 +281,7 @@ def resolve_predicates(token: str) -> dict[str, dict | None]:
     return resolved
 
 
-def inspect_predicate_ids(token: str, predicate_ids: list[str]) -> list[dict]:
+def read_predicates_by_id(token: str, predicate_ids: list[str]) -> list[dict]:
     """Read selected ORKG Predicates by ID without performing any writes."""
     results = []
     for predicate_id in predicate_ids:
@@ -652,7 +652,7 @@ def run(
             raise NotePublicationError("Authenticated ORKG profile could not be verified.")
         return {
             "mode": "read_only_predicate_inspection",
-            "predicate_inspections": inspect_predicate_ids(token, inspect_ids),
+            "predicate_inspections": read_predicates_by_id(token, inspect_ids),
             "production_writes_performed": False,
             "approval_reference": None,
         }
