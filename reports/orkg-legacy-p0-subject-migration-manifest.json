@@ -21,8 +21,8 @@
     "live_status": "verified"
   },
   "migration_policy": {
-    "mode": "manifest_only",
-    "production_writes_performed": false,
+    "mode": "completed_in_place_update",
+    "production_writes_performed": true,
     "automatic_execution_allowed": false,
     "required_before_write": [
       "Review every source Paper-to-concept relation against its content.",
@@ -45,7 +45,7 @@
       "subject_label": "Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity",
       "source_identifier_doi": "10.5281/zenodo.23226205",
       "semantic_review": {
-        "status": "reviewed_candidate_not_production_approved",
+        "status": "reviewed_and_production_approved",
         "rationale": "The MVDIO publisher's curated MVDIO_CONCEPTS list identifies these 30 canonical concepts as substantively addressed by the Paper; the publisher created each Paper-to-concept edge using the predicate label 'addresses'. This establishes the intended subject relation, while live ORKG confirms P0's actual meaning is a physical address.",
         "source": [
           "scripts/orkg_publish_mvdio.py",
@@ -420,7 +420,7 @@
       "subject_label": "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions",
       "source_identifier_doi": "10.5281/zenodo.22257503",
       "semantic_review": {
-        "status": "reviewed_candidate_not_production_approved",
+        "status": "reviewed_and_production_approved",
         "rationale": "Identity Collapse is explicitly one of the four anomalies described by the published Paper. Entity Resolution Anomaly is the historical grouping term introduced in this Paper and recorded as such in the current Reference Vocabulary. Both targets are appropriate subject concepts, but the P0 predicate is not.",
         "source": [
           "https://zenodo.org/records/22416026",
@@ -462,7 +462,7 @@
     "current_predicate_exact": true,
     "replacement_predicate_live_verified": true,
     "reviewed_content_basis_recorded": true,
-    "production_approval": false
+    "production_approval": true
   },
   "live_duplicate_check": {
     "status": "verified_live",
@@ -472,9 +472,10 @@
       "R2000463",
       "R2000482"
     ],
-    "run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50181933605",
-    "artifact_id": 17176000735,
-    "note": "Successful read-only outgoing-statement scan used as the evidence anchor for this manifest; no different hasSubject statement exists for any of the 32 target concept pairs. Production writes remain disabled."
+    "run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50207349224",
+    "artifact_id": 17186607491,
+    "note": "Fresh read-only live preflight after canonical-label correction: all 32 exact Statement candidates verified; no parallel hasSubject duplicates. Production apply was separately approved and completed in run 50208863862.",
+    "revalidated_at": "2026-12-18T02:12:27Z"
   },
   "updated_at": "2026-12-18",
   "revalidation": {
@@ -497,7 +498,58 @@
       }
     ],
     "triggering_dry_run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50206825855",
-    "live_orkg_revalidation": "pending",
-    "production_writes_performed": false
+    "live_orkg_revalidation": "verified",
+    "production_writes_performed": true,
+    "production_apply_run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50208863862",
+    "production_apply_artifact_id": 17188455510,
+    "production_approval_reference": "DIO-ODI-legacy-P0-to-hasSubject-32-statements-2026-12-18",
+    "production_applied_at": "2026-12-18T02:23:52Z"
+  },
+  "execution_result": {
+    "mode": "production_apply",
+    "run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50208863862",
+    "artifact_id": 17188455510,
+    "approval_reference": "DIO-ODI-legacy-P0-to-hasSubject-32-statements-2026-12-18",
+    "preflight_statement_count": 32,
+    "ready_to_update": 32,
+    "already_migrated": 0,
+    "updated_count": 32,
+    "read_back_verified": true,
+    "automatic_retries": 0,
+    "production_writes_performed": true,
+    "updated_statement_ids": [
+      "S6838536",
+      "S6838537",
+      "S6838538",
+      "S6838539",
+      "S6838540",
+      "S6838541",
+      "S6838542",
+      "S6838543",
+      "S6838544",
+      "S6838545",
+      "S6838546",
+      "S6838547",
+      "S6838548",
+      "S6838549",
+      "S6838550",
+      "S6838551",
+      "S6838552",
+      "S6838553",
+      "S6838554",
+      "S6838555",
+      "S6838556",
+      "S6838557",
+      "S6838558",
+      "S6838559",
+      "S6838560",
+      "S6838561",
+      "S6838562",
+      "S6838563",
+      "S6838564",
+      "S6838565",
+      "S6838566",
+      "S6838575"
+    ]
   }
 }
