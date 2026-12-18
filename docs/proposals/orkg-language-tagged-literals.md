@@ -37,7 +37,7 @@ The exact placement and naming should follow the project's compatibility convent
 - Validate tags against BCP 47 / RFC 5646 using a standards-aware validator; do not implement a partial hand-written regex.
 - Language-tag comparison is case-insensitive, as required by RDF semantics. Preserve a documented representation policy for the lexical form of the tag; do not silently conflate tag identity with display casing.
 
-The API should distinguish an omitted datatype from an explicitly supplied datatype when a language tag is present. One compatible request strategy is to make the request DTO's datatype nullable and resolve the effective default centrally: `rdf:langString` when `language` is supplied, otherwise the existing `xsd:string`. Existing clients that omit both fields retain today's behavior.
+The API should distinguish an omitted datatype from an explicitly supplied datatype when a language tag is present. One compatible request strategy is to make the create DTO's datatype nullable and resolve the effective default centrally: `rdf:langString` when `language` is supplied, otherwise the existing `xsd:string`. Existing clients that omit both fields retain today's behavior.
 
 ## 3. REST/API contract
 
@@ -61,7 +61,7 @@ Expected RDF meaning:
 Expected representation should expose the language tag explicitly and return the effective datatype consistently. For existing untagged literals, `language` is absent or null according to the API's established null-serialization convention.
 
 Update semantics:
-- Omitted `language` in a partial update means “leave unchanged”.
+- The update DTO must represent three states, not just a nullable Kotlin `String?`: field absent = leave unchanged; explicit null = clear; string = set. Use the project's accepted tri-state JSON-field pattern (for example, a JSON nullable wrapper) rather than conflating absent and null during deserialization.
 - Explicit null clears the language tag only if the resulting datatype is valid without it.
 - Changing language or datatype must revalidate the complete resulting literal state.
 - Preserve the existing authorization, modifiability and extraction-method rules.
