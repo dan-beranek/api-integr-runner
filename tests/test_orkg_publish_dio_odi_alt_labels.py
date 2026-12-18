@@ -96,26 +96,28 @@ class AltLabelPublisherTests(unittest.TestCase):
         self.addCleanup(self.fetch_sources.stop)
         self.addCleanup(self.build_plan.stop)
 
-        self.obtain_token = patch.object(MODULE["common"], "obtain_token", return_value="token")
-        self.get_json = patch.object(MODULE["common"], "get_json", side_effect=self._get_json)
-        self.find_literals = patch.object(
-            MODULE["common"], "find_literals_by_exact_label", side_effect=lambda token, value, datatype: []
+        def start_mock(target, attribute, **kwargs):
+            item = patch.object(target, attribute, **kwargs)
+            active_mock = item.start()
+            self.addCleanup(item.stop)
+            return active_mock
+
+        self.obtain_token = start_mock(MODULE["common"], "obtain_token", return_value="token")
+        self.get_json = start_mock(MODULE["common"], "get_json", side_effect=self._get_json)
+        self.find_literals = start_mock(
+            MODULE["common"], "find_literals_by_exact_label",
+            side_effect=lambda token, value, datatype: [],
         )
-        self.get_statements = patch.object(
-            MODULE["common"], "get_statements", side_effect=lambda token, subject, predicate: []
+        self.get_statements = start_mock(
+            MODULE["common"], "get_statements",
+            side_effect=lambda token, subject, predicate: [],
         )
-        self.post_entity = patch.object(
+        self.post_entity = start_mock(
             MODULE["common"], "post_entity", side_effect=self._post_entity
         )
-        self.verify_statement = patch.object(
+        self.verify_statement = start_mock(
             MODULE["common"], "verify_statement", return_value=None
         )
-        for item in (
-            self.obtain_token, self.get_json, self.find_literals,
-            self.get_statements, self.post_entity, self.verify_statement,
-        ):
-            item.start()
-            self.addCleanup(item.stop)
 
         self.created = []
 
