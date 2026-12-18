@@ -117,7 +117,7 @@ class SKOSNotePublicationTests(unittest.TestCase):
 
     def test_validate_plan_rejects_changed_uri_verified_status_or_predicate_id(self):
         mutations = (
-            lambda item: item.update(orkg_predicate_uri="http://example.org/not-skos"),
+            lambda item: item.update(uri="http://example.org/not-skos"),
             lambda item: item.update(status="verified"),
             lambda item: item.update(id="P99999"),
             lambda item: item.update(formal_property_equivalence=True),
