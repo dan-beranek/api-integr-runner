@@ -1,0 +1,142 @@
+name: Build ORKG DIO/ODI interoperability export v2
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/build_orkg_interop_export_v2.py"
+      - "tests/test_orkg_export_v2.py"
+      - "config/orkg-export-v2.json"
+      - "requirements-export.txt"
+      - ".github/workflows/orkg-dio-odi-export-v2.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_orkg_interop_export_v2.py"
+      - "tests/test_orkg_export_v2.py"
+      - "config/orkg-export-v2.json"
+      - "requirements-export.txt"
+      - ".github/workflows/orkg-dio-odi-export-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: orkg-dio-odi-export-v2
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate export builder
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out API integration runner
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned RDF dependency
+        run: python -m pip install -r requirements-export.txt
+      - name: Compile builder and tests
+        run: python -m py_compile scripts/build_orkg_interop_export_v2.py tests/test_orkg_export_v2.py
+      - name: Run export validation tests
+        env:
+          PYTHONPATH: scripts
+        run: python -m unittest discover -s tests -p "test_orkg_export_v2.py" -v
+
+  build:
+    name: Build and verify RDF package
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out API integration runner
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned RDF dependency
+        run: python -m pip install -r requirements-export.txt
+
+      - name: Read immutable source pins
+        id: pins
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          config = json.loads(Path("config/orkg-export-v2.json").read_text(encoding="utf-8"))
+          print("reference_model_commit=" + config["inputs"]["reference_model"]["commit"])
+          print("dio_mf_commit=" + config["inputs"]["dio_mf_source"]["commit"])
+          PY
+
+      - name: Check out pinned DIO/ODI Reference Model
+        uses: actions/checkout@v4
+        with:
+          repository: dan-beranek/dio-odi-reference-model
+          ref: ${{ steps.pins.outputs.reference_model_commit }}
+          path: sources/reference-model
+          persist-credentials: false
+
+      - name: Check out pinned DIO-MF source
+        uses: actions/checkout@v4
+        with:
+          repository: dan-beranek/dio-measurement-framework
+          ref: ${{ steps.pins.outputs.dio_mf_commit }}
+          path: sources/dio-measurement-framework
+          persist-credentials: false
+
+      - name: Download verified ORKG audit artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          AUDIT_RUN_ID="$(python -c 'import json; print(json.load(open("config/orkg-export-v2.json"))["inputs"]["orkg_audit"]["run_id"])')"
+          AUDIT_ARTIFACT="$(python -c 'import json; print(json.load(open("config/orkg-export-v2.json"))["inputs"]["orkg_audit"]["artifact_name"])')"
+          gh run download "$AUDIT_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$AUDIT_ARTIFACT" --dir artifacts/audit
+
+      - name: Download verified SKOS note publication artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          RUN_ID="$(python -c 'import json; print(json.load(open("config/orkg-export-v2.json"))["inputs"]["skos_note_publication"]["run_id"])')"
+          ARTIFACT="$(python -c 'import json; print(json.load(open("config/orkg-export-v2.json"))["inputs"]["skos_note_publication"]["artifact_name"])')"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir artifacts/notes
+
+      - name: Download verified DIO-MF ORKG import artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          RUN_ID="$(python -c 'import json; print(json.load(open("config/orkg-export-v2.json"))["inputs"]["dio_mf_import"]["run_id"])')"
+          ARTIFACT="$(python -c 'import json; print(json.load(open("config/orkg-export-v2.json"))["inputs"]["dio_mf_import"]["artifact_name"])')"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT" --dir artifacts/dio-mf
+
+      - name: Build and validate export v2
+        run: |
+          python scripts/build_orkg_interop_export_v2.py \
+            --config config/orkg-export-v2.json \
+            --audit-dir artifacts/audit \
+            --notes-dir artifacts/notes \
+            --mf-dir artifacts/dio-mf \
+            --reference-model-dir sources/reference-model \
+            --dio-mf-dir sources/dio-measurement-framework \
+            --output-dir dist \
+            --requirements requirements-export.txt
+
+      - name: Upload versioned export package
+        uses: actions/upload-artifact@v4
+        with:
+          name: orkg-dio-odi-interop-v2.0.0
+          path: |
+            dist/orkg-dio-odi-interop-v2.0.0.zip
+            dist/orkg-dio-odi-interop-v2.0.0.zip.sha256
+          if-no-files-found: error
+          retention-days: 90
