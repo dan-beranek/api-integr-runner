@@ -1,4 +1,4 @@
-name: Inspect DIO-ODI SocioPortal submission status
+name: Inspect DIO-ODI SocioPortal metadata
 
 on:
   workflow_dispatch:
@@ -9,7 +9,9 @@ on:
       - .github/workflows/socioportal-submission-status.yml
       - scripts/socioportal_publish.py
       - scripts/socioportal_publication_preflight.py
+      - scripts/socioportal_metadata_audit.py
       - tests/test_socioportal_publish.py
+      - tests/test_socioportal_metadata_audit.py
   pull_request:
     branches:
       - main
@@ -17,18 +19,20 @@ on:
       - .github/workflows/socioportal-submission-status.yml
       - scripts/socioportal_publish.py
       - scripts/socioportal_publication_preflight.py
+      - scripts/socioportal_metadata_audit.py
       - tests/test_socioportal_publish.py
+      - tests/test_socioportal_metadata_audit.py
 
 permissions:
   contents: read
 
 concurrency:
-  group: socioportal-dio-odi-submission-status
+  group: socioportal-dio-odi-metadata-audit
   cancel-in-progress: false
 
 jobs:
   inspect:
-    name: Read-only submission status for DIO-ODI v0.2.2
+    name: Read-only metadata inventory for DIO-ODI
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -40,15 +44,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run publisher unit tests
+      - name: Run publisher and metadata-audit tests
         run: |
-          python -m py_compile scripts/socioportal_publication_preflight.py scripts/socioportal_publish.py
+          python -m py_compile scripts/socioportal_publication_preflight.py scripts/socioportal_publish.py scripts/socioportal_metadata_audit.py
           python -m unittest discover -s tests -p "test_socioportal_publication_preflight.py" -v
           python -m unittest discover -s tests -p "test_socioportal_publish.py" -v
+          python -m unittest discover -s tests -p "test_socioportal_metadata_audit.py" -v
 
-      - name: Inspect current SocioPortal submission status (GET only)
+      - name: Inspect existing SocioPortal metadata (GET only)
         if: github.event_name != 'pull_request'
         env:
           SOCIOPORTAL_API_KEY: ${{ secrets.SOCIOPORTAL_API_KEY }}
-        run: python scripts/socioportal_publish.py inspect_submission
+        run: python scripts/socioportal_metadata_audit.py
         shell: bash
