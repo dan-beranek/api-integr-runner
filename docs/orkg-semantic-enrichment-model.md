@@ -107,11 +107,11 @@ The backend inspection is pinned to revision `07187d2ced98707002bb8240681fc2d0b5
 
 ### Other lexical annotations
 
-Alternative labels, scope notes and history notes remain independently represented in the planner with their exact English source text and annotation type. Their ORKG predicates and publication treatment still require semantic review; they must not be collapsed into definitions or a generic description field. This is a predicate-mapping question, not a language-support blocker.
+Alternative labels remain independently represented in the planner with their exact English source text and annotation type; their three canonical values are now published through the verified `P36018 alternative label` mapping. Scope notes and history notes also remain independently represented, but their exact ORKG predicates and publication treatment still require semantic review. Neither note type should be collapsed into definitions or a generic description field. This is a predicate-mapping question, not a language-support blocker.
 
 ## 5. Notes are not definitions
 
-The vocabulary currently contains 7 `skos:scopeNote` values and 2 `skos:historyNote` values. The planner preserves them independently. Their exact SKOS properties remain distinct, and the ORKG mapping is under read-only schema review; no generic description or definition predicate is substituted.
+The vocabulary currently contains 7 `skos:scopeNote` values and 3 `skos:historyNote` values. The planner preserves them independently. Their exact SKOS properties remain distinct, and their ORKG mapping is under read-only schema review; no generic description or definition predicate is substituted.
 
 A scope note constrains interpretation or use. A history note records editorial or historical information. Neither should be merged into `P24009 Has definition` or the general ORKG `description` field without an explicit semantics decision.
 
@@ -155,7 +155,7 @@ The registry now records both relationships separately; a taxonomy provenance en
 
 Zenodo record `10.5281/zenodo.23580733` has the same title as ORKG Paper `R2001008`. However, the Zenodo record lists SSRN, ResearchGate and Figshare in its `Is identical to` relations, while it lists arXiv DOI `10.48550/arXiv.2610.37407` as a cited work. The live ORKG Paper `R2001008` currently lists only that arXiv DOI. Thus the matching title and citation do not establish that the Zenodo record is another manifestation of the ORKG Paper. The registry records it only as a candidate, without `verified_at`; no source edge should be written until the work/version relationship is independently established. <Cite refs={["turn130878search1"]} />
 
-The live preflight report is available from [workflow run 50153172225](https://github.com/dan-beranek/api-integr-runner/actions/runs/50153172225), artifact `orkg-dio-odi-live-preflight`. It confirmed all five existing publication resources were available and all exact identifier evidence described above. The preflight was read-only. The expanded live report also contains `legacy_P0_migration_audit`, with per-Paper counts and candidate statement IDs; it supersedes the earlier MVDIO-only inventory once its new run completes.
+The original live preflight report is available from [workflow run 50153172225](https://github.com/dan-beranek/api-integr-runner/actions/runs/50153172225), artifact `orkg-dio-odi-live-preflight`. It confirmed the publication-resource identities and the identifier evidence described above. The later expanded audit and migration record now supersede the earlier MVDIO-only inventory; the completed migration is documented in Section 7 and in the current [migration manifest](../reports/orkg-legacy-p0-subject-migration-manifest.json).
 
 Mapping-registry `source_artifacts` remain evidence for a mapping or taxonomy. They do not automatically replace or exhaust a concept's `dcterms:source` assertions. A Paper used as a source may also be provenance for a taxonomy; those are separate relationships and need separate graph semantics.
 
