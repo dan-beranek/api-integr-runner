@@ -19,7 +19,7 @@ MANIFEST_PATH = (
 
 
 class LegacyP0RepairRunnerTests(unittest.TestCase):
-    def test_manifest_has_exactly_32_reviewed_candidates_and_no_write_approval(self):
+    def test_manifest_has_32_exact_rows_and_auditable_completed_apply(self):
         manifest = MODULE["load_manifest"](MANIFEST_PATH)
         rows = MODULE["validate_manifest"](manifest)
         self.assertEqual(len(rows), 32)
@@ -27,8 +27,11 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
             [len(paper["statements"]) for paper in manifest["papers"]],
             [30, 2],
         )
-        self.assertFalse(manifest["migration_policy"]["production_writes_performed"])
+        self.assertTrue(manifest["migration_policy"]["production_writes_performed"])
         self.assertFalse(manifest["migration_policy"]["automatic_execution_allowed"])
+        self.assertTrue(manifest["validation"]["production_approval"])
+        self.assertEqual(manifest["execution_result"]["updated_count"], 32)
+        self.assertTrue(manifest["execution_result"]["read_back_verified"])
 
     def test_manifest_uses_current_canonical_orkg_labels(self):
         manifest = MODULE["load_manifest"](MANIFEST_PATH)
@@ -47,11 +50,16 @@ class LegacyP0RepairRunnerTests(unittest.TestCase):
             manifest["revalidation"]["mapping_registry_version"],
             "0.4.5",
         )
-        self.assertFalse(manifest["revalidation"]["production_writes_performed"])
+        self.assertTrue(manifest["revalidation"]["production_writes_performed"])
         self.assertEqual(
             manifest["revalidation"]["live_orkg_revalidation"],
-            "pending",
+            "verified",
         )
+        self.assertEqual(
+            manifest["revalidation"]["production_apply_run"],
+            "https://github.com/dan-beranek/api-integr-runner/actions/runs/50208863862",
+        )
+        self.assertTrue(manifest["revalidation"]["production_approval_reference"])
 
     def test_manifest_rejects_duplicate_statement_ids(self):
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
