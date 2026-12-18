@@ -30,6 +30,8 @@ on:
       - tests/test_orkg_repair_*.py
       - .github/workflows/validate-orkg-publisher.yml
 
+# DIO/ODI definition publication is covered by the publisher compile and test suite below.
+
 permissions:
   contents: read
 
