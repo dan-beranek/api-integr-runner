@@ -1,13 +1,13 @@
 {
   "schema": "dio-odi-orkg-legacy-p0-subject-migration/0.1.0",
-  "generated_at": "2026-12-17",
+  "generated_at": "2026-12-18",
   "source": {
     "integration_runner_repository": "dan-beranek/api-integr-runner",
     "live_preflight_run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50181933605",
     "live_preflight_artifact_id": 17176000735,
-    "reference_vocabulary_version": "0.2.2",
-    "mapping_registry_version": "0.4.2",
-    "evidence_note": "Registry 0.4.3 is proposed in Reference Model PR #184 and is not yet merged into main.",
+    "reference_vocabulary_version": "0.2.3",
+    "mapping_registry_version": "0.4.5",
+    "evidence_note": "Refreshed against Reference Vocabulary 0.2.3 and ORKG mapping registry 0.4.5, both merged into their canonical repositories on 2026-12-18. The Semantic Connectome Resource label correction for R2000486 was published and read-back verified in api-integr-runner workflow run 50201367759. The live_preflight_run below remains the historical evidence anchor for the outgoing-statement and hasSubject-duplicate scan; this refreshed manifest still requires a new live dry-run before any write.",
     "live_preflight_generated_at": "2026-12-17T23:20:19Z"
   },
   "current_predicate": {
@@ -42,7 +42,7 @@
   "papers": [
     {
       "subject_id": "R2000482",
-      "subject_label": "Minimum Viable Digital Identity Optimization (DIO)",
+      "subject_label": "Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity",
       "source_identifier_doi": "10.5281/zenodo.23226205",
       "semantic_review": {
         "status": "reviewed_candidate_not_production_approved",
@@ -95,7 +95,7 @@
           "current_predicate_id": "P0",
           "current_predicate_label": "addresses",
           "object_id": "R2000486",
-          "object_label": "K6 Semantic Connectome",
+          "object_label": "Semantic Connectome",
           "proposed_predicate_id": "hasSubject",
           "proposed_predicate_label": "has subject",
           "proposed_operation": "update_existing_statement_predicate_in_place",
