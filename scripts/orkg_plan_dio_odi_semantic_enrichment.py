@@ -17,16 +17,17 @@ from urllib.parse import urlparse
 import orkg_publish_manifest_dataset as common
 import orkg_publish_reference_model_relations as relation_mapper
 
-REFERENCE_MODEL_COMMIT = "0400d3f728b4e8dda1e9f5a60a85b0509f067f15"
+REFERENCE_MODEL_COMMIT = "b725a4e5a67ea700eb53b93a361807b8cb78802b"
 REFERENCE_MODEL_BASE = (
     "https://raw.githubusercontent.com/dan-beranek/dio-odi-reference-model/"
     f"{REFERENCE_MODEL_COMMIT}/"
 )
 VOCABULARY_PATH = "vocabulary/dio-odi-skos.ttl"
 MAPPING_PATH = "integrations/orkg/concept-mapping.json"
-EXPECTED_VOCABULARY_VERSION = "0.2.2"
-EXPECTED_MAPPING_VERSION = "0.4.2"
+EXPECTED_VOCABULARY_VERSION = "0.2.3"
+EXPECTED_MAPPING_VERSION = "0.4.4"
 EXPECTED_CONCEPT_COUNT = 40
+EXPECTED_ALT_LABELS = {("DIO", "DIO"), ("ODI", "ODI"), ("MVDIO", "MVDIO")}
 EXPECTED_RELATION_EDGE_COUNT = 47
 
 # Read-only evidence from the DIO-focused ORKG graph inventory generated
@@ -423,6 +424,20 @@ def build_plan(
         raise PlanError(
             f"Expected {EXPECTED_CONCEPT_COUNT} canonical concepts; parsed {len(concepts)}."
         )
+
+    if validate_release_shape:
+        actual_alt_labels = {
+            (concept["local_id"], annotation["value"])
+            for concept in concepts
+            for annotation in concept["alt_labels"]
+        }
+        if actual_alt_labels != EXPECTED_ALT_LABELS:
+            missing = sorted(EXPECTED_ALT_LABELS - actual_alt_labels)
+            unexpected = sorted(actual_alt_labels - EXPECTED_ALT_LABELS)
+            raise PlanError(
+                "The canonical altLabel inventory changed; "
+                f"missing={missing}; unexpected={unexpected}."
+            )
 
     mappings = registry.get("concept_mappings")
     if not isinstance(mappings, list):
