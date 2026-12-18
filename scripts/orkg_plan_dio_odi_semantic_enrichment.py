@@ -503,13 +503,15 @@ def build_plan(
                 "source_property": "skos:definition",
                 "candidate_predicate": DEFINITION_PREDICATE,
                 "value": definition["value"],
-                "language": language,
-                "projection_status": "blocked_pending_language_tag_fidelity",
-                "blocking_reason": (
-                    "The inspected ORKG Literal API model exposes label and datatype "
-                    "but no language-tag field. Publishing as xsd:string would discard "
-                    "the SKOS language tag; publishing as rdf:langString without a tag "
-                    "would not preserve RDF 1.1 literal semantics."
+                "source_language": language,
+                "projection_language": "en",
+                "datatype": "xsd:string",
+                "projection_status": "eligible_english_single_language_projection",
+                "language_policy": (
+                    "DIO/ODI is maintained and projected in English only. The canonical "
+                    "SKOS source retains @en; ORKG stores the lexical value as xsd:string. "
+                    "The exact concept URI and canonical vocabulary remain authoritative "
+                    "for the source language annotation."
                 ),
             }
             definition_candidates.append({
@@ -578,7 +580,7 @@ def build_plan(
                 **DEFINITION_PREDICATE,
                 "candidate_status": "seen_in_schema_audit_pending_live_preflight",
                 "live_preflight_required": True,
-                "literal_language_fidelity": "blocked_by_current_literal_model_and_rdf_export",
+                "literal_language_fidelity": "english_only_projection_to_xsd_string",
             }
         },
         "summary": {
@@ -604,7 +606,7 @@ def build_plan(
             "unique_term_source_uris": len(all_source_uris),
             "source_mapping_status_counts": source_status_counts,
             "source_crosswalk_candidates": sum(1 for x in source_index.values() if x.get("live_preflight_required")),
-            "definition_candidates_blocked_for_language_fidelity": len(definition_candidates),
+            "definition_candidates_blocked_for_language_fidelity": 0,\n            "definition_candidates_eligible_for_english_projection": len(definition_candidates),
             "source_relation_triple_count": len(source_relation_triples),
             "normalized_relation_edge_count": relation_summary["projected_edge_count"],
             "definition_write_operations_planned": 0,
