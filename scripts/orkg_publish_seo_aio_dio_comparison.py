@@ -380,6 +380,10 @@ def create_or_reuse_comparison(
         "description": COMPARISON_DESCRIPTION,
         "research_fields": [RESEARCH_FIELD_ID],
         "sources": [{"id": cid, "type": "THING"} for cid in contribution_ids],
+        "sdgs": [],
+        "visualizations": [],
+        "organizations": [],
+        "observatories": [],
         "references": [SOURCE_URL],
         "authors": [{
             "id": AUTHOR_ID,
