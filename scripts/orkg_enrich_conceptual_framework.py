@@ -293,9 +293,12 @@ def find_predicate(token: str, label: str) -> str | None:
     if not matches:
         return None
     predicate_id = matches[0].get("id")
-    if not isinstance(predicate_id, str) or not predicate_id.startswith("P"):
-        raise common.SafeFailure(f"ORKG predicate {label!r} has no valid ID.")
+    # ORKG supports both local P-identifiers and externally namespaced IDs
+    # such as wikidata:P144 or dcterms:subject. Preserve the exact returned ID.
+    if not isinstance(predicate_id, str) or not predicate_id.strip():
+        raise common.SafeFailure(f"ORKG predicate {label!r} has no usable ID.")
     common.verify_entity(token, "predicates", predicate_id, label)
+    print(f"VERIFIED_SUBJECT_PREDICATE: {predicate_id} — {label}")
     return predicate_id
 
 
