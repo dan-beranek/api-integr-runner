@@ -50,6 +50,12 @@ def main():
     if not isinstance(info, dict):
         raise common.SafeFailure("Unexpected publication_info shape.")
     updated_info = dict(info)
+    venue = info.get("published_in")
+    if isinstance(venue, dict):
+        venue_label = venue.get("label")
+        if not isinstance(venue_label, str) or not venue_label.strip():
+            raise common.SafeFailure("Publication venue object has no usable label; no update performed.")
+        updated_info["published_in"] = venue_label
     updated_info["url"] = ZENODO_URL
     payload = {"identifiers": {**ids, "doi": dois}, "publication_info": updated_info}
     print(json.dumps({"pre_update": {
@@ -67,7 +73,9 @@ def main():
         }, data=json.dumps(payload, ensure_ascii=False).encode("utf-8")
     )
     if status not in (200, 204):
-        raise common.SafeFailure(f"Paper metadata update returned HTTP {status}; response omitted.")
+        body_text = body.decode("utf-8", errors="replace")[:1200]
+        body_text = body_text.replace(token, "[redacted-token]")
+        raise common.SafeFailure(f"Paper metadata update returned HTTP {status}; response: {body_text!r}")
     check = get_json_with_retry(f"{common.ORKG_BASE}/api/papers/{PAPER_ID}", headers=headers)
     final_ids = check.get("identifiers") or {}
     final_dois = final_ids.get("doi") or []
