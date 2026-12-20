@@ -14,7 +14,7 @@ import sys
 import orkg_publish_manifest_dataset as common
 
 VOCABULARY_VERSION = "0.2.3"
-VOCABULARY_COMMIT = "6fbc2af4b7b4c211401a51f7a04eb3edf27a9770"
+VOCABULARY_COMMIT = "85ba631c9b9464b0b3c70c0bd2656c851ffe9598"
 VOCABULARY_TTL_URL = (
     "https://raw.githubusercontent.com/dan-beranek/dio-odi-reference-model/"
     f"{VOCABULARY_COMMIT}/vocabulary/dio-odi-skos.ttl"
