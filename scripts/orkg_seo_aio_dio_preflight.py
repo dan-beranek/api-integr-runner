@@ -62,6 +62,25 @@ def main() -> int:
             headers=common.api_headers(token),
         )
 
+    predicate_searches = {}
+    for term in [
+        "object", "visibility", "optimization", "clarity", "transparency",
+        "measurability", "scope", "correction", "skills", "approach",
+    ]:
+        q = urlencode({"q": term, "page": 0, "size": 100})
+        data = common.get_json(
+            f"{common.ORKG_BASE}/api/predicates?{q}",
+            headers=common.api_headers(token),
+        )
+        predicate_searches[term] = [
+            {
+                "id": item.get("id"),
+                "label": item.get("label"),
+                "description": item.get("description"),
+            }
+            for item in common.page_content(data, "Predicate search")
+        ]
+
     result = {
         "status": "READ_ONLY_PREFLIGHT_PASSED",
         "paper": {
@@ -81,6 +100,7 @@ def main() -> int:
             "uri_verified_as_canonical_DIO": dio.get("uri") == DIO_URI,
         },
         "exact_resource_matches": resource_matches,
+        "predicate_searches": predicate_searches,
         "predicate_metadata": {
             pid: {
                 "id": p.get("id"),
