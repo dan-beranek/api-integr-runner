@@ -32,3 +32,5 @@ jobs:
           ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
         run: python3 scripts/orkg_curate_remaining_intellectual_legacy.py
         shell: bash
+
+# [ORKG_WRITE] Publish the four remaining Manifest intellectual-legacy reading paths.
