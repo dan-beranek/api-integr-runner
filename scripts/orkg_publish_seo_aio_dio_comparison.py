@@ -560,6 +560,19 @@ def main() -> int:
                 }
                 for key in CUSTOM_PREDICATES
             },
+            "existing_contributions": [
+                {"id": item.get("id"), "label": item.get("label")}
+                for item in (paper.get("contributions") or [])
+                if isinstance(item, dict)
+            ],
+            "existing_comparison_matches": [
+                {"id": item.get("id"), "title": item.get("title")}
+                for item in get_comparison_by_title(token)
+            ],
+            "fixed_predicates": {
+                key: {"id": value[0], "label": value[1]}
+                for key, value in FIXED_PREDICATES.items()
+            },
             "profile_labels": [profile["contribution_label"] for profile in PROFILES],
             "comparison_title": COMPARISON_TITLE,
         }
