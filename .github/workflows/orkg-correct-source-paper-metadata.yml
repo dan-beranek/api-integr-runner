@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   update-paper:
-    if: contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_WRITE]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
