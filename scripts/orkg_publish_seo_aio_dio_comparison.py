@@ -673,3 +673,5 @@ if __name__ == "__main__":
 # [ORKG_WRITE] Approved creation of source-scoped SEO/AIO/DIO profiles and an unpublished Comparison draft.
 
 # [ORKG_WRITE] Retry Comparison draft creation with sanitized API error diagnostics; profiles already exist.
+
+# [ORKG_WRITE] Retry Comparison draft creation with the required empty collections.
