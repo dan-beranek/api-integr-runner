@@ -17,10 +17,10 @@ DIO_URI = "https://vocab.danielberanek.cz/dio-odi/#DIO"
 PAPER_MEDIA = "application/vnd.orkg.paper.v2+json"
 
 TERMS = {
-    "SEO": ["SEO", "Search Engine Optimization", "Search Engine Optimisation"],
-    "AIO": ["AIO", "AI Optimization", "AI Optimisation", "Artificial Intelligence Optimization"],
-    "GEO": ["GEO", "Generative Engine Optimization", "Generative Engine Optimisation"],
-    "AEO": ["AEO", "Answer Engine Optimization", "Answer Engine Optimisation"],
+    "SEO": ["SEO", "Search Engine Optimization", "Search Engine Optimisation", "Search Engine Optimization (SEO)"],
+    "AIO": ["AIO", "AI Optimization", "AI Optimisation", "Artificial Intelligence Optimization", "AI Optimization (AIO)"],
+    "GEO": ["GEO", "Generative Engine Optimization", "Generative Engine Optimisation", "Generative Engine Optimization (GEO)"],
+    "AEO": ["AEO", "Answer Engine Optimization", "Answer Engine Optimisation", "Answer Engine Optimization (AEO)"],
 }
 
 def exact_resources(token: str, label: str) -> list[dict]:
@@ -54,7 +54,7 @@ def main() -> int:
         for label in labels:
             resource_matches[family][label] = exact_resources(token, label)
 
-    predicate_ids = ["P33", "P107003", "P142019", "P37596"]
+    predicate_ids = ["P33", "P107003", "P142019", "P228003", "P37596"]
     predicates = {}
     for predicate_id in predicate_ids:
         predicates[predicate_id] = common.get_json(
@@ -81,6 +81,17 @@ def main() -> int:
             for item in common.page_content(data, "Predicate search")
         ]
 
+    predicate_samples = {}
+    for predicate_id in ["P33", "P142019", "P228003"]:
+        statements = common.get_statements(token, predicate_id=predicate_id)
+        predicate_samples[predicate_id] = [
+            {
+                "subject": (st.get("subject") or {}).get("label"),
+                "object": (st.get("object") or {}).get("label"),
+            }
+            for st in statements[:5]
+        ]
+
     result = {
         "status": "READ_ONLY_PREFLIGHT_PASSED",
         "paper": {
@@ -101,6 +112,7 @@ def main() -> int:
         },
         "exact_resource_matches": resource_matches,
         "predicate_searches": predicate_searches,
+        "predicate_samples": predicate_samples,
         "predicate_metadata": {
             pid: {
                 "id": p.get("id"),
