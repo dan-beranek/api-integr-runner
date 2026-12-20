@@ -63,9 +63,6 @@ def main():
             {"id": x.get("id"), "label": x.get("label"), "uri": x.get("uri"), "classes": x.get("classes")}
             for x in items[:20]
         ]
-        for x in items:
-            if x.get("id"):
-                tracked.add(x["id"])
     for label in CLASS_SEARCHES:
         items = lookup("classes", label, False)
         result["classes"][label] = [
