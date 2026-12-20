@@ -80,3 +80,5 @@ if __name__ == "__main__":
     except common.SafeFailure as exc:
         print(f"Paper metadata correction failed: {exc}")
         sys.exit(1)
+
+# [ORKG_WRITE] Trigger the guarded metadata correction workflow.
