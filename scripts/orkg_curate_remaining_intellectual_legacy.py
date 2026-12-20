@@ -28,7 +28,7 @@ PAPER_CONTRIBUTION_PREDICATE = "P31"
 CITES_PREDICATE = "P121000"
 FURTHER_READING_PREDICATE = "P234000"
 AUTHOR_PREDICATE = "wikidata:P50"
-DESCRIPTION_PREDICATE = "P14"
+DESCRIPTION_PREDICATE = "description"
 PERSON_CLASS = "C11003"
 
 AUTHORS = {
@@ -331,6 +331,7 @@ def main() -> int:
             "recommended further reading"
         )
         common.verify_entity(token, "predicates", AUTHOR_PREDICATE, "author")
+        common.verify_entity(token, "predicates", DESCRIPTION_PREDICATE, "description")
 
         paper_contributions = all_statements(
             token, subject_id=PAPER_ID, predicate_id=PAPER_CONTRIBUTION_PREDICATE
