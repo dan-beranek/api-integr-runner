@@ -539,3 +539,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+# [ORKG_WRITE] Execute source-verified Conceptual Framework citation enrichment.
