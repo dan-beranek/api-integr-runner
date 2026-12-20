@@ -9,6 +9,7 @@ to the exact Zenodo record.
 from __future__ import annotations
 import json
 import sys
+import time
 import orkg_publish_manifest_dataset as common
 
 PAPER_ID = "R2000437"
@@ -18,10 +19,21 @@ ZENODO_URL = "https://zenodo.org/records/23305929"
 RG_DOI = "10.13140/RG.2.2.17127.41120"
 MEDIA = "application/vnd.orkg.paper.v2+json"
 
+def get_json_with_retry(url, *, headers):
+    last_error = None
+    for attempt in range(1, 4):
+        try:
+            return common.get_json(url, headers=headers)
+        except common.SafeFailure as exc:
+            last_error = exc
+            if attempt < 3:
+                time.sleep(5 * attempt)
+    raise common.SafeFailure(f"ORKG GET failed after three attempts: {url.split('?')[0]}.") from last_error
+
 def main():
     token = common.obtain_token()
     headers = {"Authorization": f"Bearer {token}", "Accept": MEDIA}
-    paper = common.get_json(f"{common.ORKG_BASE}/api/papers/{PAPER_ID}", headers=headers)
+    paper = get_json_with_retry(f"{common.ORKG_BASE}/api/papers/{PAPER_ID}", headers=headers)
     if paper.get("id") != PAPER_ID or paper.get("title") != PAPER_TITLE:
         raise common.SafeFailure("Paper identity check failed; no update performed.")
     if paper.get("modifiable") is not True:
@@ -56,7 +68,7 @@ def main():
     )
     if status not in (200, 204):
         raise common.SafeFailure(f"Paper metadata update returned HTTP {status}; response omitted.")
-    check = common.get_json(f"{common.ORKG_BASE}/api/papers/{PAPER_ID}", headers=headers)
+    check = get_json_with_retry(f"{common.ORKG_BASE}/api/papers/{PAPER_ID}", headers=headers)
     final_ids = check.get("identifiers") or {}
     final_dois = final_ids.get("doi") or []
     if isinstance(final_dois, str):
