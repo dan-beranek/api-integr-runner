@@ -1,6 +1,7 @@
 name: Correct ORKG source Paper metadata
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
