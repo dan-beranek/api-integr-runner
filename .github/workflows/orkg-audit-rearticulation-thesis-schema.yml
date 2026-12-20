@@ -1,0 +1,31 @@
+name: ORKG — Audit Rearticulation thesis schema (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_audit_rearticulation_thesis_schema.py
+      - .github/workflows/orkg-audit-rearticulation-thesis-schema.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-audit-rearticulation-thesis-schema
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[ORKG_READ_ONLY]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out integration runner
+        uses: actions/checkout@v4
+
+      - name: Validate read-only script
+        run: python3 -m py_compile scripts/orkg_audit_rearticulation_thesis_schema.py
+
+      - name: Query ORKG classes, predicates and resources
+        run: python3 scripts/orkg_audit_rearticulation_thesis_schema.py
+        shell: bash
