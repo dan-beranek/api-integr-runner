@@ -258,9 +258,24 @@ def resolve_or_create_resource(
         return resource_id, False
 
     label_matches = common.find_resources_by_exact_label(token, label)
+    if len(label_matches) > 1:
+        raise common.SafeFailure(f"Multiple resources use exact label {label!r}.")
     if label_matches:
+        candidate_id = label_matches[0].get("id")
+        if not uri and isinstance(candidate_id, str) and candidate_id.startswith("R"):
+            entity = common.get_json(
+                f"{ORKG_BASE}/api/resources/{candidate_id}",
+                headers=common.api_headers(token),
+            )
+            if (
+                entity.get("id") == candidate_id
+                and entity.get("label") == label
+                and set(classes).issubset(set(entity.get("classes") or []))
+                and not entity.get("uri")
+            ):
+                return candidate_id, False
         raise common.SafeFailure(
-            f"Resource label {label!r} exists but has no matching canonical URI/class."
+            f"Resource label {label!r} exists but its URI/class identity is ambiguous."
         )
 
     resource_id = common.post_entity(
@@ -405,16 +420,30 @@ def main() -> int:
                 expected_class=CONTRIBUTION_CLASS
             )
             existing_statements = get_all_statements(
-                token, subject_id=candidate_id, predicate_id=DESCRIPTION_PREDICATE
+                token, subject_id=candidate_id
             )
-            descriptions = {
-                (row.get("object") or {}).get("id")
-                for row in existing_statements
+            expected_literals = {
+                DESCRIPTION_PREDICATE: CONTRIBUTION_DESCRIPTION,
+                APPROACH_PREDICATE: CONTRIBUTION_APPROACH,
             }
-            if not descriptions:
-                raise common.SafeFailure(
-                    "Existing thesis Contribution lacks its approved description."
+            for predicate_id, expected_value in expected_literals.items():
+                values = [
+                    (row.get("object") or {}).get("id")
+                    for row in existing_statements
+                    if (row.get("predicate") or {}).get("id") == predicate_id
+                ]
+                if len(values) != 1 or not isinstance(values[0], str):
+                    raise common.SafeFailure(
+                        "Existing thesis Contribution lacks one unique expected text field."
+                    )
+                literal = common.get_json(
+                    f"{ORKG_BASE}/api/literals/{values[0]}",
+                    headers=common.api_headers(token),
                 )
+                if literal.get("label") != expected_value:
+                    raise common.SafeFailure(
+                        "Existing thesis Contribution has conflicting source-scoped content."
+                    )
 
         precursor_predicate_id = find_exact_predicate(
             token, PRECURSOR_PREDICATE_LABEL
