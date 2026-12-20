@@ -78,7 +78,7 @@ READING = [
     {
         "key": "hall-1973",
         "label": "Hall (1973) — Encoding and Decoding in the Television Discourse",
-        "uri": "http://epapers.bham.ac.uk/2962/",
+        "uri": "https://epapers.bham.ac.uk/id/eprint/2962/1/Hall%2C_1973%2C_Encoding_and_Decoding_in_the_Television_Discourse.pdf",
         "authors": ["hall"],
         "rationale": (
             "Editorially recommended further reading; not cited in the Conceptual Framework. "
@@ -154,7 +154,7 @@ def get_all_statements(
     return found
 
 
-def ensure_predicate(token: str, label: str) -> tuple[str, bool]:
+def lookup_predicate(token: str, label: str) -> str | None:
     query = urlencode({"q": label, "exact": "true", "page": 0, "size": 100})
     payload = common.get_json(
         f"{ORKG_BASE}/api/predicates?{query}",
@@ -168,25 +168,17 @@ def ensure_predicate(token: str, label: str) -> tuple[str, bool]:
         raise common.SafeFailure(
             f"Multiple exact predicates named {label!r}; manual reconciliation required."
         )
-    if matches:
-        predicate_id = matches[0].get("id")
-        if not isinstance(predicate_id, str) or not predicate_id:
-            raise common.SafeFailure(f"Existing predicate {label!r} has no usable ID.")
-        common.verify_entity(token, "predicates", predicate_id, label)
-        return predicate_id, False
-
-    predicate_id = common.post_entity(
-        token,
-        "predicates",
-        {"label": label},
-        "P",
-        f"Create explicit editorial relation predicate {label!r}",
-    )
+    if not matches:
+        return None
+    predicate_id = matches[0].get("id")
+    if not isinstance(predicate_id, str) or not predicate_id:
+        raise common.SafeFailure(f"Existing predicate {label!r} has no usable ID.")
     common.verify_entity(token, "predicates", predicate_id, label)
-    return predicate_id, True
+    return predicate_id
 
 
-def resolve_person(token: str, key: str) -> tuple[str, bool]:
+def resolve_person(token: str, key: str) -> str | None:
+    """Read-only identity resolution; never creates a Person during preflight."""
     author = AUTHORS[key]
     if author.get("id"):
         entity = common.verify_entity(
@@ -200,7 +192,7 @@ def resolve_person(token: str, key: str) -> tuple[str, bool]:
             raise common.SafeFailure(
                 f"Existing author {author['label']!r} has a different canonical URI."
             )
-        return author["id"], False
+        return author["id"]
 
     matches = common.find_resources_by_uri(token, author["uri"])
     if len(matches) > 1:
@@ -214,17 +206,24 @@ def resolve_person(token: str, key: str) -> tuple[str, bool]:
         person_id = item.get("id")
         if not isinstance(person_id, str) or not person_id.startswith("R"):
             raise common.SafeFailure("David Aaker identity has no valid ORKG ID.")
-        common.verify_entity(
+        entity = common.verify_entity(
             token, "resources", person_id, item.get("label") or author["label"],
             expected_class=PERSON_CLASS_ID,
         )
-        return person_id, False
+        if entity.get("uri") != author["uri"]:
+            raise common.SafeFailure("David Aaker's live Person URI did not verify.")
+        return person_id
 
     label_matches = common.find_resources_by_exact_label(token, author["label"])
     if label_matches:
         raise common.SafeFailure(
             f"A resource labelled {author['label']!r} exists but has no verified matching URI."
         )
+    return None
+
+
+def create_person(token: str, key: str) -> str:
+    author = AUTHORS[key]
     person_id = common.post_entity(
         token,
         "resources",
@@ -234,7 +233,7 @@ def resolve_person(token: str, key: str) -> tuple[str, bool]:
             "uri": author["uri"],
         },
         "R",
-        "Create Wikidata-identified author resource for David Aaker",
+        f"Create Wikidata-identified author resource for {author['label']}",
     )
     entity = common.get_json(
         f"{ORKG_BASE}/api/resources/{person_id}",
@@ -245,8 +244,10 @@ def resolve_person(token: str, key: str) -> tuple[str, bool]:
         or entity.get("uri") != author["uri"]
         or PERSON_CLASS_ID not in (entity.get("classes") or [])
     ):
-        raise common.SafeFailure("New David Aaker Person failed identity read-back.")
-    return person_id, True
+        raise common.SafeFailure(
+            f"New {author['label']} Person failed identity read-back."
+        )
+    return person_id
 
 
 def resolve_work(token: str, item: dict) -> tuple[str, bool]:
@@ -357,15 +358,15 @@ def main() -> int:
         resolved_authors: dict[str, str] = {}
         missing_authors: list[str] = []
         for key in sorted({author for item in READING for author in item["authors"]}):
-            author_id, needs_create = resolve_person(token, key)
-            if needs_create:
+            author_id = resolve_person(token, key)
+            if author_id is None:
                 missing_authors.append(key)
             else:
                 resolved_authors[key] = author_id
             print(json.dumps({
                 "author_preflight": key,
-                "resource_id": author_id or None,
-                "will_create": needs_create,
+                "resource_id": author_id,
+                "will_create": author_id is None,
             }, ensure_ascii=False))
 
         resolved_works: dict[str, str] = {}
@@ -394,9 +395,10 @@ def main() -> int:
 
         # The existing bibliography resources in the live Cites layer are never
         # converted to recommendations, and the new works are never Cites targets.
-        predicate_id, predicate_created = ensure_predicate(token, PREDICATE_LABEL)
-        existing_recommendations = get_all_statements(
-            token, subject_id=PAPER_ID, predicate_id=predicate_id
+        predicate_id = lookup_predicate(token, PREDICATE_LABEL)
+        existing_recommendations = (
+            get_all_statements(token, subject_id=PAPER_ID, predicate_id=predicate_id)
+            if predicate_id else []
         )
         existing_objects = [
             (row.get("object") or {}).get("id") for row in existing_recommendations
@@ -417,13 +419,24 @@ def main() -> int:
         )
 
         write_started = True
+        predicate_created = False
+        if predicate_id is None:
+            predicate_id = common.post_entity(
+                token,
+                "predicates",
+                {"label": PREDICATE_LABEL},
+                "P",
+                f"Create explicit editorial relation predicate {PREDICATE_LABEL!r}",
+            )
+            common.verify_entity(token, "predicates", predicate_id, PREDICATE_LABEL)
+            predicate_created = True
+
         created_people: list[dict] = []
         for key in missing_authors:
-            author = AUTHORS[key]
-            person_id, created = resolve_person(token, key)
+            person_id = create_person(token, key)
             resolved_authors[key] = person_id
             created_people.append({
-                "key": key, "resource_id": person_id, "created": created
+                "key": key, "resource_id": person_id, "created": True
             })
 
         created_work_resources: list[dict] = []
