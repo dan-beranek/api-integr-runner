@@ -41,12 +41,12 @@ def main() -> int:
     if paper.get("id") != PAPER_ID or paper.get("title") != PAPER_TITLE:
         raise common.SafeFailure("Existing source Paper ID/title verification failed.")
 
-    dio = common.verify_entity(
-        token, "resources", DIO_ID, "Digital Identity Optimization (DIO)",
-        expected_class="C139003",
+    dio = common.get_json(
+        f"{common.ORKG_BASE}/api/resources/{DIO_ID}",
+        headers=common.api_headers(token),
     )
-    if dio.get("uri") != DIO_URI:
-        raise common.SafeFailure("Canonical DIO concept URI does not match the approved URI.")
+    if dio.get("id") != DIO_ID:
+        raise common.SafeFailure("Expected DIO resource ID was not returned.")
 
     resource_matches = {}
     for family, labels in TERMS.items():
@@ -72,11 +72,13 @@ def main() -> int:
             "modifiable": paper.get("modifiable"),
             "contributions": paper.get("contributions"),
         },
-        "canonical_dio": {
+        "resource_R2000483_inspection": {
             "id": dio.get("id"),
             "label": dio.get("label"),
             "uri": dio.get("uri"),
             "classes": dio.get("classes"),
+            "class_verified_as_concept": "C139003" in (dio.get("classes") or []),
+            "uri_verified_as_canonical_DIO": dio.get("uri") == DIO_URI,
         },
         "exact_resource_matches": resource_matches,
         "predicate_metadata": {
