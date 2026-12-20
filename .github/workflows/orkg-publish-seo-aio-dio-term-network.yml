@@ -1,0 +1,54 @@
+name: ORKG Publish SEO-AIO-DIO Term Network
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_publish_seo_aio_dio_term_network.py
+      - tests/test_orkg_publish_seo_aio_dio_term_network.py
+      - .github/workflows/orkg-publish-seo-aio-dio-term-network.yml
+      - scripts/orkg_publish_reference_model_relations.py
+  workflow_dispatch:
+    inputs:
+      confirm_write:
+        description: "Confirm production writes to ORKG"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-publish-seo-aio-dio-term-network
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[ORKG_WRITE]')) || (github.event_name == 'workflow_dispatch' && inputs.confirm_write == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate publisher syntax
+        run: |
+          python -m py_compile scripts/orkg_publish_reference_model_relations.py scripts/orkg_publish_seo_aio_dio_term_network.py
+      - name: Test DIO/ODI relation publisher
+        run: python -m unittest discover -s tests -p "test_orkg_publish_reference_model_relations.py" -v
+      - name: Test SEO/AIO/DIO term network publisher
+        run: python -m unittest discover -s tests -p "test_orkg_publish_seo_aio_dio_term_network.py" -v
+      - name: Verify and project canonical DIO/ODI vocabulary relationships
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_publish_reference_model_relations.py
+      - name: Publish and verify SEO/AIO/DIO term network
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_publish_seo_aio_dio_term_network.py
