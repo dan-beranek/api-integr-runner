@@ -35,14 +35,6 @@ CONTRIBUTION_PREDICATE = "P31"
 URL_PREDICATE = "url"
 
 PRECURSOR_PREDICATE_LABEL = "conceptual precursor of"
-PRECURSOR_PREDICATE_DESCRIPTION = (
-    "Relates an earlier conceptual work or contribution to a later concept that "
-    "the author explicitly identifies as a conceptual antecedent. The relation "
-    "records author-attributed intellectual provenance and chronological priority; "
-    "it does not by itself assert direct derivation, equivalence, exclusive "
-    "causation, or formal bibliographic citation."
-)
-
 THESIS_DESCRIPTION = (
     "Official Masaryk University master's thesis (Diploma thesis), Faculty of "
     "Social Studies, Media and Communication Studies / Media Studies and Journalism. "
