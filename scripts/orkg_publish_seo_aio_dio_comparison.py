@@ -401,7 +401,21 @@ def create_or_reuse_comparison(
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
     )
     if status != 201:
-        raise SafeFailure(f"Comparison draft creation returned HTTP {status}.")
+        diagnostic = {}
+        try:
+            candidate = json.loads(body.decode("utf-8"))
+            if isinstance(candidate, dict):
+                diagnostic = {
+                    key: candidate.get(key)
+                    for key in ("type", "title", "detail", "status", "instance")
+                    if candidate.get(key) is not None
+                }
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            diagnostic = {"response_bytes": len(body), "response_body": "omitted"}
+        raise SafeFailure(
+            f"Comparison draft creation returned HTTP {status}: "
+            f"{json.dumps(diagnostic, ensure_ascii=False)}"
+        )
     comparison_id = common.extract_created_id(
         headers, body, "R", "Comparison draft creation"
     )
