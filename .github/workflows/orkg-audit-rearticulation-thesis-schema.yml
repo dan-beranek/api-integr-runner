@@ -29,3 +29,5 @@ jobs:
       - name: Query ORKG classes, predicates and resources
         run: python3 scripts/orkg_audit_rearticulation_thesis_schema.py
         shell: bash
+
+# [ORKG_READ_ONLY] Query thesis identity, classes, predicates and related concepts.
