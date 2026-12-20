@@ -300,7 +300,30 @@ def find_predicate(token: str, label: str) -> str | None:
 
 
 def ensure_verified_edge(token: str, subject: str, predicate: str, object_id: str) -> dict:
-    sid, created = common.ensure_statement(token, subject, predicate, object_id)
+    matches = [
+        item for item in get_all_statements(
+            token, subject_id=subject, predicate_id=predicate
+        )
+        if (item.get("object") or {}).get("id") == object_id
+    ]
+    if len(matches) > 1:
+        raise common.SafeFailure(
+            f"Duplicate ORKG statement already exists for {subject} --{predicate}--> {object_id}."
+        )
+    if matches:
+        sid = matches[0].get("id")
+        if not isinstance(sid, str) or not sid.startswith("S"):
+            raise common.SafeFailure("Existing ORKG statement has no valid ID.")
+        created = False
+    else:
+        sid = common.post_entity(
+            token,
+            "statements",
+            common.statement_payload(subject, predicate, object_id),
+            "S",
+            "ORKG Conceptual Framework statement creation",
+        )
+        created = True
     common.verify_statement(token, sid, subject, predicate, object_id)
     return {"statement_id": sid, "created": created, "subject": subject,
             "predicate": predicate, "object": object_id}
