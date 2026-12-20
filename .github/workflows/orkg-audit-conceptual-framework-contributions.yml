@@ -28,8 +28,8 @@ jobs:
 
       - name: Read live Paper and Contribution structures
         env:
-          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
-          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
         run: python3 scripts/orkg_audit_conceptual_framework_contributions.py
         shell: bash
 
