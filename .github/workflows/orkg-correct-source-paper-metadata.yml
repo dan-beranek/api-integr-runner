@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - scripts/orkg_correct_source_paper_metadata.py
+      - .github/workflows/orkg-correct-source-paper-metadata.yml
 
 permissions:
   contents: read
