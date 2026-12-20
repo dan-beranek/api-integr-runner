@@ -1,0 +1,28 @@
+name: Verify ORKG SEO-AIO-DIO comparison draft
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/verify-orkg-seo-aio-dio-comparison.yml
+      - scripts/orkg_verify_seo_aio_dio_comparison.py
+      - scripts/orkg_publish_manifest_dataset.py
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Python syntax
+        run: python3 -m py_compile scripts/orkg_verify_seo_aio_dio_comparison.py scripts/orkg_publish_manifest_dataset.py
+      - name: Verify live Comparison draft
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_verify_seo_aio_dio_comparison.py
