@@ -1,0 +1,35 @@
+name: ORKG — Curate Conceptual Framework further reading
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_curate_conceptual_framework_reading.py
+      - .github/workflows/orkg-curate-conceptual-framework-reading.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-curate-conceptual-framework-reading
+  cancel-in-progress: false
+
+jobs:
+  curate:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out integration runner
+        uses: actions/checkout@v4
+
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_curate_conceptual_framework_reading.py scripts/orkg_publish_manifest_dataset.py
+
+      - name: Add editorially labelled reading links
+        env:
+          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_curate_conceptual_framework_reading.py
+        shell: bash
