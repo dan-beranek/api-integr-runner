@@ -166,7 +166,7 @@ WORKS = [
         "key": "gramsci-1959-prison-notebooks",
         "id": None,
         "label": "Gramsci (1959) — Sešity z vězení",
-        "uri": "https://www.internationalgramscisociety.org/igsn/bibliographies/b05_3.shtml",
+        "uri": None,
         "authors": ["gramsci"],
         "evidence": (
             "Formal bibliography, entry 23: Praha, Československý spisovatel, 1959, "
@@ -288,9 +288,7 @@ WORKS = [
         "key": "mannheim-1991-ideology-utopia",
         "id": None,
         "label": "Mannheim (1991) — Ideologie a utopie: přednášky a eseje",
-        "uri": (
-            "https://sociologia.sav.sk/kniznica/opac_css/index.php?id=169&lvl=publisher_see"
-        ),
+        "uri": "https://search.worldcat.org/isbn/8071150223",
         "authors": ["mannheim"],
         "evidence": (
             "Formal bibliography, entry 49: Bratislava, Archa, 1991, 357 pages, "
