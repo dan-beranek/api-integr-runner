@@ -29,7 +29,7 @@ jobs:
 
       - name: Add verified citations to the Conceptual Framework Paper
         env:
-          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
-          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
         run: python3 scripts/orkg_enrich_conceptual_framework.py
         shell: bash
