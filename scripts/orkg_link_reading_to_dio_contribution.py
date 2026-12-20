@@ -275,18 +275,17 @@ def main() -> int:
 
         # Every target work and author identity is checked before the first write.
         for item in MAPPINGS:
-            work = resource(
-                token, item["work_id"], item["work_label"], "CreativeWork"
-            ) if "CreativeWork" in (common.get_json(
-                f"{ORKG_BASE}/api/resources/{item['work_id']}",
-                headers=common.api_headers(token),
-            ).get("classes") or []) else common.get_json(
+            work = common.get_json(
                 f"{ORKG_BASE}/api/resources/{item['work_id']}",
                 headers=common.api_headers(token),
             )
-            if work.get("uri") != item["work_uri"]:
+            if (
+                work.get("id") != item["work_id"]
+                or work.get("label") != item["work_label"]
+                or work.get("uri") != item["work_uri"]
+            ):
                 raise common.SafeFailure(
-                    f"Reading resource {item['work_id']} URI did not match its canonical target."
+                    f"Reading resource {item['work_id']} did not match its exact ID, label and URI."
                 )
             author_edges = get_all_statements(
                 token, subject_id=item["work_id"], predicate_id=AUTHOR_PREDICATE
