@@ -638,3 +638,5 @@ if __name__ == "__main__":
     except (SafeFailure, common.SafeFailure) as error:
         print(f"ORKG SEO/AIO/DIO publisher failed: {error}")
         raise SystemExit(1)
+
+# [ORKG_WRITE] Approved creation of source-scoped SEO/AIO/DIO profiles and an unpublished Comparison draft.
