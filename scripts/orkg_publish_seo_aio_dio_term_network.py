@@ -310,19 +310,21 @@ def main() -> int:
             candidates[key] = resource_id
             create_required[key] = needs_create
 
-        # Validate all existing relation triples before resource or statement writes.
+        # Validate every edge with already-known endpoints before creating Resources.
         provisional_geo = candidates["GEO"] or "PENDING_GEO"
         provisional_aeo = candidates["AEO"] or "PENDING_AEO"
-        existing_edges = []
-        if not create_required["GEO"] and not create_required["AEO"]:
-            existing_edges = build_relation_plan(
-                seo_id=concept_ids["SEO"],
-                aio_id=concept_ids["AIO"],
-                dio_id=concept_ids["DIO"],
-                geo_id=provisional_geo,
-                aeo_id=provisional_aeo,
-            )
-            preflight_edge_duplicates(token, existing_edges)
+        provisional_edges = build_relation_plan(
+            seo_id=concept_ids["SEO"],
+            aio_id=concept_ids["AIO"],
+            dio_id=concept_ids["DIO"],
+            geo_id=provisional_geo,
+            aeo_id=provisional_aeo,
+        )
+        known_edges = [
+            edge for edge in provisional_edges
+            if not edge[2].startswith("PENDING_")
+        ]
+        preflight_edge_duplicates(token, known_edges)
 
         writes_started = True
         for key in ("GEO", "AEO"):

@@ -1,6 +1,11 @@
+import sys
 import unittest
+from pathlib import Path
 
-from scripts.orkg_publish_seo_aio_dio_term_network import (
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+from orkg_publish_seo_aio_dio_term_network import (
     BASE_CONCEPTS,
     NEW_CONCEPTS,
     PREDICATES,
