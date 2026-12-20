@@ -1,0 +1,35 @@
+name: ORKG — Enrich Conceptual Framework citation graph
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_enrich_conceptual_framework.py
+      - .github/workflows/orkg-enrich-conceptual-framework.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-enrich-conceptual-framework
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out integration runner
+        uses: actions/checkout@v4
+
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_enrich_conceptual_framework.py scripts/orkg_publish_manifest_dataset.py
+
+      - name: Add verified citations to the Conceptual Framework Paper
+        env:
+          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_enrich_conceptual_framework.py
+        shell: bash
