@@ -98,10 +98,12 @@ The exact AEO acronym must always be expanded in prose. In this literature AEO c
 The current DIO Measurement Methodology repository identifies the scholarly methodology as **v0.1.0**, status **methodological_draft**. Its README lists the work-level Concept DOI 10.5281/zenodo.25141903 and the v0.1.0 version DOI 10.5281/zenodo.25141904. The machine-readable `data/framework.json` independently states version `0.1.0` and status `methodological_draft`; the changelog labels 0.1.0 as the initial standalone research-methodology draft. A separate software/site changelog entry `0.2.0 — Unreleased` must not be mistaken for a scholarly methodology version.
 
 The current `data/metrics.json` catalogue contains 12 metrics:
-- 6 `candidate`;
-- 5 `operationalization_required`;
-- 1 `experimental` (Attention Binding Indicator, ABI);
-- 0 marked `operational`.
+- **Candidate (6):** SCI, DE, PPR, NMC, ERQ, NME.
+- **Operationalization required (5):** GAS, IC, LCD, CLC, LCov.
+- **Experimental (1):** ABI (Attention Binding Indicator).
+- **Operational (0):** none.
+
+Source files: [README.md](https://github.com/dan-beranek/dio-measurement-framework/blob/main/README.md), [framework.json](https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/framework.json), [metrics.json](https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics.json) and [CHANGELOG.md](https://github.com/dan-beranek/dio-measurement-framework/blob/main/CHANGELOG.md).
 
 These counts describe the status labels in the current repository catalogue snapshot; they are not validation results. No DIO-MF metric should be presented in v2 as an established, validated KPI.
 
