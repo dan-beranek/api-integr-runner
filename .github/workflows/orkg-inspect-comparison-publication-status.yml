@@ -1,0 +1,29 @@
+name: ORKG Comparison R2004571 — read-only publication status
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/orkg_inspect_comparison_publication_status.py"
+      - ".github/workflows/orkg-inspect-comparison-publication-status.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_STATUS]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate syntax
+        run: python -m py_compile scripts/orkg_publish_manifest_dataset.py scripts/orkg_inspect_comparison_publication_status.py
+      - name: Inspect ORKG state (read-only)
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_inspect_comparison_publication_status.py
