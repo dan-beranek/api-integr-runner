@@ -30,6 +30,7 @@ TARGET_DOIS = [
     EXISTING_DOI,
     "10.5281/zenodo.25141903",  # work-level Concept DOI
     "10.5281/zenodo.25141904",  # pinned v0.1.0 Version DOI
+    "10.5281/zenodo.25264409",  # pinned v0.1.1 Version DOI
 ]
 CONFIRMATION = "UPDATE-R2003153-DIO-MF-DOIS"
 
@@ -127,8 +128,15 @@ def validate(token: str) -> dict:
         }
 
     zenodo = {
-        "concept": verify_zenodo_record("25141903", "10.5281/zenodo.25141903"),
-        "version_0_1_0": verify_zenodo_record("25141904", "10.5281/zenodo.25141904"),
+        "concept_doi_latest_record": verify_zenodo_record(
+            "25141903", "10.5281/zenodo.25141903"
+        ),
+        "version_0_1_0": verify_zenodo_record(
+            "25141904", "10.5281/zenodo.25141904"
+        ),
+        "version_0_1_1": verify_zenodo_record(
+            "25141903", "10.5281/zenodo.25264409"
+        ),
     }
 
     merged_identifiers = dict(identifiers)
