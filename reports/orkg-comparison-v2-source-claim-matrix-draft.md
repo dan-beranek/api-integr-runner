@@ -286,16 +286,6 @@ Why five profiles: collapsing AIO completely would erase the original conceptual
 
 
 
-The working architecture retains the original SEO/AIO/DIO comparison for continuity, but expands it to include separate GEO and AEO profiles:
-
-| Profile | Status in v2 | Source and scope |
-|---|---|---|
-| SEO | Retain and strengthen | Original source-scoped Beránek profile, supported by independent SEO literature (Veglis & Giomelakis; Alcaraz-Martínez; Zurmühlen & Weber) |
-| GEO | Add as a distinct profile | Aggarwal et al. as foundational source; later independent studies and critical review for pipeline and evidence boundaries |
-| Answer Engine Optimization (AEO) | Add as a distinct but carefully bounded profile | Zurmühlen & Weber's explicit operational definition plus Watanabe & Nakayashiki's field study; label every occurrence with the full expansion |
-| AIO | Retain as a source-scoped profile, not a universal category | Preserve Beránek (2026), Chapter 2 usage and state that AIO is an editorial umbrella in this Comparison only; no claim that the term is standardized |
-| DIO | Retain and substantially deepen | Beránek primary corpus: conceptual framework, MVDIO, entity-resolution crisis, reconstruction-failure taxonomy, Reference Model and DIO Measurement Methodology |
-
 This produces five profiles at deliberately different taxonomic levels. That asymmetry must be visible in the Comparison description and in a terminology map. It is not a claim that SEO, GEO, AEO, AIO and DIO are mutually exclusive or equivalent classes. The table compares their documented scopes and analytical properties, not their universal rank or effectiveness.
 
 **Important design alternative:** if the five-column table becomes too redundant, the final Comparison may use four operational profiles (SEO, GEO, AEO, DIO) and present AIO as an umbrella/terminological layer in the title, description and graph. That option is cleaner taxonomically but makes AIO less directly comparable. Choose after building test Contributions and inspecting the resulting ORKG table.
