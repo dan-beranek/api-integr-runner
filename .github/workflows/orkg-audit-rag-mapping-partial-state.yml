@@ -1,0 +1,32 @@
+name: ORKG — RAG mapping partial-state audit (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_audit_rag_mapping_partial_state.py
+      - .github/workflows/orkg-audit-rag-mapping-partial-state.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-audit-rag-mapping-partial-state
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[ORKG_READ_ONLY]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_audit_rag_mapping_partial_state.py
+      - name: Inspect exact RAG mapping and stage resources
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_audit_rag_mapping_partial_state.py
+
+# [ORKG_READ_ONLY] Inspect any partial RAG mapping writes while the main write workflow is active; no writes.
