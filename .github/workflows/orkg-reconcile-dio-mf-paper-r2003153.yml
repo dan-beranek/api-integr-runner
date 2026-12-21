@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: "Preflight is read-only. Update adds the two verified Zenodo DOI identifiers to existing ORKG Paper R2003153."
+        description: "Preflight is read-only. Update adds the three verified Zenodo DOI identifiers (Concept DOI, v0.1.0 and v0.1.1) to existing ORKG Paper R2003153."
         required: true
         type: choice
         options:
@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   reconcile-paper:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_PREFLIGHT]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_PREFLIGHT]') || contains(github.event.head_commit.message, '[ORKG_WRITE]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,8 +48,8 @@ jobs:
         env:
           ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
           ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
-          OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'preflight' }}
-          CONFIRMATION: ${{ github.event_name == 'workflow_dispatch' && inputs.confirmation || '' }}
+          OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || (contains(github.event.head_commit.message, '[ORKG_WRITE]') && 'update' || 'preflight') }}
+          CONFIRMATION: ${{ github.event_name == 'workflow_dispatch' && inputs.confirmation || (contains(github.event.head_commit.message, '[ORKG_WRITE]') && 'UPDATE-R2003153-DIO-MF-DOIS' || '') }}
         run: |
           python scripts/orkg_reconcile_dio_mf_paper_r2003153.py \
             --operation "$OPERATION" \
