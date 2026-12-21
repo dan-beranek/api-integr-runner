@@ -1,0 +1,46 @@
+name: Validate ORKG Comparison v2 Stage D executor
+
+on:
+  push:
+    paths:
+      - scripts/orkg_comparison_v2_execute_stage.py
+      - scripts/orkg_comparison_v2_build_contribution_payloads.py
+      - scripts/orkg_publish_manifest_dataset.py
+      - .github/workflows/validate-orkg-comparison-v2-stage-d.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile the offline builder and controlled executor
+        run: |
+          python -m py_compile \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_comparison_v2_build_contribution_payloads.py \
+            scripts/orkg_comparison_v2_execute_stage.py
+      - name: Verify static Stage D invariants
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path('scripts/orkg_comparison_v2_execute_stage.py').read_text(encoding='utf-8')
+          assert 'def stage_d_update_comparison' in source
+          assert 'verify_v1_snapshot(token)' in source
+          assert 'COMPARISON_V2_TITLE' in source
+          assert 'COMPARISON_V2_DESCRIPTION' in source
+          assert 'PUBLISH' not in source[source.index('def stage_d_update_comparison'):source.index('def main()')].upper()
+          data = json.loads(Path('data/orkg-comparison-v2-execution-results.json').read_text(encoding='utf-8'))
+          assert data['stages']['A']['status'] == 'complete'
+          assert data['stages']['B']['status'] == 'complete'
+          assert data['stages']['C']['status'] == 'complete'
+          assert len(data['contributions']) == 5
+          print('STAGE_D_STATIC_CHECKS=PASS')
+          PY
