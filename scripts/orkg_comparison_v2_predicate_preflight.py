@@ -79,6 +79,13 @@ def main() -> int:
             "description": predicate.get("description"),
         })
 
+    reviewed_existing = []
+    for predicate_id in ["P197089"]:
+        reviewed_existing.append(common.get_json(
+            f"{common.ORKG_BASE}/api/predicates/{predicate_id}",
+            headers=auth_headers(token),
+        ))
+
     candidates = []
     for dimension in DIMENSIONS:
         label = dimension["label"]
@@ -124,6 +131,7 @@ def main() -> int:
         "comparison_published": comparison.get("published"),
         "existing_dimension_predicates": existing,
         "existing_dimension_count": len(existing),
+        "reviewed_generic_predicates": reviewed_existing,
         "proposed_dimension_count": len(DIMENSIONS),
         "proposed_dimension_predicate_candidates": candidates,
         "writes_performed": False,
