@@ -25,7 +25,7 @@ THESIS_CITES_EXPECTED = 17
 HAS_SUBJECT = "hasSubject"
 INFLUENCED_BY = "P174296"
 DESCRIPTION = "P14"
-CONCEPT_CLASS = "C123080"
+CONCEPT_CLASS = "C139003"
 
 CONCEPTS = {
     "ideology": {
@@ -119,7 +119,7 @@ def main() -> int:
         if not user.get("id"):
             raise common.SafeFailure("Authenticated ORKG profile could not be verified.")
 
-        common.verify_entity(token, "classes", CONCEPT_CLASS, "Concept")
+        common.verify_entity(token, "classes", CONCEPT_CLASS, "concept")
         common.verify_entity(token, "predicates", HAS_SUBJECT, "has subject")
         common.verify_entity(token, "predicates", INFLUENCED_BY, "influenced by")
         common.verify_entity(token, "predicates", DESCRIPTION, "description")
