@@ -248,6 +248,20 @@ def main() -> int:
             token, subject_id=COMPARISON, predicate_id=HAS_SUBJECT
         ))
         check("comparison_has_all_five_compared_terms", EXPECTED_SUBJECTS.issubset(comparison_subjects), sorted(comparison_subjects))
+        dio_technical_subjects = {"R124266", "wikidata:Q33002955"}
+        check(
+            "comparison_has_entity_resolution_and_knowledge_graph_subjects",
+            dio_technical_subjects.issubset(comparison_subjects),
+            sorted(comparison_subjects),
+        )
+        dio_profile_subjects = exact_object_ids(get_all_statements(
+            token, subject_id="R2004570", predicate_id=HAS_SUBJECT
+        ))
+        check(
+            "dio_profile_has_entity_resolution_and_knowledge_graph_subjects",
+            dio_technical_subjects.issubset(dio_profile_subjects),
+            sorted(dio_profile_subjects),
+        )
         comparison_sources = exact_object_ids(get_all_statements(
             token, subject_id=COMPARISON, predicate_id=COMPARES
         ))
