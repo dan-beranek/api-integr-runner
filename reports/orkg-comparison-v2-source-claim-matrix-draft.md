@@ -138,6 +138,9 @@ The current Reference Model's [source map](https://github.com/dan-beranek/dio-od
 
 These rules make the new "Reconstruction-failure coverage and diagnosis" dimension more precise: compare what a given approach or source explicitly detects or addresses, not what the DIO taxonomy contains in the abstract. An absent discussion in an SEO/GEO/AEO source means **not specified in that source**, not proof that the approach cannot address the issue.
 
+**Semantic Field and vocabulary version:** Semantic Field is a model label for a shared configuration of mutually conditioned analytical dimensions, not a physical field or ontological substance. Also, the live Reference Vocabulary version has a metadata discrepancy: the public overview and `docs/terminology.md` advertise v0.2.2, while the current `vocabulary/dio-odi-skos.ttl` declares `owl:versionInfo "0.2.3"`. Preserve the exact source URL and repository commit used for v2; do not state a vocabulary version as settled until the public metadata and Turtle declaration are reconciled.
+
+
 ### C. Secondary author-curated or AI-assisted materials
 
 | Material | Intended role | Use restriction |
