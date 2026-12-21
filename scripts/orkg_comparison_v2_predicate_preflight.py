@@ -124,7 +124,7 @@ def main() -> int:
         "comparison_published": comparison.get("published"),
         "existing_dimension_predicates": existing,
         "existing_dimension_count": len(existing),
-        "proposed_dimension_count": len(NEW_DIMENSIONS),
+        "proposed_dimension_count": len(DIMENSIONS),
         "proposed_dimension_predicate_candidates": candidates,
         "writes_performed": False,
     }, ensure_ascii=False, indent=2))
