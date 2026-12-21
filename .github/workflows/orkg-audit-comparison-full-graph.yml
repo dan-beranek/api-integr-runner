@@ -1,0 +1,32 @@
+name: ORKG — Comparison full graph integrity audit (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_audit_comparison_full_graph.py
+      - .github/workflows/orkg-audit-comparison-full-graph.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-audit-comparison-full-graph
+  cancel-in-progress: false
+
+jobs:
+  full-graph-audit:
+    if: contains(github.event.head_commit.message, '[ORKG_READ_ONLY]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate full graph audit
+        run: python3 -m py_compile scripts/orkg_audit_comparison_full_graph.py
+      - name: Audit Comparison and all semantic lineage branches
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_audit_comparison_full_graph.py
+
+# [ORKG_READ_ONLY] Cross-check Comparison, all 30 cells, DIO/ODI, Semantic Connectome, taxonomy, RAG, Hall chapters/editors, media theory, DIO-MF and Agentic ER; no writes.
