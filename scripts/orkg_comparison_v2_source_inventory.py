@@ -20,14 +20,14 @@ KNOWN_DIO_PAPERS = [
     ("R2000482", "Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity"),
     ("R2000524", "From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)"),
     ("R2001008", "Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution"),
-    ("R2003153", "DIO Measurement Framework"),
+    ("R2003153", "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"),
 ]
 
 KNOWN_NON_PAPER_RESOURCES = [
     # These are intentionally not treated as Papers in ORKG.
     ("manifest_dataset", "R2000442", "Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition", "Dataset"),
-    ("reference_model_concept_doi", "R2001013", "DIO/ODI Reference Model", "Software/Reference Model"),
-    ("reference_model_v0_9_0", "R2001055", "DIO/ODI Reference Model v0.9.0", "Software release"),
+    ("reference_model_concept_doi", "R2001013", "DIO/ODI Reference Model (concept DOI)", "Software/Reference Model"),
+    ("reference_model_v0_9_0", "R2001055", "Daniel Beránek (2026) — DIO/ODI Reference Model (Version 0.9.0, software release)", "Software release"),
 ]
 
 SOURCES = [
@@ -45,11 +45,11 @@ SOURCES = [
     ("reconstruction_failure_modes", "primary_dio_odi", "10.5281/zenodo.23269323",
      "From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)"),
     ("dio_measurement_methodology_concept_doi", "primary_dio_odi_methodology", "10.5281/zenodo.25141903",
-     "DIO Measurement Framework"),
+     "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"),
     ("dio_measurement_methodology_v0_1_0", "primary_dio_odi_methodology", "10.5281/zenodo.25141904",
-     "DIO Measurement Framework"),
+     "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"),
     ("unverified_dio_mf_v0_1_1_identifier_candidate", "metadata_reconciliation_candidate", "10.5281/zenodo.25264409",
-     "DIO Measurement Framework"),
+     "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"),
     ("agentic_er_commit_boundary_arxiv_v2", "supporting_dio_odi_application", "10.48550/arXiv.2610.37407",
      "Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution"),
     ("agentic_er_commit_boundary_zenodo_v1", "supporting_dio_odi_application", "10.5281/zenodo.23580733",
