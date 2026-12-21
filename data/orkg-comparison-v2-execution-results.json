@@ -25,9 +25,13 @@
       "writes_performed": true
     },
     "D": {
-      "status": "stopped",
-      "error": "name 'COMPARISON_MEDIA' is not defined",
-      "writes_performed": false
+      "status": "complete",
+      "comparison_id": "R2004571",
+      "verified_profile_sources": 5,
+      "verified_dimensions": 15,
+      "verified_cells": 75,
+      "writes_performed": true,
+      "published_v1_snapshot_preserved": true
     }
   },
   "papers": {
@@ -294,5 +298,45 @@
         "canonical_id_present": true
       }
     }
+  },
+  "comparison_head_update": {
+    "comparison_id": "R2004571",
+    "url": "https://orkg.org/resource/R2004571",
+    "title": "SEO vs. GEO vs. AIO: Where DIO Fits",
+    "source_contribution_ids": [
+      "R2005145",
+      "R2005146",
+      "R2005147",
+      "R2005148",
+      "R2005149"
+    ],
+    "reference_count": 30,
+    "selected_path_ids": [
+      "P233014",
+      "P233015",
+      "P228003",
+      "P33",
+      "P233016",
+      "P233017",
+      "P233018",
+      "P233019",
+      "P233020",
+      "P233021",
+      "P234005",
+      "P234006",
+      "P234007",
+      "P234008",
+      "P234009"
+    ],
+    "dimension_count": 15,
+    "cell_count": 75,
+    "empty_cell_count": 0,
+    "authors_preserved": true,
+    "published": false,
+    "metadata_update_performed": true,
+    "contents_update_performed": true,
+    "published_v1_snapshot_preserved": true,
+    "published_v1_doi_preserved": "10.48366/R2005107",
+    "read_back_verified": true
   }
 }
