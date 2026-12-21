@@ -1,0 +1,32 @@
+name: ORKG — Hall bibliography structure audit (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_audit_hall_bibliography_structure.py
+      - .github/workflows/orkg-audit-hall-bibliography-structure.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-audit-hall-bibliography-structure
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[ORKG_READ_ONLY]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_audit_hall_bibliography_structure.py
+      - name: Read current Hall chapter and editor graph
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_audit_hall_bibliography_structure.py
+
+# [ORKG_READ_ONLY] Audit chapter granularity, parent-volume links, authorship, editor metadata and thesis citations.
