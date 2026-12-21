@@ -1,0 +1,32 @@
+name: ORKG — DIO-MF and Agentic ER subject mapping
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_map_dio_mf_agentic_subjects.py
+      - .github/workflows/orkg-map-dio-mf-agentic-subjects.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-map-dio-mf-agentic-subjects
+  cancel-in-progress: false
+
+jobs:
+  map:
+    if: contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_map_dio_mf_agentic_subjects.py
+      - name: Add reviewed DIO-MF and Agentic ER subjects
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_map_dio_mf_agentic_subjects.py
+
+# [ORKG_WRITE] Add evidence-scoped subject edges to DIO-MF and Agentic ER architecture mapping; verify citations and contributions remain unchanged.
