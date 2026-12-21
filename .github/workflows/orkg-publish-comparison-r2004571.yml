@@ -43,7 +43,10 @@ jobs:
         env:
           ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
           ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        env:
+          OPERATION: ${{ inputs.operation }}
+          CONFIRMATION: ${{ inputs.confirmation }}
         run: |
           python scripts/orkg_publish_comparison_r2004571.py \
-            --operation "${{ inputs.operation }}" \
-            --confirmation "${{ inputs.confirmation }}"
+            --operation "$OPERATION" \
+            --confirmation "$CONFIRMATION"
