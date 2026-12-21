@@ -1,8 +1,8 @@
 {
   "comparison_id": "R2004571",
   "comparison_uri": "https://orkg.org/resource/R2004571",
-  "status": "unpublished-draft",
-  "publication_action": "ORKG UI: Actions → Publish",
+  "status": "authorized-to-publish-pending-preflight",
+  "publication_action": "ORKG API: POST /api/comparisons/R2004571/publish",
   "metadata": {
     "subject": "SEO, AIO, and DIO as Characterized in Beránek (2026), Chapter 2",
     "subject_rationale": "Same as the Comparison title, matching the ORKG Python client publication example.",
@@ -17,9 +17,9 @@
     ]
   },
   "doi": {
-    "assign_doi": null,
+    "assign_doi": true,
     "recommendation": true,
-    "rationale": "A DOI would give the formally published Comparison a stable citation target. The setting is optional in ORKG, so the final choice must be made explicitly at publication."
+    "rationale": "The user explicitly approved DOI assignment and publication. The DOI is assigned only as part of the guarded publish operation after a successful read-only preflight."
   },
   "pre_publish_checks": {
     "strict_release_gate": "34/34 passed",
@@ -47,8 +47,8 @@
   "irreversible_effect": "After publication, the comparison is permanent; changes require creation of a newer version.",
   "authorization": {
     "publish_performed": false,
-    "explicit_final_publish_instruction_received": false,
-    "note": "This file prepares publication metadata only. It is not a publish request or authorization."
+    "explicit_final_publish_instruction_received": true,
+    "note": "Publication is authorized but has not been performed. The guarded workflow requires a successful preflight and the exact confirmation string."
   },
   "official_documentation": [
     "https://academy.orkg.org/courses/comparison-course.html",
