@@ -24,7 +24,7 @@ The run checked 25 source/version identifiers against ORKG Paper records, read s
 
 **Interpretation:** the first run used an obsolete expected title for DIO-MF and two overly generic expected labels for the Reference Model artifacts. The script was corrected on main. The second run then matched all six existing DIO/ODI Papers and all three existing non-Paper resources. The remaining 14 unmatched sources are the independent external literature entries, not missing DIO/ODI records.
 
-The five title-only matches are: the historical DIO Conceptual Framework version DOI, the DIO-MF Concept DOI, the DIO-MF v0.1.0 Version DOI, the unverified DIO-MF v0.1.1 DOI candidate, and the historical Zenodo v1 DOI of the Agentic ER paper. In each case the title match points to an existing Paper; it does not prove that the matched DOI is already registered in that Paper's DOI array.
+The five title-only matches are a historical snapshot from the read-only inventory before the subsequent DIO-MF DOI reconciliation: the historical DIO Conceptual Framework version DOI, the DIO-MF Concept DOI, the DIO-MF v0.1.0 Version DOI, the DIO-MF v0.1.1 Version DOI (then newly confirmed through Zenodo), and the historical Zenodo v1 DOI of the Agentic ER paper. The inventory correctly found the existing Paper by title, but at that time those DOI identifiers were not yet present in its DOI array. The DIO-MF identifiers have since been reconciled as documented below.
 
 ## 2. Existing DIO/ODI Paper records
 
@@ -39,27 +39,26 @@ The five title-only matches are: the historical DIO Conceptual Framework version
 
 ### DIO-MF metadata reconciliation
 
-The current repository identifies DIO Measurement Methodology v0.1.0 with:
+The current scholarly methodology release registry identifies v0.1.0 with:
 - Concept DOI: [10.5281/zenodo.25141903](https://doi.org/10.5281/zenodo.25141903)
 - Version DOI: [10.5281/zenodo.25141904](https://doi.org/10.5281/zenodo.25141904)
 
-ORKG Paper R2003153 exposes only the ResearchGate DOI 10.13140/RG.2.2.13999.37285 in its DOI identifier array. The two Zenodo DOI queries return the existing Paper by title, not by exact DOI. Its publication URL points to the methodology full-text page. The inventory script now uses the actual ORKG title for this Paper, so the two Zenodo identifiers are correctly classified as title-only matches. The Zenodo API verification later confirmed that DOI 10.5281/zenodo.25264409 is the v0.1.1 Version DOI and that its Concept DOI is 10.5281/zenodo.25141903. The Paper lookup returns a title-only match because none of the Zenodo DOIs has yet been added to the existing Paper R2003153.
+Zenodo independently confirms the later v0.1.1 Version DOI [10.5281/zenodo.25264409](https://doi.org/10.5281/zenodo.25264409), linked to the same Concept DOI. ORKG Paper R2003153 initially exposed only the ResearchGate DOI 10.13140/RG.2.2.13999.37285; the guarded reconciliation described below has now added all three Zenodo identifiers. Its publication URL remains the existing v0.1.0 methodology full-text route. No new Paper was created and no publication URL was replaced.
 
-**Recommended correction, not yet performed:** update only the identifiers.doi array of Paper R2003153 to include the verified DIO-MF Concept DOI, v0.1.0 Version DOI and v0.1.1 Version DOI while retaining the existing ResearchGate DOI. Do not create another Paper and do not replace the publication URL with a DOI. Zenodo confirms that v0.1.1 is DOI 10.5281/zenodo.25264409 and shares Concept DOI 10.5281/zenodo.25141903 with v0.1.0. The GitHub methodology repository currently still identifies v0.1.0 as its scholarly framework version, so repository-to-Zenodo release alignment remains a separate metadata task.
+The repository's `data/publication.json` and candidate metadata still do not fully align with the deposited Zenodo v0.1.1 record. That is a repository release-registry/route reconciliation task separate from the ORKG identifier update.
 
 
 
-### Guarded DOI metadata preflight
+### Guarded DOI metadata reconciliation — completed
 
-- Workflow run [#50884518753](https://github.com/dan-beranek/api-integr-runner/actions/runs/50884518753)
-- Result: `PREFLIGHT_PASSED_NO_WRITES`
-- Existing Paper: R2003153, exact title verified.
-- Existing DOI retained: `10.13140/RG.2.2.13999.37285`
-- Proposed DOI array: existing ResearchGate DOI + Concept DOI 25141903 + Version DOI 25141904 (v0.1.0) + Version DOI 25264409 (v0.1.1).
-- All three Zenodo identifiers are verified against the Zenodo record API.
-- Duplicate DOI lookup: none of the three Zenodo DOI identifiers is currently assigned to another ORKG Paper.
-- Existing publication URL preserved: `https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/`
-- No ORKG write was performed. The metadata update still requires explicit authorization and the guarded `update` operation.
+- Pre-update preflight: [#50884518753](https://github.com/dan-beranek/api-integr-runner/actions/runs/50884518753) — `PREFLIGHT_PASSED_NO_WRITES`.
+- Authorized update and read-back: [#50886517766](https://github.com/dan-beranek/api-integr-runner/actions/runs/50886517766) — `UPDATED_AND_READBACK_VERIFIED`.
+- Post-update read-only preflight: [#50887000040](https://github.com/dan-beranek/api-integr-runner/actions/runs/50887000040) — `PREFLIGHT_PASSED_NO_WRITES`, `already_reconciled: true`.
+- Paper: [R2003153](https://orkg.org/paper/R2003153); exact title and single-author record verified.
+- DOI array now contains the existing ResearchGate DOI `10.13140/RG.2.2.13999.37285`, Concept DOI `10.5281/zenodo.25141903`, v0.1.0 Version DOI `10.5281/zenodo.25141904`, and v0.1.1 Version DOI `10.5281/zenodo.25264409`.
+- Duplicate checks confirm the three Zenodo DOIs are assigned to this Paper and no other Paper.
+- Existing publication URL preserved: `https://method.danielberanek.cz/publications/dio-measurement-framework/0.1.0/full-text/`.
+- Exactly one PUT was verified. No new Paper was created and unrelated metadata was retained.
 
 ## 3. Existing non-Paper DIO/ODI resources
 
