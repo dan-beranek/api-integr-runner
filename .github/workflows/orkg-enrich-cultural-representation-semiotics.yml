@@ -1,0 +1,32 @@
+name: ORKG — Cultural Representation and Semiotics lineage
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_enrich_cultural_representation_semiotics.py
+      - .github/workflows/orkg-enrich-cultural-representation-semiotics.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-enrich-cultural-representation-semiotics
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    if: contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_enrich_cultural_representation_semiotics.py
+      - name: Add reviewed cultural-representation and semiotics branch
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_enrich_cultural_representation_semiotics.py
+
+# [ORKG_WRITE] Map Hall's cultural representation and semiotics to the thesis, its contribution and relevant cited/recommended works without conflating them with DIO's canonical Representation dimension.
