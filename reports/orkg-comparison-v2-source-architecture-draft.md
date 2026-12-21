@@ -109,6 +109,18 @@ The preflight query for “mechanism” and “pathway” also returned generic 
 
 Read-only preflight workflow: [#50894257570](https://github.com/dan-beranek/api-integr-runner/actions/runs/50894257570). No predicates or other graph objects were created or changed.
 
+### 6.1.1 Predicate semantics and value boundaries
+
+The five candidate Property definitions and draft request bodies are recorded in `data/orkg-comparison-v2-predicate-definitions-draft.json`. These definitions are intentionally comparison-scoped and use literal-string values. They clarify several distinctions that must survive into the graph:
+
+- Visibility pathway / mechanism (11) describes the route or process that leads to an outcome; P233015 describes where visibility manifests.
+- Entity resolution and reference integrity (12) addresses identity assignment and referential preservation; citation or retrieval alone is not evidence of entity resolution.
+- Temporal, relational and contextual continuity (13) distinguishes identity/state continuity from ordinary temporal variability in visibility measurements.
+- Reconstruction-failure coverage and diagnosis (14) describes the coverage and diagnostic scope of an approach. P197089 (`failure mode`) is not equivalent and remains rejected.
+- Measurement approach and evidence maturity (15) describes object of observation, unit of analysis, evidence-generation design and maturity; P233018 describes measurability/observable traces.
+
+Each proposed Property payload contains only the label, a semantic description and `extraction_method: MANUAL`, following the existing publisher pattern. The exact-label GET check must be repeated immediately before an authorized POST, and each created Property must be read back and checked. No Property has been created.
+
 ## 6. Predicate and contents plan
 
 The 10 v1 dimensions reuse the selected predicate IDs already verified in the head:
