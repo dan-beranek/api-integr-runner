@@ -1,6 +1,6 @@
 # ORKG Comparison v2 — Source and Contribution Architecture
 
-**Status:** working architecture; no ORKG writes performed  
+**Status:** implementation and publication complete; v2 snapshot `R2005150` is published with DOI `10.48366/R2005150`  
 **Comparison lineage:** mutable head `R2004571`; published v1 snapshot `R2005107`, DOI `10.48366/R2005107`  
 **Purpose:** specify the minimum graph objects needed for a traceable five-profile, 15-dimension v2 without mutating v1.
 
@@ -11,7 +11,7 @@
 - Create v2 by updating the mutable head only after the new source records, profile Contributions, 15 predicates and 75 cells pass read-only release checks.
 - Publish the head through `POST /api/comparisons/R2004571/publish` with `assign_doi=true`.
 - Capture the new published-version ID and DOI from the API response, then verify both by GET. Do not construct or predict the DOI.
-- The latest read-only audit established that the current head is content-identical to v1: 10 dimensions, 3 profile sources and 30 populated cells; no shape errors. This is the verified baseline for a controlled v2 delta.
+- The pre-write audit established the baseline head shape: 10 dimensions, 3 profile sources and 30 populated cells. Batch D then changed only mutable head `R2004571`; published v1 snapshot `R2005107` remained unchanged and was verified before and after the update.
 
 ## 2. Five comparison columns: proposed profile anchors
 
@@ -105,7 +105,7 @@ The only review candidate was ORKG predicate `P197089 — failure mode`, returne
 
 The preflight query for “mechanism” and “pathway” also returned generic unrelated predicates (e.g. biological/attention mechanisms and biochemical pathways); these are false positives, not equivalent concepts. The queries for entity resolution/reference integrity, temporal/relational/contextual continuity, and measurement approach/evidence maturity returned no relevant predicate candidates.
 
-**Working decision:** plan five new comparison-specific predicates, using the five exact labels in §6. Before creating them, repeat a final GET lookup for each exact label immediately before any authorized POST. All predicate creation remains a separate public ORKG write requiring explicit approval.
+**Executed decision:** five comparison-specific predicates were created and read back as `P234005`–`P234009`. The generic predicate `P197089 — failure mode` and the other partially similar candidates were rejected as non-equivalent. The final fixed-predicate check uses canonical IDs `P14` and `P15001`; `P14` has homonymous labels in ORKG, so global label uniqueness is not assumed.
 
 Read-only preflight workflow: [#50894257570](https://github.com/dan-beranek/api-integr-runner/actions/runs/50894257570). No predicates or other graph objects were created or changed.
 
@@ -143,7 +143,7 @@ The final table shape must be exactly 15 selected paths × 5 profile sources = 7
 
 The draft values for the five v2-specific profile Contributions are stored in `data/orkg-comparison-v2-contribution-contents-draft.json`. It contains 75 non-empty cell entries across five profiles and 15 dimensions, the five verified Concept IDs, and the proposed predicate mapping. The first ten dimensions use the current v1 predicate IDs; the five new dimensions retain proposed labels with no predicate ID until approved/created.
 
-The draft remains **not API-ready** and the manifest's release-readiness remains `NOT_READY_FOR_ORKG_IMPORT`. A fresh read-only structural check of the current JSON confirms five profiles × 15 dimensions = 75 populated cells, with no empty values or missing source-locator records. **All 75 cell locators are verified against full text.**
+The source-content register remains an evidence/design artifact rather than the runtime write queue. It contains five profiles × 15 dimensions = 75 populated cells, no empty values and no missing source-locator records. **All 75 cell locators are verified against full text.** At execution, the deterministic builder resolved all five predicates, the GEO/AEO Paper anchors and the fixed predicate IDs, then generated five complete Contribution payloads.
 
 - **15 GEO cells:** full-text locators from Aggarwal et al., Martinez, Schulte et al. and Zhang et al. (`VERIFIED_FULL_TEXT_LOCATORS`).
 - **15 AEO cells:** full-text locators from Watanabe & Nakayashiki (`VERIFIED_FULL_TEXT_PAGES`).
@@ -168,7 +168,7 @@ The plan contains **exactly five profile Contributions**, not one Contribution p
 
 Each profile plan contains 16 literal records (one description plus 15 dimension values) and 17 planned statements (description, link to the canonical concept, and 15 dimension values). That yields 75 dimension-value statements across the five Contributions. The 13 external scholarly Papers in the source manifest (16 DOI/version identifiers, with same-work versions kept together) are bibliographic sources and evidence anchors; non-profile supporting Papers do **not** receive their own Contributions or Comparison columns.
 
-All five request bodies are currently withheld (`payload: null`; `PAYLOADS_READY=false`) for explicit reasons: the five v2-specific dimension predicates are not yet created/resolved; GEO and AEO Paper IDs are not yet available; and the fixed predicates P14 (description) and P15001 (related to) still require final exact-label GET checks immediately before any authorized POST. The plan records the required predicate labels, source-anchor keys, endpoint and media type, but cannot yet be mistaken for an executable payload.
+Historical note on the initial draft state: all five request bodies were withheld (`payload: null`; `PAYLOADS_READY=false`) until predicate and anchor IDs were resolved. That state was cleared during execution. The final run created and verified all five profile Contributions: SEO `R2005145`, GEO `R2005146`, AEO `R2005147`, AIO* `R2005148` and DIO `R2005149`. Each has 17 statements and 16 literals; all 75 dimension values were read back.
 
 The existing Contribution-content validator was updated to require verified full-text source-locator records and passed in workflow [#50902636073](https://github.com/dan-beranek/api-integr-runner/actions/runs/50902636073). This validates draft structure only; it does not authorize or perform public graph writes.
 
@@ -176,12 +176,8 @@ The existing Contribution-content validator was updated to require verified full
 
 The detailed sequence, prerequisites, stop conditions and read-back checks are recorded in the [controlled execution plan](https://github.com/dan-beranek/api-integr-runner/blob/main/reports/orkg-comparison-v2-controlled-execution-plan.md).
 
-The work so far has been limited to repository working files and read-only ORKG audits, except for the separately authorized DOI update to existing Paper R2003153. The next ORKG actions that create or change public graph objects are separate writes and must not be executed without explicit approval:
+The approved execution was completed in controlled batches A–E. Thirteen source Papers (16 DOI/version identifiers), five new predicates and five profile Contributions were created and read back. Mutable head `R2004571` now holds the five-profile, 15-dimension Comparison; it was published as snapshot `R2005150` with DOI `10.48366/R2005150`.
 
-- create or reuse the 13 external Papers;
-- create the 5 new v2-specific Contributions;
-- create any missing predicates;
-- update the mutable head `R2004571` title, description, sources, references and selected table paths/values;
-- publish v2 with DOI assignment enabled.
+**Final published state:** [Comparison v2 snapshot `R2005150`](https://orkg.org/resource/R2005150) · [DOI `10.48366/R2005150`](https://doi.org/10.48366/R2005150).
 
-The published v1 snapshot `R2005107` and DOI `10.48366/R2005107` remain immutable and must be preserved. No public ORKG Comparison v2 write has been performed.
+The lineage contains two published snapshots: v2 `R2005150` and v1 `R2005107`. The v1 DOI `10.48366/R2005107` and all 30 of its original cells were re-verified unchanged after the v2 publication. The final v2 snapshot has 15 dimensions, 75 populated cells and no empty values. The machine-readable execution record is `data/orkg-comparison-v2-execution-results.json`; the completed batch sequence and workflow links are recorded in `reports/orkg-comparison-v2-controlled-execution-plan.md`.
