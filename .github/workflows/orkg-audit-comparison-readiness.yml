@@ -1,0 +1,32 @@
+name: ORKG — Comparison publication-readiness audit (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_audit_comparison_readiness.py
+      - .github/workflows/orkg-audit-comparison-readiness.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-audit-comparison-readiness
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[ORKG_READ_ONLY]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_audit_comparison_readiness.py
+      - name: Audit live Comparison, profiles, cells and provenance
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_audit_comparison_readiness.py
+
+# [ORKG_READ_ONLY] Verify live Comparison R2004571, all ten rows and thirty cells, source Contribution links, concepts and publication state; no writes.
