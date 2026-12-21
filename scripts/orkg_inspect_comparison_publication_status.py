@@ -4,11 +4,19 @@ import json
 import orkg_publish_manifest_dataset as common
 
 COMPARISON_ID = "R2004571"
+COMPARISON_MEDIA_TYPE = "application/vnd.orkg.comparison.v3+json"
 
 def main():
     token = common.obtain_token()
-    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
-    data = common.get_json(f"{common.ORKG_BASE}/api/comparisons/{COMPARISON_ID}", headers=headers)
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": COMPARISON_MEDIA_TYPE,
+        "Content-Type": f"{COMPARISON_MEDIA_TYPE};charset=UTF-8",
+    }
+    data = common.get_json(
+        f"{common.ORKG_BASE}/api/comparisons/{COMPARISON_ID}",
+        headers=headers,
+    )
     versions = data.get("versions") or {}
     identifiers = data.get("identifiers") or {}
     result = {
