@@ -104,3 +104,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+# 2026-12-21: regression check for raw GitHub Actions secret interpolation; keep credential handling unchanged.
