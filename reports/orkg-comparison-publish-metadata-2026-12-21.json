@@ -1,0 +1,58 @@
+{
+  "comparison_id": "R2004571",
+  "comparison_uri": "https://orkg.org/resource/R2004571",
+  "status": "unpublished-draft",
+  "publication_action": "ORKG UI: Actions → Publish",
+  "metadata": {
+    "subject": "SEO, AIO, and DIO as Characterized in Beránek (2026), Chapter 2",
+    "subject_rationale": "Same as the Comparison title, matching the ORKG Python client publication example.",
+    "description": "This comparison presents three approaches as characterized in one conceptual preprint. The structured rows combine four profile elements from §2.1 with the six dimensions discussed in §§2.2.1–2.2.6. Values are source-attributed qualitative descriptions, not empirical scores or estimates of comparative effectiveness. The author of the DIO framework also authored this comparison. The source is Beránek (2026), version 1.1.0, DOI 10.5281/zenodo.23305929, Chapter 2, pp. 4–7. Each cell includes its own section/page locator and evidence status: P = close paraphrase; I = interpretation or synthesis.\n\nThis comparison uses first, second, and third generation as editorial labels for SEO, AIO, and DIO, respectively. They do not denote historical periods, maturity, or replacement. AIO is used here as a comparison-specific umbrella covering GEO and AEO as distinct related terms, not as synonyms. This differs from the preprint's alternative-term wording.\n\nSection 2.3's complexity argument is summarized separately: SEO is characterized as complicated, AIO as more complex in connection with non-deterministic outputs, and DIO in terms of nonlinear interactions, emergence, and feedback across platforms and timescales. This is an attributed summary argument, not a formally defined or measured three-level scale. It is not encoded as an ordinal comparison property.\n\nThis is a source-attributed conceptual synthesis, not a systematic literature review, empirical benchmark, or assessment of comparative superiority.",
+    "authors": [
+      {
+        "id": "R2000438",
+        "name": "Daniel Beránek",
+        "orcid": "0009-0004-0050-0264",
+        "homepage": "https://danielberanek.cz/"
+      }
+    ]
+  },
+  "doi": {
+    "assign_doi": null,
+    "recommendation": true,
+    "rationale": "A DOI would give the formally published Comparison a stable citation target. The setting is optional in ORKG, so the final choice must be made explicitly at publication."
+  },
+  "pre_publish_checks": {
+    "strict_release_gate": "34/34 passed",
+    "source_profiles": [
+      "R2004568",
+      "R2004569",
+      "R2004570"
+    ],
+    "selected_dimensions": 10,
+    "populated_cells": 30,
+    "cell_locators_and_evidence_codes": "30/30",
+    "source_paper_citations": 16,
+    "source_paper_contributions": 5,
+    "direct_subjects_include": [
+      "SEO",
+      "AIO",
+      "DIO",
+      "GEO",
+      "AEO",
+      "Information Science",
+      "Entity Resolution",
+      "Knowledge Graph"
+    ]
+  },
+  "irreversible_effect": "After publication, the comparison is permanent; changes require creation of a newer version.",
+  "authorization": {
+    "publish_performed": false,
+    "explicit_final_publish_instruction_received": false,
+    "note": "This file prepares publication metadata only. It is not a publish request or authorization."
+  },
+  "official_documentation": [
+    "https://academy.orkg.org/courses/comparison-course.html",
+    "https://orkg.readthedocs.io/en/latest/client/comparisons.html"
+  ],
+  "snapshot_date": "2026-12-21"
+}
