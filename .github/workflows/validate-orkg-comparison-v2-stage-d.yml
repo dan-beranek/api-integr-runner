@@ -36,8 +36,13 @@ jobs:
           assert 'verify_v1_snapshot(token)' in source
           assert 'COMPARISON_V2_TITLE' in source
           assert 'COMPARISON_V2_DESCRIPTION' in source
-          stage_d = source[source.index('def stage_d_update_comparison'):source.index('def main()')]
+          stage_d = source[source.index('def stage_d_update_comparison'):source.index('def stage_e_preflight')]
+          stage_e = source[source.index('def stage_e_publish'):source.index('def main()')]
           assert '/publish' not in stage_d.lower()
+          assert 'POST' in stage_e and '/publish' in stage_e
+          assert stage_e.index('write_json(RESULTS, results)') < stage_e.index('common.request_bytes(')
+          assert 'assign_doi' in stage_e
+          assert 'published_snapshot_contents' in source
           data = json.loads(Path('data/orkg-comparison-v2-execution-results.json').read_text(encoding='utf-8'))
           assert data['stages']['A']['status'] == 'complete'
           assert data['stages']['B']['status'] == 'complete'
