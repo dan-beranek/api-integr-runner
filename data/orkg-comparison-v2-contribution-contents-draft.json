@@ -226,21 +226,21 @@
           "value": "**[E/S]** A conventional search visibility pathway can be described as content discovery and crawling → indexing → query matching/ranking → result-page presentation and possible click-through. This is a simplified synthesis of the selected SEO sources, not a complete or universal search-engine architecture. (Veglis & Giomelakis, 2020, §1 and §2; Alcaraz-Martínez, 2024, §§1–3, pp. 2–4; Zurmühlen & Weber, 2026, §§2.1–2.2.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Veglis & Giomelakis (2020), Search Engine Optimization, DOI 10.3390/fi12010006",
-              "§1 and §2; SEO is defined in relation to SERP visibility, with activities grouped into keyword research, indexing, on-page and off-page optimization",
-              "DIRECT_ARTICLE_TEXT_REVIEW"
-            ],
-            [
-              "Alcaraz-Martínez (2024), Identification of Positioning Factors in Academic SEO, DOI 10.1344/bid2024.53.02",
-              "§§1–3, pp. 2–4; academic crawling/indexing and ranking factors",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zurmühlen & Weber (2026), Positioning SEO in the Research Field of AI in Web Search, DOI 10.3390/fi18110610",
-              "§§2.1–2.2; search ecosystem, indexing and ranking mechanisms",
-              "DIRECT_ARTICLE_TEXT_REVIEW"
-            ]
+            {
+              "source": "Veglis & Giomelakis (2020), Search Engine Optimization, DOI 10.3390/fi12010006",
+              "locator": "§1 and §2; SEO is defined in relation to SERP visibility, with activities grouped into keyword research, indexing, on-page and off-page optimization",
+              "verification": "DIRECT_ARTICLE_TEXT_REVIEW"
+            },
+            {
+              "source": "Alcaraz-Martínez (2024), Identification of Positioning Factors in Academic SEO, DOI 10.1344/bid2024.53.02",
+              "locator": "§§1–3, pp. 2–4; academic crawling/indexing and ranking factors",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zurmühlen & Weber (2026), Positioning SEO in the Research Field of AI in Web Search, DOI 10.3390/fi18110610",
+              "locator": "§§2.1–2.2; search ecosystem, indexing and ranking mechanisms",
+              "verification": "DIRECT_ARTICLE_TEXT_REVIEW"
+            }
           ]
         },
         {
@@ -251,16 +251,16 @@
           "value": "**[I/NS]** The selected conventional SEO sources discuss discoverability, indexing, ranking and visibility factors, but do not establish cross-system entity resolution or referential continuity as a defining SEO construct. The appearance of “entity-based SEO” among bibliometric search terms is not, by itself, evidence of a general entity-resolution model. (Alcaraz-Martínez, 2024, Abstract and §§1–3; Zurmühlen & Weber, 2026, §3 and §4.1.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
-              "Abstract and §§1–3; the review defines a bounded academic-SEO scope and synthesizes ranking/visibility factors, not cross-system entity identity continuity",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
-              "§3 search methodology and §4.1; “entity-based SEO” appears as one search expression while the resulting clusters map a broader research field",
-              "DIRECT_ARTICLE_TEXT_REVIEW"
-            ]
+            {
+              "source": "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
+              "locator": "Abstract and §§1–3; the review defines a bounded academic-SEO scope and synthesizes ranking/visibility factors, not cross-system entity identity continuity",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
+              "locator": "§3 search methodology and §4.1; “entity-based SEO” appears as one search expression while the resulting clusters map a broader research field",
+              "verification": "DIRECT_ARTICLE_TEXT_REVIEW"
+            }
           ]
         },
         {
@@ -271,16 +271,16 @@
           "value": "**[I/NS]** The academic-SEO review distinguishes pre-publication and post-publication factors, and the bibliometric study analyses temporal development of research topics; neither provides a general model for preserving an entity’s referential, relational or contextual continuity as its representations change over time. (Alcaraz-Martínez, 2024, Abstract and §3, pp. 1, 4; Zurmühlen & Weber, 2026, §§3–4.2.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
-              "Abstract and §3, pp. 1, 4; pre-publication/post-publication factor distinction",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
-              "§§3–4.2; temporal development of bibliometric research topics, not identity continuity of represented entities",
-              "DIRECT_ARTICLE_TEXT_REVIEW"
-            ]
+            {
+              "source": "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
+              "locator": "Abstract and §3, pp. 1, 4; pre-publication/post-publication factor distinction",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
+              "locator": "§§3–4.2; temporal development of bibliometric research topics, not identity continuity of represented entities",
+              "verification": "DIRECT_ARTICLE_TEXT_REVIEW"
+            }
           ]
         },
         {
@@ -291,21 +291,21 @@
           "value": "**[P/NS]** The selected SEO literature describes crawling, indexing, ranking and visibility factors, including direct and indirect ranking factors, but does not map ranking problems to the DIO reconstruction-failure taxonomy or establish a diagnostic protocol for entity substitution, merge/split, omission, semantic, temporal or contextual reconstruction failures. (Veglis & Giomelakis, 2020, §2; Alcaraz-Martínez, 2024, §§2–3, pp. 3–4; Zurmühlen & Weber, 2026, §4.1.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Veglis & Giomelakis (2020), DOI 10.3390/fi12010006",
-              "§2; four broad SEO activity groups, not an identity-reconstruction failure taxonomy",
-              "DIRECT_ARTICLE_TEXT_REVIEW"
-            ],
-            [
-              "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
-              "§§2–3, pp. 3–4; factor review for academic ranking/visibility, not DIO failure diagnosis",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
-              "§4.1; thematic clusters concerning retrieval, ranking, indexing and knowledge representation",
-              "DIRECT_ARTICLE_TEXT_REVIEW"
-            ]
+            {
+              "source": "Veglis & Giomelakis (2020), DOI 10.3390/fi12010006",
+              "locator": "§2; four broad SEO activity groups, not an identity-reconstruction failure taxonomy",
+              "verification": "DIRECT_ARTICLE_TEXT_REVIEW"
+            },
+            {
+              "source": "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
+              "locator": "§§2–3, pp. 3–4; factor review for academic ranking/visibility, not DIO failure diagnosis",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
+              "locator": "§4.1; thematic clusters concerning retrieval, ranking, indexing and knowledge representation",
+              "verification": "DIRECT_ARTICLE_TEXT_REVIEW"
+            }
           ]
         },
         {
@@ -316,21 +316,21 @@
           "value": "**[E/I]** The selected SEO baseline is performance-oriented: it describes visibility through search-result presence/ranking and traffic, while the academic-SEO review organizes 40 factors and a bounded evidence corpus of 23 publications. These sources do not establish a unified cross-subdomain measurement protocol or a measure of referential identity and answer-level absorption. (Veglis & Giomelakis, 2020, §1; Alcaraz-Martínez, 2024, Abstract and §§2–3; Zurmühlen & Weber, 2026, §§3–6.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Veglis & Giomelakis (2020), DOI 10.3390/fi12010006",
-              "§1; SERP presence/visibility and organic visitor traffic as the conventional outcome focus",
-              "DIRECT_ARTICLE_TEXT_REVIEW"
-            ],
-            [
-              "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
-              "Abstract and §§2–3; SALSA scoping review of 23 publications and 40 direct/indirect factors",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
-              "§§3–6; bibliometric mapping and limitations, not a validated performance metric protocol",
-              "DIRECT_ARTICLE_TEXT_REVIEW"
-            ]
+            {
+              "source": "Veglis & Giomelakis (2020), DOI 10.3390/fi12010006",
+              "locator": "§1; SERP presence/visibility and organic visitor traffic as the conventional outcome focus",
+              "verification": "DIRECT_ARTICLE_TEXT_REVIEW"
+            },
+            {
+              "source": "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
+              "locator": "Abstract and §§2–3; SALSA scoping review of 23 publications and 40 direct/indirect factors",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
+              "locator": "§§3–6; bibliometric mapping and limitations, not a validated performance metric protocol",
+              "verification": "DIRECT_ARTICLE_TEXT_REVIEW"
+            }
           ]
         }
       ]
@@ -357,16 +357,16 @@
           "value": "**[E]** Source content made available to a generative retrieval pipeline; the relevant unit may be a page, passage or context item, depending on the system and study. (Aggarwal et al., 2024, §§2.1–2.2, pp. 6–7; Martinez, 2026, §3.1, p. 3.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), GEO: Generative Engine Optimization, KDD 2024, DOI 10.1145/3637528.3671900",
-              "§§2.1–2.2; retrieved documents/source websites as the input to generative retrieval and response construction",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), Optimizing Visibility in Generative Engines, arXiv:2607.14035",
-              "§3.1, p. 3; retrieval and ranking/reranking of source sets in a partially observable pipeline",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), GEO: Generative Engine Optimization, KDD 2024, DOI 10.1145/3637528.3671900",
+              "locator": "§§2.1–2.2; retrieved documents/source websites as the input to generative retrieval and response construction",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), Optimizing Visibility in Generative Engines, arXiv:2607.14035",
+              "locator": "§3.1, p. 3; retrieval and ranking/reranking of source sets in a partially observable pipeline",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -377,21 +377,21 @@
           "value": "**[E]** Generative answers: source selection, citation, prominence, factual absorption and answer-level contribution are distinct locations/outcomes. (Aggarwal et al., 2024, §2.2.1, Figs. 2–3; Zhang et al., 2026, §§2, 5.1–5.2, pp. 3, 6–7; Martinez, 2026, §3.2, p. 3.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§2.2.1 and Figs. 2–3; visibility is measured through source citation, length, uniqueness and presentation in generated responses",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Zhang et al. (2026), From Citation Selection to Citation Absorption, arXiv:2604.25707",
-              "§§2, 5.1–5.2, pp. 3, 6–7; citation selection and actual contribution of cited pages to answer text are distinct",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§3.2, p. 3; visibility vector separates discoverability, context exposure, citation, prominence, absorption, fidelity and behavioural outcomes",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§2.2.1 and Figs. 2–3; visibility is measured through source citation, length, uniqueness and presentation in generated responses",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Zhang et al. (2026), From Citation Selection to Citation Absorption, arXiv:2604.25707",
+              "locator": "§§2, 5.1–5.2, pp. 3, 6–7; citation selection and actual contribution of cited pages to answer text are distinct",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§3.2, p. 3; visibility vector separates discoverability, context exposure, citation, prominence, absorption, fidelity and behavioural outcomes",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -402,16 +402,16 @@
           "value": "**[E]** Increase source presence, likelihood of citation or influence on generated answers; reported effects depend on the experimental context. (Aggarwal et al., 2024, §§1–2, pp. 5–7; Martinez, 2026, Abstract and §3.2, p. 3.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§§1–2; increase visibility/impression of relevant source citations in generated responses",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "Abstract and §3.2, p. 3; distinguishes presence, citation, influence/absorption and downstream outcomes",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§§1–2; increase visibility/impression of relevant source citations in generated responses",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "Abstract and §3.2, p. 3; distinguishes presence, citation, influence/absorption and downstream outcomes",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -422,16 +422,16 @@
           "value": "**[E]** Content and source interventions tested in GEO studies include citations, statistics and authoritative phrasing; later reviews warn that generic tactics transfer poorly and can impair retrieval. (Aggarwal et al., 2024, §2.2.2, Table 1 and §3.3; Martinez, 2026, §§4.2–4.3 and 7.1–7.5.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§2.2.2, Table 1 and §3.3; content modifications include citations, quotation addition, statistics, authority/fluency and other style/content transformations",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§4.2–4.3 and 7.1–7.5; conditional results, structural limits and heterogeneous transfer of tactics",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§2.2.2, Table 1 and §3.3; content modifications include citations, quotation addition, statistics, authority/fluency and other style/content transformations",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§4.2–4.3 and 7.1–7.5; conditional results, structural limits and heterogeneous transfer of tactics",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -442,16 +442,16 @@
           "value": "**[E/I]** The visible outcome depends on external, changing retrieval and generation contexts; source selection and answer composition are not fully publisher-controlled. (Aggarwal et al., 2024, §§1–2.1; Martinez, 2026, §§3.1–3.3, p. 3.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§§1–2.1; the system is black-box/proprietary and experiments supply retrieved sources to a controlled generative pipeline",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§3.1–3.3, p. 3; search activation, retrieval, reranking and generation are only partially observable and context-dependent",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§§1–2.1; the system is black-box/proprietary and experiments supply retrieved sources to a controlled generative pipeline",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§3.1–3.3, p. 3; search activation, retrieval, reranking and generation are only partially observable and context-dependent",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -462,16 +462,16 @@
           "value": "**[E]** Commercial generative retrieval/ranking pipelines are partially observable; retrieval, reranking, context allocation and generation may not be exposed. (Aggarwal et al., 2024, §§1–2.2, pp. 5–7; Martinez, 2026, §3.1, p. 3.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§§1–2.2; describes generative engines as black-box/proprietary and relevance function as determined by engine-specific algorithms",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§3.1, p. 3; publisher does not generally observe complete retrieval set, reranking score or generator internal state",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§§1–2.2; describes generative engines as black-box/proprietary and relevance function as determined by engine-specific algorithms",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§3.1, p. 3; publisher does not generally observe complete retrieval set, reranking score or generator internal state",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -482,26 +482,26 @@
           "value": "**[E]** Citation rates, prominence, retrieval inclusion and answer-level use can be measured under defined prompts and repeated runs; no single metric captures all outcomes. (Aggarwal et al., 2024, §§2.2.1 and 3.4, Table 1; Schulte et al., 2026, §§3–5; Zhang et al., 2026, §5; Martinez, 2026, §6.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§§2.2.1 and 3.4, Table 1; Position-Adjusted Word Count and Subjective Impression are proposed visibility metrics",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Schulte et al. (2026), Don't Measure Once, arXiv:2604.07585",
-              "§§3–5; repeated daily observations and simultaneous reruns across prompts, verticals and engines",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zhang et al. (2026), arXiv:2604.25707",
-              "§5; separate selection and absorption observables",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§6, pp. 4–6; visibility metrics hierarchy, repetition, paraphrase, time and missing-output denominators",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§§2.2.1 and 3.4, Table 1; Position-Adjusted Word Count and Subjective Impression are proposed visibility metrics",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Schulte et al. (2026), Don't Measure Once, arXiv:2604.07585",
+              "locator": "§§3–5; repeated daily observations and simultaneous reruns across prompts, verticals and engines",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zhang et al. (2026), arXiv:2604.25707",
+              "locator": "§5; separate selection and absorption observables",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§6, pp. 4–6; visibility metrics hierarchy, repetition, paraphrase, time and missing-output denominators",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -512,16 +512,16 @@
           "value": "**[E/I]** Content/source material available to the retrieval pipeline and the contexts in which it may be retrieved, ranked, cited or used. Complete control is not implied. (Aggarwal et al., 2024, §2.2.2 and §3.3; Martinez, 2026, §§7.1–7.5.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§2.2.2 and §3.3; transformations are applied to source website content and evaluated after source retrieval/context inclusion",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§7.1–7.5; technique transfer depends on topic, position, evidence structure and setting",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§2.2.2 and §3.3; transformations are applied to source website content and evaluated after source retrieval/context inclusion",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§7.1–7.5; technique transfer depends on topic, position, evidence structure and setting",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -532,16 +532,16 @@
           "value": "**[E/NS]** GEO studies measure visibility/citation/absorption outcomes, but a general, validated procedure for correcting identity substitution or cross-source identity failure is not established by the selected GEO sources. (Aggarwal et al., 2024, §§2–5; Martinez, 2026, §§3–6.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§§2–5; the study evaluates source visibility/impression changes, not cross-source entity-identity reconstruction correction",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§3–6; the surveyed constructs concern discoverability, citation, prominence, absorption and fidelity, not a validated protocol for correcting DIO identity failures",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§§2–5; the study evaluates source visibility/impression changes, not cross-source entity-identity reconstruction correction",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§3–6; the surveyed constructs concern discoverability, citation, prominence, absorption and fidelity, not a validated protocol for correcting DIO identity failures",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -552,21 +552,21 @@
           "value": "**[E/I]** Requires understanding of generative retrieval/answer systems, content/source interventions and experimental measurement; the skill set is evolving rather than standardized. (Aggarwal et al., 2024, §§2.2.2–3.4; Schulte et al., 2026, §§3–5; Martinez, 2026, §§6 and 11; analytical interpretation.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§§2.2.2–3.4; source-content transformation and benchmark-based evaluation",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Schulte et al. (2026), arXiv:2604.07585",
-              "§§3–5; repeated prompt/run design and analysis",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§6 and 11; evidence hierarchy and reproducible measurement protocol",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§§2.2.2–3.4; source-content transformation and benchmark-based evaluation",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Schulte et al. (2026), arXiv:2604.07585",
+              "locator": "§§3–5; repeated prompt/run design and analysis",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§6 and 11; evidence hierarchy and reproducible measurement protocol",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -577,21 +577,21 @@
           "value": "**[E]** A multistage, partially observable pipeline: search activation, crawling/indexing, retrieval, reranking/context allocation, citation, prominence, absorption, fidelity and user behaviour. (Aggarwal et al., 2024, §2.1 and Fig. 2; Martinez, 2026, §§3.1–3.3; Zhang et al., 2026, §5.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§2.1 and Fig. 2; query reformulation, search/retrieval, summarization and answer generation",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§3.1–3.3, p. 3; stochastic pipeline from search activation through retrieval/reranking, context, citations and answer",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zhang et al. (2026), arXiv:2604.25707",
-              "§5, pp. 6–7; selection vs absorption stages",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§2.1 and Fig. 2; query reformulation, search/retrieval, summarization and answer generation",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§3.1–3.3, p. 3; stochastic pipeline from search activation through retrieval/reranking, context, citations and answer",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zhang et al. (2026), arXiv:2604.25707",
+              "locator": "§5, pp. 6–7; selection vs absorption stages",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -602,16 +602,16 @@
           "value": "**[E/NS]** GEO sources may retrieve and cite sources, but the selected literature does not establish a general framework for preserving an entity’s referential identity across heterogeneous records. (Aggarwal et al., 2024, §2.1; Martinez, 2026, §3.1; interpreted as not specified in the selected GEO sources.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§2.1; retrieves documents and builds source-grounded responses but does not define cross-record entity resolution or referential continuity",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§3.1; formalizes search/retrieval/generation stages, not an entity-identity-preservation model",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§2.1; retrieves documents and builds source-grounded responses but does not define cross-record entity resolution or referential continuity",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§3.1; formalizes search/retrieval/generation stages, not an entity-identity-preservation model",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -622,16 +622,16 @@
           "value": "**[E/NS]** Freshness/context may affect retrieval and answer composition; that is not equivalent to preserving the identity of a changing entity across representations. (Schulte et al., 2026, §§3–5; Martinez, 2026, §6.2; distinction between visibility variability and identity continuity.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Schulte et al. (2026), arXiv:2604.07585",
-              "§§3–5; variation of cited-source and brand sets across days, prompts and simultaneous runs",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§6.2, p. 5; repetition, paraphrase and time as GEO measurement reliability variables",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Schulte et al. (2026), arXiv:2604.07585",
+              "locator": "§§3–5; variation of cited-source and brand sets across days, prompts and simultaneous runs",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§6.2, p. 5; repetition, paraphrase and time as GEO measurement reliability variables",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -642,16 +642,16 @@
           "value": "**[E/NS]** GEO research distinguishes retrieval, citation, absorption and fidelity errors, but these must not be equated automatically with DIO Reconstruction Failure Modes. (Martinez, 2026, §§3.1–3.2 and §6; Zhang et al., 2026, §5.2; these constructs are not the DIO failure taxonomy.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§3.1–3.2 and §6; pipeline stages and outcome distinctions including fidelity and absorption",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zhang et al. (2026), arXiv:2604.25707",
-              "§5.2, pp. 6–7; citation absorption proxy and answer contribution, not DIO reconstruction-failure categories",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§3.1–3.2 and §6; pipeline stages and outcome distinctions including fidelity and absorption",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zhang et al. (2026), arXiv:2604.25707",
+              "locator": "§5.2, pp. 6–7; citation absorption proxy and answer contribution, not DIO reconstruction-failure categories",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -662,26 +662,26 @@
           "value": "**[E]** An experimental, black-box orientation observes how generative systems retrieve, cite, emphasize and use sources across prompts, runs and time. The stages must remain distinct; evidence is emerging and context-dependent. (Aggarwal et al., 2024, §§3.1–3.4; Schulte et al., 2026, §§3–5; Martinez, 2026, §§6 and 11; Zhang et al., 2026, §5.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§§3.1–3.4; GEO-BENCH controlled retrieval/context, multiple random seeds and predefined visibility metrics",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Schulte et al. (2026), arXiv:2604.07585",
-              "§§3–5; repeated measurement design and observed temporal/simultaneous variability",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§6 and 11; evidence maturity and protocol for reproducible measurements",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zhang et al. (2026), arXiv:2604.25707",
-              "§5; descriptive selection/absorption framework; manuscript avoids unsupported causal claims",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§§3.1–3.4; GEO-BENCH controlled retrieval/context, multiple random seeds and predefined visibility metrics",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Schulte et al. (2026), arXiv:2604.07585",
+              "locator": "§§3–5; repeated measurement design and observed temporal/simultaneous variability",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§6 and 11; evidence maturity and protocol for reproducible measurements",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zhang et al. (2026), arXiv:2604.25707",
+              "locator": "§5; descriptive selection/absorption framework; manuscript avoids unsupported causal claims",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         }
       ]
@@ -707,11 +707,11 @@
           "value": "**[E]** A corpus of web pages/content prepared for answer-engine discovery and referral. The field study operationalizes interventions at page/corpus level; not a universal AEO definition. (Watanabe & Nakayashiki, 2026, §3, pp. 2–3 and §4, p. 3.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), Disentangling Answer Engine Optimization from Platform Growth, arXiv:2606.04362",
-              "§3, pp. 2–3; treated corpus of hundreds of thousands of YouTube question-and-answer pages; §4, p. 3; page/corpus interventions",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), Disentangling Answer Engine Optimization from Platform Growth, arXiv:2606.04362",
+              "locator": "§3, pp. 2–3; treated corpus of hundreds of thousands of YouTube question-and-answer pages; §4, p. 3; page/corpus interventions",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -722,11 +722,11 @@
           "value": "**[E]** Answer-engine responses and their outbound referrals; citations and clicks must not be conflated. (Watanabe & Nakayashiki, 2026, §1, pp. 1–2 and §3, pp. 2–3.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§1, pp. 1–2; cited source/link and referral are distinct from classic web search; §3, pp. 2–3; ChatGPT referrals captured via first-party data",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§1, pp. 1–2; cited source/link and referral are distinct from classic web search; §3, pp. 2–3; ChatGPT referrals captured via first-party data",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -737,11 +737,11 @@
           "value": "**[E]** Increase visibility and useful referral from answer engines while distinguishing intervention effects from general platform growth. (Watanabe & Nakayashiki, 2026, §§1, 3 and 5–6, pp. 1–6.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§1, 3 and 5–6, pp. 1–6; evaluate downstream ChatGPT referral and separate intervention effect from platform-level growth",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§1, 3 and 5–6, pp. 1–6; evaluate downstream ChatGPT referral and separate intervention effect from platform-level growth",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -752,11 +752,11 @@
           "value": "**[E]** One field study tested a bundle: URL canonicalization, demand mining from AI-bot 404 logs/new pages, question-form titles, standalone answer summaries and an SEO-protection rule. It does not isolate each tactic. (Watanabe & Nakayashiki, 2026, §4, p. 3.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§4, p. 3; canonical URLs, AI-bot 404 demand mining/new pages, question-form titles, standalone answer lead summaries and SEO Guard",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§4, p. 3; canonical URLs, AI-bot 404 demand mining/new pages, question-form titles, standalone answer lead summaries and SEO Guard",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -767,11 +767,11 @@
           "value": "**[E/I]** Page-level interventions can be bounded within one site, while answer-engine behaviour and platform referral remain externally controlled. The cited field study is one domain, one dominant engine. (Watanabe & Nakayashiki, 2026, §§3–4, pp. 2–3 and §7, pp. 6–7.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§3–4, pp. 2–3; one site, treated corpus and within-domain control; §7, pp. 6–7; one domain and one ChatGPT-dominant engine limit external validity",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§3–4, pp. 2–3; one site, treated corpus and within-domain control; §7, pp. 6–7; one domain and one ChatGPT-dominant engine limit external validity",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -782,11 +782,11 @@
           "value": "**[E]** Answer-engine source selection and referrals can be observed through some outputs/logs, but internal selection logic is not directly exposed by the cited field study. (Watanabe & Nakayashiki, 2026, §§1, 3 and 5, pp. 1–4; interpretation.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§1, 3 and 5, pp. 1–4; first-party observation is available for source referrals and on-site outcomes, while the platform's internal source-selection logic is not operationalized in the study",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§1, 3 and 5, pp. 1–4; first-party observation is available for source referrals and on-site outcomes, while the platform's internal source-selection logic is not operationalized in the study",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -797,11 +797,11 @@
           "value": "**[E]** First-party analytics and server logs can measure referrals; an on-domain control helps separate intervention from platform growth. Citation and click-through remain distinct outcomes. (Watanabe & Nakayashiki, 2026, §§3, 5–6, pp. 2–6 and §7, pp. 6–7.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§3, pp. 2–3; GA4, server logs and Search Console outcomes; §5, pp. 3–4; treated/control ITS methodology; §§6–7, pp. 4–7; estimates, placebo test and threats to validity",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§3, pp. 2–3; GA4, server logs and Search Console outcomes; §5, pp. 3–4; treated/control ITS methodology; §§6–7, pp. 4–7; estimates, placebo test and threats to validity",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -812,11 +812,11 @@
           "value": "**[E]** The cited field study acts on a defined site corpus and page templates; its SEO guard limits changes to pages already earning organic traffic. This is a case, not a canonical scope definition. (Watanabe & Nakayashiki, 2026, §§3–4, pp. 2–3.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§3–4, pp. 2–3; interventions restricted to the /youtube/ page corpus; other site paths function as control; SEO Guard protects pages with organic clicks",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§3–4, pp. 2–3; interventions restricted to the /youtube/ page corpus; other site paths function as control; SEO Guard protects pages with organic clicks",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -827,11 +827,11 @@
           "value": "**[E/NS]** The selected AEO field study measures referral and SEO-safety outcomes; it does not define a general protocol for correcting entity-identity reconstruction failures. (Watanabe & Nakayashiki, 2026, §§1–7, pp. 1–7; the study measures referral and SEO safety, not entity-reconstruction correction.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§1–7, pp. 1–7; outcomes and intervention concern referral/traffic and SEO safety, not a correction protocol for referential identity failures",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§1–7, pp. 1–7; outcomes and intervention concern referral/traffic and SEO safety, not a correction protocol for referential identity failures",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -842,11 +842,11 @@
           "value": "**[E/I]** The selected field study requires content engineering plus first-party analytics/log analysis and counterfactual measurement; this is study-specific, not a canonical occupational profile. (Watanabe & Nakayashiki, 2026, §§3–5, pp. 2–4; study-specific analytical interpretation.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§3–5, pp. 2–4; content/page engineering, log and analytics analysis, and quasi-experimental measurement are required in this study; not a canonical occupational profile",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§3–5, pp. 2–4; content/page engineering, log and analytics analysis, and quasi-experimental measurement are required in this study; not a canonical occupational profile",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -857,11 +857,11 @@
           "value": "**[E]** Answer-engine discovery/answer presentation → possible source link/referral. The available field study focuses on referral outcomes and uses page-level interventions; it does not expose a universal internal pipeline. (Watanabe & Nakayashiki, 2026, §§1, 3 and 5, pp. 1–4.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§1, pp. 1–2; source citation/link creates a referral channel; §§3 and 5, pp. 2–4; field measurement captures the downstream referral stage, not the complete internal engine pipeline",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§1, pp. 1–2; source citation/link creates a referral channel; §§3 and 5, pp. 2–4; field measurement captures the downstream referral stage, not the complete internal engine pipeline",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -872,11 +872,11 @@
           "value": "**[E/NS]** The selected AEO study concerns page optimization and referral measurement; entity disambiguation and identity continuity are not its evaluated constructs. (Watanabe & Nakayashiki, 2026, §§1–7, pp. 1–7; entity disambiguation and referential continuity are not evaluated constructs.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§1–7, pp. 1–7; study defines page/corpus interventions and referral outcomes, not entity disambiguation or cross-record identity continuity",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§1–7, pp. 1–7; study defines page/corpus interventions and referral outcomes, not entity disambiguation or cross-record identity continuity",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -887,11 +887,11 @@
           "value": "**[E/NS]** The field study includes page/URL changes and SEO protection but does not operationalize referential continuity or relational state over time. (Watanabe & Nakayashiki, 2026, §§5–7, pp. 3–7; time-series design does not operationalize temporal identity continuity.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§5–7, pp. 3–7; temporal analysis concerns treatment timing, platform tailwind and referral trends, not identity state continuity across entity change",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§5–7, pp. 3–7; temporal analysis concerns treatment timing, platform tailwind and referral trends, not identity state continuity across entity change",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -902,11 +902,11 @@
           "value": "**[E/NS]** The selected AEO study reports referral/traffic and SEO-safety outcomes; it does not diagnose the DIO reconstruction-failure taxonomy. (Watanabe & Nakayashiki, 2026, §§1–7, pp. 1–7; no DIO reconstruction-failure diagnosis is evaluated.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§1–7, pp. 1–7; no diagnostic classification of entity substitution, merge/split, omission, semantic, temporal or contextual reconstruction failures",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§1–7, pp. 1–7; no diagnostic classification of entity substitution, merge/split, omission, semantic, temporal or contextual reconstruction failures",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -917,11 +917,11 @@
           "value": "**[E]** An applied field-study orientation evaluates answer-engine outcomes through page/corpus interventions, first-party logs or analytics, and on-domain controls where available. The current evidence is narrow: one domain and a bundled intervention, not a general measurement standard. (Watanabe & Nakayashiki, 2026, Abstract, p. 1; §§3, 5–7, pp. 2–7.)",
           "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "Abstract, p. 1; §§3, 5–7, pp. 2–7; on-domain natural experiment, first-party logs/analytics, interrupted time series, placebo test and single-domain/bundled-treatment validity limits",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "Abstract, p. 1; §§3, 5–7, pp. 2–7; on-domain natural experiment, first-party logs/analytics, interrupted time series, placebo test and single-domain/bundled-treatment validity limits",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         }
       ]
@@ -1107,21 +1107,21 @@
           "value": "**[S/I]** In this Comparison, AIO* is an editorial umbrella rather than a single technical pipeline. The selected GEO and AEO studies describe related but distinct pathways: retrieval and generation with source citation/absorption, and answer-engine citation/linking that may lead to referral traffic. These mechanisms should not be collapsed into one universal AIO process. (Aggarwal et al., 2024, §2.1 and Fig. 2; Martinez, 2026, §§3.1–3.2; Watanabe & Nakayashiki, 2026, §1 and §§3–5.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), GEO, DOI 10.1145/3637528.3671900",
-              "§2.1 and Fig. 2; generative retrieval and answer generation with inline attribution",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§3.1–3.2, p. 3; multistage GEO pipeline and visibility vector",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§1 and §§3–5, pp. 1–4; answer-engine citation/link and referral measurement",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), GEO, DOI 10.1145/3637528.3671900",
+              "locator": "§2.1 and Fig. 2; generative retrieval and answer generation with inline attribution",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§3.1–3.2, p. 3; multistage GEO pipeline and visibility vector",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§1 and §§3–5, pp. 1–4; answer-engine citation/link and referral measurement",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -1132,21 +1132,21 @@
           "value": "**[I/NS]** The selected GEO/AEO literature models source retrieval, citation, answer contribution and referral; it does not establish a formal cross-source entity-resolution or referential-continuity model for the umbrella profile. This is a boundary of the selected evidence, not proof that no related technique exists. (Aggarwal et al., 2024, §§2.1–2.2; Martinez, 2026, §§3.1–3.2; Watanabe & Nakayashiki, 2026, §§1, 3–4.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§§2.1–2.2; source retrieval and content visibility rather than cross-record entity resolution",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§3.1–3.2; stages and outcomes of generative visibility rather than entity-identity preservation",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§1, 3–4; page/corpus optimization and referral outcomes",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§§2.1–2.2; source retrieval and content visibility rather than cross-record entity resolution",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§3.1–3.2; stages and outcomes of generative visibility rather than entity-identity preservation",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§1, 3–4; page/corpus optimization and referral outcomes",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -1157,21 +1157,21 @@
           "value": "**[S/NS]** GEO measurement research observes variability across repeated runs, prompts and time, while the AEO field study analyses referral trends over time. These are temporal properties of visibility observations, not models of an entity’s referential continuity, relationship state or context-preserving identity reconstruction. (Schulte et al., 2026, §§3–5; Martinez, 2026, §6.2; Watanabe & Nakayashiki, 2026, §§5–7.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Schulte et al. (2026), arXiv:2604.07585",
-              "§§3–5; source/brand-set variability across prompts, days and simultaneous runs",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§6.2, p. 5; repeatability, paraphrase and time as measurement-reliability dimensions",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§5–7, pp. 3–7; longitudinal referral measurement, not referential identity continuity",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Schulte et al. (2026), arXiv:2604.07585",
+              "locator": "§§3–5; source/brand-set variability across prompts, days and simultaneous runs",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§6.2, p. 5; repeatability, paraphrase and time as measurement-reliability dimensions",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§5–7, pp. 3–7; longitudinal referral measurement, not referential identity continuity",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -1182,21 +1182,21 @@
           "value": "**[S/NS]** The selected GEO/AEO studies describe retrieval, citation, absorption, fidelity and referral outcomes, but do not diagnose the DIO reconstruction-failure taxonomy. These visibility-stage or RAG-related errors must not be treated as equivalent to referential, semantic-coherence, temporal or contextual reconstruction failures. (Martinez, 2026, §§3.1–3.2 and §6; Zhang et al., 2026, §5.2; Watanabe & Nakayashiki, 2026, §§1–7.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§3.1–3.2 and §6; pipeline stages, absorption and fidelity, without a DIO taxonomy mapping",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Zhang et al. (2026), arXiv:2604.25707",
-              "§5.2, pp. 6–7; citation absorption proxy and answer contribution",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§1–7, pp. 1–7; referral outcomes and SEO safeguards, no entity reconstruction diagnosis",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§3.1–3.2 and §6; pipeline stages, absorption and fidelity, without a DIO taxonomy mapping",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Zhang et al. (2026), arXiv:2604.25707",
+              "locator": "§5.2, pp. 6–7; citation absorption proxy and answer contribution",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§1–7, pp. 1–7; referral outcomes and SEO safeguards, no entity reconstruction diagnosis",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         },
         {
@@ -1207,26 +1207,26 @@
           "value": "**[S/I]** The AIO* umbrella spans heterogeneous measurement designs rather than one unified methodology: GEO uses black-box visibility experiments and source/answer observables, later GEO studies add repeated-run and time-based monitoring, and AEO includes an on-domain natural experiment using first-party logs and a contemporaneous control. The evidence remains context-specific and should not be presented as one validated AIO standard. (Aggarwal et al., 2024, §§3.1–3.4; Schulte et al., 2026, §§3–5; Martinez, 2026, §§6 and 11; Watanabe & Nakayashiki, 2026, §§3, 5–7.)",
           "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
           "source_locators": [
-            [
-              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
-              "§§3.1–3.4; controlled GEO benchmark and impression metrics",
-              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
-            ],
-            [
-              "Schulte et al. (2026), arXiv:2604.07585",
-              "§§3–5; repeated measurement methodology and temporal/simultaneous variability",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Martinez (2026), arXiv:2607.14035",
-              "§§6 and 11; evidence maturity and reproducible protocol",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ],
-            [
-              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
-              "§§3, 5–7; first-party data, on-domain natural experiment and threats to validity",
-              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
-            ]
+            {
+              "source": "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "locator": "§§3.1–3.4; controlled GEO benchmark and impression metrics",
+              "verification": "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            },
+            {
+              "source": "Schulte et al. (2026), arXiv:2604.07585",
+              "locator": "§§3–5; repeated measurement methodology and temporal/simultaneous variability",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Martinez (2026), arXiv:2607.14035",
+              "locator": "§§6 and 11; evidence maturity and reproducible protocol",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            },
+            {
+              "source": "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "locator": "§§3, 5–7; first-party data, on-domain natural experiment and threats to validity",
+              "verification": "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            }
           ]
         }
       ]
