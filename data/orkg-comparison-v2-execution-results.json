@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "comparison_head": "R2004571",
+  "published_v1_snapshot": "R2005107",
+  "published_v1_doi": "10.48366/R2005107",
+  "stages": {
+    "A": {
+      "status": "complete",
+      "verified_paper_count": 13,
+      "doi_identifier_count": 16,
+      "writes_performed": true
+    }
+  },
+  "papers": {
+    "seo_overview_2020": {
+      "paper_id": "R2005114",
+      "action": "created",
+      "title": "Search Engine Optimization",
+      "doi": [
+        "10.3390/fi12010006"
+      ],
+      "url": "https://orkg.org/paper/R2005114"
+    },
+    "academic_seo_scoping_review": {
+      "paper_id": "R2005116",
+      "action": "created",
+      "title": "Identification of Positioning Factors in Academic SEO (ASEO) through a Scoping Review",
+      "doi": [
+        "10.1344/bid2024.53.02"
+      ],
+      "url": "https://orkg.org/paper/R2005116"
+    },
+    "geo_foundational_kdd_2024": {
+      "paper_id": "R2005120",
+      "action": "created",
+      "title": "GEO: Generative Engine Optimization",
+      "doi": [
+        "10.1145/3637528.3671900",
+        "10.48550/arXiv.2311.09735"
+      ],
+      "url": "https://orkg.org/paper/R2005120"
+    },
+    "seo_ai_web_search_bibliometric_2026": {
+      "paper_id": "R2005123",
+      "action": "created",
+      "title": "Positioning SEO in the Research Field of AI in Web Search: A Bibliometric Analysis and Agenda for Future Research",
+      "doi": [
+        "10.3390/fi18110610"
+      ],
+      "url": "https://orkg.org/paper/R2005123"
+    },
+    "geo_citation_absorption": {
+      "paper_id": "R2005125",
+      "action": "created",
+      "title": "From Citation Selection to Citation Absorption: A Measurement Framework for Generative Engine Optimization Across AI Search Platforms",
+      "doi": [
+        "10.48550/arXiv.2604.25707"
+      ],
+      "url": "https://orkg.org/paper/R2005125"
+    },
+    "geo_repeat_measurement": {
+      "paper_id": "R2005127",
+      "action": "created",
+      "title": "Don't Measure Once: Measuring Visibility in AI Search (GEO)",
+      "doi": [
+        "10.48550/arXiv.2604.07585"
+      ],
+      "url": "https://orkg.org/paper/R2005127"
+    },
+    "aeo_field_study": {
+      "paper_id": "R2005129",
+      "action": "created",
+      "title": "Disentangling Answer Engine Optimization from Platform Growth: A Log-Based Natural Experiment on ChatGPT Referral Traffic",
+      "doi": [
+        "10.48550/arXiv.2606.04362"
+      ],
+      "url": "https://orkg.org/paper/R2005129"
+    },
+    "geo_critical_survey": {
+      "paper_id": "R2005131",
+      "action": "created",
+      "title": "Optimizing Visibility in Generative Engines: A Critical Survey of Generative Engine Optimization (2023-2026)",
+      "doi": [
+        "10.48550/arXiv.2607.14035"
+      ],
+      "url": "https://orkg.org/paper/R2005131"
+    },
+    "geo_competitive_citation_sigir_2026": {
+      "paper_id": "R2005133",
+      "action": "created",
+      "title": "What Gets Cited: Competitive GEO in AI Answer Engines",
+      "doi": [
+        "10.1145/3805712.3808445",
+        "10.48550/arXiv.2605.25517"
+      ],
+      "url": "https://orkg.org/paper/R2005133"
+    },
+    "entity_matching_survey_2026": {
+      "paper_id": "R2005136",
+      "action": "created",
+      "title": "Heterogeneity in entity matching: A survey and experimental analysis",
+      "doi": [
+        "10.1016/j.datak.2026.102575"
+      ],
+      "url": "https://orkg.org/paper/R2005136"
+    },
+    "temporal_entity_alignment_2023": {
+      "paper_id": "R2005138",
+      "action": "created",
+      "title": "Entity alignment for temporal knowledge graphs via adaptive graph networks",
+      "doi": [
+        "10.1016/j.knosys.2023.110631"
+      ],
+      "url": "https://orkg.org/paper/R2005138"
+    },
+    "knowledge_graphs_industry_scale_2019": {
+      "paper_id": "R2005140",
+      "action": "created",
+      "title": "Industry-scale knowledge graphs: Lessons and challenges",
+      "doi": [
+        "10.1145/3329781.3332266"
+      ],
+      "url": "https://orkg.org/paper/R2005140"
+    },
+    "rag_error_taxonomy_eacl_2026": {
+      "paper_id": "R2005142",
+      "action": "created",
+      "title": "Classifying and Addressing the Diversity of Errors in Retrieval-Augmented Generation Systems",
+      "doi": [
+        "10.18653/v1/2026.eacl-long.147",
+        "10.48550/arXiv.2510.13975"
+      ],
+      "url": "https://orkg.org/paper/R2005142"
+    }
+  },
+  "predicates": {},
+  "contributions": {},
+  "active_stage": "A",
+  "updated_at": "2026-12-21",
+  "provenance": {
+    "workflow_run_id": 50907259863,
+    "artifact_id": 17484073343,
+    "executor_status": "STAGE_A_COMPLETE",
+    "artifact_sha256": "eca0aedaad22f4722477c587b6d77ee87a172e4393fb860c6df249ab010f79ec",
+    "note": "Copied from the workflow artifact after the executor completed. The runner's git push failed because the branch advanced concurrently; no force push was used."
+  }
+}
