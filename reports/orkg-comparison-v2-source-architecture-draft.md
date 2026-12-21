@@ -127,6 +127,14 @@ Do not create a duplicate predicate if an exact or semantically equivalent predi
 
 The final table shape must be exactly 15 selected paths × 5 profile sources = 75 cells. Every cell must have either a supported statement with a source locator/evidence class, or an explicit NS/interpretation status; blank cells are not acceptable.
 
+### 6.2 Draft Contribution contents and validation
+
+The draft values for the five v2-specific profile Contributions are stored in `data/orkg-comparison-v2-contribution-contents-draft.json`. It was generated directly from the current 15×5 editorial matrix and contains 75 non-empty cell entries, the five verified Concept IDs, and the proposed predicate mapping. The first ten dimensions use the current v1 predicate IDs; the five new dimensions retain proposed labels with no predicate ID until approved/created.
+
+The draft is deliberately **not an API-ready import file**: every cell has `locator_status = REQUIRES_CELL_LEVEL_VERIFICATION`, and the manifest's release-readiness is `NOT_READY_FOR_ORKG_IMPORT`. Its local validator passed: [workflow #50895456429](https://github.com/dan-beranek/api-integr-runner/actions/runs/50895456429) — 5 profiles, 15 dimensions, 75 cells, five reusable concepts, five new predicates pending, zero network requests and zero ORKG writes.
+
+The GEO and AEO Contribution payloads are currently associated with their forthcoming Paper records (Aggarwal et al. KDD 2024 and Watanabe & Nakayashiki 2026). Their ORKG Paper IDs remain intentionally null until those Papers are registered. SEO, AIO* and DIO Contributions are associated with the existing DIO Conceptual Framework Paper `R2000437`.
+
 ## 7. Public write boundary
 
 The work so far has been limited to repository working files and read-only ORKG audits, except for the separately authorized DOI update to existing Paper R2003153. The next ORKG actions that create or change public graph objects are separate writes and must not be executed without explicit approval:
