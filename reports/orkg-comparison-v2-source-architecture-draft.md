@@ -142,7 +142,23 @@ The draft remains **not API-ready** and the manifest's release-readiness remains
 
 **Exact source identity is confirmed:** the PDF stored in the user's private `workspace-notes` hand-off folder is 101,233 bytes and 19 physical pages. Its SHA-256 is `30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381`; its MD5 is `129d7412a340c2bc14a1ad2959f2f738`, matching the Zenodo v1.1.0 file checksum for record 23305929. The complete page-labelled extraction is preserved privately at [`workspace-notes/HAND-OFF/DIO-Conceptual-Framework-v1.1.0-page-audit.md`](https://github.com/dan-beranek/workspace-notes/blob/main/HAND-OFF/DIO-Conceptual-Framework-v1.1.0-page-audit.md). A fresh structural check confirms: 5 profiles; 15 dimensions each; 75 populated cells; 0 empty values; 0 missing locator records; 75 full-text verified cells; 0 provisional inherited locators; 0 public ORKG writes.
 
-The GEO and AEO Contribution payloads are currently associated with their forthcoming Paper records (Aggarwal et al. KDD 2024 and Watanabe & Nakayashiki 2026). Their ORKG Paper IDs remain intentionally null until those Papers are registered. SEO, AIO* and DIO Contributions are associated with the existing DIO Conceptual Framework Paper `R2000437`.
+The GEO and AEO Contribution payloads are associated with their forthcoming Paper records (Aggarwal et al. KDD 2024 and Watanabe & Nakayashiki 2026). Their ORKG Paper IDs remain intentionally null until those Papers are registered. SEO, AIO* and DIO Contributions are associated with the existing DIO Conceptual Framework Paper `R2000437`.
+
+### 6.3 Offline Contribution payload plan
+
+The deterministic builder is `scripts/orkg_comparison_v2_build_contribution_payloads.py`; its draft output is `data/orkg-comparison-v2-contribution-payloads-draft.json`. The workflow [#50902564014](https://github.com/dan-beranek/api-integr-runner/actions/runs/50902564014) successfully built and rechecked the output without network access or ORKG writes.
+
+The plan contains **exactly five profile Contributions**, not one Contribution per source Paper:
+
+- SEO, AIO* and DIO use the existing DIO Conceptual Framework Paper `R2000437` as their profile anchor.
+- GEO uses the forthcoming Paper for `geo_foundational_kdd_2024` (Aggarwal et al., KDD 2024).
+- AEO uses the forthcoming Paper for `aeo_field_study` (Watanabe & Nakayashiki, 2026).
+
+Each profile plan contains 16 literal records (one description plus 15 dimension values) and 17 planned statements (description, link to the canonical concept, and 15 dimension values). That yields 75 dimension-value statements across the five Contributions. The 13 external scholarly Papers in the source manifest (16 DOI/version identifiers, with same-work versions kept together) are bibliographic sources and evidence anchors; non-profile supporting Papers do **not** receive their own Contributions or Comparison columns.
+
+All five request bodies are currently withheld (`payload: null`; `PAYLOADS_READY=false`) for explicit reasons: the five v2-specific dimension predicates are not yet created/resolved; GEO and AEO Paper IDs are not yet available; and the fixed predicates P14 (description) and P15001 (related to) still require final exact-label GET checks immediately before any authorized POST. The plan records the required predicate labels, source-anchor keys, endpoint and media type, but cannot yet be mistaken for an executable payload.
+
+The existing Contribution-content validator was updated to require verified full-text source-locator records and passed in workflow [#50902636073](https://github.com/dan-beranek/api-integr-runner/actions/runs/50902636073). This validates draft structure only; it does not authorize or perform public graph writes.
 
 ## 7. Public write boundary
 
