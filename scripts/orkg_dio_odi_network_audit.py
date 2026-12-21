@@ -42,6 +42,14 @@ SEARCH_TERMS = [
     "agentic entity resolution",
     "digital identity reference model",
     "identity representation configuration",
+    "ideology",
+    "hegemony",
+    "discourse",
+    "representation",
+    "power",
+    "nodal point",
+    "articulation",
+    "signifying practices",
 ]
 MAX_RELATED_STATEMENTS = 30
 
@@ -96,7 +104,7 @@ def main():
         raise common.SafeFailure("Authenticated ORKG profile could not be verified.")
 
     pred_cache, resource_cache = {}, {}
-    output = {"schema": "dio-odi-orkg-network-audit/0.2.0", "read_only": True, "subjects": {}, "concept_searches": {}}
+    output = {"schema": "dio-odi-orkg-network-audit/0.3.0", "read_only": True, "subjects": {}, "concept_searches": {}}
 
     for key, rid in SUBJECTS.items():
         resource_cache[rid] = resource(token, rid)
