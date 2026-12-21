@@ -39,6 +39,19 @@
       "fingerprint_sha256": "20361210fb01efa5992c412e403b9507d07c1121ce0e4a00231737bae3f409e9",
       "cell_count": 75,
       "v1_snapshot_preserved": true
+    },
+    "E_PUBLISH": {
+      "status": "complete",
+      "published_v2_snapshot_id": "R2005150",
+      "v2_doi": "10.48366/R2005150",
+      "writes_performed": true,
+      "v1_snapshot_preserved": true
+    },
+    "E": {
+      "status": "complete",
+      "writes_performed": true,
+      "published_v2_snapshot_id": "R2005150",
+      "v2_doi": "10.48366/R2005150"
     }
   },
   "papers": {
@@ -252,7 +265,7 @@
       "verified": true
     }
   },
-  "active_stage": "E_PREFLIGHT",
+  "active_stage": "E_PUBLISH",
   "updated_at": "2026-12-21",
   "provenance": {
     "workflow_run_id": 50907259863,
@@ -392,5 +405,26 @@
     "v1_cell_count": 30,
     "v1_empty_cell_count": 0,
     "fingerprint_sha256": "20361210fb01efa5992c412e403b9507d07c1121ce0e4a00231737bae3f409e9"
+  },
+  "publication": {
+    "status": "PUBLISHED_AND_VERIFIED",
+    "comparison_head_id": "R2004571",
+    "comparison_head_url": "https://orkg.org/resource/R2004571",
+    "published_v2_snapshot_id": "R2005150",
+    "published_v2_snapshot_url": "https://orkg.org/resource/R2005150",
+    "v2_doi": "10.48366/R2005150",
+    "v1_snapshot_id": "R2005107",
+    "v1_doi": "10.48366/R2005107",
+    "v1_snapshot_preserved": true,
+    "published_version_ids_after": [
+      "R2005150",
+      "R2005107"
+    ],
+    "published_version_count_after": 2,
+    "location_header": "https://orkg.org/api/comparisons/R2005150",
+    "dimension_count": 15,
+    "cell_count": 75,
+    "empty_cell_count": 0,
+    "read_back_verified": true
   }
 }
