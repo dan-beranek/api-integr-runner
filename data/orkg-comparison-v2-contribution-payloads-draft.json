@@ -37,6 +37,7 @@
     "contribution_count": 5,
     "one_contribution_per_profile": true,
     "source_paper_manifest_count": 13,
+    "source_paper_manifest_doi_identifier_count": 16,
     "profile_anchor_papers": [
       "existing Paper R2000437",
       "geo_foundational_kdd_2024",
