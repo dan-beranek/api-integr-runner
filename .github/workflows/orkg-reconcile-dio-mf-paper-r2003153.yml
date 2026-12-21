@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   reconcile-paper:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_PREFLIGHT]') || contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_PREFLIGHT]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,8 +48,8 @@ jobs:
         env:
           ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
           ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
-          OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || (contains(github.event.head_commit.message, '[ORKG_WRITE]') && 'update' || 'preflight') }}
-          CONFIRMATION: ${{ github.event_name == 'workflow_dispatch' && inputs.confirmation || (contains(github.event.head_commit.message, '[ORKG_WRITE]') && 'UPDATE-R2003153-DIO-MF-DOIS' || '') }}
+          OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'preflight' }}
+          CONFIRMATION: ${{ github.event_name == 'workflow_dispatch' && inputs.confirmation || '' }}
         run: |
           python scripts/orkg_reconcile_dio_mf_paper_r2003153.py \
             --operation "$OPERATION" \
