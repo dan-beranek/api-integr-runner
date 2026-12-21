@@ -1390,22 +1390,23 @@ def main() -> int:
         print(f"STAGE_{stage}_COMPLETE")
         return 0
     except Exception as exc:
-        stage_writes = (
-            bool(results.get("papers")) if stage == "A"
-            else bool(results.get("predicates")) if stage == "B"
-            else bool(results.get("contributions")) or (
+        stage_writes = False
+        if stage == "A":
+            stage_writes = bool(results.get("papers"))
+        elif stage == "B":
+            stage_writes = bool(results.get("predicates"))
+        elif stage == "C":
+            stage_writes = bool(results.get("contributions")) or (
                 (results.get("pending_write") or {}).get("stage") == "C"
-            ) if stage == "C"
-            else bool(results.get("comparison_head_update")) or (
+            )
+        elif stage == "D":
+            stage_writes = bool(results.get("comparison_head_update")) or (
                 (results.get("pending_write") or {}).get("stage") == "D"
-            ) if stage == "D"
-            else (stage == "E_PUBLISH" and (
-                bool(results.get("publication")) or (
-                    (results.get("pending_write") or {}).get("stage") == "E_PUBLISH"
-                )
-            ))
-            else False
-        )
+            )
+        elif stage == "E_PUBLISH":
+            stage_writes = bool(results.get("publication")) or (
+                (results.get("pending_write") or {}).get("stage") == "E_PUBLISH"
+            )
         results.setdefault("stages", {})[stage] = {
             "status": "stopped", "error": str(exc)[:1000],
             "writes_performed": stage_writes,
