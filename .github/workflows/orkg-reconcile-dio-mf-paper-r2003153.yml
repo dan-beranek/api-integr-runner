@@ -1,0 +1,56 @@
+name: ORKG — guarded DIO-MF Paper DOI reconciliation
+
+on:
+  push:
+    paths:
+      - scripts/orkg_reconcile_dio_mf_paper_r2003153.py
+      - scripts/orkg_publish_manifest_dataset.py
+      - .github/workflows/orkg-reconcile-dio-mf-paper-r2003153.yml
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Preflight is read-only. Update adds the two verified Zenodo DOI identifiers to existing ORKG Paper R2003153."
+        required: true
+        type: choice
+        options:
+          - preflight
+          - update
+        default: preflight
+      confirmation:
+        description: "For update only: UPDATE-R2003153-DIO-MF-DOIS"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-reconcile-dio-mf-paper-r2003153
+  cancel-in-progress: false
+
+jobs:
+  reconcile-paper:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_PREFLIGHT]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate script syntax
+        run: |
+          python -m py_compile \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_reconcile_dio_mf_paper_r2003153.py
+      - name: Run guarded ORKG Paper metadata operation
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+          OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'preflight' }}
+          CONFIRMATION: ${{ github.event_name == 'workflow_dispatch' && inputs.confirmation || '' }}
+        run: |
+          python scripts/orkg_reconcile_dio_mf_paper_r2003153.py \
+            --operation "$OPERATION" \
+            --confirmation "$CONFIRMATION"
