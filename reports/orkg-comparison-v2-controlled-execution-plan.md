@@ -1,93 +1,110 @@
-# ORKG Comparison v2 — controlled execution plan
+# ORKG Comparison v2 — controlled execution record
 
-**Status:** preparation complete for the 75-cell evidence matrix; public writes not authorized or performed.
+**Status:** completed and published on 21 December 2026. All public batches A–E were executed with read-back verification.
 
-## Preserved graph state
+## Published result
 
-- Mutable Comparison head: [R2004571](https://orkg.org/resource/R2004571)
-- Published v1 snapshot: [R2005107](https://orkg.org/resource/R2005107)
-- Published v1 DOI: [10.48366/R2005107](https://doi.org/10.48366/R2005107)
+- Mutable lineage head: [R2004571](https://orkg.org/resource/R2004571)
+- Published v2 snapshot: [R2005150](https://orkg.org/resource/R2005150)
+- Published v2 DOI: [10.48366/R2005150](https://doi.org/10.48366/R2005150)
+- Preserved published v1 snapshot: [R2005107](https://orkg.org/resource/R2005107)
+- Preserved v1 DOI: [10.48366/R2005107](https://doi.org/10.48366/R2005107)
+- Published-version lineage after v2: `R2005150`, `R2005107`.
 
-The published v1 snapshot and DOI are immutable for this task. All v2 changes must target the mutable head and create a new published version. The v2 DOI must be returned by ORKG at publication; it must never be guessed or reused from v1.
+The new v2 is the second published version in the existing Comparison lineage. The v1 snapshot and its DOI remain unchanged.
 
-## Completed read-only preparation
+## Execution summary
 
-- 5 profile concepts verified and reused: SEO `R2004566`, GEO `R2004579`, AEO `R2004580`, AIO `R2004567`, DIO `R2000483`.
-- 10 existing table predicates verified on the mutable Comparison head: `P233014`, `P233015`, `P228003`, `P33`, `P233016`, `P233017`, `P233018`, `P233019`, `P233020`, `P233021`.
-- 5 additional comparison predicates preflighted. No exact/equivalent labels were found; generic `P197089` was rejected as semantically non-equivalent to diagnostic coverage.
-- 13 unmatched external scholarly works and 16 DOI/version identifiers inventoried; same-work conference/preprint identifiers remain grouped on one Paper.
-- 75/75 cells are source-locator-complete and checked against full text. The original 30 SEO/AIO*/DIO cells were verified against the exact DIO Conceptual Framework v1.1.0 PDF. Its MD5 matches the Zenodo file checksum.
-- The 5 profile Contribution plan is drafted. Each profile has 16 literal records (description + 15 values) and 17 planned statements (description + canonical concept relation + 15 values). The current output deliberately has `payload: null` for every profile until its blockers are resolved.
-- Source Papers used as supporting evidence do not receive their own Contributions. There are exactly five comparison-profile Contributions.
+| Batch | Operation | Verified result | Workflow |
+|---|---|---|---|
+| A | Create/reuse source Papers | 13 Papers; 16 DOI/version identifiers; all Paper records read back | [50907259863](https://github.com/dan-beranek/api-integr-runner/actions/runs/50907259863) |
+| B | Create/reuse v2 dimension predicates | 5 predicates, `P234005`–`P234009`; all labels read back | [50908965110](https://github.com/dan-beranek/api-integr-runner/actions/runs/50908965110) |
+| C | Create profile Contributions | Exactly 5 Contributions; each has 17 statements and 16 literals; 75 profile values total | [50910356174](https://github.com/dan-beranek/api-integr-runner/actions/runs/50910356174) |
+| D | Update mutable Comparison head | 5 sources, 15 dimensions, 75 populated cells, 30 references; v1 snapshot verified unchanged | [50912609928](https://github.com/dan-beranek/api-integr-runner/actions/runs/50912609928) |
+| E — preflight | Final read-only release gate | 75/75 cells; 0 empty; author and v1 lineage verified; fingerprint stored | [50913456789](https://github.com/dan-beranek/api-integr-runner/actions/runs/50913456789) |
+| E — publish | Publish and assign DOI | New snapshot `R2005150`; DOI `10.48366/R2005150`; published snapshot read back and verified | [50913598284](https://github.com/dan-beranek/api-integr-runner/actions/runs/50913598284) |
 
-## Proposed write batches
+Final machine-readable result: [`data/orkg-comparison-v2-execution-results.json`](https://github.com/dan-beranek/api-integr-runner/blob/main/data/orkg-comparison-v2-execution-results.json).
 
-### A. Create or reuse source Paper records
+## Batch A — source Papers
 
-Manifest: `data/orkg-comparison-v2-source-paper-payloads-draft.json`.
+The 13 source works were created as 13 Paper records, retaining 16 DOI/version identifiers. Each record passed read-back checks for its title, expected DOI set and bibliographic identity. Same-work preprint and conference manifestations were grouped on one Paper where applicable.
 
-- Re-run exact DOI/title duplicate checks immediately before any POST.
-- Create only source works still absent after that final preflight, one Paper per scholarly work.
-- Keep 16 DOI/version identifiers grouped across 13 unique works. Do not create separate Papers for the same work's preprint and conference version.
-- Read back every created Paper; verify title, DOI set and bibliographic metadata.
-- Required profile anchor Papers: GEO `geo_foundational_kdd_2024`; AEO `aeo_field_study`. The SEO, AIO* and DIO Contributions reuse existing Paper `R2000437`.
+Profile anchors:
 
-**Stop condition:** any exact DOI/title collision, conflicting metadata, or unverified create response pauses the batch for reconciliation. No Contribution is created for non-profile supporting Papers.
+- GEO — Paper `R2005120`, *GEO: Generative Engine Optimization*.
+- AEO — Paper `R2005129`, *Disentangling Answer Engine Optimization from Platform Growth: A Log-Based Natural Experiment on ChatGPT Referral Traffic*.
+- SEO, AIO* and DIO reuse the existing source Paper `R2000437`.
 
-### B. Create or reuse the five v2 dimension predicates
+Supporting Papers are bibliographic evidence; they do not receive separate profile Contributions or Comparison columns.
 
-Definitions and payload drafts: `data/orkg-comparison-v2-predicate-definitions-draft.json`.
+## Batch B — five predicates
 
-- Re-run exact-label and semantic-equivalence GET checks immediately before each POST.
-- Create only if no exact/equivalent Property exists.
-- Read back each resulting Property and verify its exact label and description.
-- Do not reuse `P197089` as a substitute for reconstruction-failure coverage and diagnosis.
-- Recheck fixed predicates `P14` (description) and `P15001` (related to) immediately before Contribution creation.
+The following properties were created and their exact IDs and labels were read back:
 
-**Stop condition:** an exact or equivalent candidate is found, the created Property does not read back as expected, or a duplicate is detected. Do not silently mint a duplicate.
+| Dimension | Predicate |
+|---|---|
+| 11. Visibility pathway / mechanism | `P234005` |
+| 12. Entity resolution and reference integrity | `P234006` |
+| 13. Temporal, relational and contextual continuity | `P234007` |
+| 14. Reconstruction-failure coverage and diagnosis | `P234008` |
+| 15. Measurement approach and evidence maturity | `P234009` |
 
-### C. Build and create exactly five profile Contributions
+The exact-label and semantic candidate preflight rejected generic or partially related existing predicates where their meaning did not match the comparison dimension. In particular, `P197089 — failure mode` was not reused as a substitute for reconstruction-failure coverage and diagnosis. Full definitions and value guidance remain in `data/orkg-comparison-v2-predicate-definitions-draft.json`; the ORKG predicate creation API stores the basic property metadata.
 
-Builder: `scripts/orkg_comparison_v2_build_contribution_payloads.py`.
+The fixed predicates `P14` (description) and `P15001` (related to) were read back by canonical ID. `P14` has homonymous Properties in ORKG, so the final check verifies the canonical ID rather than requiring global label uniqueness.
 
-Draft plan: `data/orkg-comparison-v2-contribution-payloads-draft.json`.
+## Batch C — five profile Contributions
 
-- Supply the five verified dimension predicate IDs, the resolved GEO/AEO Paper IDs, and confirm the final read-only check for P14/P15001.
-- Re-run the builder; it must produce five complete v2 payloads and no unresolved predicate/Paper placeholders.
-- Create one Contribution for each of SEO, GEO, AEO, AIO* and DIO, using `POST /api/papers/{paper_id}/contributions` with ORKG v2 Contribution media type.
-- Read back every Contribution; require exactly 17 statements, 16 literals and one relation to the correct canonical concept.
-- Record the created Contribution IDs in a separate write-result manifest.
+Exactly five Contributions were created and independently verified:
 
-**Stop condition:** any payload has unresolved IDs, wrong predicate labels, incorrect concept relation, missing cell value or read-back mismatch. Do not create a partial substitute Contribution.
+| Profile | Contribution | Paper | Canonical Concept |
+|---|---|---|---|
+| SEO | `R2005145` | `R2000437` | `R2004566` |
+| GEO | `R2005146` | `R2005120` | `R2004579` |
+| AEO | `R2005147` | `R2005129` | `R2004580` |
+| AIO* | `R2005148` | `R2000437` | `R2004567` |
+| DIO | `R2005149` | `R2000437` | `R2000483` |
 
-### D. Update the mutable Comparison head
+Each Contribution has exactly 17 statements: one description, one relation to its canonical Concept, and 15 dimension values. Each has 16 string literals: one description plus 15 cell values. All five Contributions were read back, verified, and independently confirmed as attached to their intended Papers.
 
-Target: `R2004571` only.
+## Batch D — update of the mutable Comparison head
 
-- Set the v2 title and long description.
-- Set exactly five Comparison sources, in this order: SEO, GEO, AEO, AIO*, DIO.
-- Set exactly 15 selected paths and 75 values.
-- Add the complete bibliographic references for the source works actually used.
-- Read back and verify the full table shape, source order, property IDs, values, long description and references.
+Only mutable head `R2004571` was updated. It now contains:
 
-**Stop condition:** the published snapshot `R2005107` is touched, the source count is not five, the table is not 15 × 5, or any read-back differs from the intended manifest.
+- Title: **SEO vs. GEO vs. AIO: Where DIO Fits**
+- Exactly five profile Contributions in the order SEO, GEO, AEO, AIO*, DIO.
+- Exactly 15 selected dimensions, using the original ten predicates and the five new predicates.
+- Exactly 75 populated cells; no empty cells.
+- 30 DOI/canonical vocabulary references.
+- Original author metadata preserved.
 
-### E. Publish v2 and assign its DOI
+Both the metadata update and the selected-path update were followed by GET read-back checks. The published v1 snapshot was inspected before and after the head update; its source list, ten dimensions, 30 cells and DOI remained unchanged.
 
-- Publish the new version from `R2004571` using the API's explicit DOI-assignment option (`assign_doi=true`).
-- Capture the published version ID and DOI from the response; do not predict the identifier.
-- Read back the published version and DOI, verify the comparison content and ensure the v1 DOI remains unchanged.
+## Batch E — publication and DOI assignment
 
-**Stop condition:** no DOI returned, wrong version ID, or any mismatch between the published snapshot and the verified mutable head. Do not claim publication success without read-back verification.
+A separate read-only release gate verified the head, all five profile sources, all 15 dimensions, all 75 cells, the author metadata, and the published-version lineage. Its fingerprint was:
 
-## Authorization boundary
+`20361210fb01efa5992c412e403b9507d07c1121ce0e4a00231737bae3f409e9`
 
-The following operations remain unauthorized:
+Immediately before publication, the executor repeated the release-gate checks and required the same fingerprint. It then called the Comparison publish endpoint once with `assign_doi=true`.
 
-- Paper creation/reconciliation writes;
-- creation of the five new predicates;
-- creation of the five profile Contributions;
-- update of Comparison head `R2004571`;
-- publication of v2 with DOI assignment.
+The API returned HTTP 201 and a Location identifying `R2005150`. The executor verified the new snapshot by direct GET, checked its title, description, five sources, 30 references, author, newly assigned DOI and full 15 × 5 table. It then re-read the mutable head and the v1 snapshot.
 
-The user must explicitly authorize the public write batch(es) before they are executed. Repository drafts, local validation and read-only ORKG checks do not constitute permission to modify the public graph.
+Final verification:
+
+- V2 snapshot: `R2005150`.
+- V2 DOI: `10.48366/R2005150`.
+- V2 content: 15 dimensions × 5 profiles = 75 populated cells; 0 empty cells.
+- V1 snapshot: `R2005107`, DOI `10.48366/R2005107`, unchanged.
+- Published versions: `R2005150` and `R2005107`.
+
+The publish executor is one-shot. It persists a pending-write barrier before the publish POST and does not retry if the response or subsequent read-back is ambiguous.
+
+## Preserved constraints
+
+- Published v1 snapshot `R2005107` and DOI `10.48366/R2005107` were not overwritten or reused.
+- No separate Contribution was created for any supporting Paper.
+- AIO* remains a source-scoped editorial profile, not a standardized category or synonym for GEO/AEO.
+- The Comparison is descriptive and source-attributed; it does not rank approaches or estimate comparative effectiveness.
+- DIO Measurement Methodology is a developing non-composite methodology, not a validated universal DIO score.
