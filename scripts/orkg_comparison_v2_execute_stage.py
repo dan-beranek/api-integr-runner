@@ -14,7 +14,7 @@ import sys
 import hashlib
 import unicodedata
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urljoin, urlparse
 
 import orkg_publish_manifest_dataset as common
 import orkg_comparison_v2_build_contribution_payloads as contribution_builder
@@ -812,8 +812,8 @@ def verify_v2_head_metadata(token: str, expected_authors: list[dict]) -> dict:
         "modifiable": comparison.get("modifiable"),
     }
 
-def verify_v2_contents(token: str) -> dict:
-    contents = get_comparison_contents(token, COMPARISON_ID)
+def verify_v2_contents_for(token: str, comparison_id: str) -> dict:
+    contents = get_comparison_contents(token, comparison_id)
     projection = contents_projection(contents)
     if projection["selected_path_ids"] != V2_DIMENSION_IDS:
         raise common.SafeFailure("Comparison v2 selected-path read-back does not match the 15 approved dimensions.")
@@ -844,6 +844,9 @@ def verify_v2_contents(token: str) -> dict:
         "empty_cell_count": empty_count,
         "projection": projection,
     }
+
+def verify_v2_contents(token: str) -> dict:
+    return verify_v2_contents_for(token, COMPARISON_ID)
 
 def stage_d_update_comparison(token: str, results: dict) -> None:
     if results.get("stages", {}).get("A", {}).get("status") != "complete":
@@ -1021,6 +1024,340 @@ def stage_d_update_comparison(token: str, results: dict) -> None:
     write_json(RESULTS, results)
 
 
+
+def published_version_ids(comparison: dict) -> list[str]:
+    versions = comparison.get("versions") or {}
+    published = versions.get("published") or []
+    return [
+        item.get("id") for item in published
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    ]
+
+def entity_doi_values(entity: dict) -> list[str]:
+    raw = (entity.get("identifiers") or {}).get("doi") or []
+    if isinstance(raw, str):
+        raw = [raw]
+    return [str(item).strip() for item in raw if str(item).strip()]
+
+def set_v2_runtime_ids(results: dict) -> None:
+    global V2_PROFILE_CONTRIBUTION_IDS, V2_DIMENSION_IDS
+    contribution_ids = []
+    for key in V2_PROFILE_ORDER:
+        item = results.get("contributions", {}).get(key)
+        if not item or item.get("verified") is not True:
+            raise common.SafeFailure(f"Publication gate: profile Contribution {key} is not verified.")
+        contribution_ids.append(item.get("contribution_id"))
+    if contribution_ids != ["R2005145", "R2005146", "R2005147", "R2005148", "R2005149"]:
+        raise common.SafeFailure("Publication gate: the five profile Contribution IDs do not match the approved read-back.")
+    if results.get("stages", {}).get("D", {}).get("status") != "complete":
+        raise common.SafeFailure("Publication is blocked until batch D is complete.")
+    V2_PROFILE_CONTRIBUTION_IDS = contribution_ids
+    V2_DIMENSION_IDS = V1_DIMENSION_IDS + [
+        results["predicates"][dimension]["predicate_id"]
+        for dimension in DIMENSION_KEYS
+    ]
+
+def validate_publication_author(authors: list[dict]) -> None:
+    if len(authors) != 1:
+        raise common.SafeFailure("Publication gate requires exactly one preserved author.")
+    author = authors[0]
+    if (
+        author.get("id") != "R2000438"
+        or author.get("name") != "Daniel Beránek"
+        or (author.get("identifiers") or {}).get("orcid") != ["0009-0004-0050-0264"]
+        or author.get("homepage") != "https://danielberanek.cz/"
+    ):
+        raise common.SafeFailure("Publication gate: author metadata differs from the verified original author.")
+
+def stage_e_preflight(token: str, results: dict) -> dict:
+    if results.get("stages", {}).get("A", {}).get("status") != "complete":
+        raise common.SafeFailure("Publication gate blocked: batch A is incomplete.")
+    if results.get("stages", {}).get("B", {}).get("status") != "complete":
+        raise common.SafeFailure("Publication gate blocked: batch B is incomplete.")
+    if results.get("stages", {}).get("C", {}).get("status") != "complete":
+        raise common.SafeFailure("Publication gate blocked: batch C is incomplete.")
+    if results.get("stages", {}).get("D", {}).get("status") != "complete":
+        raise common.SafeFailure("Publication gate blocked: batch D is incomplete.")
+    if results.get("stages", {}).get("D", {}).get("published_v1_snapshot_preserved") is not True:
+        raise common.SafeFailure("Publication gate: Stage D did not verify v1 snapshot preservation.")
+
+    set_v2_runtime_ids(results)
+    head = get_comparison(token, COMPARISON_ID)
+    if head.get("id") != COMPARISON_ID or head.get("published") is not False:
+        raise common.SafeFailure("Publication gate: mutable head is not an unpublished Comparison draft.")
+    if head.get("modifiable") is False:
+        raise common.SafeFailure("Publication gate: mutable head is not modifiable.")
+    if head.get("title") != COMPARISON_V2_TITLE or head.get("description") != COMPARISON_V2_DESCRIPTION:
+        raise common.SafeFailure("Publication gate: head title/description differ from approved v2 metadata.")
+    source_ids = [
+        item.get("id") for item in (head.get("sources") or [])
+        if isinstance(item, dict)
+    ]
+    if source_ids != V2_PROFILE_CONTRIBUTION_IDS:
+        raise common.SafeFailure("Publication gate: head source list differs from the five approved Contributions.")
+    if head.get("references") != COMPARISON_V2_REFERENCES:
+        raise common.SafeFailure("Publication gate: reference list differs from the approved 30 references.")
+    authors = head.get("authors") or []
+    validate_publication_author(authors)
+    if entity_doi_values(head):
+        raise common.SafeFailure("Publication gate: mutable head already has a DOI; refusing to publish another.")
+    current_version_ids = published_version_ids(head)
+    if current_version_ids != [V1_SNAPSHOT_ID]:
+        raise common.SafeFailure(
+            f"Publication gate: expected exactly the preserved v1 snapshot before publishing; found {current_version_ids!r}."
+        )
+
+    head_contents = verify_v2_contents(token)
+    v1_snapshot = verify_v1_snapshot(token)
+    if (
+        head_contents.get("dimension_count") != 15
+        or head_contents.get("column_count") != 5
+        or head_contents.get("cell_count") != 75
+        or head_contents.get("empty_cell_count") != 0
+    ):
+        raise common.SafeFailure("Publication gate: head contents are not exactly 15 dimensions × 5 non-empty cells.")
+
+    fingerprint_payload = {
+        "comparison_id": COMPARISON_ID,
+        "title": head.get("title"),
+        "description": head.get("description"),
+        "sources": source_ids,
+        "references": head.get("references") or [],
+        "authors": authors,
+        "version_ids": current_version_ids,
+        "head_contents": head_contents["projection"],
+        "v1_snapshot_id": V1_SNAPSHOT_ID,
+        "v1_doi": V1_DOI,
+        "v1_contents": v1_snapshot["projection"],
+    }
+    fingerprint = hashlib.sha256(
+        json.dumps(fingerprint_payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+
+    return {
+        "status": "READY_FOR_ONE_SHOT_PUBLICATION",
+        "writes_performed": False,
+        "comparison_head_id": COMPARISON_ID,
+        "title": COMPARISON_V2_TITLE,
+        "source_contribution_ids": source_ids,
+        "reference_count": len(head.get("references") or []),
+        "dimension_count": head_contents["dimension_count"],
+        "column_count": head_contents["column_count"],
+        "cell_count": head_contents["cell_count"],
+        "empty_cell_count": head_contents["empty_cell_count"],
+        "preserved_author": authors,
+        "existing_published_version_ids": current_version_ids,
+        "v1_snapshot_id": V1_SNAPSHOT_ID,
+        "v1_doi": V1_DOI,
+        "v1_cell_count": v1_snapshot["cell_count"],
+        "v1_empty_cell_count": v1_snapshot["empty_cell_count"],
+        "fingerprint_sha256": fingerprint,
+    }
+
+def stage_e_record_preflight(token: str, results: dict) -> None:
+    if results.get("pending_write"):
+        raise common.SafeFailure("A previous write remains pending; publication preflight will not proceed.")
+    if results.get("publication"):
+        raise common.SafeFailure("A publication result is already recorded; publication will not be repeated.")
+    preflight = stage_e_preflight(token, results)
+    results["publication_preflight"] = preflight
+    results["stages"]["E_PREFLIGHT"] = {
+        "status": "complete",
+        "writes_performed": False,
+        "fingerprint_sha256": preflight["fingerprint_sha256"],
+        "cell_count": preflight["cell_count"],
+        "v1_snapshot_preserved": True,
+    }
+    write_json(RESULTS, results)
+    print("PUBLICATION_PREFLIGHT_READY", flush=True)
+
+def published_snapshot_contents(token: str, snapshot_id: str) -> dict:
+    contents = get_comparison_contents(token, snapshot_id)
+    projection = contents_projection(contents)
+    if projection["selected_path_ids"] != V2_DIMENSION_IDS:
+        raise common.SafeFailure("Published v2 snapshot selected paths differ from the approved 15 dimensions.")
+    if projection["titles"] != V2_EXPECTED_PAPER_COLUMNS:
+        raise common.SafeFailure("Published v2 snapshot columns differ from the five approved Paper anchors.")
+    cell_count = 0
+    empty_count = 0
+    for predicate_id in V2_DIMENSION_IDS:
+        rows = projection["values"].get(predicate_id)
+        if not isinstance(rows, list) or len(rows) != 1:
+            raise common.SafeFailure(f"Published v2 snapshot row shape invalid for {predicate_id}.")
+        cells = rows[0].get("values") if isinstance(rows[0], dict) else None
+        if not isinstance(cells, list) or len(cells) != 5:
+            raise common.SafeFailure(f"Published v2 snapshot cell count invalid for {predicate_id}.")
+        cell_count += len(cells)
+        empty_count += sum(
+            1 for cell in cells
+            if not isinstance(cell, dict) or not isinstance(cell.get("label"), str) or not cell["label"].strip()
+        )
+    if cell_count != 75 or empty_count != 0:
+        raise common.SafeFailure("Published v2 snapshot must contain exactly 75 non-empty cells.")
+    return {
+        "dimension_count": 15,
+        "column_count": 5,
+        "cell_count": cell_count,
+        "empty_cell_count": empty_count,
+        "selected_path_ids": projection["selected_path_ids"],
+        "column_paper_ids": projection["titles"],
+    }
+
+def stage_e_publish(token: str, results: dict) -> None:
+    if results.get("pending_write"):
+        raise common.SafeFailure(
+            "A previous publication attempt is pending/ambiguous. Do not retry POST; inspect ORKG head and published versions first."
+        )
+    if results.get("publication"):
+        raise common.SafeFailure("A v2 publication result is already recorded. A second publication is forbidden.")
+    if results.get("stages", {}).get("E_PREFLIGHT", {}).get("status") != "complete":
+        raise common.SafeFailure("Publication requires a completed read-only E_PREFLIGHT stage.")
+    stored_preflight = results.get("publication_preflight") or {}
+    if stored_preflight.get("status") != "READY_FOR_ONE_SHOT_PUBLICATION":
+        raise common.SafeFailure("A valid release-gate fingerprint is missing.")
+    
+    # Repeat every release-gate GET immediately before the single publish POST.
+    current_preflight = stage_e_preflight(token, results)
+    if current_preflight["fingerprint_sha256"] != stored_preflight.get("fingerprint_sha256"):
+        raise common.SafeFailure("The Comparison head changed after preflight; publication is blocked.")
+    v1_before = verify_v1_snapshot(token)
+    head_before = get_comparison(token, COMPARISON_ID)
+    authors = head_before.get("authors") or []
+
+    # Persist the ambiguity barrier before making the one-shot POST.
+    results["pending_write"] = {
+        "stage": "E_PUBLISH",
+        "operation": "POST /api/comparisons/R2004571/publish",
+        "comparison_id": COMPARISON_ID,
+        "assign_doi": True,
+        "pre_publish_version_ids": published_version_ids(head_before),
+        "preflight_fingerprint_sha256": current_preflight["fingerprint_sha256"],
+        "note": "The one-shot publish POST may have reached ORKG. Never retry until head versions and published snapshots have been inspected.",
+    }
+    write_json(RESULTS, results)
+
+    payload = {
+        "subject": COMPARISON_V2_TITLE,
+        "description": COMPARISON_V2_DESCRIPTION,
+        "authors": authors,
+        "assign_doi": True,
+    }
+    status, headers, body = common.request_bytes(
+        f"{common.ORKG_BASE}/api/comparisons/{COMPARISON_ID}/publish",
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+            "Content-Type": "application/json;charset=UTF-8",
+        },
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+    )
+    if status != 201:
+        raise common.SafeFailure(
+            f"Comparison publish endpoint returned HTTP {status}. No retry was attempted; inspect the head's published versions and DOI first."
+        )
+
+    location = headers.get("Location") if hasattr(headers, "get") else None
+    location_id = None
+    if location:
+        resolved_location = urljoin(common.ORKG_BASE, location)
+        candidate = urlparse(resolved_location).path.rstrip("/").rsplit("/", 1)[-1]
+        if candidate.startswith("R"):
+            location_id = candidate
+
+    head_after = get_comparison(token, COMPARISON_ID)
+    versions_after = published_version_ids(head_after)
+    versions_before = results["pending_write"]["pre_publish_version_ids"]
+    new_ids = [item for item in versions_after if item not in versions_before]
+    if V1_SNAPSHOT_ID not in versions_after or len(new_ids) != 1:
+        raise common.SafeFailure(
+            f"Publish returned 201, but read-back found {len(new_ids)} new published version(s); inspect manually and do not retry."
+        )
+    snapshot_id = new_ids[0]
+    if location_id and location_id not in {snapshot_id, COMPARISON_ID}:
+        raise common.SafeFailure(
+            f"Publish Location {location_id} does not match the new published version {snapshot_id}; inspect manually."
+        )
+
+    snapshot = get_comparison(token, snapshot_id)
+    if snapshot.get("id") != snapshot_id or snapshot.get("published") is not True:
+        raise common.SafeFailure("The new published snapshot did not pass its direct GET/published check.")
+    if snapshot.get("title") != COMPARISON_V2_TITLE or snapshot.get("description") != COMPARISON_V2_DESCRIPTION:
+        raise common.SafeFailure("The published snapshot title/description differ from approved v2 metadata.")
+    snapshot_sources = [
+        item.get("id") for item in (snapshot.get("sources") or [])
+        if isinstance(item, dict)
+    ]
+    if snapshot_sources != V2_PROFILE_CONTRIBUTION_IDS:
+        raise common.SafeFailure("The published snapshot source Contributions differ from the five approved profiles.")
+    if snapshot.get("references") != COMPARISON_V2_REFERENCES:
+        raise common.SafeFailure("The published snapshot reference list differs from the approved v2 references.")
+    if (snapshot.get("authors") or []) != authors:
+        raise common.SafeFailure("The published snapshot author metadata differs from the pre-publish head.")
+
+    new_dois = entity_doi_values(snapshot)
+    if not new_dois or V1_DOI in new_dois:
+        raise common.SafeFailure("The published v2 snapshot has no new DOI or appears to reuse the v1 DOI.")
+    v2_doi = new_dois[0]
+    snapshot_contents = published_snapshot_contents(token, snapshot_id)
+
+    # Re-verify both the mutable head and the immutable v1 snapshot after publication.
+    head_after_contents = verify_v2_contents(token)
+    if (
+        head_after.get("title") != COMPARISON_V2_TITLE
+        or head_after.get("description") != COMPARISON_V2_DESCRIPTION
+        or [
+            item.get("id") for item in (head_after.get("sources") or [])
+            if isinstance(item, dict)
+        ] != V2_PROFILE_CONTRIBUTION_IDS
+        or head_after.get("references") != COMPARISON_V2_REFERENCES
+        or head_after_contents["cell_count"] != 75
+    ):
+        raise common.SafeFailure("The mutable Comparison head failed post-publication read-back.")
+    v1_after = verify_v1_snapshot(token)
+    if (
+        v1_after["projection"] != v1_before["projection"]
+        or v1_after["doi"] != V1_DOI
+        or v1_after["source_ids"] != V1_HEAD_PROFILE_IDS
+    ):
+        raise common.SafeFailure("Published v1 snapshot changed during the v2 publication; stop and inspect immediately.")
+
+    results.pop("pending_write", None)
+    results["publication"] = {
+        "status": "PUBLISHED_AND_VERIFIED",
+        "comparison_head_id": COMPARISON_ID,
+        "comparison_head_url": f"https://orkg.org/resource/{COMPARISON_ID}",
+        "published_v2_snapshot_id": snapshot_id,
+        "published_v2_snapshot_url": f"https://orkg.org/resource/{snapshot_id}",
+        "v2_doi": v2_doi,
+        "v1_snapshot_id": V1_SNAPSHOT_ID,
+        "v1_doi": V1_DOI,
+        "v1_snapshot_preserved": True,
+        "published_version_ids_after": versions_after,
+        "published_version_count_after": len(versions_after),
+        "location_header": location,
+        "dimension_count": snapshot_contents["dimension_count"],
+        "cell_count": snapshot_contents["cell_count"],
+        "empty_cell_count": snapshot_contents["empty_cell_count"],
+        "read_back_verified": True,
+    }
+    results["stages"]["E_PUBLISH"] = {
+        "status": "complete",
+        "published_v2_snapshot_id": snapshot_id,
+        "v2_doi": v2_doi,
+        "writes_performed": True,
+        "v1_snapshot_preserved": True,
+    }
+    results["stages"]["E"] = {
+        "status": "complete",
+        "writes_performed": True,
+        "published_v2_snapshot_id": snapshot_id,
+        "v2_doi": v2_doi,
+    }
+    write_json(RESULTS, results)
+    print("COMPARISON_V2_PUBLISHED_AND_VERIFIED", flush=True)
+
+
 def main() -> int:
     control = read_json(CONTROL)
     if control.get("execution_approved") is not True:
@@ -1028,7 +1365,7 @@ def main() -> int:
     if set(control.get("approved_stages") or []) != {"A", "B", "C", "D", "E"}:
         raise common.SafeFailure("Execution control does not authorize exactly stages A–E.")
     stage = control.get("stage")
-    if stage not in {"A", "B", "C", "D"}:
+    if stage not in {"A", "B", "C", "D", "E_PREFLIGHT", "E_PUBLISH"}:
         raise common.SafeFailure(f"Stage {stage!r} is not implemented in this executor revision.")
     token = common.obtain_token()
     results = load_results()
@@ -1046,6 +1383,10 @@ def main() -> int:
             stage_c_contributions(token, results)
         elif stage == "D":
             stage_d_update_comparison(token, results)
+        elif stage == "E_PREFLIGHT":
+            stage_e_record_preflight(token, results)
+        elif stage == "E_PUBLISH":
+            stage_e_publish(token, results)
         print(f"STAGE_{stage}_COMPLETE")
         return 0
     except Exception as exc:
@@ -1058,6 +1399,11 @@ def main() -> int:
             else bool(results.get("comparison_head_update")) or (
                 (results.get("pending_write") or {}).get("stage") == "D"
             ) if stage == "D"
+            else (stage == "E_PUBLISH" and (
+                bool(results.get("publication")) or (
+                    (results.get("pending_write") or {}).get("stage") == "E_PUBLISH"
+                )
+            ))
             else False
         )
         results.setdefault("stages", {})[stage] = {
