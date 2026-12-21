@@ -684,40 +684,40 @@
           "predicate_id": null,
           "proposed_predicate": "11. Visibility pathway / mechanism",
           "evidence_code": "P/S",
-          "value": "**[P/S]** A human or machine observer reconstructs identity from distributed representations within a declared observation domain. The Semantic Connectome models mutually conditioned, non-sequential dimensions rather than a universal linear pipeline.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[P/S]** A human or machine observer reconstructs identity from distributed representations within a declared observation domain. The Semantic Connectome models mutually conditioned, non-sequential dimensions rather than a universal linear pipeline. (Beránek, MVDIO, 2026, Abstract; DIO/ODI Reference Vocabulary v0.2.3, concepts Observer, Observation Domain, Reconstruction Mechanism and Semantic Connectome.)",
+          "locator_status": "VERIFIED_ABSTRACT_AND_REFERENCE_MODEL"
         },
         {
           "dimension": "12. Entity resolution and reference integrity",
           "predicate_id": null,
           "proposed_predicate": "12. Entity resolution and reference integrity",
           "evidence_code": "P/S",
-          "value": "**[P/S]** Central DIO concern: distinguish the entity from its representations and preserve legitimate reference across sources, languages, contexts and time; MVDIO introduces Referential Continuity and Identity-Preserving Constraints.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[P/S]** Central DIO concern: distinguish the entity from its representations and preserve legitimate reference across sources, languages, contexts and time; MVDIO introduces Referential Continuity and Identity-Preserving Constraints. (Beránek, MVDIO, 2026, Abstract; DIO/ODI Reference Vocabulary v0.2.3, concepts Referential Continuity, Distributed Digital Representational State and Identity-Preserving Constraints.)",
+          "locator_status": "VERIFIED_ABSTRACT_AND_REFERENCE_MODEL"
         },
         {
           "dimension": "13. Temporal, relational and contextual continuity",
           "predicate_id": null,
           "proposed_predicate": "13. Temporal, relational and contextual continuity",
           "evidence_code": "P/S",
-          "value": "**[P/S]** MVDIO, Crisis and the Reference Model address referential continuity, temporality, relationship and contextual adequacy. Keep Semantic Connectome dimensions non-sequential; the model is not a linear pipeline.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[P/S]** MVDIO, Crisis and the Reference Model address referential continuity, temporality, relationship and contextual adequacy. Keep Semantic Connectome dimensions non-sequential; the model is not a linear pipeline. (Beránek, MVDIO, 2026, Abstract; Crisis of Entity Resolution, 2026, Abstract; Reference Vocabulary v0.2.3, Relationship, Referential Continuity and temporal/contextual failure concepts.)",
+          "locator_status": "VERIFIED_ABSTRACT_AND_REFERENCE_MODEL"
         },
         {
           "dimension": "14. Reconstruction-failure coverage and diagnosis",
           "predicate_id": null,
           "proposed_predicate": "14. Reconstruction-failure coverage and diagnosis",
           "evidence_code": "P",
-          "value": "**[P]** The DIO/ODI corpus proposes a non-exclusive multi-level taxonomy: one root, four branches and eight leaves—Referential Reconstruction Failures (Entity Substitution, Merge Failure, Split Failure, Entity Omission); Semantic Coherence Failures (Semantic Fragmentation); Temporal Reconstruction Failures (Temporal Discontinuity, Temporal Misalignment); and Contextual Adequacy Failures (Contextual Displacement). Identity Collapse remains phenomenon-level; Semantic Vulnerability is a robustness-related property, not a realized failure mode. The taxonomy is a diagnostic proposal, not evidence of prevalence or validated detection performance.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[P]** The DIO/ODI corpus proposes a non-exclusive multi-level taxonomy: one root, four branches and eight leaves—Referential Reconstruction Failures (Entity Substitution, Merge Failure, Split Failure, Entity Omission); Semantic Coherence Failures (Semantic Fragmentation); Temporal Reconstruction Failures (Temporal Discontinuity, Temporal Misalignment); and Contextual Adequacy Failures (Contextual Displacement). Identity Collapse remains phenomenon-level; Semantic Vulnerability is a robustness-related property, not a realized failure mode. The taxonomy is a diagnostic proposal, not evidence of prevalence or validated detection performance. (Beránek, Reconstruction Failure Modes: A Taxonomic Note, 2026, Abstract; DIO/ODI Reference Model v0.9.0, current hierarchy in `docs/terminology.md`; live Reference Vocabulary v0.2.3.)",
+          "locator_status": "VERIFIED_ABSTRACT_AND_REFERENCE_MODEL"
         },
         {
           "dimension": "15. Measurement approach and evidence maturity",
           "predicate_id": null,
           "proposed_predicate": "15. Measurement approach and evidence maturity",
           "evidence_code": "P",
-          "value": "**[P]** DIO takes an entity-centred, configuration-oriented approach: the object of observation is how an entity's distributed representations are reconstructed and remain coherent across sources, relations, contexts and time. DIO-MF retains configurations, provenance and cross-layer relationships rather than collapsing observations into one score. Its v0.1.1 manuscript contains twelve metric specifications at different maturity levels; none is classified as operational or validated for a declared scope. The methodology remains a draft, not a validated measurement protocol.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[P]** DIO takes an entity-centred, configuration-oriented approach: the object of observation is how an entity's distributed representations are reconstructed and remain coherent across sources, relations, contexts and time. DIO-MF retains configurations, provenance and cross-layer relationships rather than collapsing observations into one score. Its v0.1.1 manuscript contains twelve metric specifications at different maturity levels; none is classified as operational or validated for a declared scope. The methodology remains a draft, not a validated measurement protocol. (Beránek, DIO-MF v0.1.1, Abstract and §§1–4; repository README §§1–2; Version DOI 10.5281/zenodo.25264409.)",
+          "locator_status": "VERIFIED_ABSTRACT_AND_SECTION_LOCATORS"
         }
       ]
     }
