@@ -34,7 +34,7 @@ These are the central authorial sources for DIO/ODI concepts. They are primary s
 | *Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity* | [10.5281/zenodo.23226205](https://doi.org/10.5281/zenodo.23226205) | Minimal distinctions between reconstruction mechanism, optimizable identity problem and deliberate intervention; referential continuity and identity-preserving constraints | Conceptual reduction; separates conditions that should not be conflated |
 | *From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable DIO* | [10.5281/zenodo.23269323](https://doi.org/10.5281/zenodo.23269323) | Failure taxonomy and diagnostic coverage | Taxonomic proposal; failure categories are not prevalence statistics |
 | *DIO/ODI Reference Model*, v0.9.0 | Concept DOI [10.5281/zenodo.23272897](https://doi.org/10.5281/zenodo.23272897); v0.9.0 version DOI [10.5281/zenodo.24085589](https://doi.org/10.5281/zenodo.24085589) | Canonical machine-readable concept layer, scope notes, provenance and semantic relations | Formalized reference layer; not a completed OWL ontology or empirical validation. Cite the Concept DOI for the continuing work and the version DOI when referring specifically to v0.9.0. |
-| *DIO Measurement Framework / Methodology* | Concept DOI [10.5281/zenodo.25141903](https://doi.org/10.5281/zenodo.25141903); v0.1.0 DOI [10.5281/zenodo.25141904](https://doi.org/10.5281/zenodo.25141904); v0.1.1 DOI [10.5281/zenodo.25264409](https://doi.org/10.5281/zenodo.25264409) | Measurement configuration, candidate/operationalization-required/experimental status, metric maturity, construct validity and repeatability | Methodological proposal; candidate metrics must not be presented as validated measures. Use Concept DOI for the continuing work and the version DOI for a pinned specification. |
+| *DIO Measurement Methodology*, v0.1.0 | Concept DOI [10.5281/zenodo.25141903](https://doi.org/10.5281/zenodo.25141903); v0.1.0 version DOI [10.5281/zenodo.25141904](https://doi.org/10.5281/zenodo.25141904) | Measurement configuration, candidate/operationalization-required/experimental status, metric maturity, construct validity and repeatability | The repository README, framework metadata and changelog currently identify scholarly methodology v0.1.0 as a methodological draft. Use Concept DOI for the continuing work and version DOI for the pinned v0.1.0 snapshot. Do not claim metric validation. A further purported v0.1.1 DOI (10.5281/zenodo.25264409) remains unverified against the current repository metadata and resolver/index evidence; exclude it from the bibliography until reconciled. |
 | *Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution*, current arXiv v2 | Concept DOI [10.48550/arXiv.2610.37407](https://doi.org/10.48550/arXiv.2610.37407); earlier Zenodo v1 archive [10.5281/zenodo.23580733](https://doi.org/10.5281/zenodo.23580733) | Optional application case for identity-preserving constraints, evidence eligibility and persistent identity-changing actions | Agentic ER application; supporting context rather than a core SEO/GEO/AIO profile. Use arXiv v2 for current claims; retain Zenodo v1 only for archived version lineage. |
 
 **Version-identifier note:** the Crisis of Entity Resolution record has an earlier v1.0.0 record at [10.5281/zenodo.22257504](https://doi.org/10.5281/zenodo.22257504), whose Zenodo page reports a newer version. References in the current corpus identify v1.1.0 with DOI 10.5281/zenodo.22416026. The source-to-claim matrix should cite the exact version used, not mix the version DOI with the earlier record.
@@ -68,6 +68,29 @@ The following independent sources have now been identified as the initial compar
 **Priority additions, subject to full-text review:** the seven most important independent sources for the Comparison are Zurmühlen & Weber (2026), Aggarwal et al. (2024), Martinez (2026), Schulte et al. (2026), Watanabe & Nakayashiki (2026), Zhang et al. (2026), and Moslemi et al. (2026). The SEO baseline should also cite Veglis & Giomelakis and Alcaraz-Martínez.
 
 The exact AEO acronym must always be expanded in prose. In this literature AEO commonly means *Answer Engine Optimization*, but other 2026 material uses the same acronym for *Agentic Engine Optimization*. Do not use the acronym alone as an ontology label or imply that the two expansions are identical.
+
+
+
+### DIO-MF: methodological scope and current maturity
+
+The current DIO Measurement Methodology repository identifies the scholarly methodology as **v0.1.0**, status **methodological_draft**. Its README lists the work-level Concept DOI 10.5281/zenodo.25141903 and the v0.1.0 version DOI 10.5281/zenodo.25141904. The machine-readable `data/framework.json` independently states version `0.1.0` and status `methodological_draft`; the changelog labels 0.1.0 as the initial standalone research-methodology draft. A separate software/site changelog entry `0.2.0 — Unreleased` must not be mistaken for a scholarly methodology version.
+
+The current `data/metrics.json` catalogue contains 12 metrics:
+- 6 `candidate`;
+- 5 `operationalization_required`;
+- 1 `experimental` (Attention Binding Indicator, ABI);
+- 0 marked `operational`.
+
+These counts describe the status labels in the current repository catalogue snapshot; they are not validation results. No DIO-MF metric should be presented in v2 as an established, validated KPI.
+
+Three methodological commitments are especially relevant to the new Comparison:
+1. **Non-composite:** metric outputs are not collapsed into a universal score, rank or maturity index.
+2. **Configuration-oriented:** metric configurations, distributions, element-level evidence, relations and provenance remain inspectable; an aggregate metric value is not the whole observation.
+3. **CMPA is a distinct analytical layer:** Cross-Metric Pattern Analysis studies patterns across metric configurations; it is not another metric or a composite index.
+
+The methodology distinguishes structural, narrative and relational identity-representation layers and two orientations (research and optimization). Optimization is hypothesis-driven: an observed gap does not automatically prescribe an intervention or prove that adding a representation element will improve an outcome.
+
+**Metadata discrepancy to resolve before release:** an earlier planning note and the read-only inventory candidate list contain DOI 10.5281/zenodo.25264409 as a supposed v0.1.1 release. This DOI is not listed in the current DIO-MF README or framework metadata, and the available resolver/search checks did not verify it. It is being treated only as an unverified identifier candidate—not as an established version. The v2 bibliography should use the verified Concept DOI and v0.1.0 version DOI unless a direct Zenodo record / repository release reconciliation establishes otherwise.
 
 ### C. Secondary author-curated or AI-assisted materials
 
@@ -283,7 +306,7 @@ For every quantitative statement, record the study setting, date of data collect
 | DIO's primary object is the entity's distributed digital identity, not the entity itself | Manifest; DIO Conceptual Framework; MVDIO | Entity-matching and KG literature for problem context | Authorial conceptual claim, not external confirmation of DIO effectiveness |
 | Identity resolution across heterogeneous sources, time and contexts is a real technical problem | Crisis of Entity Resolution; MVDIO | Moslemi et al. (2026); Li et al. (2023) | Problem-domain evidence does not prove DIO is the solution |
 | Reconstruction failures can be classified across referential, semantic, temporal and contextual dimensions | Reconstruction Failure Modes; Reference Model | RAG error taxonomies, including Leung et al. (2025) | Taxonomies support diagnostic distinctions, not prevalence or causal probability |
-| Measurement needs valid constructs and reproducible repeated observations | DIO Measurement Methodology | Schulte et al.; Martinez; Watanabe & Nakayashiki; Zhang et al. | Candidate DIO-MF metrics remain candidates unless operationally validated |
+| Measurement needs valid constructs and reproducible repeated observations | DIO Measurement Methodology v0.1.0; current metric catalogue (12 specifications) | Schulte et al.; Martinez; Watanabe & Nakayashiki; Zhang et al. | Current DIO-MF catalogue has 6 candidate, 5 operationalization-required and 1 experimental metric; none is marked operational. Candidate status is not validation. No composite score is prescribed. |
 
 ## 13. Implementation safeguards
 
@@ -295,4 +318,9 @@ For every quantitative statement, record the study setting, date of data collect
 - Map each of the fifteen dimensions to at least one specific source locator before creating ORKG Contributions.
 - Keep the Comparison descriptive and source-attributed; it is not a systematic review unless an explicit search strategy, inclusion criteria, screening and quality appraisal are added.
 - Do not assign new effectiveness scores or rank approaches.
+- Do not describe the current DIO-MF catalogue as validated: its 12 entries are 6 candidate, 5 operationalization-required and 1 experimental; none is marked operational.
+- Preserve DIO-MF's non-composite principle; do not aggregate its metrics into a universal DIO score or maturity index.
+- Treat CMPA as a separate analytical layer, not a thirteenth metric or composite index.
+- Do not cite DOI 10.5281/zenodo.25264409 as DIO-MF v0.1.1 until the identifier is directly verified against a Zenodo record and repository release metadata.
+- Do not equate every generic RAG error with a DIO Reconstruction Failure Mode. Retrieval failure, hallucination, factual error, provenance/source-quality failure and referential identity failure are distinct categories; the DIO×RAG mapping is a derived, non-normative projection, not evidence that these concepts are synonyms or causally equivalent.
 
