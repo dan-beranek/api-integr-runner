@@ -50,7 +50,7 @@ The latest read-only inventory found no ORKG Paper by DOI or exact title for the
 ### Paper creation rules
 
 1. One ORKG Paper per scholarly work; never create a second Paper for an arXiv version when the conference/journal version is another manifestation of the same work.
-2. Keep multiple DOI identifiers on the same Paper when the inventory confirms version/publication lineage (Aggarwal; Leung; potentially Vishwakarma after a final DOI cross-check).
+2. Keep multiple DOI identifiers on the same Paper when the inventory confirms version/publication lineage (Aggarwal; Leung; Vishwakarma).
 3. Use the published venue DOI as the primary identifier where available; retain the earlier preprint DOI as an additional identifier.
 4. Before each POST, GET-check every candidate DOI and exact title again. If a matching Paper has appeared, reuse it and reconcile identifiers rather than creating a duplicate.
 5. Populate authors, venue, dates, publication information, research fields and DOI identifiers from the authoritative publisher/venue record or arXiv metadata. Do not infer missing author or issue metadata from an aggregator.
