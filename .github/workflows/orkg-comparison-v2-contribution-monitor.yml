@@ -30,6 +30,6 @@ jobs:
             scripts/orkg_comparison_v2_contribution_monitor.py
       - name: Inspect Paper attachments (read-only)
         env:
-          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
-          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
         run: python scripts/orkg_comparison_v2_contribution_monitor.py
