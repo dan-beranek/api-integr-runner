@@ -13,7 +13,6 @@ permissions:
 
 jobs:
   inspect:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_STATUS]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
