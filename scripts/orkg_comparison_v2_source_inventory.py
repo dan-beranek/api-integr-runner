@@ -48,7 +48,7 @@ SOURCES = [
      "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"),
     ("dio_measurement_methodology_v0_1_0", "primary_dio_odi_methodology", "10.5281/zenodo.25141904",
      "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"),
-    ("unverified_dio_mf_v0_1_1_identifier_candidate", "metadata_reconciliation_candidate", "10.5281/zenodo.25264409",
+    ("dio_measurement_methodology_v0_1_1", "primary_dio_odi_methodology", "10.5281/zenodo.25264409",
      "From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO)"),
     ("agentic_er_commit_boundary_arxiv_v2", "supporting_dio_odi_application", "10.48550/arXiv.2610.37407",
      "Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution"),
