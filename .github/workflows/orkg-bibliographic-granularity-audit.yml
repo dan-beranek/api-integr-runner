@@ -1,0 +1,29 @@
+name: ORKG — Bibliographic granularity audit (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_bibliographic_granularity_audit.py
+      - .github/workflows/orkg-bibliographic-granularity-audit.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-bibliographic-granularity-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[ORKG_READ_ONLY]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_bibliographic_granularity_audit.py
+      - name: Query ORKG predicates and classes
+        run: python3 scripts/orkg_bibliographic_granularity_audit.py
+
+# [ORKG_READ_ONLY] Read-only predicate and class discovery; no graph mutations.
