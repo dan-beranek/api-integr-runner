@@ -107,7 +107,7 @@ This matrix is ready for editorial review but **not ready for ORKG import**. Bef
 - Zhang, K., He, X., & Yao, J. (2026). From Citation Selection to Citation Absorption: A Measurement Framework for Generative Engine Optimization Across AI Search Platforms. https://arxiv.org/abs/2604.25707
 - Watanabe, K., & Nakayashiki, K. (2026). Disentangling Answer Engine Optimization from Platform Growth. https://arxiv.org/abs/2606.04362
 - Martinez, O. (2026). Optimizing Visibility in Generative Engines: A Critical Survey of Generative Engine Optimization (2023–2026). https://arxiv.org/abs/2607.14035
-- Vishwakarma, A., Kumar, V., & Jamidar, A. (2026). What Gets Cited: Competitive GEO in AI Answer Engines. *SIGIR '26*. https://doi.org/10.1145/3805712.3808445
+- Vishwakarma, R., Kumar, S., & Jamidar, R. (2026). What Gets Cited: Competitive GEO in AI Answer Engines. *SIGIR '26*. https://doi.org/10.1145/3805712.3808445 (earlier preprint: https://doi.org/10.48550/arXiv.2605.25517)
 - Moslemi, M. H., et al. (2026). Heterogeneity in Entity Matching: A Survey and Experimental Analysis. *Data & Knowledge Engineering*, 164, 102575. https://doi.org/10.1016/j.datak.2026.102575
 - Li, X., et al. (2023). Entity Alignment for Temporal Knowledge Graphs via Adaptive Graph Networks. *Knowledge-Based Systems*, 274, 110631. https://doi.org/10.1016/j.knosys.2023.110631
 - Noy, N. F., et al. (2019). Industry-Scale Knowledge Graphs: Lessons and Challenges. *Queue*, 17(2), 48–75. https://doi.org/10.1145/3329781.3332266
