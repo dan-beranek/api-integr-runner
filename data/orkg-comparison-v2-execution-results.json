@@ -11,9 +11,10 @@
       "writes_performed": true
     },
     "B": {
-      "status": "stopped",
-      "error": "New predicate candidates require semantic review for 'Visibility pathway / mechanism': ['P142007', 'P142012', 'P166006', 'P180063', 'P188051', 'P200758', 'P203094', 'P203104']",
-      "writes_performed": false
+      "status": "complete",
+      "verified_predicate_count": 5,
+      "writes_performed": true,
+      "predicate_description_note": "The ORKG predicate creation API accepts label, id, uri and extraction_method. Full semantic definitions remain in the versioned project manifest."
     }
   },
   "papers": {
@@ -138,7 +139,38 @@
       "url": "https://orkg.org/paper/R2005142"
     }
   },
-  "predicates": {},
+  "predicates": {
+    "11. Visibility pathway / mechanism": {
+      "predicate_id": "P234005",
+      "label": "Visibility pathway / mechanism",
+      "action": "created",
+      "url": "https://orkg.org/predicate/P234005"
+    },
+    "12. Entity resolution and reference integrity": {
+      "predicate_id": "P234006",
+      "label": "Entity resolution and reference integrity",
+      "action": "created",
+      "url": "https://orkg.org/predicate/P234006"
+    },
+    "13. Temporal, relational and contextual continuity": {
+      "predicate_id": "P234007",
+      "label": "Temporal, relational and contextual continuity",
+      "action": "created",
+      "url": "https://orkg.org/predicate/P234007"
+    },
+    "14. Reconstruction-failure coverage and diagnosis": {
+      "predicate_id": "P234008",
+      "label": "Reconstruction-failure coverage and diagnosis",
+      "action": "created",
+      "url": "https://orkg.org/predicate/P234008"
+    },
+    "15. Measurement approach and evidence maturity": {
+      "predicate_id": "P234009",
+      "label": "Measurement approach and evidence maturity",
+      "action": "created",
+      "url": "https://orkg.org/predicate/P234009"
+    }
+  },
   "contributions": {},
   "active_stage": "B",
   "updated_at": "2026-12-21",
