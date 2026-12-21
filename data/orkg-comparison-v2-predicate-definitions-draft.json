@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Draft semantic definitions and candidate ORKG Property payloads for the five additional Comparison v2 dimensions. Draft only; not an executable write queue and does not authorize public ORKG changes.",
+  "comparison_head": "R2004571",
+  "public_orkg_writes_authorized": false,
+  "predicate_creation_authorized": false,
+  "final_exact_label_get_required_before_any_post": true,
+  "read_back_verification_required_after_any_authorized_post": true,
+  "value_model": {
+    "subject": "One of the five source-scoped Comparison v2 profile Contributions",
+    "object": "Literal",
+    "datatype": "xsd:string",
+    "value_format": "A source-attributed prose statement, typically with evidence code and author–year/page/section citations. Explicit NS/interpretation boundaries are permitted.",
+    "note": "The five properties describe dimensions of this Comparison table. They are not intended as universal taxonomic definitions of SEO, GEO, AEO, AIO or DIO."
+  },
+  "preflight": {
+    "workflow_run": "https://github.com/dan-beranek/api-integr-runner/actions/runs/50894257570",
+    "checked_exact_labels": [
+      "Visibility pathway / mechanism",
+      "Entity resolution and reference integrity",
+      "Temporal, relational and contextual continuity",
+      "Reconstruction-failure coverage and diagnosis",
+      "Measurement approach and evidence maturity"
+    ],
+    "result": "No exact label matches or semantically equivalent candidates were identified for the five dimensions. One generic candidate P197089 (failure mode) was reviewed and rejected for dimension 14 because it does not express coverage/diagnostic capacity."
+  },
+  "predicates": [
+    {
+      "dimension": "11. Visibility pathway / mechanism",
+      "label": "Visibility pathway / mechanism",
+      "id": null,
+      "description": "A source-scoped description of the process or mechanism through which an approach is intended or observed to produce its visibility or reconstruction outcome. The value may describe one or more stages, transitions, or dependencies in that pathway. It distinguishes how an outcome is reached from the unit or location at which visibility manifests. It does not imply that every stage is observable, deterministic, or common to all implementations.",
+      "semantic_scope": "Mechanism or process pathway from intervention/input toward an observable visibility or reconstruction outcome.",
+      "not_equivalent_to": [
+        "Where visibility or representation manifests (P233015): the manifestation unit or locus, not the process leading to it.",
+        "Optimization objective (P228003): the desired outcome, not the pathway."
+      ],
+      "value_guidance": [
+        "Describe source discovery/crawling/indexing, retrieval, selection, reranking, citation, absorption, referral, or identity reconstruction only where the cited source supports those stages.",
+        "Label inferred or synthesized stages as synthesis/interpretation.",
+        "Do not present a multi-stage pipeline as universal when it is specific to one paper, engine or experiment."
+      ],
+      "profile_values_may_be": "A concise narrative pathway, a study-specific stage sequence, or an explicit statement that a common pathway is not specified.",
+      "payload_draft": {
+        "label": "Visibility pathway / mechanism",
+        "description": "A source-scoped description of the process or mechanism through which an approach is intended or observed to produce its visibility or reconstruction outcome. It distinguishes the pathway from the unit or location at which visibility manifests and does not imply that all stages are observable or universal.",
+        "extraction_method": "MANUAL"
+      }
+    },
+    {
+      "dimension": "12. Entity resolution and reference integrity",
+      "label": "Entity resolution and reference integrity",
+      "id": null,
+      "description": "A source-scoped characterization of whether and how an approach identifies, distinguishes, matches, links, or preserves references to an entity across heterogeneous records, representations, sources, or systems. It covers the integrity of referential assignment and the distinction between an entity and its representations. Retrieval or citation of a document is not by itself evidence that entity identity has been resolved or preserved.",
+      "semantic_scope": "Identification, disambiguation, matching, linking and preservation of referential identity across heterogeneous representations.",
+      "not_equivalent_to": [
+        "Visibility locus or pathway: visibility and retrieval outcomes do not establish entity resolution.",
+        "Reconstruction-failure coverage and diagnosis: this dimension describes identity-resolution capability or scope, not which failures are diagnosed."
+      ],
+      "value_guidance": [
+        "Describe entity resolution, entity linking, canonical identifiers, identity-preserving constraints or referential continuity only when the source explicitly covers them.",
+        "Use NS when selected sources concern only content retrieval/citation or page-level referral and do not assess identity resolution.",
+        "Do not infer that the presence of structured data or a knowledge graph guarantees correct entity resolution."
+      ],
+      "profile_values_may_be": "A described entity-resolution mechanism, a bounded statement of relevant integrity controls, or an explicit NS/coverage boundary.",
+      "payload_draft": {
+        "label": "Entity resolution and reference integrity",
+        "description": "A source-scoped characterization of whether and how an approach identifies, distinguishes, matches, links, or preserves references to an entity across heterogeneous records, representations, sources, or systems. Retrieval or citation of a document is not by itself evidence of entity resolution.",
+        "extraction_method": "MANUAL"
+      }
+    },
+    {
+      "dimension": "13. Temporal, relational and contextual continuity",
+      "label": "Temporal, relational and contextual continuity",
+      "id": null,
+      "description": "A source-scoped characterization of how an approach accounts for changes in an entity's state, relationships, and relevant observation context over time. It distinguishes the continuity of the represented identity and its relations from temporal variation in search results, citations, referrals, prompts, or measurement runs. A time-series design alone does not establish identity continuity.",
+      "semantic_scope": "Preservation or representation of identity state, relationships and contextual adequacy across time and observation contexts.",
+      "not_equivalent_to": [
+        "Measurability (P233018): a metric can be measured repeatedly without modelling identity continuity.",
+        "Visibility pathway / mechanism: process stages do not by themselves establish continuity across time or contexts."
+      ],
+      "value_guidance": [
+        "Specify whether the source treats time as publication freshness, system update lag, longitudinal measurement, or continuity of an entity's identity/state; these are different constructs.",
+        "Describe temporal, relational and contextual continuity separately when the source allows it.",
+        "Use NS where a study measures only output variability or page-level traffic and does not model referential continuity."
+      ],
+      "profile_values_may_be": "An explicit model of temporal state/relationships/context, a bounded observation about time-dependent visibility, or NS with a distinction between the two.",
+      "payload_draft": {
+        "label": "Temporal, relational and contextual continuity",
+        "description": "A source-scoped characterization of how an approach accounts for changes in an entity's state, relationships, and relevant observation context over time. It distinguishes continuity of represented identity from temporal variation in search results, citations, referrals, prompts, or measurement runs.",
+        "extraction_method": "MANUAL"
+      }
+    },
+    {
+      "dimension": "14. Reconstruction-failure coverage and diagnosis",
+      "label": "Reconstruction-failure coverage and diagnosis",
+      "id": null,
+      "description": "A source-scoped characterization of which forms of entity or identity reconstruction failure an approach explicitly identifies, diagnoses, explains, or addresses, and at what analytical level. It describes the coverage and diagnostic scope of the approach, not the presence of one failure-mode concept, the prevalence of failures, or causal efficacy. General retrieval, reranking, generation or RAG errors are not automatically equivalent to DIO Reconstruction Failure Modes.",
+      "semantic_scope": "Coverage and diagnostic treatment of realized reconstruction failures within an approach, with explicit distinction between identity-level and pipeline-level taxonomies.",
+      "not_equivalent_to": [
+        "P197089 (failure mode): a generic failure-mode concept does not express the extent or diagnostic coverage of an approach.",
+        "Entity resolution and reference integrity: integrity capability is distinct from classification/diagnosis of failure types."
+      ],
+      "value_guidance": [
+        "Name failure categories only where the source defines or evaluates them.",
+        "Distinguish diagnosis, mitigation, prevention and empirical detection; one does not automatically imply the others.",
+        "Describe DIO's taxonomy as a non-exclusive diagnostic proposal, not as evidence of prevalence or validated detection performance.",
+        "Do not map RAG pipeline error classes onto DIO reconstruction-failure categories unless an explicit semantic argument and evidence support the mapping."
+      ],
+      "profile_values_may_be": "A scoped list of explicitly covered failure types and diagnostic purpose, or an explicit statement that the selected sources do not define/assess a reconstruction-failure taxonomy.",
+      "payload_draft": {
+        "label": "Reconstruction-failure coverage and diagnosis",
+        "description": "A source-scoped characterization of which forms of entity or identity reconstruction failure an approach explicitly identifies, diagnoses, explains, or addresses, and at what analytical level. It describes diagnostic scope, not prevalence or causal efficacy, and does not equate general RAG errors with DIO Reconstruction Failure Modes.",
+        "extraction_method": "MANUAL"
+      }
+    },
+    {
+      "dimension": "15. Measurement approach and evidence maturity",
+      "label": "Measurement approach and evidence maturity",
+      "id": null,
+      "description": "A source-scoped characterization of an approach's underlying measurement methodology: its object of observation, unit of analysis, evidence-generation design, interpretation logic, reproducibility and stated maturity. It compares methodological orientation and evidence maturity at the approach level, not individual metrics, indicator catalogues, or numerical results. It must not be used to imply that different approaches share a validated common scale.",
+      "semantic_scope": "Methodological orientation, observation object/unit, evidence-generation design, reproducibility and maturity of the supporting evidence.",
+      "not_equivalent_to": [
+        "Measurability (P233018): which outcomes or observable traces can be measured, not the methodology used to produce and interpret evidence.",
+        "Optimization objective (P228003): what outcome is desired, not how evidence about the approach is generated."
+      ],
+      "value_guidance": [
+        "Identify the observed phenomenon/construct and unit of analysis.",
+        "Distinguish operational monitoring, black-box experiments, controlled benchmarks, natural experiments, repeated-measurement designs, bibliometric reviews and configuration-oriented methodologies.",
+        "Record study-specific limitations and maturity claims; do not upgrade a conceptual draft or single-site field study into a validated general protocol.",
+        "DIO-MF is a developing non-composite methodology; do not infer a universal DIO score or compare individual metric catalogues here."
+      ],
+      "profile_values_may_be": "A short methodological orientation with explicit evidence maturity and design boundaries, not a row-by-row catalogue of metrics.",
+      "payload_draft": {
+        "label": "Measurement approach and evidence maturity",
+        "description": "A source-scoped characterization of an approach's underlying measurement methodology: its object of observation, unit of analysis, evidence-generation design, interpretation logic, reproducibility and stated maturity. It compares methodological orientation, not individual metric catalogues or a shared numerical scale.",
+        "extraction_method": "MANUAL"
+      }
+    }
+  ],
+  "implementation_gates": {
+    "use_existing_predicates_for_first_ten_dimensions": true,
+    "new_predicate_ids": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "exact_label_get_again_immediately_before_any_post": true,
+    "read_back_label_and_description_after_any_authorized_post": true,
+    "only_create_if_no_exact_or_equivalent_candidate_exists": true,
+    "create_predicate_request_body_fields": [
+      "label",
+      "description",
+      "extraction_method"
+    ],
+    "value_datatype_for_comparison_cells": "xsd:string",
+    "authorization": "NOT_GRANTED"
+  }
+}
