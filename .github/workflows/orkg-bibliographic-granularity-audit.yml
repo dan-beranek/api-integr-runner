@@ -26,4 +26,4 @@ jobs:
       - name: Query ORKG predicates and classes
         run: python3 scripts/orkg_bibliographic_granularity_audit.py
 
-# [ORKG_READ_ONLY] Read-only predicate and class discovery; no graph mutations.
+# [ORKG_READ_ONLY] Read-only predicate, class, editor and chapter relationship discovery; no graph mutations.
