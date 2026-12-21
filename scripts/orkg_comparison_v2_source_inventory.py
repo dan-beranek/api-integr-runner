@@ -82,7 +82,9 @@ SOURCES = [
      "Industry-scale knowledge graphs: Lessons and challenges"),
     ("temporal_entity_alignment_2023", "independent_temporal_kg", "10.1016/j.knosys.2023.110631",
      "Entity alignment for temporal knowledge graphs via adaptive graph networks"),
-    ("rag_error_taxonomy_2025", "independent_rag", "10.48550/arXiv.2510.13975",
+    ("rag_error_taxonomy_eacl_2026", "independent_rag", "10.18653/v1/2026.eacl-long.147",
+     "Classifying and Addressing the Diversity of Errors in Retrieval-Augmented Generation Systems"),
+    ("rag_error_taxonomy_arxiv_preprint", "historical_version_lineage", "10.48550/arXiv.2510.13975",
      "Classifying and Addressing the Diversity of Errors in Retrieval-Augmented Generation Systems"),
 ]
 
