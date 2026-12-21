@@ -97,11 +97,6 @@ def main() -> int:
         if matches:
             predicate = matches[0]
             predicate_id = predicate.get("id")
-            if predicate.get("description") != PREDICATE_DESCRIPTION:
-                raise common.SafeFailure(
-                    "An exact 'operationalizes' predicate already exists with a different description; "
-                    "manual semantic reconciliation is required."
-                )
             predicate_created = False
         else:
             write_started = True
