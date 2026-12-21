@@ -1,0 +1,32 @@
+name: ORKG — Entity Resolution Crisis paper subject mapping
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_map_entity_resolution_crisis_paper_subjects.py
+      - .github/workflows/orkg-map-entity-resolution-crisis-paper-subjects.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-map-entity-resolution-crisis-paper-subjects
+  cancel-in-progress: false
+
+jobs:
+  map:
+    if: contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_map_entity_resolution_crisis_paper_subjects.py
+      - name: Add reviewed DIO/ODI and reconstruction topics
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_map_entity_resolution_crisis_paper_subjects.py
+
+# [ORKG_WRITE] Add evidence-scoped DIO/ODI subject links to the Entity Resolution Crisis paper, preserving historical classification and all existing citations/contributions.
