@@ -23,8 +23,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate script
         run: python3 -m py_compile scripts/orkg_refine_hall_bibliography.py
-      - name: Install ORKG client dependencies
-        run: python3 -m pip install -r requirements.txt
       - name: Apply reviewed bibliographic refinement
         env:
           ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
