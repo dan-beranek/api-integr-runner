@@ -34,7 +34,11 @@ SOURCES = [
     # Primary DIO/ODI publication records located by exact DOI and title.
     ("dio_conceptual_framework_v1_1", "primary_dio_odi", "10.5281/zenodo.23305929",
      "Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search"),
+    ("dio_conceptual_framework_v1_historical", "historical_version_lineage", "10.5281/zenodo.21839423",
+     "Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search"),
     ("entity_resolution_crisis_v1_1", "primary_dio_odi", "10.5281/zenodo.22416026",
+     "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions"),
+    ("entity_resolution_crisis_v1_0_primary_text", "historical_version_lineage", "10.5281/zenodo.22257504",
      "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions"),
     ("minimum_viable_dio", "primary_dio_odi", "10.5281/zenodo.23226205",
      "Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity"),
