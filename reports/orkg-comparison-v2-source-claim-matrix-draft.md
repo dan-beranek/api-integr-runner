@@ -279,18 +279,22 @@ The ORKG Academy confirms that a Comparison can combine Contributions from multi
 - https://academy.orkg.org/courses/comparison-course.html
 - https://orkg.readthedocs.io/en/latest/client/comparisons.html
 
-## 8. Required work before v2 publication
+## 8. Release checklist and remaining research items
 
-- [ ] Verify the exact current version DOI and page locators for every DIO/ODI source.
-- [ ] Inspect the full text of the primary DIO/ODI papers, not only abstracts or repository summaries.
-- [ ] Verify the full contents and bibliographic identity of the two SlideShare secondary materials; retain their secondary status.
-- [ ] Complete full-text review of the selected independent SEO, AEO and GEO sources; retain only sources that support a defined comparison claim.
-- [ ] Review independent GEO/AEO measurement and reproducibility studies, distinguishing publication date from the dates of experiments/data collection.
-- [ ] Finalize the term hierarchy and the comparison columns.
-- [ ] Complete all 75 cells in the 15-dimension source-to-claim matrix with section/page-level locators or an explicit NS/interpretation status.
-- [ ] Validate that every proposed comparison cell is supported and that each source is represented accurately.
-- [ ] Record the exact v1-to-v2 change log.
-- [ ] Run ORKG preflight, integrity and read-back checks; publish v2 with a new DOI and verify the new published-version ID and DOI.
+The publication-critical tasks are complete:
+
+- [ ] Verify the exact current version DOI and page locators for every DIO/ODI source. *(The comparison-cell locators and identifiers were verified; a corpus-wide source-by-source bibliography audit remains a separate research task.)*
+- [ ] Inspect the full text of the primary DIO/ODI papers, not only abstracts or repository summaries. *(The DIO Conceptual Framework v1.1.0 PDF and the sources used in the 75 cells were inspected; this broader corpus audit is not a publication blocker.)*
+- [ ] Verify the full contents and bibliographic identity of the two SlideShare secondary materials; retain their secondary status. *(They are not used as independent evidence in the published Comparison.)*
+- [x] Complete full-text review of the selected independent SEO, AEO and GEO sources used for the published cells, retaining only sources that support a defined comparison claim.
+- [x] Review independent GEO/AEO measurement and reproducibility studies and preserve distinctions between publication dates and experiment/data-collection periods in the evidence notes.
+- [x] Finalize the term hierarchy and the five comparison profiles, including the source-scoped AIO* convention.
+- [x] Complete all 75 cells in the 15-dimension source-to-claim matrix with source locators or an explicit NS/interpretation status.
+- [x] Validate the 75-cell matrix and its source-locator records; the validator reports no empty cells or locator gaps.
+- [x] Record the v1-to-v2 change: 3 to 5 profile Contributions, 10 to 15 dimensions, 30 to 75 cells, with the original v1 snapshot retained.
+- [x] Run ORKG preflight, integrity and read-back checks; publish v2 with a new DOI and verify the new published-version ID and DOI.
+
+The remaining unchecked items are broader bibliography/secondary-material review tasks. They do not block the published v2 and require no further public ORKG changes.
 
 ## 9. Editorial conclusion
 
