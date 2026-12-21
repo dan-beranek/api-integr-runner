@@ -8,24 +8,24 @@
 
 - Keep Comparison head `R2004571` as the working object.
 - Preserve published v1 `R2005107` and DOI `10.48366/R2005107` unchanged.
-- Create v2 by updating the mutable head only after the new source records, profile Contributions, 15 predicates and 75 cells pass read-only release checks.
-- Publish the head through `POST /api/comparisons/R2004571/publish` with `assign_doi=true`.
-- Capture the new published-version ID and DOI from the API response, then verify both by GET. Do not construct or predict the DOI.
+- V2 was created by updating the mutable head only after the source Papers, profile Contributions, 15 predicates and 75 cells passed read-only release checks.
+- The head was published through `POST /api/comparisons/R2004571/publish` with `assign_doi=true`; ORKG created snapshot `R2005150`.
+- The response returned published-version ID `R2005150` and DOI `10.48366/R2005150`; both passed direct GET verification.
 - The pre-write audit established the baseline head shape: 10 dimensions, 3 profile sources and 30 populated cells. Batch D then changed only mutable head `R2004571`; published v1 snapshot `R2005107` remained unchanged and was verified before and after the update.
 
-## 2. Five comparison columns: proposed profile anchors
+## 2. Five comparison columns: executed profile anchors
 
-The Comparison's `sources` should contain exactly five new v2-specific Contributions, in this order. None of the three existing v1 Contributions is to be edited or reused in a way that changes its published meaning.
+The published Comparison's `sources` contain exactly five v2-specific Contributions, in the order shown below. None of the three existing v1 Contributions was edited or reused in a way that changes its published meaning.
 
-| Order | Profile | Reusable concept node | Proposed source Paper | Contribution design | Evidence qualification |
+| Order | Profile | Canonical concept node | Source Paper | Published Contribution | Evidence qualification |
 |---:|---|---|---|---|
-| 1 | SEO | `R2004566` — Search Engine Optimization (SEO) | Existing Paper `R2000437`, DIO Conceptual Framework | New v2-specific SEO Contribution. Retain the original source-scoped SEO characterization, but extend and qualify it with independent SEO literature. | Veglis & Giomelakis is a two-page editorial baseline; Alcaraz-Martínez covers academic SEO only; Zurmühlen & Weber is a bounded bibliometric map. Do not treat any single source as a universal SEO definition. |
-| 2 | GEO | `R2004579` — Generative Engine Optimization (GEO) | New Paper for Aggarwal et al. (KDD 2024) | New GEO Contribution anchored in the foundational GEO study. Register the KDD DOI and arXiv preprint DOI on one Paper, not two. | GEO-bench and foundational experiments are conditional on their source/context setup; use later work to separate retrieval, citation, absorption and downstream outcomes. |
-| 3 | Answer Engine Optimization (AEO) | `R2004580` — Answer Engine Optimization (AEO) | New Paper for Watanabe & Nakayashiki (2026) | New AEO Contribution anchored in the field study and explicitly scoped to its operational definition and study design. | Single-domain natural experiment, bundled intervention, ChatGPT-dominant and suggestive—not conclusive—treatment evidence. Do not turn it into a universal AEO standard. |
-| 4 | AIO* | `R2004567` — AI Optimization (AIO) | Existing Paper `R2000437`, DIO Conceptual Framework | New AIO* Contribution. Preserve AIO as a source-scoped term used in Chapter 2; state that this is an editorial umbrella for related AI-mediated visibility practices, not a standardized peer category or synonym for GEO/AEO. | This is an authorial terminology profile, not an independent definition of a universally accepted AIO field. |
-| 5 | DIO | `R2000483` — Digital Identity Optimization | Existing Paper `R2000437`, DIO Conceptual Framework | New v2-specific DIO Contribution. Extend the conceptual baseline with MVDIO, Crisis, Reconstruction Failure Modes, Reference Model and DIO-MF as cited supporting sources. | Authorial sources define what DIO proposes; they do not independently validate DIO effectiveness. DIO-MF contributes the methodological orientation only, not a metric-by-metric comparison. |
+| 1 | SEO | `R2004566` — Search Engine Optimization (SEO) | Existing Paper `R2000437`, DIO Conceptual Framework | Contribution `R2005145`. Retains the original source-scoped SEO characterization and qualifies it with independent SEO literature. | Veglis & Giomelakis is a two-page editorial baseline; Alcaraz-Martínez covers academic SEO only; Zurmühlen & Weber is a bounded bibliometric map. Do not treat any single source as a universal SEO definition. |
+| 2 | GEO | `R2004579` — Generative Engine Optimization (GEO) | Paper `R2005120` — Aggarwal et al. (KDD 2024) | Contribution `R2005146`, anchored in the foundational GEO study. The KDD DOI and arXiv preprint DOI are registered on one Paper. | GEO-bench and foundational experiments are conditional on their source/context setup; use later work to separate retrieval, citation, absorption and downstream outcomes. |
+| 3 | Answer Engine Optimization (AEO) | `R2004580` — Answer Engine Optimization (AEO) | Paper `R2005129` — Watanabe & Nakayashiki (2026) | Contribution `R2005147`, anchored in the field study and explicitly scoped to its operational definition and study design. | Single-domain natural experiment, bundled intervention, ChatGPT-dominant and suggestive—not conclusive—treatment evidence. Do not turn it into a universal AEO standard. |
+| 4 | AIO* | `R2004567` — AI Optimization (AIO) | Existing Paper `R2000437`, DIO Conceptual Framework | Contribution `R2005148`. Preserves AIO as a source-scoped term used in Chapter 2 and an editorial umbrella for related AI-mediated visibility practices, not a standardized peer category or synonym for GEO/AEO. | This is an authorial terminology profile, not an independent definition of a universally accepted AIO field. |
+| 5 | DIO | `R2000483` — Digital Identity Optimization | Existing Paper `R2000437`, DIO Conceptual Framework | Contribution `R2005149`. Extends the conceptual baseline with MVDIO, Crisis, Reconstruction Failure Modes, Reference Model and DIO-MF as cited supporting sources. | Authorial sources define what DIO proposes; they do not independently validate DIO effectiveness. DIO-MF contributes the methodological orientation only, not a metric-by-metric comparison. |
 
-The five Contributions all use the same 15 dimensions. Their descriptions and cell literals must state where a profile is source-scoped, where a cell is a synthesis, and where a property is not specified in the selected evidence.
+The five published Contributions use the same 15 dimensions. Their descriptions and cell literals identify where a profile is source-scoped, where a cell is a synthesis, and where a property is not specified in the selected evidence.
 
 The detailed, machine-readable metadata manifest is maintained at `data/orkg-comparison-v2-source-paper-payloads-draft.json` (13 Paper payloads, 16 DOI identifiers). It separates the ORKG API payload from metadata provenance and source-evidence qualifications. Validation is local-only and performs no ORKG calls or writes.
 
