@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from urllib.parse import urlencode
 
 import orkg_publish_manifest_dataset as common
@@ -13,6 +14,24 @@ from orkg_enrich_rearticulation_thesis_citations import (
     ensure_edge,
     get_all_statements,
 )
+
+# Retry only idempotent GETs for transient ORKG server failures. POST writes
+# are deliberately not retried, because an interrupted POST may be ambiguous.
+_original_get_json = common.get_json
+
+def get_json_with_transient_retry(url: str, *, headers: dict | None = None) -> dict:
+    for attempt in range(4):
+        try:
+            return _original_get_json(url, headers=headers)
+        except common.SafeFailure as exc:
+            message = str(exc)
+            transient = any(f"HTTP {status}" in message for status in (500, 502, 503, 504))
+            if not transient or attempt == 3:
+                raise
+            time.sleep(1.5 * (attempt + 1))
+    raise common.SafeFailure("Transient ORKG GET retry attempts were exhausted.")
+
+common.get_json = get_json_with_transient_retry
 
 BASE = "https://vocab.danielberanek.cz/mappings/rag-pipeline/#"
 MAPPING_URI = "https://vocab.danielberanek.cz/mappings/rag-pipeline/"
