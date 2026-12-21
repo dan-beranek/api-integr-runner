@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "execution_approved": true,
+  "approved_stages": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "stage": "A",
+  "approved_scope": "All public ORKG Comparison v2 batches A-E",
+  "stage_sequence": {
+    "A": "Create or reuse 13 source Papers / 16 DOI identifiers",
+    "B": "Create or reuse five new predicates",
+    "C": "Create or reuse exactly five profile Contributions",
+    "D": "Update mutable Comparison head R2004571 only",
+    "E": "Publish v2 and assign a new DOI"
+  },
+  "preservation_constraints": {
+    "published_v1_snapshot": "R2005107",
+    "published_v1_doi": "10.48366/R2005107",
+    "do_not_modify_published_v1": true
+  }
+}
