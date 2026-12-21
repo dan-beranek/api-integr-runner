@@ -1,0 +1,725 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Draft contents for five v2-specific ORKG profile Contributions. This is an editorial manifest, not an executable API payload.",
+  "comparison_head": "R2004571",
+  "published_v1_snapshot": "R2005107",
+  "published_v1_doi": "10.48366/R2005107",
+  "target_profile_count": 5,
+  "target_dimension_count": 15,
+  "target_cell_count": 75,
+  "completed_cell_entries": 75,
+  "release_readiness": "NOT_READY_FOR_ORKG_IMPORT",
+  "write_policy": {
+    "public_orkg_writes_authorized": false,
+    "create_contributions": false,
+    "create_predicates": false,
+    "update_comparison_head": false,
+    "publish_v2": false,
+    "assign_new_v2_doi_only_at_authorized_publish": true,
+    "preserve_v1_unchanged": true
+  },
+  "predicates": {
+    "existing_v1": {
+      "1. Primary optimization object": "P233014",
+      "2. Visibility locus": "P233015",
+      "3. Optimization objective": "P228003",
+      "4. Approach / intervention logic": "P33",
+      "5. Boundedness of target": "P233016",
+      "6. Transparency of system behaviour": "P233017",
+      "7. Measurability": "P233018",
+      "8. Intervention scope": "P233019",
+      "9. Correction of the failure described": "P233020",
+      "10. Skill requirements": "P233021",
+      "11. Visibility pathway / mechanism": null,
+      "12. Entity resolution and reference integrity": null,
+      "13. Temporal, relational and contextual continuity": null,
+      "14. Reconstruction-failure coverage and diagnosis": null,
+      "15. Measurement approach and evidence maturity": null
+    },
+    "new_predicates_pending": [
+      "Visibility pathway / mechanism",
+      "Entity resolution and reference integrity",
+      "Temporal, relational and contextual continuity",
+      "Reconstruction-failure coverage and diagnosis",
+      "Measurement approach and evidence maturity"
+    ]
+  },
+  "profiles": [
+    {
+      "profile": {
+        "key": "SEO",
+        "label": "SEO",
+        "concept_id": "R2004566",
+        "paper_id": "R2000437",
+        "paper_doi": [
+          "10.5281/zenodo.23305929"
+        ],
+        "contribution_label": "SEO — Comparative profile v2",
+        "description": "Source-attributed profile of conventional Search Engine Optimization across the 15 comparison dimensions. It retains the bounded source characterization in Beránek (2026), Chapter 2, and qualifies it with independent SEO literature. It is not a universal definition of all SEO subdomains."
+      },
+      "values": [
+        {
+          "dimension": "1. Primary optimization object",
+          "predicate_id": "P233014",
+          "proposed_predicate": null,
+          "evidence_code": "P/E",
+          "value": "**[P/E]** Web documents/pages and their URLs; content and technical properties contribute to discoverability and ranking.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "2. Visibility locus",
+          "predicate_id": "P233015",
+          "proposed_predicate": null,
+          "evidence_code": "P/E",
+          "value": "**[P/E]** Search indexes and ranked search-result pages; ranking position is distinguished from the underlying document.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "3. Optimization objective",
+          "predicate_id": "P228003",
+          "proposed_predicate": null,
+          "evidence_code": "P/E",
+          "value": "**[P/E]** Improve document discoverability and ranking for relevant queries.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "4. Approach / intervention logic",
+          "predicate_id": "P33",
+          "proposed_predicate": null,
+          "evidence_code": "P/E",
+          "value": "**[P/E]** Keyword research, crawlability/indexing, on-page quality and off-page/link signals; the mix varies by SEO subdomain.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "5. Boundedness of target",
+          "predicate_id": "P233016",
+          "proposed_predicate": null,
+          "evidence_code": "P/I",
+          "value": "**[P/I]** The principal target is a set of publisher-controlled pages/site infrastructure, but off-page links and external ranking systems create dependencies beyond the site.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "6. Transparency of system behaviour",
+          "predicate_id": "P233017",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** General ranking logic is relatively understood, but detailed ranking factors and weights remain opaque in the original source.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "7. Measurability",
+          "predicate_id": "P233018",
+          "proposed_predicate": null,
+          "evidence_code": "P/E",
+          "value": "**[P/E]** Search Console, rank tracking and testing are named in the original source; these are different measurement constructs, not interchangeable indicators.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "8. Intervention scope",
+          "predicate_id": "P233019",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** Primarily the website and its technical infrastructure, with off-site link outreach.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "9. Correction of the failure described",
+          "predicate_id": "P233020",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** The original source discusses ranking drops and penalties and proposes recovery over weeks to months; it provides no comparative recovery data.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "10. Skill requirements",
+          "predicate_id": "P233021",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** Technical optimization, content strategy and link acquisition are described as coherent areas of specialization.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "11. Visibility pathway / mechanism",
+          "predicate_id": null,
+          "proposed_predicate": "11. Visibility pathway / mechanism",
+          "evidence_code": "E/S",
+          "value": "**[E/S]** Crawling → indexing → query matching/ranking → result display/click. Keep discoverability and ranking separate from downstream outcomes.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "12. Entity resolution and reference integrity",
+          "predicate_id": null,
+          "proposed_predicate": "12. Entity resolution and reference integrity",
+          "evidence_code": "I/NS",
+          "value": "**[I/NS]** Entity-based and semantic SEO exist, but the selected conventional SEO sources do not establish cross-system referential continuity as the defining object of SEO.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "13. Temporal, relational and contextual continuity",
+          "predicate_id": null,
+          "proposed_predicate": "13. Temporal, relational and contextual continuity",
+          "evidence_code": "I/NS",
+          "value": "**[I/NS]** Page freshness and link changes can be relevant, but the selected baseline does not provide a general model of identity continuity through entity change.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "14. Reconstruction-failure coverage and diagnosis",
+          "predicate_id": null,
+          "proposed_predicate": "14. Reconstruction-failure coverage and diagnosis",
+          "evidence_code": "P/NS",
+          "value": "**[P/NS]** The original SEO profile addresses ranking drops and penalties. It does not map those to the DIO reconstruction-failure taxonomy.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "15. Measurement approach and evidence maturity",
+          "predicate_id": null,
+          "proposed_predicate": "15. Measurement approach and evidence maturity",
+          "evidence_code": "E/I",
+          "value": "**[E/I]** A performance-oriented measurement tradition observes search visibility and site outcomes through established operational data and analytics. These are useful for assessing search performance, but do not by themselves establish referential identity or answer-level absorption.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        }
+      ]
+    },
+    {
+      "profile": {
+        "key": "GEO",
+        "label": "GEO",
+        "concept_id": "R2004579",
+        "paper_id": null,
+        "paper_doi": [
+          "10.1145/3637528.3671900",
+          "10.48550/arXiv.2311.09735"
+        ],
+        "contribution_label": "GEO — Comparative profile v2",
+        "description": "Source-attributed profile of Generative Engine Optimization grounded in Aggarwal et al. (KDD 2024) and later independent research. The profile distinguishes retrieval, citation, prominence, absorption and downstream outcomes and does not generalize experimental gains beyond their study conditions."
+      },
+      "values": [
+        {
+          "dimension": "1. Primary optimization object",
+          "predicate_id": "P233014",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** Source content made available to a generative retrieval pipeline; the relevant unit may be a page, passage or context item, depending on the system and study.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "2. Visibility locus",
+          "predicate_id": "P233015",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** Generative answers: source selection, citation, prominence, factual absorption and answer-level contribution are distinct locations/outcomes.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "3. Optimization objective",
+          "predicate_id": "P228003",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** Increase source presence, likelihood of citation or influence on generated answers; reported effects depend on the experimental context.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "4. Approach / intervention logic",
+          "predicate_id": "P33",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** Content and source interventions tested in GEO studies include citations, statistics and authoritative phrasing; later reviews warn that generic tactics transfer poorly and can impair retrieval.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "5. Boundedness of target",
+          "predicate_id": "P233016",
+          "proposed_predicate": null,
+          "evidence_code": "E/I",
+          "value": "**[E/I]** The visible outcome depends on external, changing retrieval and generation contexts; source selection and answer composition are not fully publisher-controlled.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "6. Transparency of system behaviour",
+          "predicate_id": "P233017",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** Commercial generative retrieval/ranking pipelines are partially observable; retrieval, reranking, context allocation and generation may not be exposed.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "7. Measurability",
+          "predicate_id": "P233018",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** Citation rates, prominence, retrieval inclusion and answer-level use can be measured under defined prompts and repeated runs; no single metric captures all outcomes.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "8. Intervention scope",
+          "predicate_id": "P233019",
+          "proposed_predicate": null,
+          "evidence_code": "E/I",
+          "value": "**[E/I]** Content/source material available to the retrieval pipeline and the contexts in which it may be retrieved, ranked, cited or used. Complete control is not implied.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "9. Correction of the failure described",
+          "predicate_id": "P233020",
+          "proposed_predicate": null,
+          "evidence_code": "E/NS",
+          "value": "**[E/NS]** GEO studies measure visibility/citation/absorption outcomes, but a general, validated procedure for correcting identity substitution or cross-source identity failure is not established by the selected GEO sources.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "10. Skill requirements",
+          "predicate_id": "P233021",
+          "proposed_predicate": null,
+          "evidence_code": "E/I",
+          "value": "**[E/I]** Requires understanding of generative retrieval/answer systems, content/source interventions and experimental measurement; the skill set is evolving rather than standardized.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "11. Visibility pathway / mechanism",
+          "predicate_id": null,
+          "proposed_predicate": "11. Visibility pathway / mechanism",
+          "evidence_code": "E",
+          "value": "**[E]** A multistage, partially observable pipeline: search activation, crawling/indexing, retrieval, reranking/context allocation, citation, prominence, absorption, fidelity and user behaviour.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "12. Entity resolution and reference integrity",
+          "predicate_id": null,
+          "proposed_predicate": "12. Entity resolution and reference integrity",
+          "evidence_code": "E/NS",
+          "value": "**[E/NS]** GEO sources may retrieve and cite sources, but the selected literature does not establish a general framework for preserving an entity’s referential identity across heterogeneous records.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "13. Temporal, relational and contextual continuity",
+          "predicate_id": null,
+          "proposed_predicate": "13. Temporal, relational and contextual continuity",
+          "evidence_code": "E/NS",
+          "value": "**[E/NS]** Freshness/context may affect retrieval and answer composition; that is not equivalent to preserving the identity of a changing entity across representations.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "14. Reconstruction-failure coverage and diagnosis",
+          "predicate_id": null,
+          "proposed_predicate": "14. Reconstruction-failure coverage and diagnosis",
+          "evidence_code": "E/NS",
+          "value": "**[E/NS]** GEO research distinguishes retrieval, citation, absorption and fidelity errors, but these must not be equated automatically with DIO Reconstruction Failure Modes.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "15. Measurement approach and evidence maturity",
+          "predicate_id": null,
+          "proposed_predicate": "15. Measurement approach and evidence maturity",
+          "evidence_code": "E",
+          "value": "**[E]** An experimental, black-box orientation observes how generative systems retrieve, cite, emphasize and use sources across prompts, runs and time. The stages must remain distinct; evidence is emerging and context-dependent.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        }
+      ]
+    },
+    {
+      "profile": {
+        "key": "AEO",
+        "label": "Answer Engine Optimization (AEO)",
+        "concept_id": "R2004580",
+        "paper_id": null,
+        "paper_doi": [
+          "10.48550/arXiv.2606.04362"
+        ],
+        "contribution_label": "Answer Engine Optimization (AEO) — Comparative profile v2",
+        "description": "Source-attributed profile of Answer Engine Optimization, scoped to its explicit operational definition and available field evidence. The cited natural experiment is single-domain, uses a bundled intervention and reports suggestive rather than conclusive evidence; the profile is not a universal AEO standard."
+      },
+      "values": [
+        {
+          "dimension": "1. Primary optimization object",
+          "predicate_id": "P233014",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** A corpus of web pages/content prepared for answer-engine discovery and referral. The field study operationalizes interventions at page/corpus level; not a universal AEO definition.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "2. Visibility locus",
+          "predicate_id": "P233015",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** Answer-engine responses and their outbound referrals; citations and clicks must not be conflated.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "3. Optimization objective",
+          "predicate_id": "P228003",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** Increase visibility and useful referral from answer engines while distinguishing intervention effects from general platform growth.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "4. Approach / intervention logic",
+          "predicate_id": "P33",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** One field study tested a bundle: URL canonicalization, demand mining from AI-bot 404 logs/new pages, question-form titles, standalone answer summaries and an SEO-protection rule. It does not isolate each tactic.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "5. Boundedness of target",
+          "predicate_id": "P233016",
+          "proposed_predicate": null,
+          "evidence_code": "E/I",
+          "value": "**[E/I]** Page-level interventions can be bounded within one site, while answer-engine behaviour and platform referral remain externally controlled. The cited field study is one domain, one dominant engine.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "6. Transparency of system behaviour",
+          "predicate_id": "P233017",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** Answer-engine source selection and referrals can be observed through some outputs/logs, but internal selection logic is not directly exposed by the cited field study.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "7. Measurability",
+          "predicate_id": "P233018",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** First-party analytics and server logs can measure referrals; an on-domain control helps separate intervention from platform growth. Citation and click-through remain distinct outcomes.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "8. Intervention scope",
+          "predicate_id": "P233019",
+          "proposed_predicate": null,
+          "evidence_code": "E",
+          "value": "**[E]** The cited field study acts on a defined site corpus and page templates; its SEO guard limits changes to pages already earning organic traffic. This is a case, not a canonical scope definition.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "9. Correction of the failure described",
+          "predicate_id": "P233020",
+          "proposed_predicate": null,
+          "evidence_code": "E/NS",
+          "value": "**[E/NS]** The selected AEO field study measures referral and SEO-safety outcomes; it does not define a general protocol for correcting entity-identity reconstruction failures.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "10. Skill requirements",
+          "predicate_id": "P233021",
+          "proposed_predicate": null,
+          "evidence_code": "E/I",
+          "value": "**[E/I]** The selected field study requires content engineering plus first-party analytics/log analysis and counterfactual measurement; this is study-specific, not a canonical occupational profile.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "11. Visibility pathway / mechanism",
+          "predicate_id": null,
+          "proposed_predicate": "11. Visibility pathway / mechanism",
+          "evidence_code": "E",
+          "value": "**[E]** Answer-engine discovery/answer presentation → possible source link/referral. The available field study focuses on referral outcomes and uses page-level interventions; it does not expose a universal internal pipeline.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "12. Entity resolution and reference integrity",
+          "predicate_id": null,
+          "proposed_predicate": "12. Entity resolution and reference integrity",
+          "evidence_code": "E/NS",
+          "value": "**[E/NS]** The selected AEO study concerns page optimization and referral measurement; entity disambiguation and identity continuity are not its evaluated constructs.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "13. Temporal, relational and contextual continuity",
+          "predicate_id": null,
+          "proposed_predicate": "13. Temporal, relational and contextual continuity",
+          "evidence_code": "E/NS",
+          "value": "**[E/NS]** The field study includes page/URL changes and SEO protection but does not operationalize referential continuity or relational state over time.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "14. Reconstruction-failure coverage and diagnosis",
+          "predicate_id": null,
+          "proposed_predicate": "14. Reconstruction-failure coverage and diagnosis",
+          "evidence_code": "E/NS",
+          "value": "**[E/NS]** The selected AEO study reports referral/traffic and SEO-safety outcomes; it does not diagnose the DIO reconstruction-failure taxonomy.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "15. Measurement approach and evidence maturity",
+          "predicate_id": null,
+          "proposed_predicate": "15. Measurement approach and evidence maturity",
+          "evidence_code": "E",
+          "value": "**[E]** An applied field-study orientation evaluates answer-engine outcomes through page/corpus interventions, first-party logs or analytics, and on-domain controls where available. The current evidence is narrow: one domain and a bundled intervention, not a general measurement standard.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        }
+      ]
+    },
+    {
+      "profile": {
+        "key": "AIO",
+        "label": "AIO*",
+        "concept_id": "R2004567",
+        "paper_id": "R2000437",
+        "paper_doi": [
+          "10.5281/zenodo.23305929"
+        ],
+        "contribution_label": "AIO* — Source-scoped comparative profile v2",
+        "description": "Source-scoped profile of AI Optimization (AIO) as used in Beránek (2026), Chapter 2. In this Comparison, AIO* is an editorial umbrella for related AI-mediated visibility practices, not a standardized category or synonym for GEO or Answer Engine Optimization."
+      },
+      "values": [
+        {
+          "dimension": "1. Primary optimization object",
+          "predicate_id": "P233014",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** Information, especially content chunks; passages, snippets and embeddings are discussed as content and machine representations (Beránek, §2.1–2.2.1).",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "2. Visibility locus",
+          "predicate_id": "P233015",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** Passages surfaced in retrieval-and-generation pipelines and references/citations in generated responses. Retrieval into a pipeline is not equivalent to visible citation.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "3. Optimization objective",
+          "predicate_id": "P228003",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** Increase the likelihood that a source is cited, quoted or referenced in AI-generated responses, as characterized in the original Chapter 2.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "4. Approach / intervention logic",
+          "predicate_id": "P33",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** Content authority, factual accuracy, source trustworthiness, structured data and alignment with retrieval patterns are discussed in Beránek’s source-scoped profile.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "5. Boundedness of target",
+          "predicate_id": "P233016",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** The source describes a less sharply bounded information target assembled across pages, domains and formats.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "6. Transparency of system behaviour",
+          "predicate_id": "P233017",
+          "proposed_predicate": null,
+          "evidence_code": "P/I",
+          "value": "**[P/I]** The original profile describes citation criteria as less transparent and variable; AIO itself has no single stable technical definition.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "7. Measurability",
+          "predicate_id": "P233018",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** The original profile describes measurement as limited and fragmented and mentions citation tracking and partial AI Overview reporting.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "8. Intervention scope",
+          "predicate_id": "P233019",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** Owned and off-site content and authority signals; signals may be influenced without being controlled by the practitioner.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "9. Correction of the failure described",
+          "predicate_id": "P233020",
+          "proposed_predicate": null,
+          "evidence_code": "P/NS",
+          "value": "**[P/NS]** The original AIO profile discusses citation and answer visibility; a standardized method for correcting referential identity errors is not established there.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "10. Skill requirements",
+          "predicate_id": "P233021",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** The original profile names AI behaviour, E-E-A-T and structured data as relevant skill areas.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "11. Visibility pathway / mechanism",
+          "predicate_id": null,
+          "proposed_predicate": "11. Visibility pathway / mechanism",
+          "evidence_code": "P/I",
+          "value": "**[P/I]** The original source discusses information retrieved and cited in answer-generation pipelines. Treat it as source-specific umbrella wording, not a separately validated process model.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "12. Entity resolution and reference integrity",
+          "predicate_id": null,
+          "proposed_predicate": "12. Entity resolution and reference integrity",
+          "evidence_code": "P/NS",
+          "value": "**[P/NS]** The original AIO profile emphasizes content chunks and citation; it does not specify a formal entity-resolution model.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "13. Temporal, relational and contextual continuity",
+          "predicate_id": null,
+          "proposed_predicate": "13. Temporal, relational and contextual continuity",
+          "evidence_code": "P/NS",
+          "value": "**[P/NS]** The original AIO profile addresses content and retrieval patterns; temporal identity continuity is not specified as a separate construct.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "14. Reconstruction-failure coverage and diagnosis",
+          "predicate_id": null,
+          "proposed_predicate": "14. Reconstruction-failure coverage and diagnosis",
+          "evidence_code": "P/NS",
+          "value": "**[P/NS]** The original AIO profile discusses visibility and citation; it does not define a failure taxonomy for referential, semantic, temporal and contextual reconstruction.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "15. Measurement approach and evidence maturity",
+          "predicate_id": null,
+          "proposed_predicate": "15. Measurement approach and evidence maturity",
+          "evidence_code": "P/I",
+          "value": "**[P/I]** The original source describes fragmented monitoring of citations and AI-answer visibility. It does not specify a unified, reproducible measurement methodology or validated construct system for its AIO umbrella.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        }
+      ]
+    },
+    {
+      "profile": {
+        "key": "DIO",
+        "label": "DIO",
+        "concept_id": "R2000483",
+        "paper_id": "R2000437",
+        "paper_doi": [
+          "10.5281/zenodo.23305929"
+        ],
+        "contribution_label": "DIO — Comparative profile v2",
+        "description": "Source-attributed profile of Digital Identity Optimization. DIO's object is an entity's distributed digital identity and its reconstruction across human and machine observers, not the entity itself. The profile uses the DIO/ODI corpus and treats DIO-MF as a methodological draft describing a configuration-oriented, provenance-aware and non-composite observation logic."
+      },
+      "values": [
+        {
+          "dimension": "1. Primary optimization object",
+          "predicate_id": "P233014",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** An entity’s distributed digital identity/representational state—not the entity itself. This includes representations distributed across sources and contexts.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "2. Visibility locus",
+          "predicate_id": "P233015",
+          "proposed_predicate": null,
+          "evidence_code": "P/S",
+          "value": "**[P/S]** Entity representations across human interpretation, pre-AI technical structures and AI-mediated reconstruction.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "3. Optimization objective",
+          "predicate_id": "P228003",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** Improve the conditions under which an entity’s distributed identity is correctly, consistently and appropriately reconstructed by relevant observers.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "4. Approach / intervention logic",
+          "predicate_id": "P33",
+          "proposed_predicate": null,
+          "evidence_code": "P/S",
+          "value": "**[P/S]** Entity resolution, structured data, knowledge-graph schemas and coherence/alignment among representations. The intervention must be tied to a defined DIO problem and observation domain.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "5. Boundedness of target",
+          "predicate_id": "P233016",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** The identity target is distributed across surfaces and systems, with incomplete control by the entity or its representative.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "6. Transparency of system behaviour",
+          "predicate_id": "P233017",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** Multiple external systems contribute to reconstruction; the source states there is no single DIO algorithm.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "7. Measurability",
+          "predicate_id": "P233018",
+          "proposed_predicate": null,
+          "evidence_code": "P/S",
+          "value": "**[P/S]** Measurement is proxy-based and multi-layered. Examples in the original source include entity coverage, mentions, sentiment and recommendation frequency; they do not form a validated universal identity score.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "8. Intervention scope",
+          "predicate_id": "P233019",
+          "proposed_predicate": null,
+          "evidence_code": "P/S",
+          "value": "**[P/S]** Multiple identity surfaces, including structured data, profiles, media, review sites and databases. This does not imply complete coverage or control of every surface.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "9. Correction of the failure described",
+          "predicate_id": "P233020",
+          "proposed_predicate": null,
+          "evidence_code": "P/S",
+          "value": "**[P/S]** The corpus discusses identity conflation and misattribution and the need for cross-platform correction. It does not establish a universal correction time or measured recovery probability.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "10. Skill requirements",
+          "predicate_id": "P233021",
+          "proposed_predicate": null,
+          "evidence_code": "P",
+          "value": "**[P]** The source identifies human-facing interpretation, pre-AI technical representation and AI-mediated reconstruction; related practice draws on entity resolution, structured data and knowledge graphs.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "11. Visibility pathway / mechanism",
+          "predicate_id": null,
+          "proposed_predicate": "11. Visibility pathway / mechanism",
+          "evidence_code": "P/S",
+          "value": "**[P/S]** Distributed representations → observation/retrieval → interpretation and identity reconstruction. This is a conceptual mechanism, not a claim that all observers follow one identical linear pipeline.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "12. Entity resolution and reference integrity",
+          "predicate_id": null,
+          "proposed_predicate": "12. Entity resolution and reference integrity",
+          "evidence_code": "P/S",
+          "value": "**[P/S]** Central DIO concern: distinguish the entity from its representations and preserve legitimate reference across sources, languages, contexts and time; MVDIO introduces Referential Continuity and Identity-Preserving Constraints.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "13. Temporal, relational and contextual continuity",
+          "predicate_id": null,
+          "proposed_predicate": "13. Temporal, relational and contextual continuity",
+          "evidence_code": "P/S",
+          "value": "**[P/S]** MVDIO, Crisis and the Reference Model address referential continuity, temporality, relationship and contextual adequacy. Keep Semantic Connectome dimensions non-sequential; the model is not a linear pipeline.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "14. Reconstruction-failure coverage and diagnosis",
+          "predicate_id": null,
+          "proposed_predicate": "14. Reconstruction-failure coverage and diagnosis",
+          "evidence_code": "P",
+          "value": "**[P]** The DIO/ODI corpus proposes a non-exclusive 1→4→8 taxonomy: Referential (4 leaves), Semantic Coherence (1), Temporal (2), Contextual Adequacy (1). Identity Collapse is phenomenon-level; Semantic Vulnerability is a robustness/risk property, not a realized failure leaf.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        },
+        {
+          "dimension": "15. Measurement approach and evidence maturity",
+          "predicate_id": null,
+          "proposed_predicate": "15. Measurement approach and evidence maturity",
+          "evidence_code": "P",
+          "value": "**[P]** DIO takes an entity-centred, configuration-oriented approach: the object of observation is how an entity's distributed representations are reconstructed and remain coherent across sources, relations, contexts and time. DIO-MF articulates this as inspection of configurations, provenance and cross-layer relationships rather than aggregation into one score. The methodology is still a draft; no universal DIO score or fully operational, validated measurement protocol is claimed.",
+          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+        }
+      ]
+    }
+  ]
+}
