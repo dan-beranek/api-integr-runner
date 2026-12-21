@@ -1,7 +1,8 @@
 # ORKG Comparison v2 — source inventory report
 
 **Date:** 2026-12-21  
-**Workflow run:** [#50883213150](https://github.com/dan-beranek/api-integr-runner/actions/runs/50883213150)  
+**Final corrected workflow run:** [#50883720278](https://github.com/dan-beranek/api-integr-runner/actions/runs/50883720278)  
+**Initial run (before expected-title correction):** [#50883213150](https://github.com/dan-beranek/api-integr-runner/actions/runs/50883213150)  
 **Mode:** read-only; writes_performed = false  
 **Status:** completed successfully (READ_ONLY_INVENTORY_COMPLETE)
 
@@ -13,14 +14,16 @@ The run checked 25 source/version identifiers against ORKG Paper records, read s
 |---|---:|
 | Source/version candidates checked | 25 |
 | Exact DOI matches | 6 |
-| Title-only matches | 2 |
-| No DOI/title match in the query | 17 |
+| Title-only matches | 5 |
+| No DOI/title match in the query | 14 |
 | Known DIO/ODI Paper records read | 6 |
-| Known Paper titles matching the script's initial expected titles | 5 |
+| Known Paper titles matching corrected expected titles | 6 |
 | Known non-Paper resources read | 3 |
-| Non-Paper labels matching the script's initial expected labels | 1 |
+| Non-Paper labels matching corrected expected labels | 3 |
 
-**Important interpretation:** “No DOI/title match” was not proof that no existing work record exists. The first run used an obsolete expected title for DIO-MF and therefore missed the already-existing Paper R2003153 in the title lookup. The script has since been corrected on main to use the exact title returned by ORKG. Similarly, two Reference Model resource labels were more explicit than the script's initial expectation. These were expectation mismatches, not evidence of duplicate or missing Reference Model resources.
+**Interpretation:** the first run used an obsolete expected title for DIO-MF and two overly generic expected labels for the Reference Model artifacts. The script was corrected on main. The second run then matched all six existing DIO/ODI Papers and all three existing non-Paper resources. The remaining 14 unmatched sources are the independent external literature entries, not missing DIO/ODI records.
+
+The five title-only matches are: the historical DIO Conceptual Framework version DOI, the DIO-MF Concept DOI, the DIO-MF v0.1.0 Version DOI, the unverified DIO-MF v0.1.1 DOI candidate, and the historical Zenodo v1 DOI of the Agentic ER paper. In each case the title match points to an existing Paper; it does not prove that the matched DOI is already registered in that Paper's DOI array.
 
 ## 2. Existing DIO/ODI Paper records
 
@@ -39,7 +42,7 @@ The current repository identifies DIO Measurement Methodology v0.1.0 with:
 - Concept DOI: [10.5281/zenodo.25141903](https://doi.org/10.5281/zenodo.25141903)
 - Version DOI: [10.5281/zenodo.25141904](https://doi.org/10.5281/zenodo.25141904)
 
-ORKG Paper R2003153 currently exposes only the ResearchGate DOI 10.13140/RG.2.2.13999.37285 in its DOI identifier array. Its publication URL points to the methodology full-text page. The first inventory script searched for the obsolete title “DIO Measurement Framework”; the actual Paper title returned by ORKG is the longer title shown above. The inventory script has now been corrected to match this exact Paper title.
+ORKG Paper R2003153 exposes only the ResearchGate DOI 10.13140/RG.2.2.13999.37285 in its DOI identifier array. The two Zenodo DOI queries return the existing Paper by title, not by exact DOI. Its publication URL points to the methodology full-text page. The inventory script now uses the actual ORKG title for this Paper, so the two Zenodo identifiers are correctly classified as title-only matches. The candidate DOI 10.5281/zenodo.25264409 also returns the same title-only match; this is not evidence that it is a real v0.1.1 deposit.
 
 **Recommended correction, not yet performed:** update only the identifiers.doi array of Paper R2003153 to include the verified DIO-MF Concept DOI and v0.1.0 Version DOI while retaining the existing ResearchGate DOI. Do not create another Paper and do not replace the publication URL with a DOI. The candidate DOI 10.5281/zenodo.25264409 remains unverified and must not be added.
 
@@ -55,7 +58,7 @@ These resources should be reused as typed artifacts / references. They must not 
 
 ## 4. Independent literature not yet represented in ORKG
 
-The read-only inventory did not find Paper records by DOI or exact title for these independent sources:
+The corrected read-only inventory did not find Paper records by DOI or exact title for these 14 independent sources:
 
 | Source | DOI / identifier | Intended role |
 |---|---|---|
