@@ -42,7 +42,7 @@ SOURCES = [
      "From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)"),
     ("dio_measurement_methodology_concept_doi", "primary_dio_odi_methodology", "10.5281/zenodo.25141903",
      "DIO Measurement Framework"),
-    ("dio_measurement_methodology_v0_1_1", "primary_dio_odi_methodology", "10.5281/zenodo.25264409",
+    ("unverified_dio_mf_v0_1_1_identifier_candidate", "metadata_reconciliation_candidate", "10.5281/zenodo.25264409",
      "DIO Measurement Framework"),
     ("agentic_er_commit_boundary_arxiv_v2", "supporting_dio_odi_application", "10.48550/arXiv.2610.37407",
      "Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution"),
@@ -172,20 +172,33 @@ def main() -> int:
                 "url": f"https://orkg.org/paper/{paper_id}",
             })
 
+        exact_doi_matches = [
+            item for item in matches if "exact_doi" in item["match_reason"]
+        ]
+        exact_title_matches = [
+            item for item in matches if "exact_title" in item["match_reason"]
+        ]
         inventory.append({
             "source_key": key,
             "source_role": role,
             "expected_doi": doi,
             "expected_title": expected_title,
             "match_count": len(matches),
+            "exact_doi_match_count": len(exact_doi_matches),
+            "exact_title_match_count": len(exact_title_matches),
             "matches": matches,
-            "lookup_status": "matched" if matches else "not_found_by_exact_doi_or_title",
+            "lookup_status": (
+                "exact_doi_verified" if exact_doi_matches
+                else "title_match_only" if exact_title_matches
+                else "not_found_by_exact_doi_or_title"
+            ),
         })
 
     result = {
         "status": "READ_ONLY_INVENTORY_COMPLETE",
         "source_count": len(SOURCES),
-        "sources_with_matches": sum(1 for item in inventory if item["matches"]),
+        "sources_with_exact_doi_matches": sum(1 for item in inventory if item["exact_doi_match_count"]),
+        "sources_with_title_only_matches": sum(1 for item in inventory if item["lookup_status"] == "title_match_only"),
         "sources_without_matches": sum(1 for item in inventory if not item["matches"]),
         "known_dio_paper_count": len(known_papers),
         "known_dio_papers_title_matches": sum(1 for item in known_papers if item["title_matches"]),
