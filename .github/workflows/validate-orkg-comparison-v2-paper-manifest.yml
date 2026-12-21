@@ -1,0 +1,29 @@
+name: Validate ORKG Comparison v2 source Paper manifest
+
+on:
+  push:
+    paths:
+      - data/orkg-comparison-v2-source-paper-payloads-draft.json
+      - scripts/validate_orkg_comparison_v2_paper_manifest.py
+      - .github/workflows/validate-orkg-comparison-v2-paper-manifest.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-orkg-comparison-v2-paper-manifest
+  cancel-in-progress: false
+
+jobs:
+  validate-manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate manifest syntax and metadata invariants
+        run: python scripts/validate_orkg_comparison_v2_paper_manifest.py
