@@ -9,6 +9,11 @@
       "verified_paper_count": 13,
       "doi_identifier_count": 16,
       "writes_performed": true
+    },
+    "B": {
+      "status": "stopped",
+      "error": "New predicate candidates require semantic review for 'Visibility pathway / mechanism': ['P142007', 'P142012', 'P166006', 'P180063', 'P188051', 'P200758', 'P203094', 'P203104']",
+      "writes_performed": false
     }
   },
   "papers": {
@@ -135,7 +140,7 @@
   },
   "predicates": {},
   "contributions": {},
-  "active_stage": "A",
+  "active_stage": "B",
   "updated_at": "2026-12-21",
   "provenance": {
     "workflow_run_id": 50907259863,
