@@ -27,9 +27,11 @@ The Comparison's `sources` should contain exactly five new v2-specific Contribut
 
 The five Contributions all use the same 15 dimensions. Their descriptions and cell literals must state where a profile is source-scoped, where a cell is a synthesis, and where a property is not specified in the selected evidence.
 
+The detailed, machine-readable metadata manifest is maintained at `data/orkg-comparison-v2-source-paper-payloads-draft.json` (13 Paper payloads, 16 DOI identifiers). It separates the ORKG API payload from metadata provenance and source-evidence qualifications. Validation is local-only and performs no ORKG calls or writes.
+
 ## 3. External supporting Papers to register
 
-The latest read-only inventory found no ORKG Paper by DOI or exact title for the following 13 independent works (15 identifier records). They are supporting literature; they are **not** 13 additional comparison columns.
+The latest read-only inventory found no ORKG Paper by DOI or exact title for the following 13 independent works (16 identifier records). They are supporting literature; they are **not** 13 additional comparison columns.
 
 | # | Scholarly work | Primary identifier for ORKG | Additional identifier / note | Main role |
 |---:|---|---|---|---|
@@ -41,7 +43,7 @@ The latest read-only inventory found no ORKG Paper by DOI or exact title for the
 | 6 | Schulte, Bleeker & Kaufmann (2026), *Don't Measure Once* | `10.48550/arXiv.2604.07585` | Authors: Julius Schulte, Malte Bleeker, Philipp Kaufmann | Repeated measurements, run and time variability |
 | 7 | Watanabe & Nakayashiki (2026), *Disentangling Answer Engine Optimization from Platform Growth* | `10.48550/arXiv.2606.04362` | Authors: Keisuke Watanabe, Kazuki Nakayashiki | AEO field study and measurement design |
 | 8 | Martinez (2026), *Optimizing Visibility in Generative Engines: A Critical Survey of GEO (2023–2026)* | `10.48550/arXiv.2607.14035` | Author: Olivier Martinez | Multistage visibility model and evidence limits |
-| 9 | Vishwakarma, Kumar & Jamidar (2026), *What Gets Cited: Competitive GEO in AI Answer Engines* | `10.1145/3805712.3808445` | Also arXiv `10.48550/arXiv.2605.25517`; one work if both IDs are retained | Competitive citation-selection testbed |
+| 9 | Vishwakarma, Kumar & Jamidar (2026), *What Gets Cited: Competitive GEO in AI Answer Engines* | `10.1145/3805712.3808445` | Earlier preprint DOI `10.48550/arXiv.2605.25517`; one Paper with both identifiers | Competitive citation-selection testbed |
 | 10 | Moslemi, Mousavi, Behkamal & Milani (2026), *Heterogeneity in Entity Matching: A Survey and Experimental Analysis* | `10.1016/j.datak.2026.102575` | *Data & Knowledge Engineering*, 164, 102575 | Entity-matching problem domain and heterogeneity |
 | 11 | Li et al. (2023), *Entity Alignment for Temporal Knowledge Graphs via Adaptive Graph Networks* | `10.1016/j.knosys.2023.110631` | *Knowledge-Based Systems*, 274, 110631 | Temporal entity alignment context |
 | 12 | Noy et al. (2019), *Industry-Scale Knowledge Graphs: Lessons and Challenges* | `10.1145/3329781.3332266` | *Queue*, 17(2), 48–75 | Enterprise knowledge-graph integration context |
@@ -50,7 +52,7 @@ The latest read-only inventory found no ORKG Paper by DOI or exact title for the
 ### Paper creation rules
 
 1. One ORKG Paper per scholarly work; never create a second Paper for an arXiv version when the conference/journal version is another manifestation of the same work.
-2. Keep multiple DOI identifiers on the same Paper when the inventory confirms version/publication lineage (Aggarwal; Leung; Vishwakarma).
+2. Keep multiple DOI identifiers on the same Paper when the inventory confirms version/publication lineage (Aggarwal; Vishwakarma; Leung).
 3. Use the published venue DOI as the primary identifier where available; retain the earlier preprint DOI as an additional identifier.
 4. Before each POST, GET-check every candidate DOI and exact title again. If a matching Paper has appeared, reuse it and reconcile identifiers rather than creating a duplicate.
 5. Populate authors, venue, dates, publication information, research fields and DOI identifiers from the authoritative publisher/venue record or arXiv metadata. Do not infer missing author or issue metadata from an aggregator.
