@@ -470,4 +470,6 @@ def main() -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
+# The preceding attempt returned HTTP 500 during the pre-write URI lookup; logs confirmed that production writes had not started.
+# This retry therefore starts from an unchanged ORKG graph and repeats the complete idempotent preflight.
 # [ORKG_WRITE] Mirror the reviewed 7-stage RAG pipeline and 26 non-deterministic may-contribute-to links to eight DIO reconstruction failure modes; preserve the canonical failure taxonomy and protected DIO/Thesis bibliography.
