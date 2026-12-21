@@ -1,0 +1,35 @@
+name: ORKG — targeted read-only Comparison v2 predicate review
+
+on:
+  push:
+    paths:
+      - scripts/orkg_comparison_v2_targeted_predicate_review.py
+      - .github/workflows/orkg-comparison-v2-targeted-predicate-review.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-comparison-v2-targeted-predicate-review
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate script syntax
+        run: |
+          python -m py_compile \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_comparison_v2_targeted_predicate_review.py
+      - name: Inspect exact predicate IDs (read-only)
+        env:
+          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_comparison_v2_targeted_predicate_review.py
