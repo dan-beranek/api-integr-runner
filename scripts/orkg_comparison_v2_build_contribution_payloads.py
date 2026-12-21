@@ -319,6 +319,7 @@ def build(
             "contribution_count": 5,
             "one_contribution_per_profile": True,
             "source_paper_manifest_count": papers.get("source_count"),
+            "source_paper_manifest_doi_identifier_count": papers.get("doi_identifier_count"),
             "profile_anchor_papers": ["existing Paper R2000437", "geo_foundational_kdd_2024", "aeo_field_study"],
             "non_profile_supporting_papers_are_reference_evidence_only": True,
             "non_profile_supporting_papers_get_own_contributions": False,
