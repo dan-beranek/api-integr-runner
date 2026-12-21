@@ -1,30 +1,31 @@
 # ORKG Comparison v2 — source inventory report
 
 **Date:** 2026-12-21  
-**Final corrected workflow run:** [#50883720278](https://github.com/dan-beranek/api-integr-runner/actions/runs/50883720278)  
+**Latest read-only inventory run:** [#50890573448](https://github.com/dan-beranek/api-integr-runner/actions/runs/50890573448) — after DIO-MF DOI reconciliation and addition of the EACL 2026 RAG-taxonomy DOI  
 **Zenodo DIO-MF DOI verification:** guarded preflight [#50884289794](https://github.com/dan-beranek/api-integr-runner/actions/runs/50884289794) (read-only; confirms Concept DOI and v0.1.0/v0.1.1 version records)  
 **Initial run (before expected-title correction):** [#50883213150](https://github.com/dan-beranek/api-integr-runner/actions/runs/50883213150)  
 **Mode:** read-only; writes_performed = false  
-**Status:** completed successfully (READ_ONLY_INVENTORY_COMPLETE)
+**Status:** completed successfully (READ_ONLY_INVENTORY_COMPLETE; run #12)
 
 ## 1. Summary
 
-The run checked 25 source/version identifiers against ORKG Paper records, read six known DIO/ODI Paper records by ID, and inspected three known non-Paper resources.
+The latest run checked 26 source/version identifiers against ORKG Paper records, read six known DIO/ODI Paper records by ID, and inspected three known non-Paper resources. It incorporates the completed DIO-MF DOI reconciliation and both the published EACL DOI and earlier arXiv DOI for the same RAG-error-taxonomy work.
 
 | Check | Result |
 |---|---:|
-| Source/version candidates checked | 25 |
-| Exact DOI matches | 6 |
-| Title-only matches | 5 |
-| No DOI/title match in the query | 14 |
+| Source/version identifiers checked | 26 |
+| Exact DOI matches | 9 |
+| Title-only matches | 2 |
+| No DOI/title match in the query | 15 |
+| Unique unmatched independent scholarly works | 13 |
 | Known DIO/ODI Paper records read | 6 |
 | Known Paper titles matching corrected expected titles | 6 |
 | Known non-Paper resources read | 3 |
 | Non-Paper labels matching corrected expected labels | 3 |
 
-**Interpretation:** the first run used an obsolete expected title for DIO-MF and two overly generic expected labels for the Reference Model artifacts. The script was corrected on main. The second run then matched all six existing DIO/ODI Papers and all three existing non-Paper resources. The remaining 14 unmatched sources are the independent external literature entries, not missing DIO/ODI records.
+**Interpretation:** the first run used an obsolete expected title for DIO-MF and two overly generic expected labels for the Reference Model artifacts. The script was corrected on main. The second run then matched all six existing DIO/ODI Papers and all three existing non-Paper resources. The 15 unmatched identifiers represent 13 independent external works, not missing DIO/ODI records. Two works account for paired identifiers: Aggarwal et al. (KDD DOI plus arXiv preprint DOI) and Leung et al. (EACL 2026 DOI plus arXiv preprint DOI).
 
-The five title-only matches are a historical snapshot from the read-only inventory before the subsequent DIO-MF DOI reconciliation: the historical DIO Conceptual Framework version DOI, the DIO-MF Concept DOI, the DIO-MF v0.1.0 Version DOI, the DIO-MF v0.1.1 Version DOI (then newly confirmed through Zenodo), and the historical Zenodo v1 DOI of the Agentic ER paper. The inventory correctly found the existing Paper by title, but at that time those DOI identifiers were not yet present in its DOI array. The DIO-MF identifiers have since been reconciled as documented below.
+The two remaining title-only matches are historical version identifiers whose underlying works already have a current ORKG Paper: the older DIO Conceptual Framework version DOI `10.5281/zenodo.21839423` resolves by title to `R2000437`, and the earlier Agentic ER Zenodo v1 DOI `10.5281/zenodo.23580733` resolves by title to `R2001008`. Neither historical DOI is present in the respective Paper's current DOI array; the current-version DOI remains registered. The three DIO-MF Zenodo identifiers now match `R2003153` by exact DOI.
 
 ## 2. Existing DIO/ODI Paper records
 
@@ -35,7 +36,7 @@ The five title-only matches are a historical snapshot from the read-only invento
 | [R2000482](https://orkg.org/paper/R2000482) | Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity | 10.13140/RG.2.2.10967.43682; 10.2139/ssrn.7582778; 10.5281/zenodo.23226205; 10.6084/m9.figshare.34231965 | Reuse for MVDIO, Referential Continuity and Identity-Preserving Constraints |
 | [R2000524](https://orkg.org/paper/R2000524) | From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO) | 10.13140/RG.2.2.12094.65603; 10.2139/ssrn.7590979; 10.5281/zenodo.23269323; 10.6084/m9.figshare.34327851 | Reuse for the Reconstruction Failure Mode taxonomy |
 | [R2001008](https://orkg.org/paper/R2001008) | Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution | 10.48550/arXiv.2610.37407 | Optional application context; no need to create a second Paper for the historical Zenodo v1 title match |
-| [R2003153](https://orkg.org/paper/R2003153) | From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO) | 10.13140/RG.2.2.13999.37285 | Existing DIO-MF Paper; use this ID, not a duplicate Paper |
+| [R2003153](https://orkg.org/paper/R2003153) | From Metric Values to Configurations: A Multi-Metric Methodology for Observing Digital Identity Representations within Digital Identity Optimization (DIO) | 10.13140/RG.2.2.13999.37285; 10.5281/zenodo.25141903; 10.5281/zenodo.25141904; 10.5281/zenodo.25264409 | Existing DIO-MF Paper; all verified Zenodo identifiers now registered; use this ID, not a duplicate Paper |
 
 ### DIO-MF metadata reconciliation
 
@@ -72,7 +73,7 @@ These resources should be reused as typed artifacts / references. They must not 
 
 ## 4. Independent literature not yet represented in ORKG
 
-The corrected read-only inventory did not find Paper records by DOI or exact title for these 14 independent sources:
+The latest read-only inventory did not find Paper records by DOI or exact title for these 13 independent scholarly works (15 identifier records):
 
 | Source | DOI / identifier | Intended role |
 |---|---|---|
@@ -88,14 +89,14 @@ The corrected read-only inventory did not find Paper records by DOI or exact tit
 | Moslemi et al. (2026), Heterogeneity in Entity Matching: A Survey and Experimental Analysis | [10.1016/j.datak.2026.102575](https://doi.org/10.1016/j.datak.2026.102575) | Independent entity-matching taxonomy and evidence |
 | Li et al. (2023), Entity Alignment for Temporal Knowledge Graphs via Adaptive Graph Networks | [10.1016/j.knosys.2023.110631](https://doi.org/10.1016/j.knosys.2023.110631) | Temporal entity alignment context |
 | Noy et al. (2019), Industry-Scale Knowledge Graphs: Lessons and Challenges | [10.1145/3329781.3332266](https://doi.org/10.1145/3329781.3332266) | Industry-scale knowledge-graph integration context |
-| Classifying and Addressing the Diversity of Errors in Retrieval-Augmented Generation Systems (2025) | [arXiv:2510.13975](https://arxiv.org/abs/2510.13975) | Independent RAG error taxonomy; not interchangeable with DIO failure modes |
+| Leung et al. (2026), Classifying and Addressing the Diversity of Errors in Retrieval-Augmented Generation Systems | EACL 2026 DOI [10.18653/v1/2026.eacl-long.147](https://doi.org/10.18653/v1/2026.eacl-long.147); earlier arXiv preprint DOI [10.48550/arXiv.2510.13975](https://doi.org/10.48550/arXiv.2510.13975) | Independent RAG pipeline-stage taxonomy; one scholarly work with two identifiers, not interchangeable with DIO reconstruction-failure modes |
 
-The two GEO identifiers (KDD DOI and arXiv DOI) refer to the same scholarly work and should normally be consolidated into one ORKG Paper with both DOI identifiers, not entered as two independent comparison profiles.
+The two GEO identifiers (KDD DOI and arXiv DOI) refer to the same scholarly work and should normally be consolidated into one ORKG Paper with both DOI identifiers, not entered as two independent comparison profiles. The same applies to the Leung et al. RAG-error taxonomy: use its EACL 2026 DOI as the primary published identifier and retain arXiv:2510.13975 as the earlier preprint identifier on the same Paper.
 
 ## 5. Recommended ORKG build strategy
 
 1. Reuse existing DIO/ODI Paper records and artifacts above.
-2. Reconcile R2003153's DOI identifiers as a separate guarded metadata update.
+2. DIO-MF Paper R2003153 DOI reconciliation is complete and verified; no further update is required.
 3. Create ORKG Paper records only for independent sources that will be used in the final 15×5 comparison or its long source description. Prefer one Paper per scholarly work, retaining multiple version/publication DOIs when appropriate.
 4. Create only five profile Contributions for the five visible comparison columns: SEO, GEO, Answer Engine Optimization, source-scoped AIO*, DIO. Additional papers support cell-level claims; they do not automatically become columns.
 5. Keep all source-specific citations and locators in the comparison cells / contribution descriptions and Comparison reference list.
@@ -103,4 +104,4 @@ The two GEO identifiers (KDD DOI and arXiv DOI) refer to the same scholarly work
 
 ## 6. Write boundary
 
-This inventory run performed GET requests only. No Papers, Contributions, resources, statements, Comparisons, DOI identifiers or publication metadata were created or modified. Published Comparison v1 remains unchanged.
+This latest inventory run performed GET requests only. No Papers, Contributions, resources, statements or Comparisons were created or modified in the run. The separate, previously authorized DOI update to existing Paper R2003153 is documented above. Published Comparison v1 remains unchanged.
