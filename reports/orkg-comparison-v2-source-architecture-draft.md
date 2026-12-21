@@ -99,7 +99,7 @@ The Agentic Commit-Boundary Paper `R2001008` remains optional application contex
 
 ### 6.1 Read-only predicate preflight
 
-The current mutable Comparison head exposes ten existing dimension predicates (IDs listed in §6). The expanded read-only search for all five proposed v2 additions found **no exact label matches** and no semantically equivalent candidates for four dimensions.
+At the pre-write inspection, the mutable Comparison head exposed ten existing dimension predicates (IDs listed in §6). The expanded read-only search found no exact label matches and no semantically equivalent candidates for four of the five proposed additions.
 
 The only review candidate was ORKG predicate `P197089 — failure mode`, returned for the generic search term “failure mode” against dimension 14. It is not equivalent to `Reconstruction-failure coverage and diagnosis`: the latter is a comparison dimension about the extent and diagnostic capability of each approach, not simply a binary or categorical failure-mode property. Do not reuse P197089 as the table dimension without an explicit semantic argument.
 
@@ -107,7 +107,7 @@ The preflight query for “mechanism” and “pathway” also returned generic 
 
 **Executed decision:** five comparison-specific predicates were created and read back as `P234005`–`P234009`. The generic predicate `P197089 — failure mode` and the other partially similar candidates were rejected as non-equivalent. The final fixed-predicate check uses canonical IDs `P14` and `P15001`; `P14` has homonymous labels in ORKG, so global label uniqueness is not assumed.
 
-Read-only preflight workflow: [#50894257570](https://github.com/dan-beranek/api-integr-runner/actions/runs/50894257570). No predicates or other graph objects were created or changed.
+The pre-write predicate preflight was read-only. The subsequent controlled execution created the five approved predicates `P234005`–`P234009`; the full read-back is recorded in the execution result manifest.
 
 ### 6.1.1 Predicate semantics and value boundaries
 
@@ -119,7 +119,7 @@ The five candidate Property definitions and draft request bodies are recorded in
 - Reconstruction-failure coverage and diagnosis (14) describes the coverage and diagnostic scope of an approach. P197089 (`failure mode`) is not equivalent and remains rejected.
 - Measurement approach and evidence maturity (15) describes object of observation, unit of analysis, evidence-generation design and maturity; P233018 describes measurability/observable traces.
 
-Each proposed Property payload contains only the label, a semantic description and `extraction_method: MANUAL`, following the existing publisher pattern. The exact-label GET check must be repeated immediately before an authorized POST, and each created Property must be read back and checked. No Property has been created.
+The executed Property requests used the ORKG-supported basic payload fields `label` and `extraction_method: MANUAL`. The richer semantic definitions and value guidance remain in the versioned project manifest because the predicate creation endpoint accepts only the basic property metadata used here. Every created predicate passed an exact-ID read-back.
 
 ## 6. Predicate and contents plan
 
@@ -127,21 +127,21 @@ The 10 v1 dimensions reuse the selected predicate IDs already verified in the he
 
 `P233014`, `P233015`, `P228003`, `P33`, `P233016`, `P233017`, `P233018`, `P233019`, `P233020`, `P233021`.
 
-The five v2 additions require exact predicate lookups before creating anything:
+The five v2 additions passed final exact-label and semantic-candidate checks before creation. Their verified IDs are:
 
-1. Visibility pathway / mechanism
-2. Entity resolution and reference integrity
-3. Temporal, relational and contextual continuity
-4. Reconstruction-failure coverage and diagnosis
-5. Measurement approach and evidence maturity
+1. Visibility pathway / mechanism — `P234005`
+2. Entity resolution and reference integrity — `P234006`
+3. Temporal, relational and contextual continuity — `P234007`
+4. Reconstruction-failure coverage and diagnosis — `P234008`
+5. Measurement approach and evidence maturity — `P234009`
 
-Do not create a duplicate predicate if an exact or semantically equivalent predicate exists. Record the chosen predicate ID and its label before building the 15 selected paths.
+The IDs and labels are stored in the execution result manifest and were used in the published 15-path table.
 
 The final table shape must be exactly 15 selected paths × 5 profile sources = 75 cells. Every cell must have either a supported statement with a source locator/evidence class, or an explicit NS/interpretation status; blank cells are not acceptable.
 
 ### 6.2 Draft Contribution contents and validation
 
-The draft values for the five v2-specific profile Contributions are stored in `data/orkg-comparison-v2-contribution-contents-draft.json`. It contains 75 non-empty cell entries across five profiles and 15 dimensions, the five verified Concept IDs, and the proposed predicate mapping. The first ten dimensions use the current v1 predicate IDs; the five new dimensions retain proposed labels with no predicate ID until approved/created.
+The source values for the five v2-specific profile Contributions are stored in `data/orkg-comparison-v2-contribution-contents-draft.json`. It contains 75 non-empty cell entries across five profiles and 15 dimensions and the five verified Concept IDs. The first ten dimensions use the original predicate IDs; the five additional dimensions map to the created IDs `P234005`–`P234009`.
 
 The source-content register remains an evidence/design artifact rather than the runtime write queue. It contains five profiles × 15 dimensions = 75 populated cells, no empty values and no missing source-locator records. **All 75 cell locators are verified against full text.** At execution, the deterministic builder resolved all five predicates, the GEO/AEO Paper anchors and the fixed predicate IDs, then generated five complete Contribution payloads.
 
@@ -152,9 +152,9 @@ The source-content register remains an evidence/design artifact rather than the 
 - **5 new DIO cells:** full-text locators from MVDIO, the Reconstruction Failure Modes Taxonomic Note and DIO-MF v0.1.1 (`VERIFIED_FULL_TEXT_PAGES`).
 - **30 inherited SEO/AIO*/DIO cells:** the ten original dimensions in each of these profiles have now been checked against the exact DIO Conceptual Framework v1.1.0 PDF (`VERIFIED_FULL_TEXT_PAGES`). The confirmed locators are: §§2.1–2.2.1, printed pp. 4–5 for primary object; §2.1, printed pp. 4–5 for visibility locus and objective; §§2.1, 2.2.4 and 2.2.6, printed pp. 4–7 for approach; §2.2.1 p. 5 for object boundedness; §2.2.2 p. 5 for transparency; §2.2.3 p. 6 for measurability; §2.2.4 p. 6 for intervention scope; §2.2.5 pp. 6–7 for correction/reversibility; and §2.2.6 p. 7 for skill requirements.
 
-**Exact source identity is confirmed:** the PDF stored in the user's private `workspace-notes` hand-off folder is 101,233 bytes and 19 physical pages. Its SHA-256 is `30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381`; its MD5 is `129d7412a340c2bc14a1ad2959f2f738`, matching the Zenodo v1.1.0 file checksum for record 23305929. The complete page-labelled extraction is preserved privately at [`workspace-notes/HAND-OFF/DIO-Conceptual-Framework-v1.1.0-page-audit.md`](https://github.com/dan-beranek/workspace-notes/blob/main/HAND-OFF/DIO-Conceptual-Framework-v1.1.0-page-audit.md). A fresh structural check confirms: 5 profiles; 15 dimensions each; 75 populated cells; 0 empty values; 0 missing locator records; 75 full-text verified cells; 0 provisional inherited locators; 0 public ORKG writes.
+**Exact source identity is confirmed:** the PDF stored in the user's private `workspace-notes` hand-off folder is 101,233 bytes and 19 physical pages. Its SHA-256 is `30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381`; its MD5 is `129d7412a340c2bc14a1ad2959f2f738`, matching the Zenodo v1.1.0 file checksum for record 23305929. The complete page-labelled extraction is preserved privately at [`workspace-notes/HAND-OFF/DIO-Conceptual-Framework-v1.1.0-page-audit.md`](https://github.com/dan-beranek/workspace-notes/blob/main/HAND-OFF/DIO-Conceptual-Framework-v1.1.0-page-audit.md). The evidence-register check confirms: 5 profiles; 15 dimensions each; 75 populated cells; 0 empty values; 0 missing locator records; 75 full-text verified cells; 0 provisional inherited locators. The public ORKG writes and their read-back are recorded separately in the execution result manifest.
 
-The GEO and AEO Contribution payloads are associated with their forthcoming Paper records (Aggarwal et al. KDD 2024 and Watanabe & Nakayashiki 2026). Their ORKG Paper IDs remain intentionally null until those Papers are registered. SEO, AIO* and DIO Contributions are associated with the existing DIO Conceptual Framework Paper `R2000437`.
+The GEO profile Contribution `R2005146` is anchored to Paper `R2005120` (Aggarwal et al., KDD 2024); the AEO profile Contribution `R2005147` is anchored to Paper `R2005129` (Watanabe & Nakayashiki, 2026). SEO, AIO* and DIO Contributions reuse the existing DIO Conceptual Framework Paper `R2000437`.
 
 ### 6.3 Offline Contribution payload plan
 
@@ -163,8 +163,8 @@ The deterministic builder is `scripts/orkg_comparison_v2_build_contribution_payl
 The plan contains **exactly five profile Contributions**, not one Contribution per source Paper:
 
 - SEO, AIO* and DIO use the existing DIO Conceptual Framework Paper `R2000437` as their profile anchor.
-- GEO uses the forthcoming Paper for `geo_foundational_kdd_2024` (Aggarwal et al., KDD 2024).
-- AEO uses the forthcoming Paper for `aeo_field_study` (Watanabe & Nakayashiki, 2026).
+- GEO uses Paper `R2005120` for `geo_foundational_kdd_2024` (Aggarwal et al., KDD 2024).
+- AEO uses Paper `R2005129` for `aeo_field_study` (Watanabe & Nakayashiki, 2026).
 
 Each profile plan contains 16 literal records (one description plus 15 dimension values) and 17 planned statements (description, link to the canonical concept, and 15 dimension values). That yields 75 dimension-value statements across the five Contributions. The 13 external scholarly Papers in the source manifest (16 DOI/version identifiers, with same-work versions kept together) are bibliographic sources and evidence anchors; non-profile supporting Papers do **not** receive their own Contributions or Comparison columns.
 
