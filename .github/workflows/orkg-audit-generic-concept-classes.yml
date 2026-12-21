@@ -1,0 +1,32 @@
+name: ORKG — Generic concept class audit (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_audit_generic_concept_classes.py
+      - .github/workflows/orkg-audit-generic-concept-classes.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-audit-generic-concept-classes
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: contains(github.event.head_commit.message, '[ORKG_READ_ONLY]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_audit_generic_concept_classes.py
+      - name: Read available concept classes
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_audit_generic_concept_classes.py
+
+# [ORKG_READ_ONLY] Inspect actual ORKG class names/definitions before creating any media-theory concepts.
