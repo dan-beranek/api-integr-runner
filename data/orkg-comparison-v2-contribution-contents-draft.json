@@ -894,32 +894,75 @@
           "predicate_id": null,
           "proposed_predicate": "11. Visibility pathway / mechanism",
           "evidence_code": "P/S",
-          "value": "**[P/S]** A human or machine observer reconstructs identity from distributed representations within a declared observation domain. The Semantic Connectome models mutually conditioned, non-sequential dimensions rather than a universal linear pipeline. (Beránek, MVDIO, 2026, Abstract; DIO/ODI Reference Vocabulary v0.2.3, concepts Observer, Observation Domain, Reconstruction Mechanism and Semantic Connectome.)",
-          "locator_status": "VERIFIED_ABSTRACT_AND_REFERENCE_MODEL"
+          "value": "**[P/S]** A human or machine observer reconstructs identity from distributed representations within a declared observation domain. The Semantic Connectome is a finer-grained candidate model of the same dynamic object; its dimensions are mutually conditioned rather than a universal linear pipeline. (Beránek, MVDIO, 2026, §3.1, p. 5 and §4.1, p. 7; DIO/ODI Reference Vocabulary v0.2.3, concepts Observer, Observation Domain, Reconstruction Mechanism and Semantic Connectome.)",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
+          "source_locators": [
+            {
+              "source": "Beránek (2026), Minimum Viable Digital Identity Optimization (DIO), DOI 10.5281/zenodo.23226205",
+              "locator": "§3.1, p. 5; §4.1, p. 7",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
+            },
+            {
+              "source": "DIO/ODI Reference Vocabulary, live v0.2.3",
+              "locator": "SKOS concepts Observer, Observation Domain, Reconstruction Mechanism and K6 (preferred label: Semantic Connectome)",
+              "verification": "DIRECT_GITHUB_SOURCE_REVIEW"
+            }
+          ]
         },
         {
           "dimension": "12. Entity resolution and reference integrity",
           "predicate_id": null,
           "proposed_predicate": "12. Entity resolution and reference integrity",
           "evidence_code": "P/S",
-          "value": "**[P/S]** Central DIO concern: distinguish the entity from its representations and preserve legitimate reference across sources, languages, contexts and time; MVDIO introduces Referential Continuity and Identity-Preserving Constraints. (Beránek, MVDIO, 2026, Abstract; DIO/ODI Reference Vocabulary v0.2.3, concepts Referential Continuity, Distributed Digital Representational State and Identity-Preserving Constraints.)",
-          "locator_status": "VERIFIED_ABSTRACT_AND_REFERENCE_MODEL"
+          "value": "**[P/S]** Central DIO concern: distinguish the entity from its representations and preserve legitimate reference across sources, languages, contexts and time. MVDIO defines Referential Continuity as continuity through legitimate change and introduces Identity-Preserving Constraints for deciding whether differing reconstructions remain anchored to the same referent. (Beránek, MVDIO, 2026, §2.1, p. 4 and §5.1, p. 8; DOI 10.5281/zenodo.23226205.)",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
+          "source_locators": [
+            {
+              "source": "Beránek (2026), Minimum Viable Digital Identity Optimization (DIO), DOI 10.5281/zenodo.23226205",
+              "locator": "§2.1, p. 4; §5.1, p. 8",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
+            }
+          ]
         },
         {
           "dimension": "13. Temporal, relational and contextual continuity",
           "predicate_id": null,
           "proposed_predicate": "13. Temporal, relational and contextual continuity",
           "evidence_code": "P/S",
-          "value": "**[P/S]** MVDIO, Crisis and the Reference Model address referential continuity, temporality, relationship and contextual adequacy. Keep Semantic Connectome dimensions non-sequential; the model is not a linear pipeline. (Beránek, MVDIO, 2026, Abstract; Crisis of Entity Resolution, 2026, Abstract; Reference Vocabulary v0.2.3, Relationship, Referential Continuity and temporal/contextual failure concepts.)",
-          "locator_status": "VERIFIED_ABSTRACT_AND_REFERENCE_MODEL"
+          "value": "**[P/S]** MVDIO treats reconstruction as observer- and context-dependent, requiring a declared observation domain; it distinguishes legitimate identity change from discontinuity and contextual inadequacy. The later Taxonomic Note sharpens temporal and contextual branches without treating them as one phenomenon. The Semantic Connectome is non-sequential. (Beránek, MVDIO, §§2.1, 4–4.1 and 7.2–7.4, pp. 4, 6–7 and 9; Taxonomic Note, §§4–5, p. 5.)",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
+          "source_locators": [
+            {
+              "source": "Beránek (2026), Minimum Viable Digital Identity Optimization (DIO), DOI 10.5281/zenodo.23226205",
+              "locator": "§2.1, p. 4; §§4–4.1, pp. 6–7; §§7.2–7.4, p. 9",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
+            },
+            {
+              "source": "Beránek (2026), From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note, DOI 10.5281/zenodo.23269323",
+              "locator": "§§4–5, p. 5",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
+            }
+          ]
         },
         {
           "dimension": "14. Reconstruction-failure coverage and diagnosis",
           "predicate_id": null,
           "proposed_predicate": "14. Reconstruction-failure coverage and diagnosis",
           "evidence_code": "P",
-          "value": "**[P]** The DIO/ODI corpus proposes a non-exclusive multi-level taxonomy: one root, four branches and eight leaves—Referential Reconstruction Failures (Entity Substitution, Merge Failure, Split Failure, Entity Omission); Semantic Coherence Failures (Semantic Fragmentation); Temporal Reconstruction Failures (Temporal Discontinuity, Temporal Misalignment); and Contextual Adequacy Failures (Contextual Displacement). Identity Collapse remains phenomenon-level; Semantic Vulnerability is a robustness-related property, not a realized failure mode. The taxonomy is a diagnostic proposal, not evidence of prevalence or validated detection performance. (Beránek, Reconstruction Failure Modes: A Taxonomic Note, 2026, Abstract; DIO/ODI Reference Model v0.9.0, current hierarchy in `docs/terminology.md`; live Reference Vocabulary v0.2.3.)",
-          "locator_status": "VERIFIED_ABSTRACT_AND_REFERENCE_MODEL"
+          "value": "**[P]** The DIO/ODI corpus proposes a non-exclusive multi-level taxonomy: one root, four branches and eight leaves—Referential Reconstruction Failures (Entity Substitution, Merge Failure, Split Failure, Entity Omission); Semantic Coherence Failures (Semantic Fragmentation); Temporal Reconstruction Failures (Temporal Discontinuity, Temporal Misalignment); and Contextual Adequacy Failures (Contextual Displacement). Identity Collapse remains phenomenon-level; Semantic Vulnerability is a robustness-related property, not a realized failure mode. The taxonomy is a diagnostic proposal, not evidence of prevalence or validated detection performance. (Beránek, Taxonomic Note, §1, p. 2 and §§6–8, pp. 6–7; DOI 10.5281/zenodo.23269323.)",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
+          "source_locators": [
+            {
+              "source": "Beránek (2026), From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note, DOI 10.5281/zenodo.23269323",
+              "locator": "§1, p. 2; §§6–8, pp. 6–7",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
+            },
+            {
+              "source": "Beránek (2026), Minimum Viable Digital Identity Optimization (DIO), DOI 10.5281/zenodo.23226205",
+              "locator": "§7, pp. 9–10",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
+            }
+          ]
         },
         {
           "dimension": "15. Measurement approach and evidence maturity",
