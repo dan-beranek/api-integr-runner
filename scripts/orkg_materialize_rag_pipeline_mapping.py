@@ -138,6 +138,28 @@ def find_exact_predicates(token: str, label: str) -> list[dict]:
         if item.get("label") == label
     ]
 
+def verify_class_by_search(token: str, class_id: str, label: str, expected_uri: str | None = None) -> dict:
+    """Verify a class through the searchable collection endpoint, not the flaky detail endpoint."""
+    params = urlencode({"q": label, "exact": "true", "page": 0, "size": 100})
+    payload = common.get_json(
+        f"{common.ORKG_BASE}/api/classes?{params}",
+        headers=common.api_headers(token),
+    )
+    matches = [
+        item for item in common.page_content(payload, "ORKG class search")
+        if item.get("id") == class_id and item.get("label") == label
+    ]
+    if len(matches) != 1:
+        raise common.SafeFailure(
+            f"Expected exactly one searchable ORKG class {class_id!r} labelled {label!r}; found {len(matches)}."
+        )
+    if expected_uri and matches[0].get("uri") != expected_uri:
+        raise common.SafeFailure(
+            f"ORKG class {class_id} has a different URI from the reviewed class."
+        )
+    return matches[0]
+
+
 def ensure_uri_resource(token: str, label: str, uri: str, class_id: str, class_label: str) -> tuple[str, bool]:
     matches = common.find_resources_by_uri(token, uri)
     if len(matches) > 1:
@@ -183,9 +205,18 @@ def main() -> int:
         if not user.get("id"):
             raise common.SafeFailure("Authenticated ORKG profile could not be verified.")
 
-        common.verify_entity(token, "classes", PROCESS_CLASS, "process")
-        common.verify_entity(token, "classes", CREATIVE_WORK_CLASS, "CreativeWork")
-        common.verify_entity(token, "classes", CONCEPT_CLASS, "concept")
+        verify_class_by_search(
+            token, PROCESS_CLASS, "process",
+            "http://purl.obolibrary.org/obo/BFO_0000015",
+        )
+        verify_class_by_search(token, CONCEPT_CLASS, "concept")
+        # CreativeWork is already used and read-back verified by the existing
+        # Agentic ER mapping resource; validate that concrete typed instance.
+        common.verify_entity(
+            token, "resources", "R2001010",
+            "DIO/ODI-Informed Agentic Entity Resolution: Commit-Boundary Architecture Mapping",
+            expected_class=CREATIVE_WORK_CLASS,
+        )
         common.verify_entity(token, "predicates", HAS_PART, "has part")
         common.verify_entity(token, "predicates", IS_PART_OF, "is part of")
         common.verify_entity(token, "predicates", CITES, "Cites")
@@ -470,6 +501,6 @@ def main() -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-# The preceding attempt returned HTTP 500 during the pre-write URI lookup; logs confirmed that production writes had not started.
-# This retry therefore starts from an unchanged ORKG graph and repeats the complete idempotent preflight.
+# Previous pre-write attempts exposed transient resource and class detail-endpoint HTTP 500 responses.
+# They both failed before production writes; use collection search for the BFO process class.
 # [ORKG_WRITE] Mirror the reviewed 7-stage RAG pipeline and 26 non-deterministic may-contribute-to links to eight DIO reconstruction failure modes; preserve the canonical failure taxonomy and protected DIO/Thesis bibliography.
