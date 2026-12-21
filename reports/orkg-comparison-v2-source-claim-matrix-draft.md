@@ -1,7 +1,7 @@
 # ORKG Comparison v2 — Source-to-Claim Matrix
 
-**Status:** editorial working draft on branch `orkg-comparison-v2-source-claim-matrix`  
-**Scope:** planning only. No ORKG resources, Contributions, Comparison contents, DOI metadata, or publications were changed.
+**Status:** editorial working draft on `main`; source-locator register partially verified  
+**Scope:** planning and evidence preparation. The published Comparison v1 and its contents remain unchanged. The separate DIO-MF source Paper R2003153 has had its DOI identifiers reconciled; no Comparison v2 resources or Contributions have yet been created.
 
 ## 1. Release objective
 
@@ -32,7 +32,7 @@ The title is intentionally search-oriented. It does not imply that all listed co
 
 **Proposed long description (ORKG Comparison description):**
 
-> This multi-source Comparison examines SEO, Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), AI Optimization (AIO), and Digital Identity Optimization (DIO) across fifteen analytical dimensions. It retains the ten dimensions of the earlier Comparison and adds visibility pathways, entity resolution and reference integrity, temporal/relational/contextual continuity, reconstruction-failure diagnosis, and measurement validity/evidence maturity.
+> This multi-source Comparison examines SEO, Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), AI Optimization (AIO), and Digital Identity Optimization (DIO) across fifteen analytical dimensions. It retains the ten dimensions of the earlier Comparison and adds visibility pathways, entity resolution and reference integrity, temporal/relational/contextual continuity, reconstruction-failure diagnosis, and measurement approach/evidence maturity.
 >
 > The comparison draws on the original Beránek (2026) conceptual characterization, subsequent DIO/ODI publications and research artifacts, and independent literature on SEO, GEO, AEO, entity matching and AI-search measurement. AIO is retained as a source-scoped term used in Beránek (2026), Chapter 2; it is not presented as a universally standardized category. GEO and AEO are separately described, with AEO explicitly expanded as Answer Engine Optimization. Other uses of the acronym AEO exist and are not treated as equivalent.
 >
@@ -43,6 +43,8 @@ The title is intentionally search-oriented. It does not imply that all listed co
 > The Comparison is a structured conceptual synthesis, not a systematic literature review, empirical benchmark or validation of DIO. Its measurement dimension compares the methodological orientation of each approach—what phenomenon or construct it seeks to observe, what its unit of analysis is, and what kind of evidence it relies on. It does not set individual metric catalogues against one another. The DIO Measurement Methodology is a draft that articulates an entity-centred, configuration-oriented way of observing distributed identity representations, their provenance, relations and cross-layer coherence; it does not prescribe a validated composite DIO score.
 
 The long description must be adjusted after the final profile architecture and cell inventory are approved. Do not copy the existing v1 description wholesale: the five-profile and 15-dimension rationale needs to be explicit.
+
+**Versioning and DOI plan:** retain the existing Comparison lineage rooted at `R2004571`. Its published v1 snapshot `R2005107` and DOI `10.48366/R2005107` remain unchanged. After the new contents are complete and validated, create the next version from the existing Comparison's live data, publish it as v2, and explicitly request a new DOI (`assign_doi=true`). Record the resulting published-version ID and newly minted DOI from the ORKG response, then verify both by read-back. The v2 DOI must identify the v2 snapshot; it must not overwrite or reuse the v1 DOI. This follows the ORKG versioning workflow for immutable published comparisons and the API's explicit DOI-assignment parameter.
 
 ## 2. Source roles: do not flatten the evidence hierarchy
 
@@ -259,7 +261,7 @@ Recommended sequence:
 2. Create only the missing source-scoped Contributions needed to populate the revised comparison.
 3. Decide whether the table columns represent approaches (SEO/GEO/AEO/DIO, with AIO explicitly scoped) or source-specific profiles. Prefer approach profiles if cell-level citations can preserve the full evidence trail.
 4. Keep publication metadata and the claim-level source inventory synchronized.
-5. Create a new version of Comparison R2004571 only after the table is complete, read-back verified, and editorially approved. Preserve v1 and its DOI unchanged.
+5. Create a new version of Comparison R2004571 only after the table is complete, read-back verified, and editorially approved. Publish v2 with DOI assignment enabled; preserve v1 and DOI 10.48366/R2005107 unchanged.
 
 The ORKG Academy confirms that a Comparison can combine Contributions from multiple already-recorded Papers and that published Comparisons are persistent; revisions require a newer version. See:
 - https://academy.orkg.org/courses/comparison-course.html
@@ -270,13 +272,13 @@ The ORKG Academy confirms that a Comparison can combine Contributions from multi
 - [ ] Verify the exact current version DOI and page locators for every DIO/ODI source.
 - [ ] Inspect the full text of the primary DIO/ODI papers, not only abstracts or repository summaries.
 - [ ] Verify the full contents and bibliographic identity of the two SlideShare secondary materials; retain their secondary status.
-- [ ] Select independent SEO, AEO and GEO sources, prioritizing primary research, peer-reviewed literature and authoritative technical documentation.
+- [ ] Complete full-text review of the selected independent SEO, AEO and GEO sources; retain only sources that support a defined comparison claim.
 - [ ] Review independent GEO/AEO measurement and reproducibility studies, distinguishing publication date from the dates of experiments/data collection.
 - [ ] Finalize the term hierarchy and the comparison columns.
-- [ ] Complete the 15-dimension source-to-claim matrix with section/page-level locators.
+- [ ] Complete all 75 cells in the 15-dimension source-to-claim matrix with section/page-level locators or an explicit NS/interpretation status.
 - [ ] Validate that every proposed comparison cell is supported and that each source is represented accurately.
 - [ ] Record the exact v1-to-v2 change log.
-- [ ] Run ORKG preflight, integrity and read-back checks before any publication action.
+- [ ] Run ORKG preflight, integrity and read-back checks; publish v2 with a new DOI and verify the new published-version ID and DOI.
 
 ## 9. Editorial conclusion
 
