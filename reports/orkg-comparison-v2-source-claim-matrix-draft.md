@@ -1,7 +1,7 @@
 # ORKG Comparison v2 — Source-to-Claim Matrix
 
-**Status:** editorial working draft on `main`; source-locator register partially verified  
-**Scope:** planning and evidence preparation. The published Comparison v1 and its contents remain unchanged. The separate DIO-MF source Paper R2003153 has had its DOI identifiers reconciled; no Comparison v2 resources or Contributions have yet been created.
+**Status:** published v2; editorial source-to-claim register retained as a versioned working document. All 75 comparison-cell locators were verified against source text.  
+**Scope:** source evidence and claim-level provenance for the published Comparison v2. The public Comparison v2 snapshot is `R2005150`, DOI `10.48366/R2005150`; its mutable lineage head is `R2004571`. The published v1 snapshot `R2005107`, DOI `10.48366/R2005107`, remains unchanged. The separate DIO-MF source Paper `R2003153` retains its reconciled DOI identifiers.
 
 ## 1. Release objective
 
@@ -44,7 +44,7 @@ The title is intentionally search-oriented. It does not imply that all listed co
 
 The long description must be adjusted after the final profile architecture and cell inventory are approved. Do not copy the existing v1 description wholesale: the five-profile and 15-dimension rationale needs to be explicit.
 
-**Versioning and DOI plan:** retain the existing Comparison lineage rooted at `R2004571`. Its published v1 snapshot `R2005107` and DOI `10.48366/R2005107` remain unchanged. After the new contents are complete and validated, create the next version from the existing Comparison's live data, publish it as v2, and explicitly request a new DOI (`assign_doi=true`). Record the resulting published-version ID and newly minted DOI from the ORKG response, then verify both by read-back. The v2 DOI must identify the v2 snapshot; it must not overwrite or reuse the v1 DOI. This follows the ORKG versioning workflow for immutable published comparisons and the API's explicit DOI-assignment parameter.
+**Versioning and DOI outcome:** the existing lineage rooted at `R2004571` now contains two published snapshots. The v1 snapshot `R2005107` retains DOI `10.48366/R2005107`; the v2 snapshot is `R2005150`, DOI `10.48366/R2005150`. ORKG returned the new snapshot Location and DOI during the one-shot publish request with `assign_doi=true`; both were verified by direct GET. The v1 snapshot and DOI were re-read after publication and remained unchanged.
 
 ## 2. Source roles: do not flatten the evidence hierarchy
 
@@ -418,4 +418,12 @@ For every quantitative statement, record the study setting, date of data collect
 - Treat Cross-Metric Pattern Analysis (CMPA) as a distinct cross-configuration analytical layer, not as an overall score or a substitute for interpreting the underlying observations.
 - Cite DOI 10.5281/zenodo.25264409 as the Zenodo v0.1.1 Version DOI (verified against the Zenodo record API), while documenting that the GitHub methodology repository still identifies v0.1.0 as its current scholarly framework version. Do not infer repository release alignment from the Zenodo record alone.
 - Do not equate every generic RAG error with a DIO Reconstruction Failure Mode. Retrieval failure, hallucination, factual error, provenance/source-quality failure and referential identity failure are distinct categories; the DIO×RAG mapping is a derived, non-normative projection, not evidence that these concepts are synonyms or causally equivalent.
+
+## 14. Published Comparison v2 — execution record
+
+The public graph update is complete. The Comparison's current working lineage head is [`R2004571`](https://orkg.org/resource/R2004571), and the newly published snapshot is [`R2005150`](https://orkg.org/resource/R2005150), DOI [`10.48366/R2005150`](https://doi.org/10.48366/R2005150).
+
+The published v2 contains five profile Contributions (SEO `R2005145`, GEO `R2005146`, AEO `R2005147`, AIO* `R2005148`, DIO `R2005149`), 15 analytical dimensions and 75 non-empty cells. The source Paper corpus contains 13 works with 16 DOI/version identifiers. The published v1 snapshot `R2005107` and DOI `10.48366/R2005107` were preserved as the prior version in the same Comparison lineage.
+
+The execution record, including the read-back results for every batch, is maintained in [`data/orkg-comparison-v2-execution-results.json`](https://github.com/dan-beranek/api-integr-runner/blob/main/data/orkg-comparison-v2-execution-results.json). The final publish workflow is [run 50913598284](https://github.com/dan-beranek/api-integr-runner/actions/runs/50913598284).
 
