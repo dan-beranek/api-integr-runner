@@ -11,11 +11,13 @@ from __future__ import annotations
 import json
 import re
 import sys
+import hashlib
 import unicodedata
 from pathlib import Path
 from urllib.parse import urlencode
 
 import orkg_publish_manifest_dataset as common
+import orkg_comparison_v2_build_contribution_payloads as contribution_builder
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTROL = ROOT / "ops/orkg-comparison-v2-execution-control.json"
@@ -301,6 +303,296 @@ def stage_b_predicates(token: str, results: dict) -> None:
     }
     write_json(RESULTS, results)
 
+
+CONCEPTS = {
+    "SEO": ("R2004566", "Search Engine Optimization (SEO)"),
+    "GEO": ("R2004579", "Generative Engine Optimization (GEO)"),
+    "AEO": ("R2004580", "Answer Engine Optimization (AEO)"),
+    "AIO": ("R2004567", "AI Optimization (AIO)"),
+    "DIO": ("R2000483", "Digital Identity Optimization"),
+}
+
+PROFILE_ORDER = ["SEO", "GEO", "AEO", "AIO", "DIO"]
+
+def verify_v2_contribution(token: str, contribution_id: str, payload_profile: dict, predicate_ids: dict[str, str]) -> dict:
+    contribution_label = payload_profile["contribution_label"]
+    concept_id = payload_profile["concept_resource_id"]
+    resource = common.get_json(
+        f"{common.ORKG_BASE}/api/resources/{contribution_id}",
+        headers=common.api_headers(token),
+    )
+    if (
+        resource.get("id") != contribution_id
+        or resource.get("label") != contribution_label
+        or "Contribution" not in (resource.get("classes") or [])
+    ):
+        raise common.SafeFailure(f"Contribution {contribution_id} failed exact ID, label or class verification.")
+
+    statements = common.get_statements(token, subject_id=contribution_id)
+    expected_literals = {
+        predicate_ids["description"]: payload_profile["contribution_description"],
+    }
+    for statement in payload_profile["statement_plan"]:
+        if statement.get("statement_kind") == "dimension_value":
+            expected_literals[statement["predicate_id"]] = next(
+                item["value"]
+                for item in payload_profile["literal_plan"]
+                if item["literal_id"] == statement["literal_id"]
+            )
+
+    expected_predicate_ids = set(expected_literals) | {predicate_ids["related_to"]}
+    observed: dict[str, list[dict]] = {}
+    for statement in statements:
+        predicate_id = (statement.get("predicate") or {}).get("id")
+        observed.setdefault(predicate_id, []).append(statement.get("object") or {})
+
+    if (
+        len(statements) != 17
+        or set(observed) != expected_predicate_ids
+        or any(len(values) != 1 for values in observed.values())
+    ):
+        raise common.SafeFailure(f"Contribution {contribution_id} does not contain exactly 17 expected statements.")
+
+    for predicate_id, expected_value in expected_literals.items():
+        literal_id = observed[predicate_id][0].get("id")
+        if not literal_id:
+            raise common.SafeFailure(f"Contribution {contribution_id} has a missing literal for {predicate_id}.")
+        literal = common.get_json(
+            f"{common.ORKG_BASE}/api/literals/{literal_id}",
+            headers=common.api_headers(token),
+        )
+        if literal.get("label") != expected_value or literal.get("datatype") != "xsd:string":
+            raise common.SafeFailure(f"Contribution {contribution_id} literal verification failed for {predicate_id}.")
+
+    related_object = observed[predicate_ids["related_to"]][0]
+    if related_object.get("id") != concept_id:
+        raise common.SafeFailure(f"Contribution {contribution_id} points to the wrong canonical Concept.")
+
+    return {
+        "contribution_id": contribution_id,
+        "contribution_label": contribution_label,
+        "concept_id": concept_id,
+        "statement_count": len(statements),
+        "literal_count": len(expected_literals),
+        "verified": True,
+    }
+
+def stage_c_contributions(token: str, results: dict) -> None:
+    if results.get("stages", {}).get("A", {}).get("status") != "complete":
+        raise common.SafeFailure("Stage C is blocked until batch A Papers are complete.")
+    if results.get("stages", {}).get("B", {}).get("status") != "complete":
+        raise common.SafeFailure("Stage C is blocked until batch B predicates are complete.")
+    if len(results.get("papers", {})) != 13:
+        raise common.SafeFailure("Stage C requires all 13 verified source Papers.")
+    if len(results.get("predicates", {})) != 5:
+        raise common.SafeFailure("Stage C requires all five verified new predicates.")
+
+    contents = read_json(ROOT / "data/orkg-comparison-v2-contribution-contents-draft.json")
+    paper_manifest = read_json(PAPERS_MANIFEST)
+
+    # Re-check all ten existing Comparison predicates by exact ID and label.
+    for dimension, predicate_id in EXISTING_DIMENSIONS.items():
+        expected_label = contribution_builder.ALL_DIMENSION_LABELS[dimension]
+        common.verify_entity(token, "predicates", predicate_id, expected_label)
+
+    # Verify the five newly created predicates by exact ID and label.
+    resolved_dimensions: dict[str, str] = {}
+    for dimension in DIMENSION_KEYS:
+        record = results["predicates"].get(dimension)
+        if not record or not record.get("predicate_id"):
+            raise common.SafeFailure(f"Missing verified predicate result for {dimension!r}.")
+        predicate_id = record["predicate_id"]
+        common.verify_entity(token, "predicates", predicate_id, dimension.split(". ", 1)[1])
+        resolved_dimensions[dimension] = predicate_id
+
+    # Final exact-label GET checks immediately before any Contribution POST.
+    fixed = {}
+    for key, (predicate_id, label) in FIXED_PREDICATES.items():
+        matches = predicate_lookup(token, label, exact=True)
+        if len(matches) != 1 or matches[0].get("id") != predicate_id:
+            raise common.SafeFailure(f"Final exact-label predicate check failed for {label!r}; expected only {predicate_id}.")
+        common.verify_entity(token, "predicates", predicate_id, label)
+        fixed[key] = predicate_id
+
+    # Verify all five canonical Concept nodes and their exact expected classes.
+    concept_ids = {}
+    for profile_key in PROFILE_ORDER:
+        concept_id, concept_label = CONCEPTS[profile_key]
+        concept = common.verify_entity(
+            token, "resources", concept_id, concept_label,
+            expected_class="C139003",
+        )
+        concept_ids[profile_key] = concept["id"]
+
+    # Resolve GEO and AEO anchor Papers from the read-back results of batch A.
+    geo_paper_id = results["papers"].get("geo_foundational_kdd_2024", {}).get("paper_id")
+    aeo_paper_id = results["papers"].get("aeo_field_study", {}).get("paper_id")
+    if geo_paper_id != "R2005120" or aeo_paper_id != "R2005129":
+        raise common.SafeFailure("GEO/AEO anchor Paper IDs differ from the verified batch A results.")
+
+    resolution = {
+        "dimensions": resolved_dimensions,
+        "paper_ids": {"GEO": geo_paper_id, "AEO": aeo_paper_id},
+        "fixed": fixed,
+    }
+    resolved_predicates, resolved_papers = contribution_builder.normalize_resolution(resolution)
+    payload_plan = contribution_builder.build(
+        contents,
+        paper_manifest,
+        resolved_predicates,
+        resolved_papers,
+        fixed_preflight_confirmed=True,
+    )
+    if (
+        payload_plan.get("all_five_payloads_ready") is not True
+        or len(payload_plan.get("profiles") or []) != 5
+        or payload_plan.get("comparison", {}).get("target_profile_value_statements") != 75
+        or any(profile.get("payload_ready") is not True or not profile.get("payload") for profile in payload_plan["profiles"])
+    ):
+        raise common.SafeFailure("Offline builder did not produce exactly five complete ready payloads.")
+
+    # Verify profile order, Paper anchors, Concepts, and all Paper modifiability before the first POST.
+    paper_cache: dict[str, dict] = {}
+    paper_to_profile: dict[str, list[dict]] = {}
+    for profile in payload_plan["profiles"]:
+        key = profile["profile_key"]
+        if key not in PROFILE_ORDER:
+            raise common.SafeFailure(f"Unexpected profile key in payload plan: {key!r}.")
+        anchor = profile["anchor_paper"]
+        paper_id = anchor.get("paper_id")
+        if not paper_id:
+            raise common.SafeFailure(f"Missing Paper anchor for profile {key}.")
+        expected_title = anchor.get("paper_title")
+        if not expected_title:
+            raise common.SafeFailure(f"Missing Paper title for profile {key}.")
+        if paper_id not in paper_cache:
+            paper = get_paper(token, paper_id)
+            if paper.get("title") != expected_title or paper.get("modifiable") is not True:
+                raise common.SafeFailure(f"Paper anchor identity or modifiability check failed for {key}.")
+            expected_dois = anchor.get("doi_identifiers") or []
+            actual_dois = doi_values(paper)
+            if any(doi not in actual_dois for doi in expected_dois):
+                raise common.SafeFailure(f"Paper anchor DOI verification failed for {key}.")
+            paper_cache[paper_id] = paper
+        paper_to_profile.setdefault(paper_id, []).append(profile)
+
+    if [profile["profile_key"] for profile in payload_plan["profiles"]] != PROFILE_ORDER:
+        raise common.SafeFailure("Payload profile order differs from the approved five-profile order.")
+
+    # Resolve existing Contributions and verify them before the first write.
+    existing_by_profile: dict[str, str | None] = {}
+    for paper_id, profiles in paper_to_profile.items():
+        for profile in profiles:
+            label = profile["contribution_label"]
+            matches = [
+                item for item in (paper_cache[paper_id].get("contributions") or [])
+                if isinstance(item, dict) and item.get("label") == label
+            ]
+            if len(matches) > 1:
+                raise common.SafeFailure(f"Multiple exact-label Contributions already exist for {label!r}.")
+            existing_by_profile[profile["profile_key"]] = matches[0].get("id") if matches else None
+
+    # Predicate mapping used by the independent read-back verifier.
+    predicate_ids = {
+        "description": fixed["description"],
+        "related_to": fixed["related_to"],
+    }
+    predicate_ids.update(EXISTING_DIMENSIONS)
+    predicate_ids.update(resolved_dimensions)
+
+    results["payload_plan"] = {
+        "profile_count": 5,
+        "dimensions_per_profile": 15,
+        "value_statement_count": 75,
+        "statements_per_contribution": 17,
+        "literals_per_contribution": 16,
+        "all_payloads_ready": True,
+        "payload_plan_sha256": hashlib.sha256(
+            json.dumps(payload_plan, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        ).hexdigest(),
+        "fixed_predicates_final_exact_label_get": fixed,
+    }
+    write_json(RESULTS, results)
+
+    for profile in payload_plan["profiles"]:
+        key = profile["profile_key"]
+        paper_id = profile["anchor_paper"]["paper_id"]
+        existing_id = existing_by_profile.get(key)
+        if existing_id:
+            verification = verify_v2_contribution(token, existing_id, profile, predicate_ids)
+            contribution_id = existing_id
+            action = "reused"
+        else:
+            results["pending_write"] = {
+                "stage": "C",
+                "profile_key": key,
+                "paper_id": paper_id,
+                "contribution_label": profile["contribution_label"],
+                "note": "POST may have reached ORKG; inspect this Paper and exact label before any retry if the run stops here.",
+            }
+            write_json(RESULTS, results)
+            status, headers, body = common.request_bytes(
+                f"{common.ORKG_BASE}/api/papers/{paper_id}/contributions",
+                method="POST",
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Accept": "application/vnd.orkg.contribution.v2+json",
+                    "Content-Type": "application/vnd.orkg.contribution.v2+json;charset=UTF-8",
+                },
+                data=json.dumps(profile["payload"], ensure_ascii=False).encode("utf-8"),
+            )
+            if status != 201:
+                raise common.SafeFailure(
+                    f"Contribution creation for {key} returned HTTP {status}; inspect the exact Paper before retrying."
+                )
+            contribution_id = common.extract_created_id(
+                headers, body, "R", f"Contribution creation for profile {key}"
+            )
+            verification = verify_v2_contribution(token, contribution_id, profile, predicate_ids)
+            paper_after = get_paper(token, paper_id)
+            attached = {
+                item.get("id")
+                for item in (paper_after.get("contributions") or [])
+                if isinstance(item, dict)
+            }
+            if contribution_id not in attached:
+                raise common.SafeFailure(
+                    f"Contribution {contribution_id} is not attached to its expected Paper {paper_id}."
+                )
+            action = "created"
+            results.pop("pending_write", None)
+
+        results["contributions"][key] = {
+            "contribution_id": contribution_id,
+            "action": action,
+            "label": profile["contribution_label"],
+            "paper_id": paper_id,
+            "concept_id": profile["concept_resource_id"],
+            "statement_count": verification["statement_count"],
+            "literal_count": verification["literal_count"],
+            "url": f"https://orkg.org/resource/{contribution_id}",
+            "verified": True,
+        }
+        write_json(RESULTS, results)
+        print(f"CONTRIBUTION_VERIFIED {key} {contribution_id} {action}", flush=True)
+
+    if len(results["contributions"]) != 5 or any(
+        item.get("verified") is not True for item in results["contributions"].values()
+    ):
+        raise common.SafeFailure("Not all five profile Contributions reached verified read-back.")
+
+    results.pop("pending_write", None)
+    results["stages"]["C"] = {
+        "status": "complete",
+        "verified_contribution_count": 5,
+        "value_statement_count": 75,
+        "statements_per_contribution": 17,
+        "literals_per_contribution": 16,
+        "writes_performed": True,
+    }
+    write_json(RESULTS, results)
+
+
 def main() -> int:
     control = read_json(CONTROL)
     if control.get("execution_approved") is not True:
@@ -308,7 +600,7 @@ def main() -> int:
     if set(control.get("approved_stages") or []) != {"A", "B", "C", "D", "E"}:
         raise common.SafeFailure("Execution control does not authorize exactly stages A–E.")
     stage = control.get("stage")
-    if stage not in {"A", "B"}:
+    if stage not in {"A", "B", "C"}:
         raise common.SafeFailure(f"Stage {stage!r} is not implemented in this executor revision.")
     token = common.obtain_token()
     results = load_results()
@@ -322,12 +614,22 @@ def main() -> int:
             if results.get("stages", {}).get("A", {}).get("status") != "complete":
                 raise common.SafeFailure("Stage B is blocked until all source Papers in stage A are verified.")
             stage_b_predicates(token, results)
+        elif stage == "C":
+            stage_c_contributions(token, results)
         print(f"STAGE_{stage}_COMPLETE")
         return 0
     except Exception as exc:
+        stage_writes = (
+            bool(results.get("papers")) if stage == "A"
+            else bool(results.get("predicates")) if stage == "B"
+            else bool(results.get("contributions")) or (
+                (results.get("pending_write") or {}).get("stage") == "C"
+            ) if stage == "C"
+            else False
+        )
         results.setdefault("stages", {})[stage] = {
             "status": "stopped", "error": str(exc)[:1000],
-            "writes_performed": bool(results.get("papers") if stage == "A" else results.get("predicates")),
+            "writes_performed": stage_writes,
         }
         write_json(RESULTS, results)
         if isinstance(exc, common.SafeFailure):
