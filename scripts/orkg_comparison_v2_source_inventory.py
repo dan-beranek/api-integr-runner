@@ -31,7 +31,7 @@ KNOWN_NON_PAPER_RESOURCES = [
 ]
 
 SOURCES = [
-    # Independent SEO / GEO / AEO / entity-resolution research
+    # Primary DIO/ODI publication records located by exact DOI and title.
     ("dio_conceptual_framework_v1_1", "primary_dio_odi", "10.5281/zenodo.23305929",
      "Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search"),
     ("entity_resolution_crisis_v1_1", "primary_dio_odi", "10.5281/zenodo.22416026",
@@ -45,7 +45,7 @@ SOURCES = [
     ("agentic_er_commit_boundary", "supporting_dio_odi_application", "10.5281/zenodo.23580733",
      "Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution"),
 
-    # Independent SEO / GEO / AEO / entity-resolution research
+    # Independent SEO / GEO / AEO / entity-resolution research.
     ("seo_overview_2020", "independent_seo", "10.3390/fi12010006",
      "Search Engine Optimization"),
     ("academic_seo_scoping_review", "independent_seo", "10.1344/bid2024.53.02",
