@@ -109,7 +109,7 @@ The repository's released scholarly snapshot is v0.1.0 (`methodological_draft`);
 
 **ORKG title reconciliation:** the existing graph inventory identifies the methodology's Paper anchor as `R2003153`, historically labelled “DIO Measurement Framework”. The current canonical repository uses “DIO Measurement Methodology”. The read-only ORKG inventory must compare the exact ORKG ID, DOI set and title before any new Paper is created. A title mismatch alone is not grounds to create a duplicate or relabel the existing record.
 
-Source files: [README.md](https://github.com/dan-beranek/dio-measurement-framework/blob/main/README.md), [framework.json](https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/framework.json), [metrics.json](https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics.json) and [CHANGELOG.md](https://github.com/dan-beranek/dio-measurement-framework/blob/main/CHANGELOG.md).
+Source files: [README.md](https://github.com/dan-beranek/dio-measurement-framework/blob/main/README.md), [framework.json](https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/framework.json) and [CHANGELOG.md](https://github.com/dan-beranek/dio-measurement-framework/blob/main/CHANGELOG.md).
 
 Three methodological commitments are especially relevant to the Comparison:
 1. **Non-composite:** observations are not collapsed into a universal score, rank or maturity index.
@@ -371,7 +371,7 @@ The five new dimensions are retained provisionally, now with an explicit evident
 | Visibility pathway / mechanism | Distinguishes crawling/indexing, retrieval, selection, reranking, citation, absorption, referral and identity reconstruction | Aggarwal et al.; Zhang et al.; Martinez | DIO Conceptual Framework; MVDIO |
 | Entity resolution and reference integrity | Whether the approach identifies, distinguishes and preserves referential identity across heterogeneous sources | Moslemi et al. | Crisis of Entity Resolution; MVDIO; Reference Model |
 | Temporal, relational and contextual continuity | Whether identity attributes and relationships remain coherent across change, time and observation contexts | Li et al.; temporal KG literature | Crisis of Entity Resolution; Reconstruction Failure Modes; Reference Model |
-| Reconstruction-failure coverage and diagnosis | Which failure modes an approach can detect, explain or mitigate, without inferring prevalence or causation | Independent RAG-error taxonomies, e.g. Leung et al. (2025) | Reconstruction Failure Modes; Crisis of Entity Resolution; RAG application mapping |
+| Reconstruction-failure coverage and diagnosis | Which failure modes an approach can detect, explain or mitigate, without inferring prevalence or causation | Leung et al. (2026), EACL §§3–4, Fig. 1 and Limitations: adjacent pipeline-stage taxonomy | Reconstruction Failure Modes; Crisis of Entity Resolution; RAG application mapping. Do not equate pipeline-stage RAG errors with identity-reconstruction failures. |
 | Measurement approach and evidence maturity | Underlying object of observation, methodological orientation, evidence design, reproducibility and maturity | Schulte et al.; Martinez; Watanabe & Nakayashiki; Zhang et al. | DIO Measurement Methodology; original DIO Conceptual Framework |
 
 The fifth dimension is distinct from original **Measurability**: that row describes which outcomes and observable traces an approach measures. The new row characterizes its underlying measurement methodology—what it seeks to observe, how it constructs observations and interprets evidence, and how developed or reproducible that approach is. It is not a metric-by-metric comparison.
@@ -413,9 +413,9 @@ For every quantitative statement, record the study setting, date of data collect
 - Map each of the fifteen dimensions to at least one specific source locator before creating ORKG Contributions.
 - Keep the Comparison descriptive and source-attributed; it is not a systematic review unless an explicit search strategy, inclusion criteria, screening and quality appraisal are added.
 - Do not assign new effectiveness scores or rank approaches.
-- Do not describe the current DIO-MF catalogue as validated: its 12 entries are 6 candidate, 5 operationalization-required and 1 experimental; none is marked operational.
-- Preserve DIO-MF's non-composite principle; do not aggregate its metrics into a universal DIO score or maturity index.
-- Treat CMPA as a separate analytical layer, not a thirteenth metric or composite index.
+- Describe DIO-MF as a methodological draft, not as a validated or fully operational measurement protocol.
+- Preserve its non-composite principle: the methodology does not aggregate observations into a universal DIO score or maturity index.
+- Treat Cross-Metric Pattern Analysis (CMPA) as a distinct cross-configuration analytical layer, not as an overall score or a substitute for interpreting the underlying observations.
 - Cite DOI 10.5281/zenodo.25264409 as the Zenodo v0.1.1 Version DOI (verified against the Zenodo record API), while documenting that the GitHub methodology repository still identifies v0.1.0 as its current scholarly framework version. Do not infer repository release alignment from the Zenodo record alone.
 - Do not equate every generic RAG error with a DIO Reconstruction Failure Mode. Retrieval failure, hallucination, factual error, provenance/source-quality failure and referential identity failure are distinct categories; the DIO×RAG mapping is a derived, non-normative projection, not evidence that these concepts are synonyms or causally equivalent.
 
