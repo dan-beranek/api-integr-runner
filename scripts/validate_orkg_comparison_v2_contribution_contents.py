@@ -104,8 +104,18 @@ def main() -> int:
             atoms = set(code.split("/"))
             require(atoms and atoms <= VALID_EVIDENCE_ATOMS,
                     f"{key}/{cell.get('dimension')}: invalid evidence code {code!r}.")
-            require(cell.get("locator_status") == "REQUIRES_CELL_LEVEL_VERIFICATION",
-                    f"{key}/{cell.get('dimension')}: locator status cannot be marked complete.")
+            status = cell.get("locator_status")
+            require(status in {"VERIFIED_FULL_TEXT_PAGES", "VERIFIED_FULL_TEXT_LOCATORS"},
+                    f"{key}/{cell.get('dimension')}: expected a verified full-text locator status, got {status!r}.")
+            locators = cell.get("source_locators")
+            require(isinstance(locators, list) and locators,
+                    f"{key}/{cell.get('dimension')}: source-locator records are missing.")
+            for locator in locators:
+                require(isinstance(locator, dict)
+                        and isinstance(locator.get("source"), str) and locator["source"].strip()
+                        and isinstance(locator.get("locator"), str) and locator["locator"].strip()
+                        and isinstance(locator.get("verification"), str) and locator["verification"].strip(),
+                        f"{key}/{cell.get('dimension')}: malformed source-locator record.")
             if cell.get("predicate_id") is None:
                 pending_predicates.add(cell.get("proposed_predicate"))
 
@@ -127,7 +137,8 @@ def main() -> int:
         "cell_count": total_cells,
         "reusable_concept_nodes": len(EXPECTED_CONCEPTS),
         "new_predicates_pending": len(expected_pending),
-        "all_cells_still_require_locators": True,
+        "all_cell_locators_verified": True,
+        "source_locator_record_count": sum(len(cell["source_locators"]) for profile in profiles for cell in profile["values"]),
         "public_orkg_writes": 0,
         "network_requests": 0,
         "v1_preservation": True,
