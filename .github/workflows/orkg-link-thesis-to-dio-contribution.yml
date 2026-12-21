@@ -1,0 +1,32 @@
+name: ORKG — DIO intellectual-lineage contribution link
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_link_thesis_to_dio_contribution.py
+      - .github/workflows/orkg-link-thesis-to-dio-contribution.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-link-thesis-to-dio-contribution
+  cancel-in-progress: false
+
+jobs:
+  link:
+    if: contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_link_thesis_to_dio_contribution.py
+      - name: Add verified contribution-level lineage edge
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_link_thesis_to_dio_contribution.py
+
+# [ORKG_WRITE] Add a contribution-level, author-attributed provenance relation; preserve all existing DIO Paper statements.
