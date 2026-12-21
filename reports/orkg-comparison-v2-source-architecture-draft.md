@@ -174,6 +174,8 @@ The existing Contribution-content validator was updated to require verified full
 
 ## 7. Public write boundary
 
+The detailed sequence, prerequisites, stop conditions and read-back checks are recorded in the [controlled execution plan](https://github.com/dan-beranek/api-integr-runner/blob/main/reports/orkg-comparison-v2-controlled-execution-plan.md).
+
 The work so far has been limited to repository working files and read-only ORKG audits, except for the separately authorized DOI update to existing Paper R2003153. The next ORKG actions that create or change public graph objects are separate writes and must not be executed without explicit approval:
 
 - create or reuse the 13 external Papers;
