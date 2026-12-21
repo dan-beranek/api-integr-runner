@@ -30,6 +30,6 @@ jobs:
             scripts/orkg_comparison_v2_targeted_predicate_review.py
       - name: Inspect exact predicate IDs (read-only)
         env:
-          ORKG_EMAIL: \${{ secrets.ORKG_EMAIL }}
-          ORKG_PASSWORD: \${{ secrets.ORKG_PASSWORD }}
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
         run: python scripts/orkg_comparison_v2_targeted_predicate_review.py
