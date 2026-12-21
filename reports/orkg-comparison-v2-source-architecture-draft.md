@@ -83,6 +83,18 @@ The Agentic Commit-Boundary Paper `R2001008` remains optional application contex
 - The `sources` array remains exactly the five profile Contributions. Supporting Papers must not silently become extra table columns.
 - DIO/ODI source citations must distinguish primary authorial statements from independent technical context; no authorial source is to be presented as external validation.
 
+### 6.1 Read-only predicate preflight
+
+The current mutable Comparison head exposes ten existing dimension predicates (IDs listed in §6). The expanded read-only search for all five proposed v2 additions found **no exact label matches** and no semantically equivalent candidates for four dimensions.
+
+The only review candidate was ORKG predicate `P197089 — failure mode`, returned for the generic search term “failure mode” against dimension 14. It is not equivalent to `Reconstruction-failure coverage and diagnosis`: the latter is a comparison dimension about the extent and diagnostic capability of each approach, not simply a binary or categorical failure-mode property. Do not reuse P197089 as the table dimension without an explicit semantic argument.
+
+The preflight query for “mechanism” and “pathway” also returned generic unrelated predicates (e.g. biological/attention mechanisms and biochemical pathways); these are false positives, not equivalent concepts. The queries for entity resolution/reference integrity, temporal/relational/contextual continuity, and measurement approach/evidence maturity returned no relevant predicate candidates.
+
+**Working decision:** plan five new comparison-specific predicates, using the five exact labels in §6. Before creating them, repeat a final GET lookup for each exact label immediately before any authorized POST. All predicate creation remains a separate public ORKG write requiring explicit approval.
+
+Read-only preflight workflow: [#50894257570](https://github.com/dan-beranek/api-integr-runner/actions/runs/50894257570). No predicates or other graph objects were created or changed.
+
 ## 6. Predicate and contents plan
 
 The 10 v1 dimensions reuse the selected predicate IDs already verified in the head:
