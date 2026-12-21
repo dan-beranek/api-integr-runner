@@ -1,0 +1,29 @@
+name: Validate ORKG Comparison v2 Contribution contents draft
+
+on:
+  push:
+    paths:
+      - data/orkg-comparison-v2-contribution-contents-draft.json
+      - scripts/validate_orkg_comparison_v2_contribution_contents.py
+      - .github/workflows/validate-orkg-comparison-v2-contribution-contents.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-orkg-comparison-v2-contribution-contents
+  cancel-in-progress: false
+
+jobs:
+  validate-contributions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Contribution contents and release guards
+        run: python scripts/validate_orkg_comparison_v2_contribution_contents.py
