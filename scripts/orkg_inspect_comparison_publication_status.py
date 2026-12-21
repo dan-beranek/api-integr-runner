@@ -161,3 +161,4 @@ if __name__ == "__main__":
     main()
 
 # [ORKG_READ_ONLY] Inspect Comparison R2004571 head and all immutable published versions before v2 planning; no writes.
+# 2026-12-21: final pre-v2 read-only state inspection; no write behavior.
