@@ -15,6 +15,16 @@ SUBJECTS = {
     "odi_concept": "R2001034",
     "dio_original_contribution": "R2000440",
     "thesis_contribution": "R2005070",
+    "mvdio_concept": "R2000484",
+    "semantic_field": "R2000485",
+    "entity_resolution_anomaly": "R2000525",
+    "entity_resolution_crisis_contribution": "R2001068",
+    "reconstruction_problem": "R2001067",
+    "mvdio_paper": "R2000482",
+    "taxonomy_note": "R2000524",
+    "measurement_methodology_paper": "R2003153",
+    "agentic_er_mapping": "R2001010",
+    "agentic_er_paper": "R2001018",
 }
 SEARCH_TERMS = [
     "knowledge graph",
@@ -27,6 +37,11 @@ SEARCH_TERMS = [
     "large language model",
     "digital identity",
     "ontology of digital identity",
+    "digital identity reconstruction",
+    "semantic field",
+    "agentic entity resolution",
+    "digital identity reference model",
+    "identity representation configuration",
 ]
 MAX_RELATED_STATEMENTS = 30
 
@@ -66,6 +81,11 @@ def brief_statement(token, row, pred_cache, resource_cache):
         "object_id": oid,
         "object_label": object_record.get("label") if isinstance(object_record, dict) else None,
         "object_uri": object_record.get("uri") if isinstance(object_record, dict) else None,
+        "subject_label": (
+            resource_cache.get(sid, {}).get("label")
+            if isinstance(sid, str) and sid.startswith("R")
+            else s.get("label")
+        ),
         "object_value": o.get("label") if not oid else None,
     }
 
@@ -76,15 +96,21 @@ def main():
         raise common.SafeFailure("Authenticated ORKG profile could not be verified.")
 
     pred_cache, resource_cache = {}, {}
-    output = {"schema": "dio-odi-orkg-network-audit/0.1.0", "read_only": True, "subjects": {}, "concept_searches": {}}
+    output = {"schema": "dio-odi-orkg-network-audit/0.2.0", "read_only": True, "subjects": {}, "concept_searches": {}}
 
     for key, rid in SUBJECTS.items():
         resource_cache[rid] = resource(token, rid)
         rows = get_all_statements(token, subject_id=rid)
+        incoming = common.get_statements(token, object_id=rid)
         output["subjects"][key] = {
             "resource": resource_cache[rid],
             "statements": [brief_statement(token, row, pred_cache, resource_cache) for row in rows],
             "statement_count": len(rows),
+            "incoming_statements": [
+                brief_statement(token, row, pred_cache, resource_cache)
+                for row in incoming
+            ],
+            "incoming_statement_count": len(incoming),
         }
 
     # Inspect the cited literature as graph nodes, not as a second flat bibliography.
