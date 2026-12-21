@@ -17,17 +17,31 @@
 
 The Comparison's `sources` should contain exactly five new v2-specific Contributions, in this order. None of the three existing v1 Contributions is to be edited or reused in a way that changes its published meaning.
 
-| Order | Profile | Proposed source Paper | Contribution design | Evidence qualification |
+| Order | Profile | Reusable concept node | Proposed source Paper | Contribution design | Evidence qualification |
 |---:|---|---|---|---|
-| 1 | SEO | Existing Paper `R2000437`, DIO Conceptual Framework | New v2-specific SEO Contribution. Retain the original source-scoped SEO characterization, but extend and qualify it with independent SEO literature. | Veglis & Giomelakis is a two-page editorial baseline; Alcaraz-Martínez covers academic SEO only; Zurmühlen & Weber is a bounded bibliometric map. Do not treat any single source as a universal SEO definition. |
-| 2 | GEO | New Paper for Aggarwal et al. (KDD 2024) | New GEO Contribution anchored in the foundational GEO study. Register the KDD DOI and arXiv preprint DOI on one Paper, not two. | GEO-bench and foundational experiments are conditional on their source/context setup; use later work to separate retrieval, citation, absorption and downstream outcomes. |
-| 3 | Answer Engine Optimization (AEO) | New Paper for Watanabe & Nakayashiki (2026) | New AEO Contribution anchored in the field study and explicitly scoped to its operational definition and study design. | Single-domain natural experiment, bundled intervention, ChatGPT-dominant and suggestive—not conclusive—treatment evidence. Do not turn it into a universal AEO standard. |
-| 4 | AIO* | Existing Paper `R2000437`, DIO Conceptual Framework | New AIO* Contribution. Preserve AIO as a source-scoped term used in Chapter 2; state that this is an editorial umbrella for related AI-mediated visibility practices, not a standardized peer category or synonym for GEO/AEO. | This is an authorial terminology profile, not an independent definition of a universally accepted AIO field. |
-| 5 | DIO | Existing Paper `R2000437`, DIO Conceptual Framework | New v2-specific DIO Contribution. Extend the conceptual baseline with MVDIO, Crisis, Reconstruction Failure Modes, Reference Model and DIO-MF as cited supporting sources. | Authorial sources define what DIO proposes; they do not independently validate DIO effectiveness. DIO-MF contributes the methodological orientation only, not a metric-by-metric comparison. |
+| 1 | SEO | `R2004566` — Search Engine Optimization (SEO) | Existing Paper `R2000437`, DIO Conceptual Framework | New v2-specific SEO Contribution. Retain the original source-scoped SEO characterization, but extend and qualify it with independent SEO literature. | Veglis & Giomelakis is a two-page editorial baseline; Alcaraz-Martínez covers academic SEO only; Zurmühlen & Weber is a bounded bibliometric map. Do not treat any single source as a universal SEO definition. |
+| 2 | GEO | `R2004579` — Generative Engine Optimization (GEO) | New Paper for Aggarwal et al. (KDD 2024) | New GEO Contribution anchored in the foundational GEO study. Register the KDD DOI and arXiv preprint DOI on one Paper, not two. | GEO-bench and foundational experiments are conditional on their source/context setup; use later work to separate retrieval, citation, absorption and downstream outcomes. |
+| 3 | Answer Engine Optimization (AEO) | `R2004580` — Answer Engine Optimization (AEO) | New Paper for Watanabe & Nakayashiki (2026) | New AEO Contribution anchored in the field study and explicitly scoped to its operational definition and study design. | Single-domain natural experiment, bundled intervention, ChatGPT-dominant and suggestive—not conclusive—treatment evidence. Do not turn it into a universal AEO standard. |
+| 4 | AIO* | `R2004567` — AI Optimization (AIO) | Existing Paper `R2000437`, DIO Conceptual Framework | New AIO* Contribution. Preserve AIO as a source-scoped term used in Chapter 2; state that this is an editorial umbrella for related AI-mediated visibility practices, not a standardized peer category or synonym for GEO/AEO. | This is an authorial terminology profile, not an independent definition of a universally accepted AIO field. |
+| 5 | DIO | `R2000483` — Digital Identity Optimization | Existing Paper `R2000437`, DIO Conceptual Framework | New v2-specific DIO Contribution. Extend the conceptual baseline with MVDIO, Crisis, Reconstruction Failure Modes, Reference Model and DIO-MF as cited supporting sources. | Authorial sources define what DIO proposes; they do not independently validate DIO effectiveness. DIO-MF contributes the methodological orientation only, not a metric-by-metric comparison. |
 
 The five Contributions all use the same 15 dimensions. Their descriptions and cell literals must state where a profile is source-scoped, where a cell is a synthesis, and where a property is not specified in the selected evidence.
 
 The detailed, machine-readable metadata manifest is maintained at `data/orkg-comparison-v2-source-paper-payloads-draft.json` (13 Paper payloads, 16 DOI identifiers). It separates the ORKG API payload from metadata provenance and source-evidence qualifications. Validation is local-only and performs no ORKG calls or writes.
+
+### 2.1 Read-only profile-concept preflight
+
+All five profile concepts already exist and are typed as ORKG Concept (`C139003`); no new concept nodes are required:
+
+| Profile | Existing concept resource |
+|---|---|
+| SEO | [R2004566](https://orkg.org/resource/R2004566) |
+| GEO | [R2004579](https://orkg.org/resource/R2004579) |
+| AEO | [R2004580](https://orkg.org/resource/R2004580) |
+| AIO* | [R2004567](https://orkg.org/resource/R2004567) |
+| DIO | [R2000483](https://orkg.org/resource/R2000483), URI `https://vocab.danielberanek.cz/dio-odi/#DIO` |
+
+Read-only preflight: [#50895137973](https://github.com/dan-beranek/api-integr-runner/actions/runs/50895137973). All five exact-label lookups resolved to one Concept resource each; no writes were performed.
 
 ## 3. External supporting Papers to register
 
