@@ -237,3 +237,4 @@ if __name__ == "__main__":
     except common.SafeFailure as error:
         print(f"ORKG Paper inventory stopped safely: {error}")
         raise SystemExit(1)
+# Read-only final preflight refresh authorized 2026-12-21; no runtime behavior change.
