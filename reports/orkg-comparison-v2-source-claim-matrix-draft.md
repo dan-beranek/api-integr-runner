@@ -240,7 +240,7 @@ This produces five profiles at deliberately different taxonomic levels. That asy
 - AIO means *AI Optimization* in the original Beránek Chapter 2 comparison. Treat that usage as source-specific.
 - AIO is not a stable global standard. Do not assume one universal definition across marketing, search, generative systems and AI Overview optimization.
 - GEO means *Generative Engine Optimization* in the selected KDD/GEO literature.
-- AEO in the main profile means *Answer Engine Optimization*. There are also sources using AEO for *Agentic Engine Optimization*. Full expansion is mandatory.
+- AEO in the main profile means *Answer Engine Optimization*. The acronym collision is demonstrable: Watanabe & Nakayashiki use AEO for *Answer Engine Optimization*, while a separate 2026 SSRN working paper uses AEO for *Agentic Engine Optimization*. See [Watanabe & Nakayashiki](https://arxiv.org/abs/2606.04362) and [Bliey & Chatwin](https://ssrn.com/abstract=7108218). The latter is cited here only as evidence of terminological ambiguity, not as a definitional or empirical authority. Full expansion is mandatory.
 - The 2026 bibliometric source uses GEO as an umbrella for generative/conversational search and AEO for visibility optimization in AI-enhanced search engines. This is a documented authorial convention in that review, not a universal taxonomic rule.
 - The terms Entity SEO, LLMO, Brand SEO and SEvO remain in the broader taxonomy map unless independent, comparable sources justify making them full profiles.
 
