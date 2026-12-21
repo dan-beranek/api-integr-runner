@@ -16,9 +16,31 @@ The v2 should retain the original discovery objective—being relevant to search
 **Working title:** *SEO vs. GEO vs. AIO: Where DIO Fits*
 
 **Working meta description:**  
-Compare SEO, GEO, AEO, AIO and DIO by optimization targets, visibility pathways, entity resolution, reconstruction and measurement. Explore their overlaps and differences through a multi-source conceptual comparison.
+A multi-source comparison of SEO, GEO, AEO, AIO and DIO across visibility, entity resolution, reconstruction and measurement.
 
 The title is intentionally search-oriented. It does not imply that all listed concepts are mutually exclusive or belong to one taxonomy level.
+
+## 1.1 Proposed ORKG metadata
+
+**Comparison title / H1 / proposed page title:**  
+`SEO vs. GEO vs. AIO: Where DIO Fits`
+
+**Meta description:**  
+`A multi-source comparison of SEO, GEO, AEO, AIO and DIO across visibility, entity resolution, reconstruction and measurement.`
+
+**Proposed long description (ORKG Comparison description):**
+
+> This multi-source Comparison examines SEO, Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), AI Optimization (AIO), and Digital Identity Optimization (DIO) across fifteen analytical dimensions. It retains the ten dimensions of the earlier Comparison and adds visibility pathways, entity resolution and reference integrity, temporal/relational/contextual continuity, reconstruction-failure diagnosis, and measurement validity/evidence maturity.
+>
+> The comparison draws on the original Beránek (2026) conceptual characterization, subsequent DIO/ODI publications and research artifacts, and independent literature on SEO, GEO, AEO, entity matching and AI-search measurement. AIO is retained as a source-scoped term used in Beránek (2026), Chapter 2; it is not presented as a universally standardized category. GEO and AEO are separately described, with AEO explicitly expanded as Answer Engine Optimization. Other uses of the acronym AEO exist and are not treated as equivalent.
+>
+> The comparison's profiles are not asserted to be mutually exclusive or taxonomically equivalent. The table describes the scope and documented properties of selected approaches; it does not rank them or estimate comparative effectiveness. DIO's proposed object is an entity's distributed digital identity and representation, not the entity itself.
+>
+> Cell-level evidence is identified as primary-source statement (P), cross-source synthesis (S), interpretation (I), or independent external evidence (E). AI-assisted secondary interpretations (A) may inform the discussion but are not treated as independent support. All claims remain bounded by the cited source, study design, version and observation context.
+>
+> The Comparison is a structured conceptual synthesis, not a systematic literature review, empirical benchmark or validation of DIO. The DIO Measurement Methodology is a methodological draft; its current metric catalogue includes candidate, operationalization-required and experimental entries and does not provide a validated composite DIO score.
+
+The long description must be adjusted after the final profile architecture and cell inventory are approved. Do not copy the existing v1 description wholesale: the five-profile and 15-dimension rationale needs to be explicit.
 
 ## 2. Source roles: do not flatten the evidence hierarchy
 
