@@ -213,40 +213,115 @@
           "predicate_id": null,
           "proposed_predicate": "11. Visibility pathway / mechanism",
           "evidence_code": "E/S",
-          "value": "**[E/S]** Crawling → indexing → query matching/ranking → result display/click. Keep discoverability and ranking separate from downstream outcomes.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[E/S]** A conventional search visibility pathway can be described as content discovery and crawling → indexing → query matching/ranking → result-page presentation and possible click-through. This is a simplified synthesis of the selected SEO sources, not a complete or universal search-engine architecture. (Veglis & Giomelakis, 2020, §1 and §2; Alcaraz-Martínez, 2024, §§1–3, pp. 2–4; Zurmühlen & Weber, 2026, §§2.1–2.2.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Veglis & Giomelakis (2020), Search Engine Optimization, DOI 10.3390/fi12010006",
+              "§1 and §2; SEO is defined in relation to SERP visibility, with activities grouped into keyword research, indexing, on-page and off-page optimization",
+              "DIRECT_ARTICLE_TEXT_REVIEW"
+            ],
+            [
+              "Alcaraz-Martínez (2024), Identification of Positioning Factors in Academic SEO, DOI 10.1344/bid2024.53.02",
+              "§§1–3, pp. 2–4; academic crawling/indexing and ranking factors",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Zurmühlen & Weber (2026), Positioning SEO in the Research Field of AI in Web Search, DOI 10.3390/fi18110610",
+              "§§2.1–2.2; search ecosystem, indexing and ranking mechanisms",
+              "DIRECT_ARTICLE_TEXT_REVIEW"
+            ]
+          ]
         },
         {
           "dimension": "12. Entity resolution and reference integrity",
           "predicate_id": null,
           "proposed_predicate": "12. Entity resolution and reference integrity",
           "evidence_code": "I/NS",
-          "value": "**[I/NS]** Entity-based and semantic SEO exist, but the selected conventional SEO sources do not establish cross-system referential continuity as the defining object of SEO.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[I/NS]** The selected conventional SEO sources discuss discoverability, indexing, ranking and visibility factors, but do not establish cross-system entity resolution or referential continuity as a defining SEO construct. The appearance of “entity-based SEO” among bibliometric search terms is not, by itself, evidence of a general entity-resolution model. (Alcaraz-Martínez, 2024, Abstract and §§1–3; Zurmühlen & Weber, 2026, §3 and §4.1.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
+              "Abstract and §§1–3; the review defines a bounded academic-SEO scope and synthesizes ranking/visibility factors, not cross-system entity identity continuity",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
+              "§3 search methodology and §4.1; “entity-based SEO” appears as one search expression while the resulting clusters map a broader research field",
+              "DIRECT_ARTICLE_TEXT_REVIEW"
+            ]
+          ]
         },
         {
           "dimension": "13. Temporal, relational and contextual continuity",
           "predicate_id": null,
           "proposed_predicate": "13. Temporal, relational and contextual continuity",
           "evidence_code": "I/NS",
-          "value": "**[I/NS]** Page freshness and link changes can be relevant, but the selected baseline does not provide a general model of identity continuity through entity change.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[I/NS]** The academic-SEO review distinguishes pre-publication and post-publication factors, and the bibliometric study analyses temporal development of research topics; neither provides a general model for preserving an entity’s referential, relational or contextual continuity as its representations change over time. (Alcaraz-Martínez, 2024, Abstract and §3, pp. 1, 4; Zurmühlen & Weber, 2026, §§3–4.2.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
+              "Abstract and §3, pp. 1, 4; pre-publication/post-publication factor distinction",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
+              "§§3–4.2; temporal development of bibliometric research topics, not identity continuity of represented entities",
+              "DIRECT_ARTICLE_TEXT_REVIEW"
+            ]
+          ]
         },
         {
           "dimension": "14. Reconstruction-failure coverage and diagnosis",
           "predicate_id": null,
           "proposed_predicate": "14. Reconstruction-failure coverage and diagnosis",
           "evidence_code": "P/NS",
-          "value": "**[P/NS]** The original SEO profile addresses ranking drops and penalties. It does not map those to the DIO reconstruction-failure taxonomy.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[P/NS]** The selected SEO literature describes crawling, indexing, ranking and visibility factors, including direct and indirect ranking factors, but does not map ranking problems to the DIO reconstruction-failure taxonomy or establish a diagnostic protocol for entity substitution, merge/split, omission, semantic, temporal or contextual reconstruction failures. (Veglis & Giomelakis, 2020, §2; Alcaraz-Martínez, 2024, §§2–3, pp. 3–4; Zurmühlen & Weber, 2026, §4.1.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Veglis & Giomelakis (2020), DOI 10.3390/fi12010006",
+              "§2; four broad SEO activity groups, not an identity-reconstruction failure taxonomy",
+              "DIRECT_ARTICLE_TEXT_REVIEW"
+            ],
+            [
+              "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
+              "§§2–3, pp. 3–4; factor review for academic ranking/visibility, not DIO failure diagnosis",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
+              "§4.1; thematic clusters concerning retrieval, ranking, indexing and knowledge representation",
+              "DIRECT_ARTICLE_TEXT_REVIEW"
+            ]
+          ]
         },
         {
           "dimension": "15. Measurement approach and evidence maturity",
           "predicate_id": null,
           "proposed_predicate": "15. Measurement approach and evidence maturity",
           "evidence_code": "E/I",
-          "value": "**[E/I]** A performance-oriented measurement tradition observes search visibility and site outcomes through established operational data and analytics. These are useful for assessing search performance, but do not by themselves establish referential identity or answer-level absorption.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[E/I]** The selected SEO baseline is performance-oriented: it describes visibility through search-result presence/ranking and traffic, while the academic-SEO review organizes 40 factors and a bounded evidence corpus of 23 publications. These sources do not establish a unified cross-subdomain measurement protocol or a measure of referential identity and answer-level absorption. (Veglis & Giomelakis, 2020, §1; Alcaraz-Martínez, 2024, Abstract and §§2–3; Zurmühlen & Weber, 2026, §§3–6.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Veglis & Giomelakis (2020), DOI 10.3390/fi12010006",
+              "§1; SERP presence/visibility and organic visitor traffic as the conventional outcome focus",
+              "DIRECT_ARTICLE_TEXT_REVIEW"
+            ],
+            [
+              "Alcaraz-Martínez (2024), DOI 10.1344/bid2024.53.02",
+              "Abstract and §§2–3; SALSA scoping review of 23 publications and 40 direct/indirect factors",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Zurmühlen & Weber (2026), DOI 10.3390/fi18110610",
+              "§§3–6; bibliometric mapping and limitations, not a validated performance metric protocol",
+              "DIRECT_ARTICLE_TEXT_REVIEW"
+            ]
+          ]
         }
       ]
     },
@@ -1009,40 +1084,130 @@
           "predicate_id": null,
           "proposed_predicate": "11. Visibility pathway / mechanism",
           "evidence_code": "P/I",
-          "value": "**[P/I]** The original source discusses information retrieved and cited in answer-generation pipelines. Treat it as source-specific umbrella wording, not a separately validated process model.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[S/I]** In this Comparison, AIO* is an editorial umbrella rather than a single technical pipeline. The selected GEO and AEO studies describe related but distinct pathways: retrieval and generation with source citation/absorption, and answer-engine citation/linking that may lead to referral traffic. These mechanisms should not be collapsed into one universal AIO process. (Aggarwal et al., 2024, §2.1 and Fig. 2; Martinez, 2026, §§3.1–3.2; Watanabe & Nakayashiki, 2026, §1 and §§3–5.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Aggarwal et al. (2024), GEO, DOI 10.1145/3637528.3671900",
+              "§2.1 and Fig. 2; generative retrieval and answer generation with inline attribution",
+              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            ],
+            [
+              "Martinez (2026), arXiv:2607.14035",
+              "§§3.1–3.2, p. 3; multistage GEO pipeline and visibility vector",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "§1 and §§3–5, pp. 1–4; answer-engine citation/link and referral measurement",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ]
+          ]
         },
         {
           "dimension": "12. Entity resolution and reference integrity",
           "predicate_id": null,
           "proposed_predicate": "12. Entity resolution and reference integrity",
           "evidence_code": "P/NS",
-          "value": "**[P/NS]** The original AIO profile emphasizes content chunks and citation; it does not specify a formal entity-resolution model.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[I/NS]** The selected GEO/AEO literature models source retrieval, citation, answer contribution and referral; it does not establish a formal cross-source entity-resolution or referential-continuity model for the umbrella profile. This is a boundary of the selected evidence, not proof that no related technique exists. (Aggarwal et al., 2024, §§2.1–2.2; Martinez, 2026, §§3.1–3.2; Watanabe & Nakayashiki, 2026, §§1, 3–4.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "§§2.1–2.2; source retrieval and content visibility rather than cross-record entity resolution",
+              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            ],
+            [
+              "Martinez (2026), arXiv:2607.14035",
+              "§§3.1–3.2; stages and outcomes of generative visibility rather than entity-identity preservation",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "§§1, 3–4; page/corpus optimization and referral outcomes",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ]
+          ]
         },
         {
           "dimension": "13. Temporal, relational and contextual continuity",
           "predicate_id": null,
           "proposed_predicate": "13. Temporal, relational and contextual continuity",
           "evidence_code": "P/NS",
-          "value": "**[P/NS]** The original AIO profile addresses content and retrieval patterns; temporal identity continuity is not specified as a separate construct.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[S/NS]** GEO measurement research observes variability across repeated runs, prompts and time, while the AEO field study analyses referral trends over time. These are temporal properties of visibility observations, not models of an entity’s referential continuity, relationship state or context-preserving identity reconstruction. (Schulte et al., 2026, §§3–5; Martinez, 2026, §6.2; Watanabe & Nakayashiki, 2026, §§5–7.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Schulte et al. (2026), arXiv:2604.07585",
+              "§§3–5; source/brand-set variability across prompts, days and simultaneous runs",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Martinez (2026), arXiv:2607.14035",
+              "§6.2, p. 5; repeatability, paraphrase and time as measurement-reliability dimensions",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "§§5–7, pp. 3–7; longitudinal referral measurement, not referential identity continuity",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ]
+          ]
         },
         {
           "dimension": "14. Reconstruction-failure coverage and diagnosis",
           "predicate_id": null,
           "proposed_predicate": "14. Reconstruction-failure coverage and diagnosis",
           "evidence_code": "P/NS",
-          "value": "**[P/NS]** The original AIO profile discusses visibility and citation; it does not define a failure taxonomy for referential, semantic, temporal and contextual reconstruction.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[S/NS]** The selected GEO/AEO studies describe retrieval, citation, absorption, fidelity and referral outcomes, but do not diagnose the DIO reconstruction-failure taxonomy. These visibility-stage or RAG-related errors must not be treated as equivalent to referential, semantic-coherence, temporal or contextual reconstruction failures. (Martinez, 2026, §§3.1–3.2 and §6; Zhang et al., 2026, §5.2; Watanabe & Nakayashiki, 2026, §§1–7.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Martinez (2026), arXiv:2607.14035",
+              "§§3.1–3.2 and §6; pipeline stages, absorption and fidelity, without a DIO taxonomy mapping",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Zhang et al. (2026), arXiv:2604.25707",
+              "§5.2, pp. 6–7; citation absorption proxy and answer contribution",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "§§1–7, pp. 1–7; referral outcomes and SEO safeguards, no entity reconstruction diagnosis",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ]
+          ]
         },
         {
           "dimension": "15. Measurement approach and evidence maturity",
           "predicate_id": null,
           "proposed_predicate": "15. Measurement approach and evidence maturity",
           "evidence_code": "P/I",
-          "value": "**[P/I]** The original source describes fragmented monitoring of citations and AI-answer visibility. It does not specify a unified, reproducible measurement methodology or validated construct system for its AIO umbrella.",
-          "locator_status": "REQUIRES_CELL_LEVEL_VERIFICATION"
+          "value": "**[S/I]** The AIO* umbrella spans heterogeneous measurement designs rather than one unified methodology: GEO uses black-box visibility experiments and source/answer observables, later GEO studies add repeated-run and time-based monitoring, and AEO includes an on-domain natural experiment using first-party logs and a contemporaneous control. The evidence remains context-specific and should not be presented as one validated AIO standard. (Aggarwal et al., 2024, §§3.1–3.4; Schulte et al., 2026, §§3–5; Martinez, 2026, §§6 and 11; Watanabe & Nakayashiki, 2026, §§3, 5–7.)",
+          "locator_status": "VERIFIED_FULL_TEXT_LOCATORS",
+          "source_locators": [
+            [
+              "Aggarwal et al. (2024), DOI 10.1145/3637528.3671900",
+              "§§3.1–3.4; controlled GEO benchmark and impression metrics",
+              "DIRECT_PDF_TEXT_EXTRACTION_SCREENSHOT_ENDPOINT_UNAVAILABLE"
+            ],
+            [
+              "Schulte et al. (2026), arXiv:2604.07585",
+              "§§3–5; repeated measurement methodology and temporal/simultaneous variability",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Martinez (2026), arXiv:2607.14035",
+              "§§6 and 11; evidence maturity and reproducible protocol",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ],
+            [
+              "Watanabe & Nakayashiki (2026), arXiv:2606.04362",
+              "§§3, 5–7; first-party data, on-domain natural experiment and threats to validity",
+              "DIRECT_PDF_TEXT_AND_SCREENSHOT_REVIEW"
+            ]
+          ]
         }
       ]
     },
