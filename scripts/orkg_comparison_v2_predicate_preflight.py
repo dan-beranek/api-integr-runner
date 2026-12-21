@@ -145,3 +145,4 @@ if __name__ == "__main__":
     except common.SafeFailure as exc:
         print(f"PREDICATE_PREFLIGHT_STOPPED: {exc}")
         raise SystemExit(1)
+# Read-only final preflight refresh authorized 2026-12-21; no runtime behavior change.
