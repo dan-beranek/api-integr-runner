@@ -43,7 +43,6 @@ jobs:
         env:
           ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
           ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
-        env:
           OPERATION: ${{ inputs.operation }}
           CONFIRMATION: ${{ inputs.confirmation }}
         run: |
