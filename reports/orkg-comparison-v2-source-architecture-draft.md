@@ -1,0 +1,112 @@
+# ORKG Comparison v2 — Source and Contribution Architecture
+
+**Status:** working architecture; no ORKG writes performed  
+**Comparison lineage:** mutable head `R2004571`; published v1 snapshot `R2005107`, DOI `10.48366/R2005107`  
+**Purpose:** specify the minimum graph objects needed for a traceable five-profile, 15-dimension v2 without mutating v1.
+
+## 1. Versioning boundary
+
+- Keep Comparison head `R2004571` as the working object.
+- Preserve published v1 `R2005107` and DOI `10.48366/R2005107` unchanged.
+- Create v2 by updating the mutable head only after the new source records, profile Contributions, 15 predicates and 75 cells pass read-only release checks.
+- Publish the head through `POST /api/comparisons/R2004571/publish` with `assign_doi=true`.
+- Capture the new published-version ID and DOI from the API response, then verify both by GET. Do not construct or predict the DOI.
+- The latest read-only audit established that the current head is content-identical to v1: 10 dimensions, 3 profile sources and 30 populated cells; no shape errors. This is the verified baseline for a controlled v2 delta.
+
+## 2. Five comparison columns: proposed profile anchors
+
+The Comparison's `sources` should contain exactly five new v2-specific Contributions, in this order. None of the three existing v1 Contributions is to be edited or reused in a way that changes its published meaning.
+
+| Order | Profile | Proposed source Paper | Contribution design | Evidence qualification |
+|---:|---|---|---|---|
+| 1 | SEO | Existing Paper `R2000437`, DIO Conceptual Framework | New v2-specific SEO Contribution. Retain the original source-scoped SEO characterization, but extend and qualify it with independent SEO literature. | Veglis & Giomelakis is a two-page editorial baseline; Alcaraz-Martínez covers academic SEO only; Zurmühlen & Weber is a bounded bibliometric map. Do not treat any single source as a universal SEO definition. |
+| 2 | GEO | New Paper for Aggarwal et al. (KDD 2024) | New GEO Contribution anchored in the foundational GEO study. Register the KDD DOI and arXiv preprint DOI on one Paper, not two. | GEO-bench and foundational experiments are conditional on their source/context setup; use later work to separate retrieval, citation, absorption and downstream outcomes. |
+| 3 | Answer Engine Optimization (AEO) | New Paper for Watanabe & Nakayashiki (2026) | New AEO Contribution anchored in the field study and explicitly scoped to its operational definition and study design. | Single-domain natural experiment, bundled intervention, ChatGPT-dominant and suggestive—not conclusive—treatment evidence. Do not turn it into a universal AEO standard. |
+| 4 | AIO* | Existing Paper `R2000437`, DIO Conceptual Framework | New AIO* Contribution. Preserve AIO as a source-scoped term used in Chapter 2; state that this is an editorial umbrella for related AI-mediated visibility practices, not a standardized peer category or synonym for GEO/AEO. | This is an authorial terminology profile, not an independent definition of a universally accepted AIO field. |
+| 5 | DIO | Existing Paper `R2000437`, DIO Conceptual Framework | New v2-specific DIO Contribution. Extend the conceptual baseline with MVDIO, Crisis, Reconstruction Failure Modes, Reference Model and DIO-MF as cited supporting sources. | Authorial sources define what DIO proposes; they do not independently validate DIO effectiveness. DIO-MF contributes the methodological orientation only, not a metric-by-metric comparison. |
+
+The five Contributions all use the same 15 dimensions. Their descriptions and cell literals must state where a profile is source-scoped, where a cell is a synthesis, and where a property is not specified in the selected evidence.
+
+## 3. External supporting Papers to register
+
+The latest read-only inventory found no ORKG Paper by DOI or exact title for the following 13 independent works (15 identifier records). They are supporting literature; they are **not** 13 additional comparison columns.
+
+| # | Scholarly work | Primary identifier for ORKG | Additional identifier / note | Main role |
+|---:|---|---|---|---|
+| 1 | Veglis & Giomelakis (2020), *Search Engine Optimization* | `10.3390/fi12010006` | *Future Internet*, 12(1), 6; editorial | Conventional SEO baseline |
+| 2 | Alcaraz-Martínez (2024), *Identification of Positioning Factors in Academic SEO (ASEO) through a Scoping Review* | `10.1344/bid2024.53.02` | *BiD*, 53; SALSA scoping review | Academic SEO subdomain and factor scope |
+| 3 | Aggarwal et al. (2024), *GEO: Generative Engine Optimization* | `10.1145/3637528.3671900` | Also `10.48550/arXiv.2311.09735`; one work, one Paper | Foundational GEO framework and experiments |
+| 4 | Zurmühlen & Weber (2026), *Positioning SEO in the Research Field of AI in Web Search* | `10.3390/fi18110610` | *Future Internet*, 18(11), 610 | Research-field map and terminology caveat |
+| 5 | Zhang, He & Yao (2026), *From Citation Selection to Citation Absorption* | `10.48550/arXiv.2604.25707` | Authors on arXiv v2: Zhang Kai, He Xinyue, Yao Jingang | Citation versus answer-level absorption |
+| 6 | Schulte, Bleeker & Kaufmann (2026), *Don't Measure Once* | `10.48550/arXiv.2604.07585` | Authors: Julius Schulte, Malte Bleeker, Philipp Kaufmann | Repeated measurements, run and time variability |
+| 7 | Watanabe & Nakayashiki (2026), *Disentangling Answer Engine Optimization from Platform Growth* | `10.48550/arXiv.2606.04362` | Authors: Keisuke Watanabe, Kazuki Nakayashiki | AEO field study and measurement design |
+| 8 | Martinez (2026), *Optimizing Visibility in Generative Engines: A Critical Survey of GEO (2023–2026)* | `10.48550/arXiv.2607.14035` | Author: Olivier Martinez | Multistage visibility model and evidence limits |
+| 9 | Vishwakarma, Kumar & Jamidar (2026), *What Gets Cited: Competitive GEO in AI Answer Engines* | `10.1145/3805712.3808445` | Also arXiv `10.48550/arXiv.2605.25517`; one work if both IDs are retained | Competitive citation-selection testbed |
+| 10 | Moslemi, Mousavi, Behkamal & Milani (2026), *Heterogeneity in Entity Matching: A Survey and Experimental Analysis* | `10.1016/j.datak.2026.102575` | *Data & Knowledge Engineering*, 164, 102575 | Entity-matching problem domain and heterogeneity |
+| 11 | Li et al. (2023), *Entity Alignment for Temporal Knowledge Graphs via Adaptive Graph Networks* | `10.1016/j.knosys.2023.110631` | *Knowledge-Based Systems*, 274, 110631 | Temporal entity alignment context |
+| 12 | Noy et al. (2019), *Industry-Scale Knowledge Graphs: Lessons and Challenges* | `10.1145/3329781.3332266` | *Queue*, 17(2), 48–75 | Enterprise knowledge-graph integration context |
+| 13 | Leung et al. (2026), *Classifying and Addressing the Diversity of Errors in Retrieval-Augmented Generation Systems* | `10.18653/v1/2026.eacl-long.147` | Earlier preprint `10.48550/arXiv.2510.13975`; one work, one Paper | RAG pipeline-stage taxonomy, not an identity-failure taxonomy |
+
+### Paper creation rules
+
+1. One ORKG Paper per scholarly work; never create a second Paper for an arXiv version when the conference/journal version is another manifestation of the same work.
+2. Keep multiple DOI identifiers on the same Paper when the inventory confirms version/publication lineage (Aggarwal; Leung; potentially Vishwakarma after a final DOI cross-check).
+3. Use the published venue DOI as the primary identifier where available; retain the earlier preprint DOI as an additional identifier.
+4. Before each POST, GET-check every candidate DOI and exact title again. If a matching Paper has appeared, reuse it and reconcile identifiers rather than creating a duplicate.
+5. Populate authors, venue, dates, publication information, research fields and DOI identifiers from the authoritative publisher/venue record or arXiv metadata. Do not infer missing author or issue metadata from an aggregator.
+6. Include only works actually cited by the final cells or the Comparison description. If an item does not support a final claim, drop it from both the Paper-create plan and reference list.
+
+## 4. Existing DIO/ODI sources and artifacts to reuse
+
+No new DIO/ODI Paper or resource should be created for this comparison.
+
+| Existing ORKG object | Intended role in v2 |
+|---|---|
+| Paper `R2000437` — DIO Conceptual Framework | SEO, AIO* and DIO Contribution anchors; original Chapter 2 source |
+| Paper `R2000463` — Crisis of Entity Resolution | Identity reconstruction problem, Identity Collapse and temporal/semantic issues |
+| Paper `R2000482` — Minimum Viable DIO | Referential continuity, reconstruction mechanism/problem/intervention distinctions, identity-preserving constraints |
+| Paper `R2000524` — Reconstruction Failure Modes Taxonomic Note | Current non-exclusive 1→4→8 failure taxonomy |
+| Paper `R2003153` — DIO Measurement Methodology | DIO's general measurement orientation for dimension 15; Concept DOI plus v0.1.0 and v0.1.1 Version DOIs are now registered |
+| Dataset `R2000442` — Manifest | Foundational DIO/ODI terminology and provenance |
+| Resource `R2001013` — DIO/ODI Reference Model Concept | Canonical machine-readable vocabulary and semantic relations |
+| Resource `R2001055` — Reference Model v0.9.0 | Versioned machine-readable reference artifact |
+
+The Agentic Commit-Boundary Paper `R2001008` remains optional application context, not a core SEO/GEO/AEO/AIO/DIO profile.
+
+## 5. Comparison reference strategy
+
+- The Comparison `references` list should contain DOI URLs for the independent works actually used, plus the relevant DIO/ODI source DOIs and canonical Reference Vocabulary URI.
+- Each comparison cell must retain a short author–year citation, exact section/page/figure/table locator where available, and evidence status (P/E/S/I/NS).
+- The five Contribution descriptions should explain their source boundaries. The cell values carry the multi-source claim-level evidence; the Comparison reference list carries the complete bibliography.
+- The `sources` array remains exactly the five profile Contributions. Supporting Papers must not silently become extra table columns.
+- DIO/ODI source citations must distinguish primary authorial statements from independent technical context; no authorial source is to be presented as external validation.
+
+## 6. Predicate and contents plan
+
+The 10 v1 dimensions reuse the selected predicate IDs already verified in the head:
+
+`P233014`, `P233015`, `P228003`, `P33`, `P233016`, `P233017`, `P233018`, `P233019`, `P233020`, `P233021`.
+
+The five v2 additions require exact predicate lookups before creating anything:
+
+1. Visibility pathway / mechanism
+2. Entity resolution and reference integrity
+3. Temporal, relational and contextual continuity
+4. Reconstruction-failure coverage and diagnosis
+5. Measurement approach and evidence maturity
+
+Do not create a duplicate predicate if an exact or semantically equivalent predicate exists. Record the chosen predicate ID and its label before building the 15 selected paths.
+
+The final table shape must be exactly 15 selected paths × 5 profile sources = 75 cells. Every cell must have either a supported statement with a source locator/evidence class, or an explicit NS/interpretation status; blank cells are not acceptable.
+
+## 7. Public write boundary
+
+The work so far has been limited to repository working files and read-only ORKG audits, except for the separately authorized DOI update to existing Paper R2003153. The next ORKG actions that create or change public graph objects are separate writes and must not be executed without explicit approval:
+
+- create or reuse the 13 external Papers;
+- create the 5 new v2-specific Contributions;
+- create any missing predicates;
+- update the mutable head `R2004571` title, description, sources, references and selected table paths/values;
+- publish v2 with DOI assignment enabled.
+
+The published v1 snapshot `R2005107` and DOI `10.48366/R2005107` remain immutable and must be preserved. No public ORKG Comparison v2 write has been performed.
