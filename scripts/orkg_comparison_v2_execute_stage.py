@@ -631,6 +631,395 @@ def stage_c_contributions(token: str, results: dict) -> None:
     write_json(RESULTS, results)
 
 
+
+COMPARISON_V2_TITLE = "SEO vs. GEO vs. AIO: Where DIO Fits"
+COMPARISON_V2_DESCRIPTION = (
+    "This multi-source Comparison examines SEO, Generative Engine Optimization (GEO), "
+    "Answer Engine Optimization (AEO), AI Optimization (AIO), and Digital Identity "
+    "Optimization (DIO) across fifteen analytical dimensions. It retains the ten "
+    "dimensions of the earlier Comparison and adds visibility pathways, entity "
+    "resolution and reference integrity, temporal/relational/contextual continuity, "
+    "reconstruction-failure diagnosis, and measurement approach/evidence maturity.\\n\\n"
+    "The comparison draws on the original Beránek (2026) conceptual characterization, "
+    "subsequent DIO/ODI publications and research artifacts, and independent literature "
+    "on SEO, GEO, AEO, entity matching and AI-search measurement. AIO is retained as a "
+    "source-scoped term used in Beránek (2026), Chapter 2; it is not presented as a "
+    "universally standardized category. GEO and AEO are separately described, with AEO "
+    "explicitly expanded as Answer Engine Optimization. Other uses of the acronym AEO "
+    "exist and are not treated as equivalent.\\n\\n"
+    "The comparison's profiles are not asserted to be mutually exclusive or taxonomically "
+    "equivalent. The table describes the scope and documented properties of selected "
+    "approaches; it does not rank them or estimate comparative effectiveness. DIO's "
+    "proposed object is an entity's distributed digital identity and representation, "
+    "not the entity itself.\\n\\n"
+    "Cell-level evidence is identified as primary-source statement (P), cross-source "
+    "synthesis (S), interpretation (I), or independent external evidence (E). AI-assisted "
+    "secondary interpretations (A) may inform the discussion but are not treated as "
+    "independent support. All claims remain bounded by the cited source, study design, "
+    "version and observation context.\\n\\n"
+    "The Comparison is a structured conceptual synthesis, not a systematic literature "
+    "review, empirical benchmark or validation of DIO. Its measurement dimension "
+    "compares the methodological orientation of each approach—what phenomenon or "
+    "construct it seeks to observe, what its unit of analysis is, and what kind of "
+    "evidence it relies on. It does not set individual metric catalogues against one "
+    "another. The DIO Measurement Methodology is a draft that articulates an "
+    "entity-centred, configuration-oriented way of observing distributed identity "
+    "representations, their provenance, relations and cross-layer coherence; it does "
+    "not prescribe a validated composite DIO score."
+)
+
+COMPARISON_V2_REFERENCES = [
+    # Independent SEO/GEO/AEO and technical literature (13 scholarly works / 16 DOI identifiers).
+    "https://doi.org/10.3390/fi12010006",
+    "https://doi.org/10.1344/bid2024.53.02",
+    "https://doi.org/10.1145/3637528.3671900",
+    "https://doi.org/10.48550/arXiv.2311.09735",
+    "https://doi.org/10.3390/fi18110610",
+    "https://doi.org/10.48550/arXiv.2604.25707",
+    "https://doi.org/10.48550/arXiv.2604.07585",
+    "https://doi.org/10.48550/arXiv.2606.04362",
+    "https://doi.org/10.48550/arXiv.2607.14035",
+    "https://doi.org/10.1145/3805712.3808445",
+    "https://doi.org/10.48550/arXiv.2605.25517",
+    "https://doi.org/10.1016/j.datak.2026.102575",
+    "https://doi.org/10.1016/j.knosys.2023.110631",
+    "https://doi.org/10.1145/3329781.3332266",
+    "https://doi.org/10.18653/v1/2026.eacl-long.147",
+    "https://doi.org/10.48550/arXiv.2510.13975",
+    # DIO/ODI primary sources and versioned methodological artifacts.
+    "https://doi.org/10.5281/zenodo.21610934",
+    "https://doi.org/10.5281/zenodo.23305929",
+    "https://doi.org/10.5281/zenodo.22416026",
+    "https://doi.org/10.5281/zenodo.22257504",
+    "https://doi.org/10.5281/zenodo.23226205",
+    "https://doi.org/10.5281/zenodo.23269323",
+    "https://doi.org/10.5281/zenodo.23272897",
+    "https://doi.org/10.5281/zenodo.24085589",
+    "https://doi.org/10.5281/zenodo.25141903",
+    "https://doi.org/10.5281/zenodo.25141904",
+    "https://doi.org/10.5281/zenodo.25264409",
+    "https://doi.org/10.48550/arXiv.2610.37407",
+    "https://doi.org/10.5281/zenodo.23580733",
+    "https://vocab.danielberanek.cz/dio-odi/",
+]
+
+V1_HEAD_PROFILE_IDS = ["R2004568", "R2004569", "R2004570"]
+V1_DIMENSION_IDS = list(EXISTING_DIMENSIONS.values())
+V2_PROFILE_ORDER = ["SEO", "GEO", "AEO", "AIO", "DIO"]
+V2_EXPECTED_PAPER_COLUMNS = ["R2000437", "R2005120", "R2005129", "R2000437", "R2000437"]
+
+def get_comparison(token: str, comparison_id: str) -> dict:
+    return common.get_json(
+        f"{common.ORKG_BASE}/api/comparisons/{comparison_id}",
+        headers={"Authorization": f"Bearer {token}", "Accept": COMPARISON_MEDIA},
+    )
+
+def get_comparison_contents(token: str, comparison_id: str) -> dict:
+    return common.get_json(
+        f"{common.ORKG_BASE}/api/comparisons/{comparison_id}/contents",
+        headers={"Authorization": f"Bearer {token}", "Accept": COMPARISON_MEDIA},
+    )
+
+def contents_projection(contents: dict) -> dict:
+    return {
+        "selected_path_ids": [
+            item.get("id") for item in (contents.get("selected_paths") or [])
+            if isinstance(item, dict)
+        ],
+        "titles": [
+            item.get("id") if isinstance(item, dict) else None
+            for item in (contents.get("titles") or [])
+        ],
+        "values": contents.get("values") or {},
+    }
+
+def verify_v1_snapshot(token: str) -> dict:
+    comparison = get_comparison(token, V1_SNAPSHOT_ID)
+    if comparison.get("id") != V1_SNAPSHOT_ID or comparison.get("published") is not True:
+        raise common.SafeFailure("Published v1 snapshot R2005107 is not confirmed as immutable/published.")
+    dois = (comparison.get("identifiers") or {}).get("doi") or []
+    if V1_DOI not in dois:
+        raise common.SafeFailure("Published v1 snapshot DOI no longer matches 10.48366/R2005107.")
+    sources = [
+        item.get("id") for item in (comparison.get("sources") or [])
+        if isinstance(item, dict)
+    ]
+    if sources != V1_HEAD_PROFILE_IDS:
+        raise common.SafeFailure("Published v1 snapshot source list differs from the preserved three-profile baseline.")
+    contents = get_comparison_contents(token, V1_SNAPSHOT_ID)
+    projection = contents_projection(contents)
+    if projection["selected_path_ids"] != V1_DIMENSION_IDS:
+        raise common.SafeFailure("Published v1 snapshot does not retain the ten original dimensions.")
+    if projection["titles"] != ["R2000437", "R2000437", "R2000437"]:
+        raise common.SafeFailure("Published v1 snapshot column sources differ from the original DIO Paper.")
+    cell_count = 0
+    empty_count = 0
+    for predicate_id in V1_DIMENSION_IDS:
+        rows = projection["values"].get(predicate_id)
+        if not isinstance(rows, list) or len(rows) != 1:
+            raise common.SafeFailure(f"Published v1 snapshot row shape changed for {predicate_id}.")
+        cells = rows[0].get("values") if isinstance(rows[0], dict) else None
+        if not isinstance(cells, list) or len(cells) != 3:
+            raise common.SafeFailure(f"Published v1 snapshot cell count changed for {predicate_id}.")
+        cell_count += len(cells)
+        empty_count += sum(
+            1 for cell in cells
+            if not isinstance(cell, dict) or not isinstance(cell.get("label"), str) or not cell["label"].strip()
+        )
+    if cell_count != 30 or empty_count != 0:
+        raise common.SafeFailure("Published v1 snapshot cell integrity changed.")
+    return {
+        "comparison_id": V1_SNAPSHOT_ID,
+        "doi": V1_DOI,
+        "published": True,
+        "source_ids": sources,
+        "dimension_count": 10,
+        "cell_count": 30,
+        "empty_cell_count": 0,
+        "projection": projection,
+    }
+
+def verify_v2_head_metadata(token: str, expected_authors: list[dict]) -> dict:
+    comparison = get_comparison(token, COMPARISON_ID)
+    if comparison.get("id") != COMPARISON_ID:
+        raise common.SafeFailure("Comparison head ID read-back failed.")
+    if comparison.get("published") is not False:
+        raise common.SafeFailure("Comparison head is no longer an unpublished mutable head.")
+    if comparison.get("title") != COMPARISON_V2_TITLE:
+        raise common.SafeFailure("Comparison v2 title read-back failed.")
+    if comparison.get("description") != COMPARISON_V2_DESCRIPTION:
+        raise common.SafeFailure("Comparison v2 description read-back failed.")
+    sources = [
+        item.get("id") for item in (comparison.get("sources") or [])
+        if isinstance(item, dict)
+    ]
+    expected_sources = [results_id for results_id in V2_PROFILE_CONTRIBUTION_IDS]
+    if sources != expected_sources:
+        raise common.SafeFailure("Comparison v2 source list read-back failed.")
+    if comparison.get("references") != COMPARISON_V2_REFERENCES:
+        raise common.SafeFailure("Comparison v2 references read-back failed.")
+    if comparison.get("authors") != expected_authors:
+        raise common.SafeFailure("Comparison author metadata changed during the v2 update.")
+    return {
+        "id": comparison.get("id"),
+        "title": comparison.get("title"),
+        "published": comparison.get("published"),
+        "source_ids": sources,
+        "reference_count": len(comparison.get("references") or []),
+        "authors": comparison.get("authors") or [],
+        "doi": (comparison.get("identifiers") or {}).get("doi"),
+        "modifiable": comparison.get("modifiable"),
+    }
+
+def verify_v2_contents(token: str) -> dict:
+    contents = get_comparison_contents(token, COMPARISON_ID)
+    projection = contents_projection(contents)
+    if projection["selected_path_ids"] != V2_DIMENSION_IDS:
+        raise common.SafeFailure("Comparison v2 selected-path read-back does not match the 15 approved dimensions.")
+    if projection["titles"] != V2_EXPECTED_PAPER_COLUMNS:
+        raise common.SafeFailure("Comparison v2 column order does not match the five approved Paper anchors.")
+    cell_count = 0
+    empty_count = 0
+    for predicate_id in V2_DIMENSION_IDS:
+        rows = projection["values"].get(predicate_id)
+        if not isinstance(rows, list) or len(rows) != 1:
+            raise common.SafeFailure(f"Comparison v2 row shape invalid for {predicate_id}.")
+        cells = rows[0].get("values") if isinstance(rows[0], dict) else None
+        if not isinstance(cells, list) or len(cells) != 5:
+            raise common.SafeFailure(f"Comparison v2 cell count invalid for {predicate_id}.")
+        cell_count += len(cells)
+        empty_count += sum(
+            1 for cell in cells
+            if not isinstance(cell, dict) or not isinstance(cell.get("label"), str) or not cell["label"].strip()
+        )
+    if cell_count != 75 or empty_count != 0:
+        raise common.SafeFailure("Comparison v2 must have exactly 75 non-empty cells.")
+    return {
+        "selected_path_ids": projection["selected_path_ids"],
+        "dimension_count": 15,
+        "column_paper_ids": projection["titles"],
+        "column_count": len(projection["titles"]),
+        "cell_count": cell_count,
+        "empty_cell_count": empty_count,
+        "projection": projection,
+    }
+
+def stage_d_update_comparison(token: str, results: dict) -> None:
+    if results.get("stages", {}).get("A", {}).get("status") != "complete":
+        raise common.SafeFailure("Stage D is blocked until batch A is complete.")
+    if results.get("stages", {}).get("B", {}).get("status") != "complete":
+        raise common.SafeFailure("Stage D is blocked until batch B is complete.")
+    if results.get("stages", {}).get("C", {}).get("status") != "complete":
+        raise common.SafeFailure("Stage D is blocked until batch C is complete.")
+    if len(results.get("contributions", {})) != 5:
+        raise common.SafeFailure("Stage D requires exactly five verified profile Contributions.")
+
+    contribution_ids = []
+    for key in V2_PROFILE_ORDER:
+        item = results["contributions"].get(key)
+        if not item or item.get("verified") is not True:
+            raise common.SafeFailure(f"Profile Contribution {key} is not read-back verified.")
+        contribution_ids.append(item["contribution_id"])
+    if contribution_ids != ["R2005145", "R2005146", "R2005147", "R2005148", "R2005149"]:
+        raise common.SafeFailure("V2 Contribution IDs differ from the five verified Stage C results.")
+    global V2_PROFILE_CONTRIBUTION_IDS, V2_DIMENSION_IDS
+    V2_PROFILE_CONTRIBUTION_IDS = contribution_ids
+    V2_DIMENSION_IDS = V1_DIMENSION_IDS + [
+        results["predicates"][dimension]["predicate_id"]
+        for dimension in DIMENSION_KEYS
+    ]
+
+    # Verify the only published v1 snapshot before any update. Its exact
+    # projection is captured and compared again after the head updates.
+    v1_before = verify_v1_snapshot(token)
+
+    head_before = get_comparison(token, COMPARISON_ID)
+    if head_before.get("id") != COMPARISON_ID or head_before.get("published") is not False:
+        raise common.SafeFailure("Comparison head R2004571 is not an unpublished draft.")
+    if head_before.get("modifiable") is False:
+        raise common.SafeFailure("Comparison head is not modifiable for the authenticated user.")
+    original_sources = [
+        item.get("id") for item in (head_before.get("sources") or [])
+        if isinstance(item, dict)
+    ]
+    expected_old_title = "SEO, AIO, and DIO as Characterized in Beránek (2026), Chapter 2"
+    if head_before.get("title") not in {expected_old_title, COMPARISON_V2_TITLE}:
+        raise common.SafeFailure("Comparison head title changed unexpectedly; manual review required.")
+    if original_sources not in [V1_HEAD_PROFILE_IDS, V2_PROFILE_CONTRIBUTION_IDS]:
+        raise common.SafeFailure("Comparison head source list changed unexpectedly; manual review required.")
+    published_versions = ((head_before.get("versions") or {}).get("published") or [])
+    published_version_ids = [
+        item.get("id") for item in published_versions if isinstance(item, dict)
+    ]
+    if published_version_ids != [V1_SNAPSHOT_ID]:
+        raise common.SafeFailure("Comparison published-version lineage is not exactly the preserved v1 snapshot.")
+    head_dois = (head_before.get("identifiers") or {}).get("doi") or []
+    if head_dois:
+        raise common.SafeFailure("Unpublished Comparison head unexpectedly has a DOI; refusing to alter it.")
+
+    authors_before = head_before.get("authors") or []
+    if len(authors_before) != 1 or authors_before[0].get("id") != "R2000438":
+        raise common.SafeFailure("Comparison author identity differs from the approved original author.")
+
+    metadata_matches = (
+        head_before.get("title") == COMPARISON_V2_TITLE
+        and head_before.get("description") == COMPARISON_V2_DESCRIPTION
+        and original_sources == V2_PROFILE_CONTRIBUTION_IDS
+        and head_before.get("references") == COMPARISON_V2_REFERENCES
+    )
+    if not metadata_matches:
+        if head_before.get("title") != expected_old_title or original_sources != V1_HEAD_PROFILE_IDS:
+            raise common.SafeFailure("Comparison metadata is partially changed but not in an expected state.")
+        metadata_payload = {
+            "title": COMPARISON_V2_TITLE,
+            "description": COMPARISON_V2_DESCRIPTION,
+            "sources": [{"id": cid, "type": "THING"} for cid in V2_PROFILE_CONTRIBUTION_IDS],
+            "references": COMPARISON_V2_REFERENCES,
+        }
+        results["pending_write"] = {
+            "stage": "D",
+            "operation": "comparison_metadata",
+            "comparison_id": COMPARISON_ID,
+            "target_source_ids": V2_PROFILE_CONTRIBUTION_IDS,
+            "note": "PUT may have reached ORKG; inspect the head metadata before any retry if this run stops here.",
+        }
+        write_json(RESULTS, results)
+        status, _, _ = common.request_bytes(
+            f"{common.ORKG_BASE}/api/comparisons/{COMPARISON_ID}",
+            method="PUT",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": COMPARISON_MEDIA,
+                "Content-Type": f"{COMPARISON_MEDIA};charset=UTF-8",
+            },
+            data=json.dumps(metadata_payload, ensure_ascii=False).encode("utf-8"),
+        )
+        if status != 204:
+            raise common.SafeFailure(f"Comparison metadata update returned HTTP {status}; inspect head before retry.")
+        verify_v2_head_metadata(token, authors_before)
+        results.pop("pending_write", None)
+        write_json(RESULTS, results)
+
+    # Re-check the current metadata before the table PUT, preventing overwrites
+    # after an unrelated external update.
+    verify_v2_head_metadata(token, authors_before)
+
+    current_contents = get_comparison_contents(token, COMPARISON_ID)
+    current_projection = contents_projection(current_contents)
+    if current_projection["selected_path_ids"] == V2_DIMENSION_IDS:
+        verify_v2_contents(token)
+        contents_updated = False
+    else:
+        if current_projection["selected_path_ids"] != V1_DIMENSION_IDS:
+            raise common.SafeFailure("Comparison table is partially changed or differs from the expected v1 head.")
+        selected_paths = [
+            {"id": predicate_id, "type": "PREDICATE", "children": []}
+            for predicate_id in V2_DIMENSION_IDS
+        ]
+        results["pending_write"] = {
+            "stage": "D",
+            "operation": "comparison_table_paths",
+            "comparison_id": COMPARISON_ID,
+            "selected_path_ids": V2_DIMENSION_IDS,
+            "note": "PUT may have reached ORKG; inspect selected_paths before any retry if this run stops here.",
+        }
+        write_json(RESULTS, results)
+        status, _, _ = common.request_bytes(
+            f"{common.ORKG_BASE}/api/comparisons/{COMPARISON_ID}/contents",
+            method="PUT",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": COMPARISON_MEDIA,
+                "Content-Type": f"{COMPARISON_MEDIA};charset=UTF-8",
+            },
+            data=json.dumps({"selected_paths": selected_paths}).encode("utf-8"),
+        )
+        if status != 204:
+            raise common.SafeFailure(f"Comparison table configuration update returned HTTP {status}; inspect head before retry.")
+        verify_v2_contents(token)
+        results.pop("pending_write", None)
+        write_json(RESULTS, results)
+        contents_updated = True
+
+    metadata_readback = verify_v2_head_metadata(token, authors_before)
+    contents_readback = verify_v2_contents(token)
+    v1_after = verify_v1_snapshot(token)
+    if v1_after["projection"] != v1_before["projection"]:
+        raise common.SafeFailure("Published v1 snapshot R2005107 changed during batch D; stop and inspect immediately.")
+    if v1_after["doi"] != V1_DOI or v1_after["source_ids"] != V1_HEAD_PROFILE_IDS:
+        raise common.SafeFailure("Published v1 snapshot identity or DOI changed during batch D.")
+
+    results.pop("pending_write", None)
+    results["comparison_head_update"] = {
+        "comparison_id": COMPARISON_ID,
+        "url": f"https://orkg.org/resource/{COMPARISON_ID}",
+        "title": COMPARISON_V2_TITLE,
+        "source_contribution_ids": V2_PROFILE_CONTRIBUTION_IDS,
+        "reference_count": len(COMPARISON_V2_REFERENCES),
+        "selected_path_ids": V2_DIMENSION_IDS,
+        "dimension_count": 15,
+        "cell_count": contents_readback["cell_count"],
+        "empty_cell_count": contents_readback["empty_cell_count"],
+        "authors_preserved": metadata_readback["authors"] == authors_before,
+        "published": False,
+        "metadata_update_performed": not metadata_matches,
+        "contents_update_performed": contents_updated,
+        "published_v1_snapshot_preserved": True,
+        "published_v1_doi_preserved": V1_DOI,
+        "read_back_verified": True,
+    }
+    results["stages"]["D"] = {
+        "status": "complete",
+        "comparison_id": COMPARISON_ID,
+        "verified_profile_sources": 5,
+        "verified_dimensions": 15,
+        "verified_cells": 75,
+        "writes_performed": bool(not metadata_matches or contents_updated),
+        "published_v1_snapshot_preserved": True,
+    }
+    write_json(RESULTS, results)
+
+
 def main() -> int:
     control = read_json(CONTROL)
     if control.get("execution_approved") is not True:
@@ -638,7 +1027,7 @@ def main() -> int:
     if set(control.get("approved_stages") or []) != {"A", "B", "C", "D", "E"}:
         raise common.SafeFailure("Execution control does not authorize exactly stages A–E.")
     stage = control.get("stage")
-    if stage not in {"A", "B", "C"}:
+    if stage not in {"A", "B", "C", "D"}:
         raise common.SafeFailure(f"Stage {stage!r} is not implemented in this executor revision.")
     token = common.obtain_token()
     results = load_results()
@@ -654,6 +1043,8 @@ def main() -> int:
             stage_b_predicates(token, results)
         elif stage == "C":
             stage_c_contributions(token, results)
+        elif stage == "D":
+            stage_d_update_comparison(token, results)
         print(f"STAGE_{stage}_COMPLETE")
         return 0
     except Exception as exc:
@@ -663,6 +1054,9 @@ def main() -> int:
             else bool(results.get("contributions")) or (
                 (results.get("pending_write") or {}).get("stage") == "C"
             ) if stage == "C"
+            else bool(results.get("comparison_head_update")) or (
+                (results.get("pending_write") or {}).get("stage") == "D"
+            ) if stage == "D"
             else False
         )
         results.setdefault("stages", {})[stage] = {
