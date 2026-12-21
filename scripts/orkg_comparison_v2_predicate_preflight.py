@@ -124,6 +124,25 @@ def main() -> int:
             ),
         })
 
+    targeted_review_ids = [
+        "P142007", "P142012", "P166006", "P180063",
+        "P188051", "P200758", "P203094", "P203104",
+    ]
+    targeted_review = []
+    for predicate_id in targeted_review_ids:
+        predicate = common.get_json(
+            f"{common.ORKG_BASE}/api/predicates/{predicate_id}",
+            headers=auth_headers(token),
+        )
+        targeted_review.append({
+            "id": predicate.get("id"),
+            "label": predicate.get("label"),
+            "description": predicate.get("description"),
+            "uri": predicate.get("uri"),
+            "classes": predicate.get("classes"),
+            "modifiable": predicate.get("modifiable"),
+        })
+
     print(json.dumps({
         "status": "PREDICATE_PREFLIGHT_COMPLETE",
         "comparison_id": COMPARISON_ID,
@@ -134,6 +153,7 @@ def main() -> int:
         "reviewed_generic_predicates": reviewed_existing,
         "proposed_dimension_count": len(DIMENSIONS),
         "proposed_dimension_predicate_candidates": candidates,
+        "targeted_review_candidates": targeted_review,
         "writes_performed": False,
     }, ensure_ascii=False, indent=2))
     return 0
