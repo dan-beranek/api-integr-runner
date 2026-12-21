@@ -69,7 +69,7 @@ Zurmühlen & Weber's article was published on 6 November 2026, but its underlyin
 
 ### 4.4 DIO taxonomy is not a universal error classifier
 
-The four DIO reconstruction-failure branches and eight leaves are a conceptual diagnostic taxonomy. They do not establish prevalence, causal probabilities or validated detection performance. Do not treat generic RAG errors (hallucination, retrieval failure, factual error, provenance errors) as synonyms of DIO failure modes. Leung et al. (EACL 2026, §§3–4) classify errors by RAG pipeline stage—chunking, retrieval, reranking and generation—and explicitly describe their own taxonomy as non-exclusive and non-exhaustive. That is a useful adjacent diagnostic model, not an equivalent identity-reconstruction taxonomy.
+The four DIO reconstruction-failure branches and eight leaves are a conceptual diagnostic taxonomy. They do not establish prevalence, causal probabilities or validated detection performance. Do not treat generic RAG errors (hallucination, retrieval failure, factual error, provenance errors) as synonyms of DIO failure modes. Leung et al. (EACL 2026, §3 p. 3186; §4 pp. 3187–3189; Limitations p. 3194) classify errors by RAG pipeline stage—chunking, retrieval, reranking and generation—and explicitly describe their own taxonomy as non-exclusive and non-exhaustive. That is a useful adjacent diagnostic model, not an equivalent identity-reconstruction taxonomy.
 
 ### 4.5 DIO-MF is not a composite index
 
@@ -103,10 +103,10 @@ This matrix is ready for editorial review but **not ready for ORKG import**. Bef
 - Alcaraz-Martínez, R. (2024). Identification of Positioning Factors in Academic SEO (ASEO) through a Scoping Review. https://doi.org/10.1344/bid2024.53.02
 - Aggarwal, P., et al. (2024). GEO: Generative Engine Optimization. *KDD 2024*. https://doi.org/10.1145/3637528.3671900
 - Zurmühlen, L.-A., & Weber, P. (2026). Positioning SEO in the Research Field of AI in Web Search. *Future Internet*, 18(11), 610. https://doi.org/10.3390/fi18110610
-- Schulte, A., Bleeker, M., & Kaufmann, M. (2026). Don't Measure Once. https://arxiv.org/abs/2604.07585
-- Zhang, J., He, Z., & Yao, Y. (2026). From Citation Selection to Citation Absorption. https://arxiv.org/abs/2604.25707
+- Schulte, J., Bleeker, M., & Kaufmann, P. (2026). Don't Measure Once: Measuring Visibility in AI Search (GEO). https://arxiv.org/abs/2604.07585
+- Zhang, K., He, X., & Yao, J. (2026). From Citation Selection to Citation Absorption: A Measurement Framework for Generative Engine Optimization Across AI Search Platforms. https://arxiv.org/abs/2604.25707
 - Watanabe, K., & Nakayashiki, K. (2026). Disentangling Answer Engine Optimization from Platform Growth. https://arxiv.org/abs/2606.04362
-- Martinez, O. (2026). Optimizing Visibility in Generative Engines: A Critical Survey of GEO (2023–2026). https://arxiv.org/abs/2607.14035
+- Martinez, O. (2026). Optimizing Visibility in Generative Engines: A Critical Survey of Generative Engine Optimization (2023–2026). https://arxiv.org/abs/2607.14035
 - Vishwakarma, A., Kumar, V., & Jamidar, A. (2026). What Gets Cited: Competitive GEO in AI Answer Engines. *SIGIR '26*. https://doi.org/10.1145/3805712.3808445
 - Moslemi, M. H., et al. (2026). Heterogeneity in Entity Matching: A Survey and Experimental Analysis. *Data & Knowledge Engineering*, 164, 102575. https://doi.org/10.1016/j.datak.2026.102575
 - Li, X., et al. (2023). Entity Alignment for Temporal Knowledge Graphs via Adaptive Graph Networks. *Knowledge-Based Systems*, 274, 110631. https://doi.org/10.1016/j.knosys.2023.110631
