@@ -18,7 +18,7 @@
     },
     "C": {
       "status": "stopped",
-      "error": "name 'EXISTING_DIMENSIONS' is not defined",
+      "error": "Final exact-label predicate check failed for 'description'; expected only P14.",
       "writes_performed": false
     }
   },
