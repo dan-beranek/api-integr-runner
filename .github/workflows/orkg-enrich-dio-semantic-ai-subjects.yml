@@ -1,0 +1,32 @@
+name: ORKG — DIO semantic and AI topic mapping
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_enrich_dio_semantic_ai_subjects.py
+      - .github/workflows/orkg-enrich-dio-semantic-ai-subjects.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-enrich-dio-semantic-ai-subjects
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    if: contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_enrich_dio_semantic_ai_subjects.py
+      - name: Apply reviewed topical mapping
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_enrich_dio_semantic_ai_subjects.py
+
+# [ORKG_WRITE] Enrich DIO Paper and cited sources with explicit topic classifications across knowledge graphs, NER, entity resolution, retrieval, LLMs and GEO; preserve citation and contribution sets.
