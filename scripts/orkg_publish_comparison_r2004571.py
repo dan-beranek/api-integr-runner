@@ -198,6 +198,6 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except common.SafeFailure as error:
+    except (common.SafeFailure, draft.SafeFailure) as error:
         print(f"ORKG Comparison publication stopped safely: {error}")
         raise SystemExit(1)
