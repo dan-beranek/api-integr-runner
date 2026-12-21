@@ -16,12 +16,27 @@ COMPARISON_ID = "R2004571"
 COMPARISON_MEDIA = "application/vnd.orkg.comparison.v3+json"
 PAPER_MEDIA = "application/vnd.orkg.paper.v2+json"
 
-NEW_DIMENSIONS = [
-    "Visibility pathway / mechanism",
-    "Entity resolution and reference integrity",
-    "Temporal, relational and contextual continuity",
-    "Reconstruction-failure coverage and diagnosis",
-    "Measurement approach and evidence maturity",
+DIMENSIONS = [
+    {
+        "label": "Visibility pathway / mechanism",
+        "search_terms": ["visibility pathway", "visibility mechanism", "pathway", "mechanism"],
+    },
+    {
+        "label": "Entity resolution and reference integrity",
+        "search_terms": ["entity resolution", "reference integrity", "entity matching", "referential continuity"],
+    },
+    {
+        "label": "Temporal, relational and contextual continuity",
+        "search_terms": ["temporal continuity", "relational continuity", "contextual continuity", "contextual adequacy"],
+    },
+    {
+        "label": "Reconstruction-failure coverage and diagnosis",
+        "search_terms": ["reconstruction failure", "failure mode", "failure diagnosis", "diagnostic coverage"],
+    },
+    {
+        "label": "Measurement approach and evidence maturity",
+        "search_terms": ["measurement approach", "measurement methodology", "evidence maturity", "measurement validity"],
+    },
 ]
 
 
@@ -65,11 +80,22 @@ def main() -> int:
         })
 
     candidates = []
-    for label in NEW_DIMENSIONS:
+    for dimension in DIMENSIONS:
+        label = dimension["label"]
         exact_matches = fetch_predicates(token, label, exact=True)
-        broad_matches = fetch_predicates(token, label, exact=False)
+        candidate_by_id: dict[str, dict] = {}
+        matched_terms: dict[str, list[str]] = {}
+        for term in dimension["search_terms"]:
+            for item in fetch_predicates(token, term, exact=False):
+                predicate_id = item.get("id")
+                if not predicate_id:
+                    continue
+                candidate_by_id[predicate_id] = item
+                matched_terms.setdefault(predicate_id, []).append(term)
+
         candidates.append({
             "proposed_label": label,
+            "search_terms": dimension["search_terms"],
             "exact_matches": [
                 {"id": item.get("id"), "label": item.get("label"),
                  "description": item.get("description")}
@@ -77,13 +103,16 @@ def main() -> int:
             ],
             "similar_candidates": [
                 {"id": item.get("id"), "label": item.get("label"),
-                 "description": item.get("description")}
-                for item in broad_matches
-                if isinstance(item.get("label"), str)
-            ][:20],
+                 "description": item.get("description"),
+                 "matched_search_terms": matched_terms.get(item.get("id"), [])}
+                for item in sorted(
+                    candidate_by_id.values(),
+                    key=lambda value: (str(value.get("label") or "").casefold(), value.get("id") or "")
+                )
+            ][:50],
             "decision": (
                 "EXACT_MATCH_REVIEW_REQUIRED" if exact_matches
-                else "SEMANTIC_REVIEW_REQUIRED" if broad_matches
+                else "SEMANTIC_REVIEW_REQUIRED" if candidate_by_id
                 else "NO_MATCH_RETURNED"
             ),
         })
