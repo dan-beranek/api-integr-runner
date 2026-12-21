@@ -59,6 +59,26 @@ DIMENSION_SEARCH_TERMS = {
 
 FIXED_PREDICATES = {"description": ("P14", "description"), "related_to": ("P15001", "related to")}
 
+DIMENSION_KEYS = [
+    "11. Visibility pathway / mechanism",
+    "12. Entity resolution and reference integrity",
+    "13. Temporal, relational and contextual continuity",
+    "14. Reconstruction-failure coverage and diagnosis",
+    "15. Measurement approach and evidence maturity",
+]
+EXISTING_DIMENSIONS = {
+    "1. Primary optimization object": "P233014",
+    "2. Visibility locus": "P233015",
+    "3. Optimization objective": "P228003",
+    "4. Approach / intervention logic": "P33",
+    "5. Boundedness of target": "P233016",
+    "6. Transparency of system behaviour": "P233017",
+    "7. Measurability": "P233018",
+    "8. Intervention scope": "P233019",
+    "9. Correction of the failure described": "P233020",
+    "10. Skill requirements": "P233021",
+}
+
 def read_json(path: Path) -> dict:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
