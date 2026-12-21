@@ -40,8 +40,8 @@ CONCEPTS = {
     },
     "discourse": {
         "label": "Discourse",
-        "uri": "https://www.wikidata.org/entity/Q25675319",
-        "description": "Generalization of the notion of a conversation to any form of communication. Wikidata item Q25675319.",
+        "uri": "https://www.wikidata.org/entity/Q190539",
+        "description": "Generalization of the notion of a conversation to any form of communication. Wikidata item Q190539.",
     },
 }
 
