@@ -1,0 +1,32 @@
+name: ORKG — RAG pipeline mapping discovery (read-only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_discover_rag_pipeline_mapping.py
+      - .github/workflows/orkg-discover-rag-pipeline-mapping.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-discover-rag-pipeline-mapping
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    if: contains(github.event.head_commit.message, '[ORKG_READ_ONLY]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_discover_rag_pipeline_mapping.py
+      - name: Search current ORKG resources and vocabulary
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_discover_rag_pipeline_mapping.py
+
+# [ORKG_READ_ONLY] Identify reusable RAG stage resources, class types and a suitable non-deterministic contribution predicate; no writes.
