@@ -1,0 +1,37 @@
+name: ORKG — read-only Comparison v2 source inventory
+
+on:
+  push:
+    paths:
+      - scripts/orkg_comparison_v2_source_inventory.py
+      - scripts/orkg_publish_manifest_dataset.py
+      - .github/workflows/orkg-comparison-v2-source-inventory.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-comparison-v2-source-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate script syntax
+        run: |
+          python -m py_compile \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_comparison_v2_source_inventory.py
+      - name: Inspect source Papers in ORKG (read-only)
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_comparison_v2_source_inventory.py
