@@ -21,5 +21,7 @@
     "published_v1_snapshot": "R2005107",
     "published_v1_doi": "10.48366/R2005107",
     "do_not_modify_published_v1": true
-  }
+  },
+  "retry": 2,
+  "last_execution_issue": "Workflow YAML contained literal backslashes before GitHub secret expressions; fixed in commit 97c7b0630cc23791639119fa1e947015fa94986c."
 }
