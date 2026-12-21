@@ -20,7 +20,7 @@ CONTRIBUTION_LABEL = "Rearticulation of ideology and hegemony in media studies (
 DIO_PAPER = "R2000437"
 DIO_CITES_EXPECTED = 16
 DIO_CONTRIBUTIONS_EXPECTED = 5
-THESIS_CITES_EXPECTED = 17
+THESIS_CITES_EXPECTED = 19
 
 HAS_SUBJECT = "hasSubject"
 INFLUENCED_BY = "P174296"
@@ -49,19 +49,23 @@ CONCEPTS = {
 # in the thesis contribution's P33 approach description. Foucault is separately
 # described there as engaged in the thesis's discussion of discourse.
 INFLUENCE_SOURCES = {
-    "R2005088": "Marx & Engels (1952) — Německá ideologie",
-    "R2005087": "Mannheim (1991) — Ideologie a utopie",
+    "R2005088": "Marx & Engels (1952) — Německá ideologie. 1, Feuerbach: protiklad materialistického a idealistického nazírání",
+    "R2005087": "Mannheim (1991) — Ideologie a utopie: přednášky a eseje",
     "R2005074": "Althusser (1971) — Ideology and Ideological State Apparatuses (Notes towards an Investigation), in Lenin and Philosophy and Other Essays",
     "R2005075": "Barthes (1997) — Základy sémiologie (in Kritika a pravda)",
     "R2005079": "Gramsci (1959) — Sešity z vězení",
-    "R2005083": "Hall (ed.) (1997) — Representation: Cultural Representations and Signifying Practices",
-    "R2005015": "Laclau & Mouffe (1985) — Hegemony and Socialist Strategy: Towards a Radical Democratic Politics",
+    "R2005092": "Hall (1997b) — The Work of Representation",
+    "R2005093": "Hall (1997c) — The Spectacle of the Other",
+    "R2005086": "Laclau & Mouffe (2001) — Hegemony and Socialist Strategy: Towards a Radical Democratic Politics (2nd ed.)",
     "R2005067": "Foucault (1980) — Power/Knowledge: Selected Interviews and Other Writings, 1972–1977",
 }
 
 SOURCE_SUBJECTS = {
     "R2005074": ("ideology", "Althusser's explicitly titled work on ideology and ideological state apparatuses"),
-    "R2005015": ("cultural_hegemony", "Laclau and Mouffe's explicitly titled work on hegemony and socialist strategy"),
+    "R2005087": ("ideology", "Mannheim's work is explicitly titled Ideology and Utopia"),
+    "R2005088": ("ideology", "Marx and Engels's work is explicitly titled The German Ideology"),
+    "R2005079": ("cultural_hegemony", "Gramsci is explicitly identified as a principal theoretical source in the thesis approach"),
+    "R2005086": ("cultural_hegemony", "Laclau and Mouffe's work is explicitly titled Hegemony and Socialist Strategy"),
     "R2005067": ("discourse", "Foucault is explicitly engaged in the thesis's discussion of discourse"),
 }
 
@@ -149,7 +153,7 @@ def main() -> int:
         ))
 
         if len(thesis_cites_before) != THESIS_CITES_EXPECTED:
-            raise common.SafeFailure("Thesis Cites count is not the expected protected value of 17.")
+            raise common.SafeFailure("Thesis Cites count is not the expected protected value of 19.")
         if CONTRIBUTION not in thesis_contributions_before:
             raise common.SafeFailure("The thesis-to-contribution P31 edge is missing.")
         if not contribution_precursors_before:
