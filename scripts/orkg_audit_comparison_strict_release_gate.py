@@ -152,8 +152,7 @@ def main() -> int:
                 and "not encoded as an ordinal comparison property" in description
             ),
             "not_a_systematic_review_or_benchmark": (
-                "not a systematic literature review" in description
-                and "not an empirical benchmark" in description
+                "not a systematic literature review, empirical benchmark" in description
             ),
             "not_a_superiority_claim": "not an assessment of comparative superiority" in description,
             "cell_evidence_status_defined": "P = close paraphrase; I = interpretation or synthesis" in description,
