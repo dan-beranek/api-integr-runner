@@ -8,12 +8,13 @@
 Prepare a materially expanded v2 of the published ORKG Comparison:
 
 - Current Comparison: [R2004571](https://orkg.org/resource/R2004571)
-- Current published version: [R2005107](https://orkg.org/resource/R2005107)
-- Current version DOI: [10.48366/R2005107](https://doi.org/10.48366/R2005107)
+- Current published version: [R2005150](https://orkg.org/resource/R2005150)
+- Current version DOI: [10.48366/R2005150](https://doi.org/10.48366/R2005150)
+- Previous published v1 snapshot: [R2005107](https://orkg.org/resource/R2005107), DOI [10.48366/R2005107](https://doi.org/10.48366/R2005107).
 
 The v2 should retain the original discovery objective—being relevant to searches such as **SEO vs GEO vs AIO**—while improving source coverage, analytical granularity, and claim-level provenance. It must not be a cosmetic retitling.
 
-**Working title:** *SEO vs. GEO vs. AIO: Where DIO Fits*
+**Published title:** *SEO vs. GEO vs. AIO: Where DIO Fits*
 
 **Suggested search snippet (short description):**  
 A multi-source comparison of SEO, GEO, AEO, AIO and DIO across visibility, entity resolution, reconstruction and measurement.
@@ -22,15 +23,15 @@ The ORKG publish workflow exposes a Comparison title/subject and a long descript
 
 The title is intentionally search-oriented. It does not imply that all listed concepts are mutually exclusive or belong to one taxonomy level.
 
-## 1.1 Proposed ORKG metadata
+## 1.1 Published ORKG metadata
 
-**Comparison title / H1 / proposed page title:**  
+**Comparison title / H1:**  
 `SEO vs. GEO vs. AIO: Where DIO Fits`
 
 **Suggested search snippet (short description):**  
 `A multi-source comparison of SEO, GEO, AEO, AIO and DIO across visibility, entity resolution, reconstruction and measurement.`
 
-**Proposed long description (ORKG Comparison description):**
+**Published long description (ORKG Comparison description):**
 
 > This multi-source Comparison examines SEO, Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), AI Optimization (AIO), and Digital Identity Optimization (DIO) across fifteen analytical dimensions. It retains the ten dimensions of the earlier Comparison and adds visibility pathways, entity resolution and reference integrity, temporal/relational/contextual continuity, reconstruction-failure diagnosis, and measurement approach/evidence maturity.
 >
@@ -42,7 +43,7 @@ The title is intentionally search-oriented. It does not imply that all listed co
 >
 > The Comparison is a structured conceptual synthesis, not a systematic literature review, empirical benchmark or validation of DIO. Its measurement dimension compares the methodological orientation of each approach—what phenomenon or construct it seeks to observe, what its unit of analysis is, and what kind of evidence it relies on. It does not set individual metric catalogues against one another. The DIO Measurement Methodology is a draft that articulates an entity-centred, configuration-oriented way of observing distributed identity representations, their provenance, relations and cross-layer coherence; it does not prescribe a validated composite DIO score.
 
-The long description must be adjusted after the final profile architecture and cell inventory are approved. Do not copy the existing v1 description wholesale: the five-profile and 15-dimension rationale needs to be explicit.
+The published long description records the five-profile and 15-dimension rationale, the source-scoped AIO* convention, evidence boundaries, and the non-composite status of DIO measurement. The v1 description was not copied wholesale.
 
 **Versioning and DOI outcome:** the existing lineage rooted at `R2004571` now contains two published snapshots. The v1 snapshot `R2005107` retains DOI `10.48366/R2005107`; the v2 snapshot is `R2005150`, DOI `10.48366/R2005150`. ORKG returned the new snapshot Location and DOI during the one-shot publish request with `assign_doi=true`; both were verified by direct GET. The v1 snapshot and DOI were re-read after publication and remained unchanged.
 
