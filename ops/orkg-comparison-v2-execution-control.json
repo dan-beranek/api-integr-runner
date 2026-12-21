@@ -8,7 +8,7 @@
     "D",
     "E"
   ],
-  "stage": "A",
+  "stage": "B",
   "approved_scope": "All public ORKG Comparison v2 batches A-E",
   "stage_sequence": {
     "A": "Create or reuse 13 source Papers / 16 DOI identifiers",
@@ -23,5 +23,6 @@
     "do_not_modify_published_v1": true
   },
   "retry": 2,
-  "last_execution_issue": "Workflow YAML contained literal backslashes before GitHub secret expressions; fixed in commit 97c7b0630cc23791639119fa1e947015fa94986c."
+  "last_execution_issue": "Workflow YAML contained literal backslashes before GitHub secret expressions; fixed in commit 97c7b0630cc23791639119fa1e947015fa94986c.",
+  "stage_note": "Proceed only after persisted read-back confirms batch A: 13 verified Papers / 16 DOI identifiers."
 }
