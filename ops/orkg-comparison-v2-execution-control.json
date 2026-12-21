@@ -8,7 +8,7 @@
     "D",
     "E"
   ],
-  "stage": "E_PUBLISH",
+  "stage": "COMPLETE",
   "approved_scope": "All public ORKG Comparison v2 batches A-E",
   "stage_sequence": {
     "A": "Create or reuse 13 source Papers / 16 DOI identifiers",
@@ -24,5 +24,6 @@
   },
   "retry": 10,
   "last_execution_issue": "Workflow YAML contained literal backslashes before GitHub secret expressions; fixed in commit 97c7b0630cc23791639119fa1e947015fa94986c.",
-  "stage_note": "One-shot publish authorised by the user's approval of A-E; release gate fingerprint 20361210fb01efa5992c412e403b9507d07c1121ce0e4a00231737bae3f409e9 passed. Executor will recheck fingerprint immediately before POST and never retry an ambiguous publish."
+  "stage_note": "All batches A-E completed. Published v2 snapshot R2005150, DOI 10.48366/R2005150, read-back verified. Terminal state is a no-op; no further writes are permitted.",
+  "completed_at": "2026-12-21"
 }
