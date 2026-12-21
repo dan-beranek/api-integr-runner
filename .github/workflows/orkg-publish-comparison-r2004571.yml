@@ -1,6 +1,11 @@
 name: ORKG — guarded publication of Comparison R2004571
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_publish_comparison_r2004571.py
+      - .github/workflows/orkg-publish-comparison-r2004571.yml
   workflow_dispatch:
     inputs:
       operation:
@@ -25,6 +30,7 @@ concurrency:
 
 jobs:
   publish-comparison:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ORKG_PREFLIGHT]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -43,8 +49,8 @@ jobs:
         env:
           ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
           ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
-          OPERATION: ${{ inputs.operation }}
-          CONFIRMATION: ${{ inputs.confirmation }}
+          OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'preflight' }}
+          CONFIRMATION: ${{ github.event_name == 'workflow_dispatch' && inputs.confirmation || '' }}
         run: |
           python scripts/orkg_publish_comparison_r2004571.py \
             --operation "$OPERATION" \
