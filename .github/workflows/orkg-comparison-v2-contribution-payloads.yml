@@ -1,0 +1,40 @@
+name: ORKG Comparison v2 contribution payload plan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/orkg-comparison-v2-contribution-contents-draft.json"
+      - "data/orkg-comparison-v2-source-paper-payloads-draft.json"
+      - "scripts/orkg_comparison_v2_build_contribution_payloads.py"
+      - ".github/workflows/orkg-comparison-v2-contribution-payloads.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build draft-only Contribution payload plan
+        run: |
+          set -euo pipefail
+          python3 scripts/orkg_comparison_v2_build_contribution_payloads.py
+          python3 scripts/orkg_comparison_v2_build_contribution_payloads.py --check
+
+      - name: Commit generated plan
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/orkg-comparison-v2-contribution-payloads-draft.json
+          if git diff --cached --quiet; then
+            echo "CONTRIBUTION_PAYLOAD_PLAN_UNCHANGED"
+            exit 0
+          fi
+          git commit -m "Generate draft ORKG v2 Contribution payload plan"
+          git push
