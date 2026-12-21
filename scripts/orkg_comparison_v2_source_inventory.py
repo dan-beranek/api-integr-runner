@@ -76,6 +76,8 @@ SOURCES = [
      "Optimizing Visibility in Generative Engines: A Critical Survey of Generative Engine Optimization (2023-2026)"),
     ("geo_competitive_citation_sigir_2026", "independent_geo", "10.1145/3805712.3808445",
      "What Gets Cited: Competitive GEO in AI Answer Engines"),
+    ("geo_competitive_citation_arxiv_preprint", "historical_version_lineage", "10.48550/arXiv.2605.25517",
+     "What Gets Cited: Competitive GEO in AI Answer Engines"),
     ("entity_matching_survey_2026", "independent_entity_resolution", "10.1016/j.datak.2026.102575",
      "Heterogeneity in entity matching: A survey and experimental analysis"),
     ("knowledge_graphs_industry_scale_2019", "independent_knowledge_graph", "10.1145/3329781.3332266",
