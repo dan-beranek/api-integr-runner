@@ -42,6 +42,8 @@ SOURCES = [
      "From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)"),
     ("dio_measurement_methodology_concept_doi", "primary_dio_odi_methodology", "10.5281/zenodo.25141903",
      "DIO Measurement Framework"),
+    ("dio_measurement_methodology_v0_1_0", "primary_dio_odi_methodology", "10.5281/zenodo.25141904",
+     "DIO Measurement Framework"),
     ("unverified_dio_mf_v0_1_1_identifier_candidate", "metadata_reconciliation_candidate", "10.5281/zenodo.25264409",
      "DIO Measurement Framework"),
     ("agentic_er_commit_boundary_arxiv_v2", "supporting_dio_odi_application", "10.48550/arXiv.2610.37407",
