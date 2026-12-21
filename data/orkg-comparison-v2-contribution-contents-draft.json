@@ -969,8 +969,15 @@
           "predicate_id": null,
           "proposed_predicate": "15. Measurement approach and evidence maturity",
           "evidence_code": "P",
-          "value": "**[P]** DIO takes an entity-centred, configuration-oriented approach: the object of observation is how an entity's distributed representations are reconstructed and remain coherent across sources, relations, contexts and time. DIO-MF retains configurations, provenance and cross-layer relationships rather than collapsing observations into one score. Its v0.1.1 manuscript contains twelve metric specifications at different maturity levels; none is classified as operational or validated for a declared scope. The methodology remains a draft, not a validated measurement protocol. (Beránek, DIO-MF v0.1.1, Abstract and §§1–4; repository README §§1–2; Version DOI 10.5281/zenodo.25264409.)",
-          "locator_status": "VERIFIED_ABSTRACT_AND_SECTION_LOCATORS"
+          "value": "**[P]** DIO-MF uses an entity-centred, configuration-oriented observation design: the object of observation is how an entity's distributed representations are reconstructed and remain coherent across sources, relations, contexts and time. It preserves metric configurations, provenance and cross-layer relationships rather than collapsing observations into one score. The v0.1.1 manuscript specifies twelve metrics at different maturity levels; none is classified as operational or validated for a declared scope. The methodology remains a draft, not a validated measurement protocol. (Beránek, DIO-MF v0.1.1, Abstract, p. 1; §1, pp. 3–4; §§2.1–2.4, pp. 4–5; §§3.1–3.3, p. 6; §4, p. 7; Version DOI 10.5281/zenodo.25264409.)",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
+          "source_locators": [
+            {
+              "source": "Beránek (2026), DIO Measurement Methodology v0.1.1, DOI 10.5281/zenodo.25264409",
+              "locator": "Abstract, p. 1; §1, pp. 3–4; §§2.1–2.4, pp. 4–5; §§3.1–3.3, p. 6; §4, p. 7",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
+            }
+          ]
         }
       ]
     }
