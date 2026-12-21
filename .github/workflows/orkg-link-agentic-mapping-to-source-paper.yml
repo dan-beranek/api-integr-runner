@@ -1,0 +1,32 @@
+name: ORKG — Agentic ER mapping source relation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_link_agentic_mapping_to_source_paper.py
+      - .github/workflows/orkg-link-agentic-mapping-to-source-paper.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-link-agentic-mapping-to-source-paper
+  cancel-in-progress: false
+
+jobs:
+  link:
+    if: contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_link_agentic_mapping_to_source_paper.py
+      - name: Create and verify mapping-to-paper relation
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_link_agentic_mapping_to_source_paper.py
+
+# [ORKG_WRITE] Add an exact directional relation from the Agentic ER architecture mapping to the source paper it formalizes.
