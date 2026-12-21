@@ -13,10 +13,25 @@ import orkg_publish_manifest_dataset as common
 
 PAPER_MEDIA = "application/vnd.orkg.paper.v2+json"
 
+KNOWN_DIO_PAPERS = [
+    # Existing ORKG Paper records established by previous graph audits.
+    ("R2000437", "Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search"),
+    ("R2000463", "The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions"),
+    ("R2000482", "Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity"),
+    ("R2000524", "From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)"),
+    ("R2001008", "Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution"),
+    ("R2003153", "DIO Measurement Framework"),
+]
+
+KNOWN_NON_PAPER_RESOURCES = [
+    # These are intentionally not treated as Papers in ORKG.
+    ("manifest_dataset", "R2000442", "Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition", "Dataset"),
+    ("reference_model_concept_doi", "R2001013", "DIO/ODI Reference Model", "Software/Reference Model"),
+    ("reference_model_v0_9_0", "R2001055", "DIO/ODI Reference Model v0.9.0", "Software release"),
+]
+
 SOURCES = [
-    # Canonical DIO/ODI authorial corpus
-    ("manifest", "primary_dio_odi", "10.5281/zenodo.21610934",
-     "Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition"),
+    # Independent SEO / GEO / AEO / entity-resolution research
     ("dio_conceptual_framework_v1_1", "primary_dio_odi", "10.5281/zenodo.23305929",
      "Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search"),
     ("entity_resolution_crisis_v1_1", "primary_dio_odi", "10.5281/zenodo.22416026",
@@ -25,8 +40,6 @@ SOURCES = [
      "Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity"),
     ("reconstruction_failure_modes", "primary_dio_odi", "10.5281/zenodo.23269323",
      "From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable Digital Identity Optimization (DIO)"),
-    ("dio_reference_model_v0_9", "reference_model", "10.5281/zenodo.24085589",
-     "DIO/ODI Reference Model"),
     ("dio_measurement_methodology_v0_1_1", "primary_dio_odi_methodology", "10.5281/zenodo.25264409",
      "DIO Measurement Framework"),
     ("agentic_er_commit_boundary", "supporting_dio_odi_application", "10.5281/zenodo.23580733",
@@ -78,6 +91,49 @@ def fetch_papers(token: str, *, doi: str | None = None, title: str | None = None
 
 def main() -> int:
     token = common.obtain_token()
+
+    known_papers = []
+    for paper_id, expected_title in KNOWN_DIO_PAPERS:
+        paper = common.get_json(
+            f"{common.ORKG_BASE}/api/papers/{paper_id}",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": PAPER_MEDIA,
+            },
+        )
+        identifiers = paper.get("identifiers") or {}
+        publication = paper.get("publication_info") or {}
+        observed_title = paper.get("title")
+        known_papers.append({
+            "id": paper_id,
+            "expected_title": expected_title,
+            "observed_title": observed_title,
+            "title_matches": observed_title == expected_title,
+            "doi_values": identifiers.get("doi"),
+            "published_year": publication.get("published_year"),
+            "contribution_count": len(paper.get("contributions") or []),
+            "url": f"https://orkg.org/paper/{paper_id}",
+        })
+
+    non_paper_resources = []
+    for key, resource_id, expected_label, expected_type in KNOWN_NON_PAPER_RESOURCES:
+        resource = common.get_json(
+            f"{common.ORKG_BASE}/api/resources/{resource_id}",
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+        )
+        observed_label = resource.get("label")
+        non_paper_resources.append({
+            "key": key,
+            "id": resource_id,
+            "expected_label": expected_label,
+            "observed_label": observed_label,
+            "label_matches": observed_label == expected_label,
+            "expected_orkg_type": expected_type,
+            "classes": resource.get("classes"),
+            "uri": resource.get("uri"),
+            "url": f"https://orkg.org/resource/{resource_id}",
+        })
+
     inventory = []
     for key, role, doi, expected_title in SOURCES:
         doi_matches = fetch_papers(token, doi=doi)
@@ -127,9 +183,19 @@ def main() -> int:
         "source_count": len(SOURCES),
         "sources_with_matches": sum(1 for item in inventory if item["matches"]),
         "sources_without_matches": sum(1 for item in inventory if not item["matches"]),
+        "known_dio_paper_count": len(known_papers),
+        "known_dio_papers_title_matches": sum(1 for item in known_papers if item["title_matches"]),
+        "known_non_paper_resource_count": len(non_paper_resources),
+        "known_non_paper_resources_label_matches": sum(1 for item in non_paper_resources if item["label_matches"]),
         "writes_performed": False,
-        "endpoint": "GET /api/papers (DOI and exact-title lookups only)",
-        "inventory": inventory,
+        "endpoints": [
+            "GET /api/papers/{id} for known DIO/ODI Paper records",
+            "GET /api/resources/{id} for known Dataset/Software resources",
+            "GET /api/papers (DOI and exact-title lookups) for independent literature"
+        ],
+        "known_dio_papers": known_papers,
+        "known_non_paper_resources": non_paper_resources,
+        "independent_literature_inventory": inventory,
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
