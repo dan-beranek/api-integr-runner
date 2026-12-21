@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-21  
 **Final corrected workflow run:** [#50883720278](https://github.com/dan-beranek/api-integr-runner/actions/runs/50883720278)  
+**Zenodo DIO-MF DOI verification:** guarded preflight [#50884289794](https://github.com/dan-beranek/api-integr-runner/actions/runs/50884289794) (read-only; confirms Concept DOI and v0.1.0/v0.1.1 version records)  
 **Initial run (before expected-title correction):** [#50883213150](https://github.com/dan-beranek/api-integr-runner/actions/runs/50883213150)  
 **Mode:** read-only; writes_performed = false  
 **Status:** completed successfully (READ_ONLY_INVENTORY_COMPLETE)
@@ -42,9 +43,9 @@ The current repository identifies DIO Measurement Methodology v0.1.0 with:
 - Concept DOI: [10.5281/zenodo.25141903](https://doi.org/10.5281/zenodo.25141903)
 - Version DOI: [10.5281/zenodo.25141904](https://doi.org/10.5281/zenodo.25141904)
 
-ORKG Paper R2003153 exposes only the ResearchGate DOI 10.13140/RG.2.2.13999.37285 in its DOI identifier array. The two Zenodo DOI queries return the existing Paper by title, not by exact DOI. Its publication URL points to the methodology full-text page. The inventory script now uses the actual ORKG title for this Paper, so the two Zenodo identifiers are correctly classified as title-only matches. The candidate DOI 10.5281/zenodo.25264409 also returns the same title-only match; this is not evidence that it is a real v0.1.1 deposit.
+ORKG Paper R2003153 exposes only the ResearchGate DOI 10.13140/RG.2.2.13999.37285 in its DOI identifier array. The two Zenodo DOI queries return the existing Paper by title, not by exact DOI. Its publication URL points to the methodology full-text page. The inventory script now uses the actual ORKG title for this Paper, so the two Zenodo identifiers are correctly classified as title-only matches. The Zenodo API verification later confirmed that DOI 10.5281/zenodo.25264409 is the v0.1.1 Version DOI and that its Concept DOI is 10.5281/zenodo.25141903. The Paper lookup returns a title-only match because none of the Zenodo DOIs has yet been added to the existing Paper R2003153.
 
-**Recommended correction, not yet performed:** update only the identifiers.doi array of Paper R2003153 to include the verified DIO-MF Concept DOI and v0.1.0 Version DOI while retaining the existing ResearchGate DOI. Do not create another Paper and do not replace the publication URL with a DOI. The candidate DOI 10.5281/zenodo.25264409 remains unverified and must not be added.
+**Recommended correction, not yet performed:** update only the identifiers.doi array of Paper R2003153 to include the verified DIO-MF Concept DOI, v0.1.0 Version DOI and v0.1.1 Version DOI while retaining the existing ResearchGate DOI. Do not create another Paper and do not replace the publication URL with a DOI. Zenodo confirms that v0.1.1 is DOI 10.5281/zenodo.25264409 and shares Concept DOI 10.5281/zenodo.25141903 with v0.1.0. The GitHub methodology repository currently still identifies v0.1.0 as its scholarly framework version, so repository-to-Zenodo release alignment remains a separate metadata task.
 
 ## 3. Existing non-Paper DIO/ODI resources
 
