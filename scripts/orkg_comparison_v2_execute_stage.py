@@ -266,7 +266,7 @@ def stage_b_predicates(token: str, results: dict) -> None:
             unexpected = found - reviewed
             if unexpected:
                 raise common.SafeFailure(f"New predicate candidates require semantic review for {label!r}: {sorted(unexpected)[:30]}")
-            payload = {"id": None, "label": label, "uri": None, "extraction_method": "MANUAL"}
+            payload = {"label": label, "extraction_method": "MANUAL"}
             status, headers, body = common.request_bytes(
                 f"{common.ORKG_BASE}/api/predicates",
                 method="POST",
