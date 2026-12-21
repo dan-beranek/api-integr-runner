@@ -26,6 +26,7 @@ PAPERS_MANIFEST = ROOT / "data/orkg-comparison-v2-source-paper-payloads-draft.js
 PREDICATE_MANIFEST = ROOT / "data/orkg-comparison-v2-predicate-definitions-draft.json"
 
 PAPER_MEDIA = "application/vnd.orkg.paper.v2+json"
+COMPARISON_MEDIA = "application/vnd.orkg.comparison.v3+json"
 COMPARISON_ID = "R2004571"
 V1_SNAPSHOT_ID = "R2005107"
 V1_DOI = "10.48366/R2005107"
