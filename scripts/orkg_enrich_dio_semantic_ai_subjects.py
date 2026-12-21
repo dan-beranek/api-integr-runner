@@ -94,7 +94,7 @@ EDGES = [
     ("R2005013", "large_language_models"),     # Zhao et al. (2023)
     ("R2005000", "generative_engine_optimization"),  # Aggarwal et al. (2024)
     ("R2005006", "information_retrieval"),     # Google Search Central (2024)
-}
+]
 
 WORKS = {
     "R2005007": "Hogan et al. (2021) — Knowledge Graphs",
