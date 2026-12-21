@@ -95,7 +95,7 @@ This matrix is ready for editorial review but **not ready for ORKG import**. Bef
 - Beránek, D. (2026). *Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity*. https://doi.org/10.5281/zenodo.23226205
 - Beránek, D. (2026). *From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable DIO*. https://doi.org/10.5281/zenodo.23269323
 - Beránek, D. (2026). *DIO/ODI Reference Model*, v0.9.0. Concept DOI: https://doi.org/10.5281/zenodo.23272897; version DOI: https://doi.org/10.5281/zenodo.24085589
-- Beránek, D. (2026). *DIO Measurement Methodology*, v0.1.0. Concept DOI: https://doi.org/10.5281/zenodo.25141903; version DOI: https://doi.org/10.5281/zenodo.25141904
+- Beránek, D. (2026). *DIO Measurement Methodology*. Concept DOI: https://doi.org/10.5281/zenodo.25141903; v0.1.0 Version DOI: https://doi.org/10.5281/zenodo.25141904; v0.1.1 Version DOI: https://doi.org/10.5281/zenodo.25264409. The Zenodo v0.1.1 deposit is verified, but the repository publication registry still marks v0.1.0 as its released scholarly snapshot; cite the version matching the manuscript actually used.
 
 ### Independent SEO / GEO / AEO / technical sources
 
