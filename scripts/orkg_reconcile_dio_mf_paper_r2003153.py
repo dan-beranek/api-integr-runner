@@ -64,14 +64,22 @@ def fetch_papers_by_doi(token: str, doi: str) -> list[dict]:
 def verify_zenodo_record(record_id: str, expected_doi: str) -> dict:
     data = common.get_json(f"https://zenodo.org/api/records/{record_id}")
     metadata = data.get("metadata") or {}
-    observed_doi = metadata.get("doi") or data.get("doi")
-    if observed_doi != expected_doi:
+    observed_ids = {
+        value for value in (
+            metadata.get("doi"),
+            data.get("doi"),
+            data.get("conceptdoi"),
+        ) if isinstance(value, str) and value
+    }
+    if expected_doi not in observed_ids:
         raise SafeFailure(
-            f"Zenodo record {record_id} DOI mismatch; expected {expected_doi}."
+            f"Zenodo record {record_id} does not expose expected DOI {expected_doi} "
+            "as its version DOI or concept DOI."
         )
     return {
         "record_id": record_id,
-        "doi": observed_doi,
+        "doi": data.get("doi") or metadata.get("doi"),
+        "conceptdoi": data.get("conceptdoi"),
         "title": metadata.get("title"),
         "version": metadata.get("version"),
         "url": f"https://zenodo.org/records/{record_id}",
