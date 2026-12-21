@@ -1,558 +1,720 @@
 {
   "schema_version": "1.0",
-  "purpose": "Prepared ORKG Paper v2 metadata payloads for Comparison v2. This is a draft manifest only; it is not an executable write queue.",
+  "purpose": "Prepared ORKG Paper v2 metadata payloads. Draft only; this manifest is not an executable write queue and does not authorize public ORKG changes.",
   "source_count": 13,
+  "doi_identifier_count": 16,
   "policy": {
     "one_paper_per_scholarly_work": true,
     "version_identifiers_on_same_paper": true,
+    "public_orkg_writes_authorized": false,
     "preserve_v1_comparison": true,
-    "comparison_sources_are_five_profile_contributions_only": true,
-    "no_orkg_writes_authorized_by_this_manifest": true
+    "comparison_sources_are_five_profile_contributions_only": true
   },
+  "doi_lineage_groups": [
+    {
+      "source_key": "geo_foundational_kdd_2024",
+      "primary_doi": "10.1145/3637528.3671900",
+      "additional_doi": "10.48550/arXiv.2311.09735"
+    },
+    {
+      "source_key": "geo_competitive_citation_sigir_2026",
+      "primary_doi": "10.1145/3805712.3808445",
+      "additional_doi": "10.48550/arXiv.2605.25517"
+    },
+    {
+      "source_key": "rag_error_taxonomy_eacl_2026",
+      "primary_doi": "10.18653/v1/2026.eacl-long.147",
+      "additional_doi": "10.48550/arXiv.2510.13975"
+    }
+  ],
   "papers": [
     {
-      "key": "seo_overview_2020",
-      "title": "Search Engine Optimization",
-      "research_fields": [
-        "R278"
+      "source_key": "seo_overview_2020",
+      "source_role": "baseline_seo_overview",
+      "metadata_sources": [
+        "https://www.mdpi.com/1999-5903/12/1/6"
       ],
-      "identifiers": {
-        "doi": [
-          "10.3390/fi12010006"
-        ]
-      },
-      "publication_info": {
-        "published_year": 2020,
-        "published_in": "Future Internet",
-        "url": "https://www.mdpi.com/1999-5903/12/1/6"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Andreas Veglis",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Editorial",
+      "paper_payload": {
+        "title": "Search Engine Optimization",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.3390/fi12010006"
+          ]
         },
-        {
-          "id": null,
-          "name": "Dimitrios Giomelakis",
-          "identifiers": {},
-          "homepage": null
-        }
-      ],
-      "note": "Editorial; Future Internet 2020, 12(1), Article 6. MDPI page gives online publication date 31 Dec 2019 and issue year 2020; use issue year for citation."
-    },
-    {
-      "key": "academic_seo_scoping_review",
-      "title": "Identification of Positioning Factors in Academic SEO (ASEO) through a Scoping Review",
-      "research_fields": [
-        "R278"
-      ],
-      "identifiers": {
-        "doi": [
-          "10.1344/bid2024.53.02"
-        ]
-      },
-      "publication_info": {
-        "published_month": 12,
-        "published_year": 2024,
-        "published_in": "BiD",
-        "url": "https://bid.ub.edu/en/53/alcaraz.htm"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Rubén Alcaraz-Martínez",
-          "identifiers": {
-            "orcid": [
-              "0000-0002-7185-0227"
-            ]
+        "publication_info": {
+          "published_year": 2020,
+          "published_in": "Future Internet",
+          "url": "https://www.mdpi.com/1999-5903/12/1/6"
+        },
+        "authors": [
+          {
+            "id": null,
+            "name": "Andreas Veglis",
+            "identifiers": {},
+            "homepage": null
           },
-          "homepage": null
-        }
-      ]
+          {
+            "id": null,
+            "name": "Dimitrios Giomelakis",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "geo_foundational_kdd_2024",
-      "title": "GEO: Generative Engine Optimization",
-      "research_fields": [
-        "R278"
+      "source_key": "academic_seo_scoping_review",
+      "source_role": "seo_academic_scoping_review",
+      "metadata_sources": [
+        "https://bid.ub.edu/en/53/alcaraz.htm"
       ],
-      "identifiers": {
-        "doi": [
-          "10.1145/3637528.3671900",
-          "10.48550/arXiv.2311.09735"
-        ]
-      },
-      "publication_info": {
-        "published_month": 8,
-        "published_year": 2024,
-        "published_in": "Proceedings of the 30th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2024)",
-        "url": "https://dl.acm.org/doi/10.1145/3637528.3671900"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Pranjal Aggarwal",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Scoping review",
+      "paper_payload": {
+        "title": "Identification of Positioning Factors in Academic SEO (ASEO) through a Scoping Review",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.1344/bid2024.53.02"
+          ]
         },
-        {
-          "id": null,
-          "name": "Vishvak Murahari",
-          "identifiers": {},
-          "homepage": null
+        "publication_info": {
+          "published_month": 12,
+          "published_year": 2024,
+          "published_in": "BiD",
+          "url": "https://bid.ub.edu/en/53/alcaraz.htm"
         },
-        {
-          "id": null,
-          "name": "Tanmay Rajpurohit",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Ashwin Kalyan",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Karthik Narasimhan",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Ameet Deshpande",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+        "authors": [
+          {
+            "id": null,
+            "name": "Rubén Alcaraz-Martínez",
+            "identifiers": {
+              "orcid": [
+                "0000-0002-7185-0227"
+              ]
+            },
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "seo_ai_web_search_bibliometric_2026",
-      "title": "Positioning SEO in the Research Field of AI in Web Search: A Bibliometric Analysis and Agenda for Future Research",
-      "research_fields": [
-        "R278"
+      "source_key": "geo_foundational_kdd_2024",
+      "source_role": "profile_anchor_geo",
+      "metadata_sources": [
+        "https://dl.acm.org/doi/10.1145/3637528.3671900",
+        "https://arxiv.org/abs/2311.09735"
       ],
-      "identifiers": {
-        "doi": [
-          "10.3390/fi18110610"
-        ]
-      },
-      "publication_info": {
-        "published_month": 11,
-        "published_year": 2026,
-        "published_in": "Future Internet",
-        "url": "https://www.mdpi.com/1999-5903/18/11/610"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Luis-Aaron Zurmühlen",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Peer-reviewed conference paper; arXiv preprint is an earlier manifestation of the same work.",
+      "paper_payload": {
+        "title": "GEO: Generative Engine Optimization",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.1145/3637528.3671900",
+            "10.48550/arXiv.2311.09735"
+          ]
         },
-        {
-          "id": null,
-          "name": "Peter Weber",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+        "publication_info": {
+          "published_month": 8,
+          "published_year": 2024,
+          "published_in": "Proceedings of the 30th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD 2024)",
+          "url": "https://dl.acm.org/doi/10.1145/3637528.3671900"
+        },
+        "authors": [
+          {
+            "id": null,
+            "name": "Pranjal Aggarwal",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Vishvak Murahari",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Tanmay Rajpurohit",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Ashwin Kalyan",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Karthik Narasimhan",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Ameet Deshpande",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "geo_citation_absorption",
-      "title": "From Citation Selection to Citation Absorption: A Measurement Framework for Generative Engine Optimization Across AI Search Platforms",
-      "research_fields": [
-        "R278"
+      "source_key": "seo_ai_web_search_bibliometric_2026",
+      "source_role": "seo_ai_web_search_bibliometric",
+      "metadata_sources": [
+        "https://www.mdpi.com/1999-5903/18/11/610"
       ],
-      "identifiers": {
-        "doi": [
-          "10.48550/arXiv.2604.25707"
-        ]
-      },
-      "publication_info": {
-        "published_month": 4,
-        "published_year": 2026,
-        "published_in": "arXiv",
-        "url": "https://arxiv.org/abs/2604.25707"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Kai Zhang",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Journal article",
+      "paper_payload": {
+        "title": "Positioning SEO in the Research Field of AI in Web Search: A Bibliometric Analysis and Agenda for Future Research",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.3390/fi18110610"
+          ]
         },
-        {
-          "id": null,
-          "name": "Xinyue He",
-          "identifiers": {},
-          "homepage": null
+        "publication_info": {
+          "published_month": 11,
+          "published_year": 2026,
+          "published_in": "Future Internet",
+          "url": "https://www.mdpi.com/1999-5903/18/11/610"
         },
-        {
-          "id": null,
-          "name": "Jingang Yao",
-          "identifiers": {},
-          "homepage": null
-        }
-      ],
-      "note": "arXiv v2 describes itself as a formal pre-submission draft; treat as non-peer-reviewed preprint, not as established independent validation."
+        "authors": [
+          {
+            "id": null,
+            "name": "Luis-Aaron Zurmühlen",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Peter Weber",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "geo_repeat_measurement",
-      "title": "Don't Measure Once: Measuring Visibility in AI Search (GEO)",
-      "research_fields": [
-        "R278"
+      "source_key": "geo_citation_absorption",
+      "source_role": "geo_citation_absorption_measurement",
+      "metadata_sources": [
+        "https://arxiv.org/abs/2604.25707"
       ],
-      "identifiers": {
-        "doi": [
-          "10.48550/arXiv.2604.07585"
-        ]
-      },
-      "publication_info": {
-        "published_month": 4,
-        "published_year": 2026,
-        "published_in": "arXiv",
-        "url": "https://arxiv.org/abs/2604.07585"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Julius Schulte",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Preprint; the arXiv v2 manuscript identifies itself as a formal pre-submission draft. Do not treat it as peer-reviewed or as independent validation.",
+      "paper_payload": {
+        "title": "From Citation Selection to Citation Absorption: A Measurement Framework for Generative Engine Optimization Across AI Search Platforms",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.48550/arXiv.2604.25707"
+          ]
         },
-        {
-          "id": null,
-          "name": "Malte Bleeker",
-          "identifiers": {},
-          "homepage": null
+        "publication_info": {
+          "published_month": 4,
+          "published_year": 2026,
+          "published_in": "arXiv",
+          "url": "https://arxiv.org/abs/2604.25707"
         },
-        {
-          "id": null,
-          "name": "Philipp Kaufmann",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+        "authors": [
+          {
+            "id": null,
+            "name": "Kai Zhang",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Xinyue He",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Jingang Yao",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "aeo_field_study",
-      "title": "Disentangling Answer Engine Optimization from Platform Growth: A Log-Based Natural Experiment on ChatGPT Referral Traffic",
-      "research_fields": [
-        "R278"
+      "source_key": "geo_repeat_measurement",
+      "source_role": "geo_repeat_measurement",
+      "metadata_sources": [
+        "https://arxiv.org/abs/2604.07585"
       ],
-      "identifiers": {
-        "doi": [
-          "10.48550/arXiv.2606.04362"
-        ]
-      },
-      "publication_info": {
-        "published_month": 6,
-        "published_year": 2026,
-        "published_in": "arXiv",
-        "url": "https://arxiv.org/abs/2606.04362"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Keisuke Watanabe",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Preprint; empirical repeat-measurement study.",
+      "paper_payload": {
+        "title": "Don't Measure Once: Measuring Visibility in AI Search (GEO)",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.48550/arXiv.2604.07585"
+          ]
         },
-        {
-          "id": null,
-          "name": "Kazuki Nakayashiki",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+        "publication_info": {
+          "published_month": 4,
+          "published_year": 2026,
+          "published_in": "arXiv",
+          "url": "https://arxiv.org/abs/2604.07585"
+        },
+        "authors": [
+          {
+            "id": null,
+            "name": "Julius Schulte",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Malte Bleeker",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Philipp Kaufmann",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "geo_critical_survey",
-      "title": "Optimizing Visibility in Generative Engines: A Critical Survey of Generative Engine Optimization (2023-2026)",
-      "research_fields": [
-        "R278"
+      "source_key": "aeo_field_study",
+      "source_role": "profile_anchor_aeo",
+      "metadata_sources": [
+        "https://arxiv.org/abs/2606.04362"
       ],
-      "identifiers": {
-        "doi": [
-          "10.48550/arXiv.2607.14035"
-        ]
-      },
-      "publication_info": {
-        "published_month": 7,
-        "published_year": 2026,
-        "published_in": "arXiv",
-        "url": "https://arxiv.org/abs/2607.14035"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Olivier Martinez",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+      "evidence_qualification": "Preprint; single-domain natural experiment with a bundled intervention. Authors characterize the effect as suggestive, not conclusive.",
+      "paper_payload": {
+        "title": "Disentangling Answer Engine Optimization from Platform Growth: A Log-Based Natural Experiment on ChatGPT Referral Traffic",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.48550/arXiv.2606.04362"
+          ]
+        },
+        "publication_info": {
+          "published_month": 6,
+          "published_year": 2026,
+          "published_in": "arXiv",
+          "url": "https://arxiv.org/abs/2606.04362"
+        },
+        "authors": [
+          {
+            "id": null,
+            "name": "Keisuke Watanabe",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Kazuki Nakayashiki",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "geo_competitive_citation_sigir_2026",
-      "title": "What Gets Cited: Competitive GEO in AI Answer Engines",
-      "research_fields": [
-        "R278"
+      "source_key": "geo_critical_survey",
+      "source_role": "geo_critical_survey",
+      "metadata_sources": [
+        "https://arxiv.org/abs/2607.14035"
       ],
-      "identifiers": {
-        "doi": [
-          "10.1145/3805712.3808445",
-          "10.48550/arXiv.2605.25517"
-        ]
-      },
-      "publication_info": {
-        "published_month": 7,
-        "published_year": 2026,
-        "published_in": "Proceedings of the 49th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR 2026)",
-        "url": "https://dl.acm.org/doi/10.1145/3805712.3808445"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Rahul Vishwakarma",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Preprint; critical scoping survey, not a systematic meta-analysis.",
+      "paper_payload": {
+        "title": "Optimizing Visibility in Generative Engines: A Critical Survey of Generative Engine Optimization (2023-2026)",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.48550/arXiv.2607.14035"
+          ]
         },
-        {
-          "id": null,
-          "name": "Shushant Kumar",
-          "identifiers": {},
-          "homepage": null
+        "publication_info": {
+          "published_month": 7,
+          "published_year": 2026,
+          "published_in": "arXiv",
+          "url": "https://arxiv.org/abs/2607.14035"
         },
-        {
-          "id": null,
-          "name": "Ratnesh Jamidar",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+        "authors": [
+          {
+            "id": null,
+            "name": "Olivier Martinez",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "entity_matching_survey_2026",
-      "title": "Heterogeneity in entity matching: A survey and experimental analysis",
-      "research_fields": [
-        "R278"
+      "source_key": "geo_competitive_citation_sigir_2026",
+      "source_role": "geo_competitive_citation",
+      "metadata_sources": [
+        "https://dl.acm.org/doi/10.1145/3805712.3808445",
+        "https://arxiv.org/abs/2605.25517"
       ],
-      "identifiers": {
-        "doi": [
-          "10.1016/j.datak.2026.102575"
-        ]
-      },
-      "publication_info": {
-        "published_month": 7,
-        "published_year": 2026,
-        "published_in": "Data & Knowledge Engineering",
-        "url": "https://www.sciencedirect.com/science/article/pii/S0169023X26000224"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Mohammad Hossein Moslemi",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Peer-reviewed conference paper with earlier arXiv preprint DOI; one scholarly work.",
+      "paper_payload": {
+        "title": "What Gets Cited: Competitive GEO in AI Answer Engines",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.1145/3805712.3808445",
+            "10.48550/arXiv.2605.25517"
+          ]
         },
-        {
-          "id": null,
-          "name": "Amir Mousavi",
-          "identifiers": {},
-          "homepage": null
+        "publication_info": {
+          "published_month": 7,
+          "published_year": 2026,
+          "published_in": "Proceedings of the 49th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR 2026)",
+          "url": "https://dl.acm.org/doi/10.1145/3805712.3808445"
         },
-        {
-          "id": null,
-          "name": "Behshid Behkamal",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Mostafa Milani",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+        "authors": [
+          {
+            "id": null,
+            "name": "Rahul Vishwakarma",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Shushant Kumar",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Ratnesh Jamidar",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "temporal_entity_alignment_2023",
-      "title": "Entity alignment for temporal knowledge graphs via adaptive graph networks",
-      "research_fields": [
-        "R278"
+      "source_key": "entity_matching_survey_2026",
+      "source_role": "entity_matching_heterogeneity",
+      "metadata_sources": [
+        "https://www.sciencedirect.com/science/article/pii/S0169023X26000224"
       ],
-      "identifiers": {
-        "doi": [
-          "10.1016/j.knosys.2023.110631"
-        ]
-      },
-      "publication_info": {
-        "published_month": 8,
-        "published_year": 2023,
-        "published_in": "Knowledge-Based Systems",
-        "url": "https://www.sciencedirect.com/science/article/pii/S0950705123003817"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Jia Li",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Journal article",
+      "paper_payload": {
+        "title": "Heterogeneity in entity matching: A survey and experimental analysis",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.1016/j.datak.2026.102575"
+          ]
         },
-        {
-          "id": null,
-          "name": "Dandan Song",
-          "identifiers": {},
-          "homepage": null
+        "publication_info": {
+          "published_month": 7,
+          "published_year": 2026,
+          "published_in": "Data & Knowledge Engineering",
+          "url": "https://www.sciencedirect.com/science/article/pii/S0169023X26000224"
         },
-        {
-          "id": null,
-          "name": "Hao Wang",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Zhijing Wu",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Changzhi Zhou",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Yanru Zhou",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+        "authors": [
+          {
+            "id": null,
+            "name": "Mohammad Hossein Moslemi",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Amir Mousavi",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Behshid Behkamal",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Mostafa Milani",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "knowledge_graphs_industry_scale_2019",
-      "title": "Industry-scale knowledge graphs: Lessons and challenges",
-      "research_fields": [
-        "R278"
+      "source_key": "temporal_entity_alignment_2023",
+      "source_role": "temporal_entity_alignment",
+      "metadata_sources": [
+        "https://www.sciencedirect.com/science/article/pii/S0950705123003817"
       ],
-      "identifiers": {
-        "doi": [
-          "10.1145/3329781.3332266"
-        ]
-      },
-      "publication_info": {
-        "published_month": 8,
-        "published_year": 2019,
-        "published_in": "Communications of the ACM",
-        "url": "https://research.google/pubs/industry-scale-knowledge-graphs-lessons-and-challenges/"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Natasha Noy",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Journal article",
+      "paper_payload": {
+        "title": "Entity alignment for temporal knowledge graphs via adaptive graph networks",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.1016/j.knosys.2023.110631"
+          ]
         },
-        {
-          "id": null,
-          "name": "Yuqing Gao",
-          "identifiers": {},
-          "homepage": null
+        "publication_info": {
+          "published_month": 8,
+          "published_year": 2023,
+          "published_in": "Knowledge-Based Systems",
+          "url": "https://www.sciencedirect.com/science/article/pii/S0950705123003817"
         },
-        {
-          "id": null,
-          "name": "Anshu Jain",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Anant Narayanan",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Alan Patterson",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Jamie Taylor",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+        "authors": [
+          {
+            "id": null,
+            "name": "Jia Li",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Dandan Song",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Hao Wang",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Zhijing Wu",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Changzhi Zhou",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Yanru Zhou",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     },
     {
-      "key": "rag_error_taxonomy_eacl_2026",
-      "title": "Classifying and Addressing the Diversity of Errors in Retrieval-Augmented Generation Systems",
-      "research_fields": [
-        "R278"
+      "source_key": "knowledge_graphs_industry_scale_2019",
+      "source_role": "industry_knowledge_graphs",
+      "metadata_sources": [
+        "https://research.google/pubs/industry-scale-knowledge-graphs-lessons-and-challenges/"
       ],
-      "identifiers": {
-        "doi": [
-          "10.18653/v1/2026.eacl-long.147",
-          "10.48550/arXiv.2510.13975"
-        ]
-      },
-      "publication_info": {
-        "published_month": 3,
-        "published_year": 2026,
-        "published_in": "Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (EACL 2026), Volume 1: Long Papers",
-        "url": "https://aclanthology.org/2026.eacl-long.147/"
-      },
-      "authors": [
-        {
-          "id": null,
-          "name": "Kin Kwan Leung",
-          "identifiers": {},
-          "homepage": null
+      "evidence_qualification": "Communications of the ACM article",
+      "paper_payload": {
+        "title": "Industry-scale knowledge graphs: Lessons and challenges",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.1145/3329781.3332266"
+          ]
         },
-        {
-          "id": null,
-          "name": "Mouloud Belbahri",
-          "identifiers": {},
-          "homepage": null
+        "publication_info": {
+          "published_month": 8,
+          "published_year": 2019,
+          "published_in": "Communications of the ACM",
+          "url": "https://research.google/pubs/industry-scale-knowledge-graphs-lessons-and-challenges/"
         },
-        {
-          "id": null,
-          "name": "Yi Sui",
-          "identifiers": {},
-          "homepage": null
+        "authors": [
+          {
+            "id": null,
+            "name": "Natasha Noy",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Yuqing Gao",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Anshu Jain",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Anant Narayanan",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Alan Patterson",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Jamie Taylor",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
+    },
+    {
+      "source_key": "rag_error_taxonomy_eacl_2026",
+      "source_role": "rag_pipeline_error_taxonomy",
+      "metadata_sources": [
+        "https://aclanthology.org/2026.eacl-long.147/",
+        "https://arxiv.org/abs/2510.13975"
+      ],
+      "evidence_qualification": "Peer-reviewed EACL paper with earlier arXiv preprint DOI; one scholarly work. This is a pipeline-stage RAG error taxonomy, not an identity reconstruction taxonomy.",
+      "paper_payload": {
+        "title": "Classifying and Addressing the Diversity of Errors in Retrieval-Augmented Generation Systems",
+        "research_fields": [
+          "R278"
+        ],
+        "identifiers": {
+          "doi": [
+            "10.18653/v1/2026.eacl-long.147",
+            "10.48550/arXiv.2510.13975"
+          ]
         },
-        {
-          "id": null,
-          "name": "Alex Labach",
-          "identifiers": {},
-          "homepage": null
+        "publication_info": {
+          "published_month": 3,
+          "published_year": 2026,
+          "published_in": "Proceedings of the 19th Conference of the European Chapter of the Association for Computational Linguistics (EACL 2026), Volume 1: Long Papers",
+          "url": "https://aclanthology.org/2026.eacl-long.147/"
         },
-        {
-          "id": null,
-          "name": "Xueying Zhang",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Stephen Anthony Rose",
-          "identifiers": {},
-          "homepage": null
-        },
-        {
-          "id": null,
-          "name": "Jesse C. Cresswell",
-          "identifiers": {},
-          "homepage": null
-        }
-      ]
+        "authors": [
+          {
+            "id": null,
+            "name": "Kin Kwan Leung",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Mouloud Belbahri",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Yi Sui",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Alex Labach",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Xueying Zhang",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Stephen Anthony Rose",
+            "identifiers": {},
+            "homepage": null
+          },
+          {
+            "id": null,
+            "name": "Jesse C. Cresswell",
+            "identifiers": {},
+            "homepage": null
+          }
+        ],
+        "observatories": [],
+        "organizations": [],
+        "sdgs": [],
+        "extraction_method": "MANUAL"
+      }
     }
   ]
 }
