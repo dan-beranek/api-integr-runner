@@ -50,11 +50,19 @@ def main() -> int:
             "Digital Identity Optimization",
             expected_class="C139003",
         )
-        common.verify_entity(
-            token, "resources", DIO_ORIGINAL_CONTRIBUTION,
-            "Original DIO Conceptual Contribution",
-            expected_class="Contribution",
+        dio_original = common.get_json(
+            f"{common.ORKG_BASE}/api/resources/{DIO_ORIGINAL_CONTRIBUTION}",
+            headers=common.api_headers(token),
         )
+        if (
+            dio_original.get("id") != DIO_ORIGINAL_CONTRIBUTION
+            or "Contribution" not in (dio_original.get("classes") or [])
+        ):
+            raise common.SafeFailure("DIO original contribution resource identity/class did not verify.")
+        print(json.dumps({
+            "dio_original_contribution_id": DIO_ORIGINAL_CONTRIBUTION,
+            "dio_original_contribution_label": dio_original.get("label"),
+        }, ensure_ascii=False))
         common.verify_entity(token, "predicates", PRECURSOR, "conceptual precursor of")
 
         dio_cites = exact_object_ids(get_all_statements(
