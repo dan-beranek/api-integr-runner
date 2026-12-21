@@ -1,0 +1,49 @@
+name: ORKG — guarded publication of Comparison R2004571
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Preflight is read-only. Publish assigns a DOI and permanently publishes the Comparison."
+        required: true
+        type: choice
+        options:
+          - preflight
+          - publish
+        default: preflight
+      confirmation:
+        description: "For publication only: PUBLISH-R2004571-ASSIGN-DOI"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-publish-comparison-r2004571
+  cancel-in-progress: false
+
+jobs:
+  publish-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate publisher syntax
+        run: |
+          python -m py_compile \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_publish_seo_aio_dio_comparison.py \
+            scripts/orkg_publish_comparison_r2004571.py
+      - name: Run guarded ORKG operation
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: |
+          python scripts/orkg_publish_comparison_r2004571.py \
+            --operation "${{ inputs.operation }}" \
+            --confirmation "${{ inputs.confirmation }}"
