@@ -1,0 +1,32 @@
+name: ORKG — DIO media-theory recommended readings
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_map_dio_media_theory_recommendations.py
+      - .github/workflows/orkg-map-dio-media-theory-recommendations.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-map-dio-media-theory-recommendations
+  cancel-in-progress: false
+
+jobs:
+  map:
+    if: contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_map_dio_media_theory_recommendations.py
+      - name: Add reviewed subject classifications
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_map_dio_media_theory_recommendations.py
+
+# [ORKG_WRITE] Link DIO's recommended Hall/Laclau & Mouffe readings to their explicit theory concepts, preserving all paper citations, contributions and recommendation relations.
