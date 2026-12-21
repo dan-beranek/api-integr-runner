@@ -15,8 +15,10 @@ The v2 should retain the original discovery objective—being relevant to search
 
 **Working title:** *SEO vs. GEO vs. AIO: Where DIO Fits*
 
-**Working meta description:**  
+**Suggested search snippet (short description):**  
 A multi-source comparison of SEO, GEO, AEO, AIO and DIO across visibility, entity resolution, reconstruction and measurement.
+
+The ORKG publish workflow exposes a Comparison title/subject and a long description. It does not expose a separately verified `meta_title` or `meta_description` field. Therefore treat the short text as an editorial snippet candidate, not as a guaranteed independently configurable SEO field. Keep the source citation out of the public-facing title; retain it in the long description, profile provenance and references.
 
 The title is intentionally search-oriented. It does not imply that all listed concepts are mutually exclusive or belong to one taxonomy level.
 
@@ -25,7 +27,7 @@ The title is intentionally search-oriented. It does not imply that all listed co
 **Comparison title / H1 / proposed page title:**  
 `SEO vs. GEO vs. AIO: Where DIO Fits`
 
-**Meta description:**  
+**Suggested search snippet (short description):**  
 `A multi-source comparison of SEO, GEO, AEO, AIO and DIO across visibility, entity resolution, reconstruction and measurement.`
 
 **Proposed long description (ORKG Comparison description):**
