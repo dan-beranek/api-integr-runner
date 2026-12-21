@@ -34,12 +34,25 @@ PROFILE_ANCHOR_KEYS = {
     "GEO": "geo_foundational_kdd_2024",
     "AEO": "aeo_field_study",
 }
-DIMENSION_LABELS = {
+NEW_DIMENSION_LABELS = {
     "11. Visibility pathway / mechanism": "Visibility pathway / mechanism",
     "12. Entity resolution and reference integrity": "Entity resolution and reference integrity",
     "13. Temporal, relational and contextual continuity": "Temporal, relational and contextual continuity",
     "14. Reconstruction-failure coverage and diagnosis": "Reconstruction-failure coverage and diagnosis",
     "15. Measurement approach and evidence maturity": "Measurement approach and evidence maturity",
+}
+ALL_DIMENSION_LABELS = {
+    "1. Primary optimization object": "Primary optimization object",
+    "2. Visibility locus": "Where visibility or representation manifests",
+    "3. Optimization objective": "Optimization objective",
+    "4. Approach / intervention logic": "approach",
+    "5. Boundedness of target": "Boundedness of the optimization target",
+    "6. Transparency of system behaviour": "Transparency of relevant system behavior",
+    "7. Measurability": "Measurability as described in the source",
+    "8. Intervention scope": "Scope of intervention",
+    "9. Correction of the failure described": "Correction of the failure described",
+    "10. Skill requirements": "Skill requirements",
+    **NEW_DIMENSION_LABELS,
 }
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -78,7 +91,7 @@ def normalize_resolution(raw: dict[str, Any] | None) -> tuple[dict[str, str], di
         raise ValueError("Resolution JSON must contain objects: dimensions, paper_ids and fixed.")
     predicates: dict[str, str] = {}
     for key, value in dimensions.items():
-        if key not in DIMENSION_LABELS:
+        if key not in NEW_DIMENSION_LABELS:
             raise ValueError(f"Unexpected dimension key in resolution file: {key}")
         if not isinstance(value, str) or not value.strip().startswith("P"):
             raise ValueError(f"Invalid predicate ID for {key}: {value!r}")
@@ -123,7 +136,7 @@ def build(
     existing = contents.get("predicates", {}).get("existing_v1", {})
     for dimension, predicate_id in existing.items():
         predicate_map[dimension] = predicate_id
-    for dimension, label in DIMENSION_LABELS.items():
+    for dimension, label in NEW_DIMENSION_LABELS.items():
         predicate_map[dimension] = resolved_predicates.get(dimension)
 
     fixed_preflight = {
@@ -222,7 +235,7 @@ def build(
                 "statement_kind": "dimension_value",
                 "dimension": dimension,
                 "predicate_id": predicate_id,
-                "predicate_label": DIMENSION_LABELS.get(dimension, dimension),
+                "predicate_label": ALL_DIMENSION_LABELS[dimension],
                 "literal_id": literal_id,
             })
 
