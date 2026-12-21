@@ -99,6 +99,10 @@ The exact AEO acronym must always be expanded in prose. In this literature AEO c
 
 The current DIO Measurement Methodology repository identifies the scholarly methodology as **v0.1.0**, status **methodological_draft**. Its README lists the work-level Concept DOI 10.5281/zenodo.25141903 and the v0.1.0 version DOI 10.5281/zenodo.25141904. The machine-readable `data/framework.json` independently states version `0.1.0` and status `methodological_draft`; the changelog labels 0.1.0 as the initial standalone research-methodology draft. A separate software/site changelog entry `0.2.0 — Unreleased` must not be mistaken for a scholarly methodology version.
 
+
+
+**ORKG title reconciliation:** the existing graph inventory identifies the methodology's Paper anchor as `R2003153`, historically labelled “DIO Measurement Framework”. The current canonical repository uses “DIO Measurement Methodology”. The read-only ORKG inventory must compare the exact ORKG ID, DOI set and title before any new Paper is created. A title mismatch alone is not grounds to create a duplicate or relabel the existing record.
+
 The current `data/metrics.json` catalogue contains 12 metrics:
 - **Candidate (6):** SCI, DE, PPR, NMC, ERQ, NME.
 - **Operationalization required (5):** GAS, IC, LCD, CLC, LCov.
