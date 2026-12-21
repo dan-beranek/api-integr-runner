@@ -1,0 +1,395 @@
+# ORKG Comparison v2 — Source-to-Claim Matrix
+
+**Status:** editorial working draft on branch `orkg-comparison-v2-source-claim-matrix`  
+**Scope:** planning only. No ORKG resources, Contributions, Comparison contents, DOI metadata, or publications were changed.
+
+## 1. Release objective
+
+Prepare a materially expanded v2 of the published ORKG Comparison:
+
+- Current Comparison: [R2004571](https://orkg.org/resource/R2004571)
+- Current published version: [R2005107](https://orkg.org/resource/R2005107)
+- Current version DOI: [10.48366/R2005107](https://doi.org/10.48366/R2005107)
+
+The v2 should retain the original discovery objective—being relevant to searches such as **SEO vs GEO vs AIO**—while improving source coverage, analytical granularity, and claim-level provenance. It must not be a cosmetic retitling.
+
+**Working title:** *SEO vs. GEO vs. AIO: Where DIO Fits*
+
+**Suggested search snippet (short description):**  
+A multi-source comparison of SEO, GEO, AEO, AIO and DIO across visibility, entity resolution, reconstruction and measurement.
+
+The ORKG publish workflow exposes a Comparison title/subject and a long description. It does not expose a separately verified `meta_title` or `meta_description` field. Therefore treat the short text as an editorial snippet candidate, not as a guaranteed independently configurable SEO field. Keep the source citation out of the public-facing title; retain it in the long description, profile provenance and references.
+
+The title is intentionally search-oriented. It does not imply that all listed concepts are mutually exclusive or belong to one taxonomy level.
+
+## 1.1 Proposed ORKG metadata
+
+**Comparison title / H1 / proposed page title:**  
+`SEO vs. GEO vs. AIO: Where DIO Fits`
+
+**Suggested search snippet (short description):**  
+`A multi-source comparison of SEO, GEO, AEO, AIO and DIO across visibility, entity resolution, reconstruction and measurement.`
+
+**Proposed long description (ORKG Comparison description):**
+
+> This multi-source Comparison examines SEO, Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), AI Optimization (AIO), and Digital Identity Optimization (DIO) across fifteen analytical dimensions. It retains the ten dimensions of the earlier Comparison and adds visibility pathways, entity resolution and reference integrity, temporal/relational/contextual continuity, reconstruction-failure diagnosis, and measurement validity/evidence maturity.
+>
+> The comparison draws on the original Beránek (2026) conceptual characterization, subsequent DIO/ODI publications and research artifacts, and independent literature on SEO, GEO, AEO, entity matching and AI-search measurement. AIO is retained as a source-scoped term used in Beránek (2026), Chapter 2; it is not presented as a universally standardized category. GEO and AEO are separately described, with AEO explicitly expanded as Answer Engine Optimization. Other uses of the acronym AEO exist and are not treated as equivalent.
+>
+> The comparison's profiles are not asserted to be mutually exclusive or taxonomically equivalent. The table describes the scope and documented properties of selected approaches; it does not rank them or estimate comparative effectiveness. DIO's proposed object is an entity's distributed digital identity and representation, not the entity itself.
+>
+> Cell-level evidence is identified as primary-source statement (P), cross-source synthesis (S), interpretation (I), or independent external evidence (E). AI-assisted secondary interpretations (A) may inform the discussion but are not treated as independent support. All claims remain bounded by the cited source, study design, version and observation context.
+>
+> The Comparison is a structured conceptual synthesis, not a systematic literature review, empirical benchmark or validation of DIO. The DIO Measurement Methodology is a methodological draft; its current metric catalogue includes candidate, operationalization-required and experimental entries and does not provide a validated composite DIO score.
+
+The long description must be adjusted after the final profile architecture and cell inventory are approved. Do not copy the existing v1 description wholesale: the five-profile and 15-dimension rationale needs to be explicit.
+
+## 2. Source roles: do not flatten the evidence hierarchy
+
+### A. Primary DIO/ODI publication corpus
+
+These are the central authorial sources for DIO/ODI concepts. They are primary sources for what the DIO/ODI framework proposes, but they are not independent external validation of those proposals.
+
+| Source | Persistent identifier | Intended role in v2 | Evidence boundary |
+|---|---|---|---|
+| *Manifest of Digital Identity Optimization (DIO) and Ontology of Digital Identity (ODI): Canonical Multilingual Edition* | [10.5281/zenodo.21610934](https://doi.org/10.5281/zenodo.21610934) | Foundational terminology, DIO/ODI distinction, initial conceptual commitments | Foundational authorial source; not an empirical effectiveness study |
+| *Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search*, v1.1.0 | [10.5281/zenodo.23305929](https://doi.org/10.5281/zenodo.23305929) | Preserve and extend the source-scoped SEO/AIO/DIO profiles and original ten dimensions | The original comparison source; retain its locators and distinguish paraphrase from interpretation |
+| *The Crisis of Entity Resolution in Heterogeneous AI Environments: Data, Financial, and Semantic Dimensions*, v1.1.0 | [10.5281/zenodo.22416026](https://doi.org/10.5281/zenodo.22416026) | Entity-resolution problem framing; Identity Collapse, Semantic Fragmentation, Temporal Discontinuity and Semantic Vulnerability; cross-source and RAG context | Conceptual synthesis and testable integrity hypothesis, not a validated DIO solution |
+| *Minimum Viable Digital Identity Optimization (DIO): From Adversarial Reduction to the Semantic Field Dynamics of Digital Identity* | [10.5281/zenodo.23226205](https://doi.org/10.5281/zenodo.23226205) | Minimal distinctions between reconstruction mechanism, optimizable identity problem and deliberate intervention; referential continuity and identity-preserving constraints | Conceptual reduction; separates conditions that should not be conflated |
+| *From Entity Resolution Anomalies to Reconstruction Failure Modes: A Taxonomic Note Following Minimum Viable DIO* | [10.5281/zenodo.23269323](https://doi.org/10.5281/zenodo.23269323) | Failure taxonomy and diagnostic coverage | Taxonomic proposal; failure categories are not prevalence statistics |
+| *DIO/ODI Reference Model*, v0.9.0 | Concept DOI [10.5281/zenodo.23272897](https://doi.org/10.5281/zenodo.23272897); v0.9.0 version DOI [10.5281/zenodo.24085589](https://doi.org/10.5281/zenodo.24085589) | Canonical machine-readable concept layer, scope notes, provenance and semantic relations | Formalized reference layer; not a completed OWL ontology or empirical validation. Cite the Concept DOI for the continuing work and the version DOI when referring specifically to v0.9.0. |
+| *DIO Measurement Methodology*, v0.1.0 | Concept DOI [10.5281/zenodo.25141903](https://doi.org/10.5281/zenodo.25141903); v0.1.0 version DOI [10.5281/zenodo.25141904](https://doi.org/10.5281/zenodo.25141904) | Measurement configuration, candidate/operationalization-required/experimental status, metric maturity, construct validity and repeatability | The repository README, framework metadata and changelog currently identify scholarly methodology v0.1.0 as a methodological draft. Use Concept DOI for the continuing work and version DOI for the pinned v0.1.0 snapshot. Do not claim metric validation. A further purported v0.1.1 DOI (10.5281/zenodo.25264409) remains unverified against the current repository metadata and resolver/index evidence; exclude it from the bibliography until reconciled. |
+| *Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution*, current arXiv v2 | Concept DOI [10.48550/arXiv.2610.37407](https://doi.org/10.48550/arXiv.2610.37407); earlier Zenodo v1 archive [10.5281/zenodo.23580733](https://doi.org/10.5281/zenodo.23580733) | Optional application case for identity-preserving constraints, evidence eligibility and persistent identity-changing actions | Agentic ER application; supporting context rather than a core SEO/GEO/AIO profile. Use arXiv v2 for current claims; retain Zenodo v1 only for archived version lineage. |
+
+**Version-identifier note:** the Crisis of Entity Resolution record has an earlier v1.0.0 record at [10.5281/zenodo.22257504](https://doi.org/10.5281/zenodo.22257504) and a current v1.1.0 record at [10.5281/zenodo.22416026](https://doi.org/10.5281/zenodo.22416026). The current Reference Model `docs/source-map.md` clarifies that v1.1.0 adds four supplementary conceptual visualizations while the primary PDF remains unchanged from v1.0.0; its source map therefore retains the v1.0 DOI for claims developed from the original text. For cell-level citations, use the DOI/version of the actual file and evidence locator: v1.0.0 for unchanged primary text/page locators, or v1.1.0 when the supplementary visualizations or current record are relevant. Do not mix the two silently.
+
+### B. Independent external literature and technical references
+
+These sources can ground or challenge claims about approaches outside the DIO/ODI corpus.
+
+| Source | Identifier | Intended role | Limitation |
+|---|---|---|---|
+| Aggarwal et al. (2024), *GEO: Generative Engine Optimization* | [10.48550/arXiv.2311.09735](https://doi.org/10.48550/arXiv.2311.09735) | Foundational GEO definition, generative-engine visibility and experimental optimization techniques | Preprint; distinguish its experimental setting from general claims about all current answer systems |
+| Moslemi et al. (2026), *Heterogeneity in entity matching: A survey and experimental analysis* | [10.1016/j.datak.2026.102575](https://doi.org/10.1016/j.datak.2026.102575) | Independent entity-matching taxonomy and evidence about heterogeneous matching conditions | Supports entity-matching context, not DIO as a whole |
+| Noy et al. (2019), *Industry-scale knowledge graphs: Lessons and challenges* | [10.1145/3329781.3332266](https://doi.org/10.1145/3329781.3332266) | Knowledge-graph representation, integration and operational context | Background on knowledge graphs, not direct evidence for DIO outcomes |
+
+The following independent sources have now been identified as the initial comparison corpus. Their publication type and evidential limits are retained rather than flattened into one evidence class:
+
+| Source | Identifier / publication | Evidence role | Use and limitation |
+|---|---|---|---|
+| Veglis & Giomelakis (2020), *Search Engine Optimization* | [10.3390/fi12010006](https://doi.org/10.3390/fi12010006) | Academic overview of conventional SEO and its broad activity groups: keyword research/selection, indexing, on-page and off-page optimization | Published as an editorial; useful for a compact baseline, not a systematic effectiveness review |
+| Alcaraz-Martínez (2024), *Identification of Positioning Factors in Academic SEO (ASEO) through a Scoping Review* | [10.1344/bid2024.53.02](https://doi.org/10.1344/bid2024.53.02) | Scoping review of 23 publications; organizes 40 factors by direct/indirect effect, pre-/post-publication timing, and actors | Academic SEO is a bounded subdomain; do not generalize every factor to commercial web SEO |
+| Aggarwal et al. (2024), *GEO: Generative Engine Optimization* | KDD 2024, [10.1145/3637528.3671900](https://doi.org/10.1145/3637528.3671900) | Foundational GEO formulation, black-box optimization, GEO-bench and experimental evaluation | Its reported gains are conditional on the study design and retrieved/context-available setting; do not extrapolate directly to organic discoverability or durable business outcomes |
+| Zurmühlen & Weber (6 Nov 2026), *Positioning SEO in the Research Field of AI in Web Search* | *Future Internet* 18(11), 610, [10.3390/fi18110610](https://doi.org/10.3390/fi18110610) | Peer-reviewed bibliometric analysis of 2,273 Scopus, Web of Science and IEEE Xplore publications (2015–2025); maps SEO in AI-mediated search research and explicitly notes unsettled GEO/AEO terminology | Strong current field map, but the search was conducted on 8 Dec 2025. All records had to match an AI-related search block, while SEO was only one of several alternatives; the authors warn this contributes to the low SEO-specific share and can distort the apparent research gap. Their GEO/AEO distinction is an operational convention, not a universal standard. |
+| Zhang, He & Yao (Apr 2026), *From Citation Selection to Citation Absorption* | arXiv:2604.25707 | Separates source selection/citation from the actual contribution of a cited page to the generated answer; dataset with 602 controlled prompts across ChatGPT, Google AI Overview/Gemini and Perplexity | Preprint and descriptive analysis; use to motivate separate outcome constructs, not universal platform rankings |
+| Schulte, Bleeker & Kaufmann (8 Apr 2026), *Don't Measure Once* | arXiv:2604.07585 | Empirical argument for repeated measurements across runs, prompts and time | Preprint; directly relevant to measurement reliability and the stochastic nature of AI-search visibility |
+| Watanabe & Nakayashiki (3 Jun 2026), *Disentangling Answer Engine Optimization from Platform Growth* | [arXiv:2606.04362](https://arxiv.org/abs/2606.04362) | Longitudinal field study with treated and untreated page groups on one domain; estimates effects after a bundle of AEO interventions | Single-domain, non-randomized study. Estimated treated/control level shift 1.82× (95% CI 1.31–2.54; HAC p=0.001), but placebo-in-time test p=0.16 and authors call the effect suggestive, not conclusive. Treatment also changed corpus size and combined multiple interventions; it does not isolate a universal AEO tactic. |
+| Martinez (15 Jul 2026), *Optimizing Visibility in Generative Engines: A Critical Survey of GEO (2023–2026)* | arXiv:2607.14035 | Critical survey of 45 studies; formalizes GEO as a multistage, partially observable pipeline and separates discoverability, citation, absorption and economic outcomes | Preprint; unusually valuable for evidence grading and identifying limits of existing causal claims |
+| Vishwakarma, Kumar & Jamidar (SIGIR ’26), *What Gets Cited: Competitive GEO in AI Answer Engines* | [10.1145/3805712.3808445](https://doi.org/10.1145/3805712.3808445) | Controlled competitive retrieval/RAG study across six LLMs and 252,000 trials; tests factors associated with first-citation selection | Controlled two-candidate testbed is not the whole open-web retrieval environment |
+| Moslemi et al. (2026), *Heterogeneity in Entity Matching: A Survey and Experimental Analysis* | *Data & Knowledge Engineering* 164, 102575, [10.1016/j.datak.2026.102575](https://doi.org/10.1016/j.datak.2026.102575) | Independent entity-matching taxonomy and experimental context for heterogeneous matching | Supports the entity-resolution problem domain, not DIO as a whole |
+| Li et al. (2023), *Entity Alignment for Temporal Knowledge Graphs via Adaptive Graph Networks* | *Knowledge-Based Systems* 274, 110631, [10.1016/j.knosys.2023.110631](https://doi.org/10.1016/j.knosys.2023.110631) | Independent technical support for temporal entity alignment and the limits of static matching assumptions | Technical KG-alignment context; not a direct study of organization/brand identity |
+
+**Priority additions, subject to full-text review:** the seven most important independent sources for the Comparison are Zurmühlen & Weber (2026), Aggarwal et al. (2024), Martinez (2026), Schulte et al. (2026), Watanabe & Nakayashiki (2026), Zhang et al. (2026), and Moslemi et al. (2026). The SEO baseline should also cite Veglis & Giomelakis and Alcaraz-Martínez.
+
+The exact AEO acronym must always be expanded in prose. In this literature AEO commonly means *Answer Engine Optimization*, but other 2026 material uses the same acronym for *Agentic Engine Optimization*. Do not use the acronym alone as an ontology label or imply that the two expansions are identical.
+
+
+
+### DIO-MF: methodological scope and current maturity
+
+The current DIO Measurement Methodology repository identifies the scholarly methodology as **v0.1.0**, status **methodological_draft**. Its README lists the work-level Concept DOI 10.5281/zenodo.25141903 and the v0.1.0 version DOI 10.5281/zenodo.25141904. The machine-readable `data/framework.json` independently states version `0.1.0` and status `methodological_draft`; the changelog labels 0.1.0 as the initial standalone research-methodology draft. A separate software/site changelog entry `0.2.0 — Unreleased` must not be mistaken for a scholarly methodology version.
+
+
+
+**ORKG title reconciliation:** the existing graph inventory identifies the methodology's Paper anchor as `R2003153`, historically labelled “DIO Measurement Framework”. The current canonical repository uses “DIO Measurement Methodology”. The read-only ORKG inventory must compare the exact ORKG ID, DOI set and title before any new Paper is created. A title mismatch alone is not grounds to create a duplicate or relabel the existing record.
+
+The current `data/metrics.json` catalogue contains 12 metrics:
+- **Candidate (6):** SCI, DE, PPR, NMC, ERQ, NME.
+- **Operationalization required (5):** GAS, IC, LCD, CLC, LCov.
+- **Experimental (1):** ABI (Attention Binding Indicator).
+- **Operational (0):** none.
+
+Source files: [README.md](https://github.com/dan-beranek/dio-measurement-framework/blob/main/README.md), [framework.json](https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/framework.json), [metrics.json](https://github.com/dan-beranek/dio-measurement-framework/blob/main/data/metrics.json) and [CHANGELOG.md](https://github.com/dan-beranek/dio-measurement-framework/blob/main/CHANGELOG.md).
+
+These counts describe the status labels in the current repository catalogue snapshot; they are not validation results. No DIO-MF metric should be presented in v2 as an established, validated KPI.
+
+Three methodological commitments are especially relevant to the new Comparison:
+1. **Non-composite:** metric outputs are not collapsed into a universal score, rank or maturity index.
+2. **Configuration-oriented:** metric configurations, distributions, element-level evidence, relations and provenance remain inspectable; an aggregate metric value is not the whole observation.
+3. **CMPA is a distinct analytical layer:** Cross-Metric Pattern Analysis studies patterns across metric configurations; it is not another metric or a composite index.
+
+The methodology distinguishes structural, narrative and relational identity-representation layers and two orientations (research and optimization). Optimization is hypothesis-driven: an observed gap does not automatically prescribe an intervention or prove that adding a representation element will improve an outcome.
+
+**Metadata discrepancy to resolve before release:** an earlier planning note and the read-only inventory candidate list contain DOI 10.5281/zenodo.25264409 as a supposed v0.1.1 release. This DOI is not listed in the current DIO-MF README or framework metadata, and the available resolver/search checks did not verify it. It is being treated only as an unverified identifier candidate—not as an established version. The v2 bibliography should use the verified Concept DOI and v0.1.0 version DOI unless a direct Zenodo record / repository release reconciliation establishes otherwise.
+
+
+
+### DIO/ODI semantic and taxonomy guardrails
+
+The current Reference Model's [source map](https://github.com/dan-beranek/dio-odi-reference-model/blob/main/docs/source-map.md), [terminology](https://github.com/dan-beranek/dio-odi-reference-model/blob/main/docs/terminology.md) and [SKOS vocabulary](https://github.com/dan-beranek/dio-odi-reference-model/blob/main/vocabulary/dio-odi-skos.ttl) establish several boundaries that v2 must preserve:
+
+- **DIO / ODI:** DIO is the applied discipline; ODI is the theoretical meta-layer. DIO concerns the conditions under which an entity's digital identity is reconstructed from distributed representations. The entity itself is not the optimization target.
+- **MVDIO:** separate (1) a reconstruction mechanism, (2) an optimizable identity problem within a defined observation domain, and (3) deliberate DIO intervention. Do not collapse these into one generic "optimization process".
+- **Semantic Connectome:** use this as the current preferred name. The stable vocabulary URI retains the fragment `#K6`, but “K6 Semantic Connectome” is historical wording, not the current preferred label. Its dimensions are not a linear pipeline.
+- **Reconstruction Failure Modes:** the current hierarchy is non-exclusive and multi-level: one root, four branches, eight leaf failures (1→4→8). Referential Reconstruction Failures contain Entity Substitution, Merge Failure, Split Failure and Entity Omission; Semantic Coherence Failures contain Semantic Fragmentation; Temporal Reconstruction Failures contain Temporal Discontinuity and Temporal Misalignment; Contextual Adequacy Failures contain Contextual Displacement.
+- **Identity Collapse:** retain it as a phenomenon-level concept established in the Crisis paper. Do not make it the parent, sum, cause or necessary consequence of the current failure taxonomy.
+- **Semantic Vulnerability:** treat it as a robustness/risk property, not a realized Reconstruction Failure Mode. Its conceptual counterpart is Semantic Robustness.
+- **Identity-Preserving Constraints:** use the current plural collective term. The singular concept persists as a historical vocabulary entry; do not silently merge the old singular URI and current plural URI.
+
+These rules make the new "Reconstruction-failure coverage and diagnosis" dimension more precise: compare what a given approach or source explicitly detects or addresses, not what the DIO taxonomy contains in the abstract. An absent discussion in an SEO/GEO/AEO source means **not specified in that source**, not proof that the approach cannot address the issue.
+
+**Semantic Field and vocabulary version:** Semantic Field is a model label for a shared configuration of mutually conditioned analytical dimensions, not a physical field or ontological substance. Also, the live Reference Vocabulary version has a metadata discrepancy: the public overview and `docs/terminology.md` advertise v0.2.2, while the current `vocabulary/dio-odi-skos.ttl` declares `owl:versionInfo "0.2.3"`. Preserve the exact source URL and repository commit used for v2; do not state a vocabulary version as settled until the public metadata and Turtle declaration are reconciled.
+
+
+### C. Secondary author-curated or AI-assisted materials
+
+| Material | Intended role | Use restriction |
+|---|---|---|
+| [Mapping Digital Optimizations in AI-Mediated Environments](https://dan-beranek.github.io/mapping-digital-optimizations-in-ai-mediated-environments/) and its [repository](https://github.com/dan-beranek/mapping-digital-optimizations-in-ai-mediated-environments) | Taxonomy discovery, relationship mapping, scope of adjacent terms such as SEO, AEO, GEO, LLMO, AIO and Entity SEO | The repository describes the map as a curated, revised visual presentation derived from an AI-assisted Qwen draft and explicitly distinguishes it from the primary DIO/ODI corpus. Use it as a secondary map; trace substantive claims to primary or independent sources. |
+| *Beyond Buzzwords: Digital Identity Optimization as the Foundational Framework for GEO, AIO, Brand SEO, and SEvO* (SlideShare) | Discover potentially relevant adjacent categories and comparison angles | Treat as AI-assisted/secondary interpretive material, not independent evidence or a substitute for source papers |
+| *Engineering Interpretation: A Unified Theory of Digital Visibility through Digital Identity Optimization* (SlideShare) | Identify theoretical questions and possible interpretation gaps for review | Treat as AI-generated/AI-assisted secondary interpretation. Do not treat its claims as canonical definitions without checking the primary DIO/ODI corpus. |
+
+### D. Comparison-design inspiration only — not research sources
+
+The following two flipbooks are supplied as inspiration for the design and logic of comparative presentation:
+
+- https://flipbook.so/f/uMcq59ssPqm2lQVaychb
+- https://flipbook.so/f/y4QbUL0ouKCJwqwApdMx
+
+Use them only to consider comparison structure, granularity, category grouping, table hierarchy, explanatory sequencing and visual presentation. Do **not** cite them as evidence, add their contents to the scholarly bibliography, or derive factual claims from them.
+
+## 3. Taxonomic guardrails
+
+The Comparison should make the level and scope of each term explicit:
+
+- **SEO**: established search optimization practice focused substantially on discoverability and ranking of documents/pages.
+- **GEO**: generative-engine optimization; describe its documented target and mechanisms according to the cited literature.
+- **AEO**: answer-engine optimization; maintain a separate definition where the literature supports one. Do not collapse it into GEO.
+- **AIO**: a broad and inconsistently used term. The original Comparison uses it as a comparison-specific umbrella for GEO and AEO as distinct related terms. Retain that as an explicit editorial convention only where useful; do not present it as a universally standardized taxonomy.
+- **DIO**: the author-proposed discipline concerned with the conditions under which an entity's distributed digital identity is correctly identified, interpreted and reconstructed. Its object is the entity's digital identity/representation, not the entity itself.
+- **Entity SEO, LLMO, Brand SEO, SEvO and other adjacent labels**: include in a wider terminology map when supported, but do not add them as peer comparison columns merely because they appear in a secondary presentation.
+
+Generational labels (first/second/third generation) may be retained only as authorial/editorial positioning. They must not be represented as historical periods, maturity levels, an established industry consensus, or evidence that one approach supersedes another.
+
+**Recommended table logic:** preserve the SEO-vs-GEO-vs-AIO search framing, but explicitly show that the categories are not necessarily mutually exclusive or at the same taxonomic level. The final choice of columns must be made after the independent AEO/GEO literature review. A possible architecture is to compare SEO, GEO and AEO as operational approaches, show AIO as a broader umbrella/label with source-specific scope, and position DIO as a cross-cutting identity layer. This is a design proposal, not a locked schema.
+
+## 4. Proposed analytical dimensions
+
+The original ten dimensions remain in v2 to preserve continuity with v1:
+
+1. Primary optimization object
+2. Visibility locus
+3. Optimization objective
+4. Approach
+5. Boundedness
+6. Transparency
+7. Measurability
+8. Intervention scope
+9. Correction of the failure described
+10. Skill requirements
+
+Five proposed additions provide the material expansion. The definitions below are intentionally non-overlapping with the original dimensions:
+
+| Proposed new dimension | Operational question | Principal source support |
+|---|---|---|
+| Visibility pathway / mechanism | By what process does an intervention lead to discovery, crawling/indexing, retrieval, generation, citation, recommendation or identity reconstruction? Distinguish the pathway from the location where visibility manifests. | DIO Conceptual Framework; independent GEO/AEO literature; Crisis of Entity Resolution |
+| Entity resolution and reference integrity | How does the approach identify, disambiguate, link and preserve the identity of the entity across sources and representations? | Crisis of Entity Resolution; MVDIO; independent entity-matching literature; Reference Model |
+| Temporal, relational and contextual continuity | How does the approach account for entity change, relationships, context shifts and continuity across different systems and observation times? | MVDIO; Crisis of Entity Resolution; Reconstruction Failure Modes; Reference Model |
+| Reconstruction-failure coverage and diagnosis | Which failure modes can the approach identify or address, and at which stage? Avoid implying that a diagnostic taxonomy proves prevalence or causation. | Reconstruction Failure Modes; Crisis of Entity Resolution; Reference Model; RAG mapping as a derived application |
+| Measurement validity and evidence maturity | Are constructs operationally defined? Are measures candidate, operationalization-required, experimental or operational? Are observations repeatable and comparable across prompts, runs, platforms and time? | DIO Measurement Methodology; independent GEO/AEO measurement studies; original DIO Conceptual Framework |
+
+The fifth dimension is deliberately distinct from **Measurability**: measurability records whether and how an approach is measured; measurement validity/evidence maturity examines whether the metric operationalizes the intended construct and whether the resulting evidence is sufficiently robust.
+
+The five new dimensions are provisional. Merge or rename any dimension that cannot be distinguished reliably in the final source-to-claim review.
+
+## 5. Initial source-to-claim map
+
+| Claim family | Primary DIO/ODI sources | Independent corroboration / counterpoint | Secondary material |
+|---|---|---|---|
+| DIO and ODI definitions; identity as distributed representation | Manifest; DIO Conceptual Framework; MVDIO; Reference Model | Knowledge-graph and entity-identity literature | Mapping website may help locate related terms |
+| SEO/AIO/DIO source-scoped contrast | DIO Conceptual Framework, Chapter 2 | Independent SEO, AEO and GEO references still to be selected | Beyond Buzzwords may suggest further categories |
+| GEO optimization techniques and output visibility | — | Aggarwal et al. (2024) plus newer independent studies to be reviewed | Mapping website may identify adjacent terms |
+| AEO scope and distinction from GEO | — | Independent AEO references still to be selected | Flipbooks may inspire comparison structure only |
+| Entity resolution and cross-source identity integrity | Crisis of Entity Resolution; MVDIO | Moslemi et al. (2026); entity-linking and matching literature | Mapping website |
+| Reconstruction failure taxonomy | Reconstruction Failure Modes; Reference Model | Independent entity-resolution/RAG literature for context | Engineering Interpretation may be examined only as an interpretation case |
+| Measurement design and maturity | DIO Measurement Methodology; DIO Conceptual Framework | Independent GEO/AEO reproducibility and measurement literature still to be selected | Mapping website |
+| Agentic identity-changing actions | Commit-Boundary Guardrail; Reference Model | Agentic ER, authorization and data-integrity literature | Not a core SEO/GEO/AIO profile |
+
+## 6. Evidence and cell-provenance protocol
+
+Each substantive comparison cell should carry a traceable source locator and an evidence class. Proposed codes:
+
+- **P — Primary-source statement:** close paraphrase of an identified source, with section/page locator.
+- **S — Cross-source synthesis:** claim assembled from more than one cited source; list all supporting locators.
+- **I — Interpretation:** authorial analytical inference; state that it is interpretation, not a source quotation or empirical result.
+- **E — External evidence:** independent literature or technical evidence; identify the source and study context.
+- **A — AI-assisted secondary interpretation:** may be discussed as an object of analysis, but must not be counted as independent evidence for the underlying claim.
+
+The source type and authorial relationship must remain visible. Multiple publications by the same author provide greater conceptual coverage and traceable development, but they do not constitute independent replications of the framework.
+
+Do not:
+- present self-authored conceptual claims as independent validation;
+- turn candidate DIO-MF metrics into validated measures;
+- infer effectiveness or superiority from conceptual descriptions;
+- infer prevalence from a failure taxonomy;
+- infer causation from a mapping or non-deterministic relationship;
+- treat AIO/GEO/AEO as universally standardized synonyms;
+- convert the proposed dimensions into a numerical composite score without a separate validated measurement design.
+
+## 7. ORKG implementation architecture
+
+ORKG supports comparisons built from Contributions originating in multiple Papers. This means v2 can draw on a wider Paper corpus rather than being restricted to the original DIO Conceptual Framework. However, the Comparison should still expose a small set of coherent approach profiles; it should not become a list of unrelated DIO publications.
+
+Recommended sequence:
+
+1. Inventory the relevant ORKG Paper records and their existing Contributions; reuse exact existing records where possible.
+2. Create only the missing source-scoped Contributions needed to populate the revised comparison.
+3. Decide whether the table columns represent approaches (SEO/GEO/AEO/DIO, with AIO explicitly scoped) or source-specific profiles. Prefer approach profiles if cell-level citations can preserve the full evidence trail.
+4. Keep publication metadata and the claim-level source inventory synchronized.
+5. Create a new version of Comparison R2004571 only after the table is complete, read-back verified, and editorially approved. Preserve v1 and its DOI unchanged.
+
+The ORKG Academy confirms that a Comparison can combine Contributions from multiple already-recorded Papers and that published Comparisons are persistent; revisions require a newer version. See:
+- https://academy.orkg.org/courses/comparison-course.html
+- https://orkg.readthedocs.io/en/latest/client/comparisons.html
+
+## 8. Required work before v2 publication
+
+- [ ] Verify the exact current version DOI and page locators for every DIO/ODI source.
+- [ ] Inspect the full text of the primary DIO/ODI papers, not only abstracts or repository summaries.
+- [ ] Verify the full contents and bibliographic identity of the two SlideShare secondary materials; retain their secondary status.
+- [ ] Select independent SEO, AEO and GEO sources, prioritizing primary research, peer-reviewed literature and authoritative technical documentation.
+- [ ] Review independent GEO/AEO measurement and reproducibility studies, distinguishing publication date from the dates of experiments/data collection.
+- [ ] Finalize the term hierarchy and the comparison columns.
+- [ ] Complete the 15-dimension source-to-claim matrix with section/page-level locators.
+- [ ] Validate that every proposed comparison cell is supported and that each source is represented accurately.
+- [ ] Record the exact v1-to-v2 change log.
+- [ ] Run ORKG preflight, integrity and read-back checks before any publication action.
+
+## 9. Editorial conclusion
+
+The rationale for v2 is the combination of:
+
+1. a broader, explicitly layered DIO/ODI primary publication corpus;
+2. a finer-grained comparison model;
+3. independent literature for SEO, GEO, AEO and adjacent technical fields;
+4. claim-level source traceability;
+5. a clearer position for DIO within a wider taxonomy of digital optimization practices.
+
+The two Flipbook.so examples are design inspiration only. They are not references, evidence, or inputs to the claim matrix.
+
+
+## 10. Verified independent literature: how it changes the model
+
+The independent sources add four distinctions that should materially shape v2:
+
+1. **SEO remains a useful baseline, but the AI-search research field is broader than SEO practice.** Zurmühlen & Weber analyse 2,273 publications from 2015–2025 and find several overlapping technical clusters, while practice-oriented SEO terminology remains relatively sparse in the mapped research field. The article distinguishes document-ranking SEO from generative-search visibility but explicitly says terminology remains unsettled.
+2. **GEO is not just “SEO but for an LLM”.** The 2024 KDD paper studies optimizing source visibility in generative responses. Later research differentiates being discovered or selected as a citation from the degree to which that source is actually absorbed into the answer. Citation counts and answer-level contribution are different dependent variables.
+3. **AEO traffic measurements need counterfactual controls.** Watanabe & Nakayashiki compare treated and untreated page groups within one domain. The observed traffic lift after interventions is suggestive, but their placebo-in-time test (p = 0.16) means their own evidence does not justify a definitive causal conclusion. This is precisely the kind of qualification the Comparison should preserve.
+4. **Visibility measurement is a distribution, not a single observation.** Schulte et al. argue that answers vary across runs, prompts and time. Martinez's 45-study critical survey proposes distinct stages and outcome dimensions, and concludes that the existing evidence does not yet demonstrate stable, longitudinal, cross-platform causal effects on organic discoverability or downstream behaviour.
+
+Sources: [Zurmühlen & Weber (2026)](https://doi.org/10.3390/fi18110610); [Aggarwal et al. (2024)](https://doi.org/10.1145/3637528.3671900); [Zhang et al. (2026)](https://arxiv.org/abs/2604.25707); [Schulte et al. (2026)](https://arxiv.org/abs/2604.07585); [Watanabe & Nakayashiki (2026)](https://arxiv.org/abs/2606.04362); [Martinez (2026)](https://arxiv.org/abs/2607.14035).
+
+
+
+### Evidence-specific interpretation notes (for claim construction)
+
+**Zurmühlen & Weber (2026): bibliometric map, not a definitive taxonomy.** The article was published on 6 November 2026, but the underlying literature search was conducted on **8 December 2025**. Its corpus includes 2,273 publications dated 2015–2025. The search string required an AI-related term for every record, while SEO appeared as one option within a wider search/retrieval block; the authors explicitly acknowledge that this can bias the observed SEO-specific share and contributes to the limited presence of GEO terms. The article is valuable for mapping the adjacent research field and highlighting terminology instability, but its results should not be translated into “there is no SEO/GEO/AEO research” or treated as a definitive category ontology.
+
+**Watanabe & Nakayashiki (2026): distinguish association, estimated treatment effect and causal certainty.** The study uses first-party GA4 and server-log data for hundreds of thousands of pages on one domain. Its AEO intervention bundle includes URL canonicalization, demand mining from AI-bot 404 logs and new-page creation, question-form title and standalone-answer rewrites, and an SEO-protection rule. The treated/control interrupted-time-series model estimates a 1.82× level shift (95% CI 1.31–2.54; HAC p=0.001). However, the conservative placebo-in-time permutation test gives p=0.16, and the authors explicitly characterize the result as suggestive, not conclusive, because the pre-period is short and noisy. Because the bundle changes both pages and corpus size, the study does not identify the marginal effect of any individual tactic. It is a useful methodological example for using on-domain controls and separating platform growth from interventions—not a universal AEO benchmark.
+
+**Martinez (2026): visibility is multi-stage and partially observable.** The critical survey of 45 studies treats GEO as a pipeline that includes search activation, crawling/indexing, retrieval, reranking/context allocation, citation, prominence, absorption, fidelity and user behaviour. It distinguishes discoverability, citation, absorption and economic outcomes. The survey states that evidence of durable cross-platform causal effects on organic discoverability or downstream behaviour remains narrow. This supports separating v2's pathway and measurement dimensions; it does not mean every stage is measurable or fully observable in every commercial system.
+
+**Implication for the Comparison:** the new table should not use one undifferentiated “AI visibility” value. At minimum, keep source discovery, citation, answer-level use/absorption, referral, and downstream outcome analytically separate. A positive value at one stage does not logically entail a positive value at the next.
+
+## 11. Proposed comparison architecture
+
+### 11.1 Candidate approach profiles
+
+**Working decision: retain five visible comparison profiles, but label AIO as a source-scoped umbrella profile rather than a peer category.** This preserves the original SEO/AIO/DIO comparison and the search-oriented GEO/AIO framing while adding separately evidenced GEO and AEO profiles.
+
+| Visible ORKG profile | Principal source / Contribution anchor | Role in the comparison |
+|---|---|---|
+| SEO | Veglis & Giomelakis (2020), with Alcaraz-Martínez (2024) and Zurmühlen & Weber (2026) as supporting literature | Conventional search optimization baseline |
+| GEO | Aggarwal et al. (2024), with later critical and measurement studies | Generative-engine visibility and answer-source selection / use |
+| Answer Engine Optimization (AEO) | Zurmühlen & Weber (2026), supported by Watanabe & Nakayashiki (2026) | Optimization for answer-engine / AI-enhanced search visibility under an explicitly stated authorial definition |
+| AIO* | Existing Beránek (2026), Chapter 2 profile | Source-specific use of “AI Optimization”; preserve original comparison lineage but do not claim a standardized field-wide definition |
+| DIO | MVDIO plus the DIO Conceptual Framework, Crisis, Reconstruction Failure Modes, Reference Model and DIO-MF | Identity-level framework concerned with distributed digital representations, referential integrity and reconstruction |
+
+The asterisk on **AIO*** should be explained in the header/description: “AIO is retained as a source-scoped term used in Beránek (2026), Chapter 2. In this Comparison it is an editorial umbrella for related AI-mediated visibility practices, not a universally standardized or mutually exclusive category. GEO and AEO are separately described to preserve their distinct operational emphases.”
+
+Why five profiles: collapsing AIO completely would erase the original conceptual comparison and its source-specific terminology. Keeping it as an ordinary peer without qualification would falsely imply taxonomic equivalence. The explicit scope note preserves search relevance and intellectual lineage without making that equivalence claim.
+
+**Implementation model:** ORKG Comparison columns are Contributions, and ORKG Comparisons can condense material from many papers. The practical design should therefore use one source-scoped Contribution per visible profile as the comparison column, while the cell text and Comparison reference list point to additional supporting papers. Supporting papers should not each become separate columns unless they genuinely offer a distinct approach/profile to compare. The source Paper for each profile is its primary anchor, not an assertion that it is the only evidence used. See the [ORKG Comparison Course](https://academy.orkg.org/courses/comparison-course.html) and [Comparison API documentation](https://orkg.readthedocs.io/en/latest/client/comparisons.html).
+
+
+
+This produces five profiles at deliberately different taxonomic levels. That asymmetry must be visible in the Comparison description and in a terminology map. It is not a claim that SEO, GEO, AEO, AIO and DIO are mutually exclusive or equivalent classes. The table compares their documented scopes and analytical properties, not their universal rank or effectiveness.
+
+**Important design alternative:** if the five-column table becomes too redundant, the final Comparison may use four operational profiles (SEO, GEO, AEO, DIO) and present AIO as an umbrella/terminological layer in the title, description and graph. That option is cleaner taxonomically but makes AIO less directly comparable. Choose after building test Contributions and inspecting the resulting ORKG table.
+
+### 11.2 AIO and AEO term-control rules
+
+- AIO means *AI Optimization* in the original Beránek Chapter 2 comparison. Treat that usage as source-specific.
+- AIO is not a stable global standard. Do not assume one universal definition across marketing, search, generative systems and AI Overview optimization.
+- GEO means *Generative Engine Optimization* in the selected KDD/GEO literature.
+- AEO in the main profile means *Answer Engine Optimization*. The acronym collision is demonstrable: Watanabe & Nakayashiki use AEO for *Answer Engine Optimization*, while a separate 2026 SSRN working paper uses AEO for *Agentic Engine Optimization*. See [Watanabe & Nakayashiki](https://arxiv.org/abs/2606.04362) and [Bliey & Chatwin](https://ssrn.com/abstract=7108218). The latter is cited here only as evidence of terminological ambiguity, not as a definitional or empirical authority. Full expansion is mandatory.
+- The 2026 bibliometric source uses GEO as an umbrella for generative/conversational search and AEO for visibility optimization in AI-enhanced search engines. This is a documented authorial convention in that review, not a universal taxonomic rule.
+- The terms Entity SEO, LLMO, Brand SEO and SEvO remain in the broader taxonomy map unless independent, comparable sources justify making them full profiles.
+
+### 11.3 Five provisional additional dimensions
+
+The five new dimensions are retained provisionally, now with an explicit evidential basis:
+
+| Dimension | What it measures | Main independent evidence | Main DIO/ODI evidence |
+|---|---|---|---|
+| Visibility pathway / mechanism | Distinguishes crawling/indexing, retrieval, selection, reranking, citation, absorption, referral and identity reconstruction | Aggarwal et al.; Zhang et al.; Martinez | DIO Conceptual Framework; MVDIO |
+| Entity resolution and reference integrity | Whether the approach identifies, distinguishes and preserves referential identity across heterogeneous sources | Moslemi et al. | Crisis of Entity Resolution; MVDIO; Reference Model |
+| Temporal, relational and contextual continuity | Whether identity attributes and relationships remain coherent across change, time and observation contexts | Li et al.; temporal KG literature | Crisis of Entity Resolution; Reconstruction Failure Modes; Reference Model |
+| Reconstruction-failure coverage and diagnosis | Which failure modes an approach can detect, explain or mitigate, without inferring prevalence or causation | Independent RAG-error taxonomies, e.g. Leung et al. (2025) | Reconstruction Failure Modes; Crisis of Entity Resolution; RAG application mapping |
+| Measurement validity and evidence maturity | Construct validity, repeatability, controls, evidence type and maturity of measures | Schulte et al.; Martinez; Watanabe & Nakayashiki; Zhang et al. | DIO Measurement Methodology; original DIO Conceptual Framework |
+
+The fifth dimension is distinct from original **Measurability**: that original row records whether and how the source says an approach can be measured. The new row evaluates the quality, validity, repeatability and maturity of those measures.
+
+### 11.4 Proposed evidence semantics for individual cells
+
+Keep the existing P/I convention where it remains useful, but expand it to avoid flattening evidence classes:
+
+- **P — Primary-source statement:** close paraphrase from a named primary publication, with page/section locator.
+- **S — Synthesis:** a multi-source statement; all relevant locators are listed.
+- **I — Interpretation:** authorial analytical inference, explicitly marked as interpretation.
+- **E — External research evidence:** an independent empirical, review or technical source; study type and boundary remain explicit.
+- **A — AI-assisted secondary interpretation:** used only as an object of analysis, never treated as independent evidence for the original DIO claims.
+
+For every quantitative statement, record the study setting, date of data collection, sample and design, publication date, and whether the result is descriptive, associational or causal. If the study itself reports a caveat (e.g. non-significant placebo test), preserve it.
+
+## 12. New source-to-claim matrix
+
+| Claim / analytical question | Core sources | Independent evidence | Qualification required |
+|---|---|---|---|
+| SEO optimizes web-page/document visibility through indexing, on-page and off-page activities | DIO Conceptual Framework, Chapter 2 | Veglis & Giomelakis (2020); Alcaraz-Martínez (2024); Zurmühlen & Weber (2026) | Academic SEO is not identical to commercial SEO; distinguish definition from lists of ranking factors |
+| GEO targets visibility in generative-engine responses | — | Aggarwal et al. (2024); Zurmühlen & Weber (2026) | GEO terminology and operational boundaries remain unsettled |
+| GEO source selection is not the same as answer-level use | — | Zhang et al. (2026); Martinez (2026) | A citation alone does not establish meaningful absorption, fidelity or influence |
+| AEO can be measured through traffic/referrals, but raw growth may be confounded | — | Watanabe & Nakayashiki (2026) | One-domain study; effect suggestive, not conclusive; not a universal AEO benchmark |
+| AI-search visibility varies by run, prompt and time | — | Schulte et al. (2026); Martinez (2026) | Requires repeated designs and explicit measurement configurations |
+| AIO is a broad/variable label and needs source-specific scoping | DIO Conceptual Framework, Chapter 2 | Zurmühlen & Weber (2026) | Do not present one authorial use as a universal standard |
+| DIO's primary object is the entity's distributed digital identity, not the entity itself | Manifest; DIO Conceptual Framework; MVDIO | Entity-matching and KG literature for problem context | Authorial conceptual claim, not external confirmation of DIO effectiveness |
+| Identity resolution across heterogeneous sources, time and contexts is a real technical problem | Crisis of Entity Resolution; MVDIO | Moslemi et al. (2026); Li et al. (2023) | Problem-domain evidence does not prove DIO is the solution |
+| Reconstruction failures can be classified across referential, semantic, temporal and contextual dimensions | Reconstruction Failure Modes; Reference Model | RAG error taxonomies, including Leung et al. (2025) | Taxonomies support diagnostic distinctions, not prevalence or causal probability |
+| Measurement needs valid constructs and reproducible repeated observations | DIO Measurement Methodology v0.1.0; current metric catalogue (12 specifications) | Schulte et al.; Martinez; Watanabe & Nakayashiki; Zhang et al. | Current DIO-MF catalogue has 6 candidate, 5 operationalization-required and 1 experimental metric; none is marked operational. Candidate status is not validation. No composite score is prescribed. |
+
+## 13. Implementation safeguards
+
+- Reuse the published Comparison's existing SEO/AIO/DIO Contributions where they exactly match and remain semantically correct; do not rewrite v1.
+- Create new GEO and Answer Engine Optimization Contributions as source-scoped profiles with explicit citation locators and study boundaries.
+- Decide whether the AIO umbrella remains a separate profile or moves to a taxonomy/annotation layer after testing the five-column layout.
+- Do not use either Flipbook.so item as a cited source, claim input or bibliography entry.
+- Do not use SlideShare Qwen-generated decks as independent evidence. Their value is to surface hypotheses or possible comparison categories for verification against primary sources.
+- Map each of the fifteen dimensions to at least one specific source locator before creating ORKG Contributions.
+- Keep the Comparison descriptive and source-attributed; it is not a systematic review unless an explicit search strategy, inclusion criteria, screening and quality appraisal are added.
+- Do not assign new effectiveness scores or rank approaches.
+- Do not describe the current DIO-MF catalogue as validated: its 12 entries are 6 candidate, 5 operationalization-required and 1 experimental; none is marked operational.
+- Preserve DIO-MF's non-composite principle; do not aggregate its metrics into a universal DIO score or maturity index.
+- Treat CMPA as a separate analytical layer, not a thirteenth metric or composite index.
+- Do not cite DOI 10.5281/zenodo.25264409 as DIO-MF v0.1.1 until the identifier is directly verified against a Zenodo record and repository release metadata.
+- Do not equate every generic RAG error with a DIO Reconstruction Failure Mode. Retrieval failure, hallucination, factual error, provenance/source-quality failure and referential identity failure are distinct categories; the DIO×RAG mapping is a derived, non-normative projection, not evidence that these concepts are synonyms or causally equivalent.
+
