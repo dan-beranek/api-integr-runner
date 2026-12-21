@@ -32,6 +32,13 @@
       "verified_cells": 75,
       "writes_performed": true,
       "published_v1_snapshot_preserved": true
+    },
+    "E_PREFLIGHT": {
+      "status": "complete",
+      "writes_performed": false,
+      "fingerprint_sha256": "20361210fb01efa5992c412e403b9507d07c1121ce0e4a00231737bae3f409e9",
+      "cell_count": 75,
+      "v1_snapshot_preserved": true
     }
   },
   "papers": {
@@ -245,7 +252,7 @@
       "verified": true
     }
   },
-  "active_stage": "D",
+  "active_stage": "E_PREFLIGHT",
   "updated_at": "2026-12-21",
   "provenance": {
     "workflow_run_id": 50907259863,
@@ -338,5 +345,52 @@
     "published_v1_snapshot_preserved": true,
     "published_v1_doi_preserved": "10.48366/R2005107",
     "read_back_verified": true
+  },
+  "publication_preflight": {
+    "status": "READY_FOR_ONE_SHOT_PUBLICATION",
+    "writes_performed": false,
+    "comparison_head_id": "R2004571",
+    "title": "SEO vs. GEO vs. AIO: Where DIO Fits",
+    "source_contribution_ids": [
+      "R2005145",
+      "R2005146",
+      "R2005147",
+      "R2005148",
+      "R2005149"
+    ],
+    "reference_count": 30,
+    "dimension_count": 15,
+    "column_count": 5,
+    "cell_count": 75,
+    "empty_cell_count": 0,
+    "preserved_author": [
+      {
+        "id": "R2000438",
+        "name": "Daniel Beránek",
+        "identifiers": {
+          "google_scholar": [
+            "rCv4X9UAAAAJ"
+          ],
+          "linked_in": [
+            "danielberanek"
+          ],
+          "research_gate": [
+            "Daniel-Beranek"
+          ],
+          "orcid": [
+            "0009-0004-0050-0264"
+          ]
+        },
+        "homepage": "https://danielberanek.cz/"
+      }
+    ],
+    "existing_published_version_ids": [
+      "R2005107"
+    ],
+    "v1_snapshot_id": "R2005107",
+    "v1_doi": "10.48366/R2005107",
+    "v1_cell_count": 30,
+    "v1_empty_cell_count": 0,
+    "fingerprint_sha256": "20361210fb01efa5992c412e403b9507d07c1121ce0e4a00231737bae3f409e9"
   }
 }
