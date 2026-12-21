@@ -244,6 +244,24 @@ Sources: [Zurmühlen & Weber (2026)](https://doi.org/10.3390/fi18110610); [Aggar
 
 ### 11.1 Candidate approach profiles
 
+**Working decision: retain five visible comparison profiles, but label AIO as a source-scoped umbrella profile rather than a peer category.** This preserves the original SEO/AIO/DIO comparison and the search-oriented GEO/AIO framing while adding separately evidenced GEO and AEO profiles.
+
+| Visible ORKG profile | Principal source / Contribution anchor | Role in the comparison |
+|---|---|---|
+| SEO | Veglis & Giomelakis (2020), with Alcaraz-Martínez (2024) and Zurmühlen & Weber (2026) as supporting literature | Conventional search optimization baseline |
+| GEO | Aggarwal et al. (2024), with later critical and measurement studies | Generative-engine visibility and answer-source selection / use |
+| Answer Engine Optimization (AEO) | Zurmühlen & Weber (2026), supported by Watanabe & Nakayashiki (2026) | Optimization for answer-engine / AI-enhanced search visibility under an explicitly stated authorial definition |
+| AIO* | Existing Beránek (2026), Chapter 2 profile | Source-specific use of “AI Optimization”; preserve original comparison lineage but do not claim a standardized field-wide definition |
+| DIO | MVDIO plus the DIO Conceptual Framework, Crisis, Reconstruction Failure Modes, Reference Model and DIO-MF | Identity-level framework concerned with distributed digital representations, referential integrity and reconstruction |
+
+The asterisk on **AIO*** should be explained in the header/description: “AIO is retained as a source-scoped term used in Beránek (2026), Chapter 2. In this Comparison it is an editorial umbrella for related AI-mediated visibility practices, not a universally standardized or mutually exclusive category. GEO and AEO are separately described to preserve their distinct operational emphases.”
+
+Why five profiles: collapsing AIO completely would erase the original conceptual comparison and its source-specific terminology. Keeping it as an ordinary peer without qualification would falsely imply taxonomic equivalence. The explicit scope note preserves search relevance and intellectual lineage without making that equivalence claim.
+
+**Implementation model:** ORKG Comparison columns are Contributions, and ORKG Comparisons can condense material from many papers. The practical design should therefore use one source-scoped Contribution per visible profile as the comparison column, while the cell text and Comparison reference list point to additional supporting papers. Supporting papers should not each become separate columns unless they genuinely offer a distinct approach/profile to compare. The source Paper for each profile is its primary anchor, not an assertion that it is the only evidence used. See the [ORKG Comparison Course](https://academy.orkg.org/courses/comparison-course.html) and [Comparison API documentation](https://orkg.readthedocs.io/en/latest/client/comparisons.html).
+
+
+
 The working architecture retains the original SEO/AIO/DIO comparison for continuity, but expands it to include separate GEO and AEO profiles:
 
 | Profile | Status in v2 | Source and scope |
