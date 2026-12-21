@@ -64,12 +64,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/E",
           "value": "**[P/E]** Web documents/pages and their URLs; content and technical properties contribute to discoverability and ranking. (Beránek, 2026, §§2.1–2.2.1, pp. 4–5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§§2.1–2.2.1, pp. 4–5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§§2.1–2.2.1, printed pp. 4–5 (physical PDF pages 4–5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -79,12 +80,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/E",
           "value": "**[P/E]** Search indexes and ranked search-result pages; ranking position is distinguished from the underlying document. (Beránek, 2026, §2.1, pp. 4–5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.1, pp. 4–5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.1, printed pp. 4–5 (physical PDF pages 4–5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -94,12 +96,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/E",
           "value": "**[P/E]** Improve document discoverability and ranking for relevant queries. (Beránek, 2026, §2.1, pp. 4–5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.1, pp. 4–5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.1, printed pp. 4–5 (physical PDF pages 4–5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -109,12 +112,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/E",
           "value": "**[P/E]** Keyword research, crawlability/indexing, on-page quality and off-page/link signals; the mix varies by SEO subdomain. (Beránek, 2026, §§2.1, 2.2.4 and 2.2.6, pp. 4–7; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§§2.1, 2.2.4 and 2.2.6, pp. 4–7",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§§2.1, 2.2.4 and 2.2.6, printed pp. 4–7 (physical PDF pages 4–7)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -124,12 +128,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/I",
           "value": "**[P/I]** The principal target is a set of publisher-controlled pages/site infrastructure, but off-page links and external ranking systems create dependencies beyond the site. (Beránek, 2026, §2.2.1, p. 5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.1, p. 5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.1, printed p. 5 (physical PDF page 5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -139,12 +144,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** General ranking logic is relatively understood, but detailed ranking factors and weights remain opaque in the original source. (Beránek, 2026, §2.2.2, p. 5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.2, p. 5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.2, printed p. 5 (physical PDF page 5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -154,12 +160,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/E",
           "value": "**[P/E]** Search Console, rank tracking and testing are named in the original source; these are different measurement constructs, not interchangeable indicators. (Beránek, 2026, §2.2.3, p. 6; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.3, p. 6",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.3, printed p. 6 (physical PDF page 6)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -169,12 +176,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** Primarily the website and its technical infrastructure, with off-site link outreach. (Beránek, 2026, §2.2.4, p. 6; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.4, p. 6",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.4, printed p. 6 (physical PDF page 6)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -184,12 +192,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** The original source discusses ranking drops and penalties and proposes recovery over weeks to months; it provides no comparative recovery data. (Beránek, 2026, §2.2.5, pp. 6–7; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.5, pp. 6–7",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.5, printed pp. 6–7 (physical PDF pages 6–7)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -199,12 +208,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** Technical optimization, content strategy and link acquisition are described as coherent areas of specialization. (Beránek, 2026, §2.2.6, p. 7; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.6, p. 7",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.6, printed p. 7 (physical PDF page 7)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -935,12 +945,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** Information, especially content chunks; passages, snippets and embeddings are discussed as content and machine representations (Beránek, §2.1–2.2.1). (Beránek, 2026, §§2.1–2.2.1, pp. 4–5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§§2.1–2.2.1, pp. 4–5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§§2.1–2.2.1, printed pp. 4–5 (physical PDF pages 4–5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -950,12 +961,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** Passages surfaced in retrieval-and-generation pipelines and references/citations in generated responses. Retrieval into a pipeline is not equivalent to visible citation. (Beránek, 2026, §2.1, pp. 4–5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.1, pp. 4–5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.1, printed pp. 4–5 (physical PDF pages 4–5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -965,12 +977,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** Increase the likelihood that a source is cited, quoted or referenced in AI-generated responses, as characterized in the original Chapter 2. (Beránek, 2026, §2.1, pp. 4–5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.1, pp. 4–5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.1, printed pp. 4–5 (physical PDF pages 4–5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -980,12 +993,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** Content authority, factual accuracy, source trustworthiness, structured data and alignment with retrieval patterns are discussed in Beránek’s source-scoped profile. (Beránek, 2026, §§2.1, 2.2.4 and 2.2.6, pp. 4–7; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§§2.1, 2.2.4 and 2.2.6, pp. 4–7",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§§2.1, 2.2.4 and 2.2.6, printed pp. 4–7 (physical PDF pages 4–7)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -995,12 +1009,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** The source describes a less sharply bounded information target assembled across pages, domains and formats. (Beránek, 2026, §2.2.1, p. 5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.1, p. 5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.1, printed p. 5 (physical PDF page 5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1010,12 +1025,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/I",
           "value": "**[P/I]** The original profile describes citation criteria as less transparent and variable; AIO itself has no single stable technical definition. (Beránek, 2026, §2.2.2, p. 5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.2, p. 5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.2, printed p. 5 (physical PDF page 5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1025,12 +1041,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** The original profile describes measurement as limited and fragmented and mentions citation tracking and partial AI Overview reporting. (Beránek, 2026, §2.2.3, p. 6; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.3, p. 6",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.3, printed p. 6 (physical PDF page 6)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1040,12 +1057,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** Owned and off-site content and authority signals; signals may be influenced without being controlled by the practitioner. (Beránek, 2026, §2.2.4, p. 6; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.4, p. 6",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.4, printed p. 6 (physical PDF page 6)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1055,12 +1073,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/NS",
           "value": "**[P/NS]** The original AIO profile discusses citation and answer visibility; a standardized method for correcting referential identity errors is not established there. (Beránek, 2026, §2.2.5, pp. 6–7; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.5, pp. 6–7",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.5, printed pp. 6–7 (physical PDF pages 6–7)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1070,12 +1089,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** The original profile names AI behaviour, E-E-A-T and structured data as relevant skill areas. (Beránek, 2026, §2.2.6, p. 7; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.6, p. 7",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.6, printed p. 7 (physical PDF page 7)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1230,12 +1250,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** An entity’s distributed digital identity/representational state—not the entity itself. This includes representations distributed across sources and contexts. (Beránek, 2026, §§2.1–2.2.1, pp. 4–5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§§2.1–2.2.1, pp. 4–5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§§2.1–2.2.1, printed pp. 4–5 (physical PDF pages 4–5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1245,12 +1266,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/S",
           "value": "**[P/S]** Entity representations across human interpretation, pre-AI technical structures and AI-mediated reconstruction. (Beránek, 2026, §2.1, pp. 4–5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.1, pp. 4–5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.1, printed pp. 4–5 (physical PDF pages 4–5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1260,12 +1282,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** Improve the conditions under which an entity’s distributed identity is correctly, consistently and appropriately reconstructed by relevant observers. (Beránek, 2026, §2.1, pp. 4–5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.1, pp. 4–5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.1, printed pp. 4–5 (physical PDF pages 4–5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1275,12 +1298,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/S",
           "value": "**[P/S]** Entity resolution, structured data, knowledge-graph schemas and coherence/alignment among representations. The intervention must be tied to a defined DIO problem and observation domain. (Beránek, 2026, §§2.1, 2.2.4 and 2.2.6, pp. 4–7; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§§2.1, 2.2.4 and 2.2.6, pp. 4–7",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§§2.1, 2.2.4 and 2.2.6, printed pp. 4–7 (physical PDF pages 4–7)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1290,12 +1314,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** The identity target is distributed across surfaces and systems, with incomplete control by the entity or its representative. (Beránek, 2026, §2.2.1, p. 5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.1, p. 5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.1, printed p. 5 (physical PDF page 5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1305,12 +1330,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** Multiple external systems contribute to reconstruction; the source states there is no single DIO algorithm. (Beránek, 2026, §2.2.2, p. 5; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.2, p. 5",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.2, printed p. 5 (physical PDF page 5)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1320,12 +1346,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/S",
           "value": "**[P/S]** Measurement is proxy-based and multi-layered. Examples in the original source include entity coverage, mentions, sentiment and recommendation frequency; they do not form a validated universal identity score. (Beránek, 2026, §2.2.3, p. 6; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.3, p. 6",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.3, printed p. 6 (physical PDF page 6)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1335,12 +1362,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/S",
           "value": "**[P/S]** Multiple identity surfaces, including structured data, profiles, media, review sites and databases. This does not imply complete coverage or control of every surface. (Beránek, 2026, §2.2.4, p. 6; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.4, p. 6",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.4, printed p. 6 (physical PDF page 6)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1350,12 +1378,13 @@
           "proposed_predicate": null,
           "evidence_code": "P/S",
           "value": "**[P/S]** The corpus discusses identity conflation and misattribution and the need for cross-platform correction. It does not establish a universal correction time or measured recovery probability. (Beránek, 2026, §2.2.5, pp. 6–7; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.5, pp. 6–7",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.5, printed pp. 6–7 (physical PDF pages 6–7)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
@@ -1365,12 +1394,13 @@
           "proposed_predicate": null,
           "evidence_code": "P",
           "value": "**[P]** The source identifies human-facing interpretation, pre-AI technical representation and AI-mediated reconstruction; related practice draws on entity resolution, structured data and knowledge graphs. (Beránek, 2026, §2.2.6, p. 7; v1.1.0, DOI 10.5281/zenodo.23305929).",
-          "locator_status": "CARRIED_FORWARD_PROVISIONAL_LOCATOR_PENDING_PDF_CHECK",
+          "locator_status": "VERIFIED_FULL_TEXT_PAGES",
           "source_locators": [
             {
-              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, DOI 10.5281/zenodo.23305929",
-              "locator": "§2.2.6, p. 7",
-              "verification": "CARRIED_FORWARD_FROM_PREVIOUS_COMPARISON_DRAFT; DIRECT_PDF_CHECK_PENDING"
+              "source": "Beránek (2026), Digital Identity Optimization (DIO): A Conceptual Framework for Entity-Based Visibility in the Age of AI-Mediated Search, v1.1.0, Zenodo, DOI 10.5281/zenodo.23305929",
+              "locator": "§2.2.6, printed p. 7 (physical PDF page 7)",
+              "file_verification": "MD5 129d7412a340c2bc14a1ad2959f2f738 matched the exact Zenodo v1.1.0 file; SHA-256 30fa6be35226892357a10d89ea716c38c11812b70119285f5d8665b3d8374381",
+              "verification": "DIRECT_FULL_TEXT_PDF_PAGE_REVIEW"
             }
           ]
         },
