@@ -1365,6 +1365,12 @@ def main() -> int:
     if set(control.get("approved_stages") or []) != {"A", "B", "C", "D", "E"}:
         raise common.SafeFailure("Execution control does not authorize exactly stages A–E.")
     stage = control.get("stage")
+    if stage == "COMPLETE":
+        results = load_results()
+        if results.get("publication", {}).get("status") != "PUBLISHED_AND_VERIFIED":
+            raise common.SafeFailure("COMPLETE control state requires a verified publication record.")
+        print("EXECUTION_ALREADY_COMPLETE_NO_OP")
+        return 0
     if stage not in {"A", "B", "C", "D", "E_PREFLIGHT", "E_PUBLISH"}:
         raise common.SafeFailure(f"Stage {stage!r} is not implemented in this executor revision.")
     token = common.obtain_token()
