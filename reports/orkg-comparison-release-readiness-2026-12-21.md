@@ -93,4 +93,8 @@ The technical release gate recommends:
 
 **READY FOR HUMAN FINAL REVIEW — DO NOT PUBLISH AUTOMATICALLY.**
 
-The remaining human step is an editorial sign-off on the Comparison’s source-attributed wording and the intended use of its generational framing, followed by an explicit publication action in ORKG. The graph, table structure, source provenance and semantic guardrails are already in place and read-back verified.
+The prepared publication metadata is stored in [orkg-comparison-publish-metadata-2026-12-21.json](orkg-comparison-publish-metadata-2026-12-21.json). It provides the proposed subject, the exact existing Comparison description, author identity and ORCID, and a DOI recommendation; the `assign_doi` value intentionally remains undecided pending explicit human choice.
+
+The ORKG workflow documented by the Academy is: open the Comparison, choose **Actions → Publish**, enter the required metadata (subject, description and authors), optionally assign a DOI, then publish. After publication, a Comparison is permanent; revisions require a newer version. See the [ORKG Comparison Course](https://academy.orkg.org/courses/comparison-course.html) and the [ORKG Comparisons API documentation](https://orkg.readthedocs.io/en/latest/client/comparisons.html).
+
+The remaining human step is an editorial sign-off on the Comparison’s source-attributed wording and the intended use of its generational framing, followed by the explicit choice to assign a DOI and the publication action in ORKG. The graph, table structure, source provenance and semantic guardrails are already in place and read-back verified.
