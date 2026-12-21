@@ -60,6 +60,21 @@ def main():
             result["resource_reads"][rid] = {k:data.get(k) for k in ("id","label","uri","classes")}
         else:
             result["resource_reads"][rid] = data
+    # Inspect existing modelling patterns and exact editor predicate usage.
+    result["statement_reads"] = {}
+    for rid in ["R2005083", "R2005085"]:
+        data = get("/statements/subject/" + quote(rid, safe=""))
+        if isinstance(data, dict) and "error" not in data:
+            result["statement_reads"][rid] = data
+        else:
+            result["statement_reads"][rid] = data
+    result["editor_predicate_usage"] = {}
+    for pid in ["P37146", "P186080", "P93001", "P74034"]:
+        data = get("/statements/predicate/" + quote(pid, safe=""))
+        result["editor_predicate_usage"][pid] = data
+    for term in ["Tony Jefferson", "Tony Jefferson editor"]:
+        data = get("/resources", {"q":term,"exact":"true" if term=="Tony Jefferson" else "false","size":50})
+        result.setdefault("person_searches", {})[term] = brief(data) if "error" not in data else data
     print("ORKG_BIBLIOGRAPHIC_GRANULARITY_AUDIT: SUCCESS")
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
