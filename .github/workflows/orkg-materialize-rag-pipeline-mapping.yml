@@ -1,0 +1,32 @@
+name: ORKG — RAG pipeline × reconstruction failure mapping
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/orkg_materialize_rag_pipeline_mapping.py
+      - .github/workflows/orkg-materialize-rag-pipeline-mapping.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-materialize-rag-pipeline-mapping
+  cancel-in-progress: false
+
+jobs:
+  map:
+    if: contains(github.event.head_commit.message, '[ORKG_WRITE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script
+        run: python3 -m py_compile scripts/orkg_materialize_rag_pipeline_mapping.py
+      - name: Materialize reviewed 7-stage, 26-assertion RAG mapping
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python3 scripts/orkg_materialize_rag_pipeline_mapping.py
+
+# [ORKG_WRITE] Create URI-identified RAG stages and mapping artifact, then mirror 26 explicitly non-deterministic stage-to-failure assertions using may contribute to.
