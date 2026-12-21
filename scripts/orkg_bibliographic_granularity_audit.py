@@ -63,14 +63,14 @@ def main():
     # Inspect existing modelling patterns and exact editor predicate usage.
     result["statement_reads"] = {}
     for rid in ["R2005083", "R2005085"]:
-        data = get("/statements/subject/" + quote(rid, safe=""))
+        data = get("/statements", {"subject_id":rid,"size":100})
         if isinstance(data, dict) and "error" not in data:
             result["statement_reads"][rid] = data
         else:
             result["statement_reads"][rid] = data
     result["editor_predicate_usage"] = {}
     for pid in ["P37146", "P186080", "P93001", "P74034"]:
-        data = get("/statements/predicate/" + quote(pid, safe=""))
+        data = get("/statements", {"predicate_id":pid,"size":100})
         result["editor_predicate_usage"][pid] = data
     for term in ["Tony Jefferson", "Tony Jefferson editor"]:
         data = get("/resources", {"q":term,"exact":"true" if term=="Tony Jefferson" else "false","size":50})
