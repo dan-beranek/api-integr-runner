@@ -81,6 +81,7 @@ Relevant successful validations:
 
 - [Comparison publication-readiness audit](https://github.com/dan-beranek/api-integr-runner/actions/runs/50705550056) — all 30 cells and three source profiles.
 - [Strict Comparison release gate](https://github.com/dan-beranek/api-integr-runner/actions/runs/50706302953) — **34/34 checks passed**, including direct Entity Resolution and Knowledge Graph subjects on the DIO profile and Comparison.
+- [Full cross-branch graph integrity audit](https://github.com/dan-beranek/api-integr-runner/actions/runs/50706881578) — **43/43 checks passed** across Comparison, DIO/ODI, Semantic Connectome, reconstruction-failure taxonomy, RAG, media-theory lineage, Hall chapter/editor records, DIO-MF and Agentic ER.
 - [RAG mapping materialization](https://github.com/dan-beranek/api-integr-runner/actions/runs/50704687036) — 26/26 assertions read-back verified; a second idempotent run also succeeded.
 - [Reference Model validation](https://github.com/dan-beranek/dio-odi-reference-model/actions/runs/50706258288) — source/unit tests, projection reproducibility, release integrity and public endpoint/MIME checks passed.
 - [Reference Model GitHub Pages deployment](https://github.com/dan-beranek/dio-odi-reference-model/actions/runs/50706256649) — successful build and deployment.
