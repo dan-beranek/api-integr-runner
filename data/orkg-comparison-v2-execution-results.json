@@ -17,9 +17,12 @@
       "predicate_description_note": "The ORKG predicate creation API accepts label, id, uri and extraction_method. Full semantic definitions remain in the versioned project manifest."
     },
     "C": {
-      "status": "stopped",
-      "error": "Final exact-label predicate check failed for 'description'; expected only P14.",
-      "writes_performed": false
+      "status": "complete",
+      "verified_contribution_count": 5,
+      "value_statement_count": 75,
+      "statements_per_contribution": 17,
+      "literals_per_contribution": 16,
+      "writes_performed": true
     }
   },
   "papers": {
@@ -176,7 +179,63 @@
       "url": "https://orkg.org/predicate/P234009"
     }
   },
-  "contributions": {},
+  "contributions": {
+    "SEO": {
+      "contribution_id": "R2005145",
+      "action": "created",
+      "label": "SEO — Comparative profile v2",
+      "paper_id": "R2000437",
+      "concept_id": "R2004566",
+      "statement_count": 17,
+      "literal_count": 16,
+      "url": "https://orkg.org/resource/R2005145",
+      "verified": true
+    },
+    "GEO": {
+      "contribution_id": "R2005146",
+      "action": "created",
+      "label": "GEO — Comparative profile v2",
+      "paper_id": "R2005120",
+      "concept_id": "R2004579",
+      "statement_count": 17,
+      "literal_count": 16,
+      "url": "https://orkg.org/resource/R2005146",
+      "verified": true
+    },
+    "AEO": {
+      "contribution_id": "R2005147",
+      "action": "created",
+      "label": "Answer Engine Optimization (AEO) — Comparative profile v2",
+      "paper_id": "R2005129",
+      "concept_id": "R2004580",
+      "statement_count": 17,
+      "literal_count": 16,
+      "url": "https://orkg.org/resource/R2005147",
+      "verified": true
+    },
+    "AIO": {
+      "contribution_id": "R2005148",
+      "action": "created",
+      "label": "AIO* — Source-scoped comparative profile v2",
+      "paper_id": "R2000437",
+      "concept_id": "R2004567",
+      "statement_count": 17,
+      "literal_count": 16,
+      "url": "https://orkg.org/resource/R2005148",
+      "verified": true
+    },
+    "DIO": {
+      "contribution_id": "R2005149",
+      "action": "created",
+      "label": "DIO — Comparative profile v2",
+      "paper_id": "R2000437",
+      "concept_id": "R2000483",
+      "statement_count": 17,
+      "literal_count": 16,
+      "url": "https://orkg.org/resource/R2005149",
+      "verified": true
+    }
+  },
   "active_stage": "C",
   "updated_at": "2026-12-21",
   "provenance": {
@@ -185,5 +244,50 @@
     "executor_status": "STAGE_A_COMPLETE",
     "artifact_sha256": "eca0aedaad22f4722477c587b6d77ee87a172e4393fb860c6df249ab010f79ec",
     "note": "Copied from the workflow artifact after the executor completed. The runner's git push failed because the branch advanced concurrently; no force push was used."
+  },
+  "payload_plan": {
+    "profile_count": 5,
+    "dimensions_per_profile": 15,
+    "value_statement_count": 75,
+    "statements_per_contribution": 17,
+    "literals_per_contribution": 16,
+    "all_payloads_ready": true,
+    "payload_plan_sha256": "ae878fdc253292f1fb8fcf52706b0d56164637244d6581f3bf593693303b32a1",
+    "fixed_predicates_final_exact_label_get": {
+      "description": {
+        "canonical_predicate_id": "P14",
+        "canonical_label": "description",
+        "same_label_candidate_ids": [
+          "P106010",
+          "P14",
+          "P226069",
+          "P226071",
+          "P226073",
+          "P226075",
+          "P226077",
+          "P226079",
+          "P226081",
+          "P226083",
+          "P226085",
+          "P226087",
+          "P226089",
+          "P226091",
+          "P226093",
+          "P226095",
+          "SCHEMAORG:description",
+          "SKOSXL:description",
+          "description"
+        ],
+        "canonical_id_present": true
+      },
+      "related_to": {
+        "canonical_predicate_id": "P15001",
+        "canonical_label": "related to",
+        "same_label_candidate_ids": [
+          "P15001"
+        ],
+        "canonical_id_present": true
+      }
+    }
   }
 }
