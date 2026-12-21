@@ -154,7 +154,7 @@ def main() -> int:
             "not_a_systematic_review_or_benchmark": (
                 "not a systematic literature review, empirical benchmark" in description
             ),
-            "not_a_superiority_claim": "not an assessment of comparative superiority" in description,
+            "not_a_superiority_claim": "not a systematic literature review, empirical benchmark, or assessment of comparative superiority" in description,
             "cell_evidence_status_defined": "P = close paraphrase; I = interpretation or synthesis" in description,
         }
         for key, value in description_guards.items():
