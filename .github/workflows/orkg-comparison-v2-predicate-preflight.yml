@@ -1,0 +1,37 @@
+name: ORKG — read-only Comparison v2 predicate preflight
+
+on:
+  push:
+    paths:
+      - scripts/orkg_comparison_v2_predicate_preflight.py
+      - scripts/orkg_publish_manifest_dataset.py
+      - .github/workflows/orkg-comparison-v2-predicate-preflight.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orkg-comparison-v2-predicate-preflight
+  cancel-in-progress: false
+
+jobs:
+  predicate-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate script syntax
+        run: |
+          python -m py_compile \
+            scripts/orkg_publish_manifest_dataset.py \
+            scripts/orkg_comparison_v2_predicate_preflight.py
+      - name: Inspect Comparison predicates (read-only)
+        env:
+          ORKG_EMAIL: ${{ secrets.ORKG_EMAIL }}
+          ORKG_PASSWORD: ${{ secrets.ORKG_PASSWORD }}
+        run: python scripts/orkg_comparison_v2_predicate_preflight.py
