@@ -78,7 +78,7 @@ def main() -> int:
         require(isinstance(dois, list) and dois, f"{key}: DOI identifiers missing.")
         total_dois += len(dois)
         for doi in dois:
-            require(isinstance(doi, str) and re.fullmatch(r"10\\.\\d{4,9}/\\S+", doi),
+            require(isinstance(doi, str) and re.fullmatch(r"10\.\d{4,9}/\S+", doi),
                     f"{key}: malformed DOI {doi!r}.")
             if doi in all_dois:
                 raise ValidationError(
