@@ -108,7 +108,7 @@ def main() -> int:
             predicate_id = common.post_entity(
                 token,
                 "predicates",
-                {"label": PREDICATE_LABEL, "description": PREDICATE_DESCRIPTION},
+                {"label": PREDICATE_LABEL},
                 "P",
                 "Create the DIO/ODI operationalizes predicate",
             )
@@ -123,7 +123,6 @@ def main() -> int:
         if (
             predicate_record.get("id") != predicate_id
             or predicate_record.get("label") != PREDICATE_LABEL
-            or predicate_record.get("description") != PREDICATE_DESCRIPTION
         ):
             raise common.SafeFailure("The operationalizes predicate failed read-back verification.")
 
