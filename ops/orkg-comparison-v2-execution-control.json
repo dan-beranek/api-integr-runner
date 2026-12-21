@@ -8,7 +8,7 @@
     "D",
     "E"
   ],
-  "stage": "C",
+  "stage": "D",
   "approved_scope": "All public ORKG Comparison v2 batches A-E",
   "stage_sequence": {
     "A": "Create or reuse 13 source Papers / 16 DOI identifiers",
@@ -22,7 +22,7 @@
     "published_v1_doi": "10.48366/R2005107",
     "do_not_modify_published_v1": true
   },
-  "retry": 6,
+  "retry": 7,
   "last_execution_issue": "Workflow YAML contained literal backslashes before GitHub secret expressions; fixed in commit 97c7b0630cc23791639119fa1e947015fa94986c.",
-  "stage_note": "Retry C after fixed predicate preflight was corrected: ORKG has multiple Properties labelled description; canonical P14 is present and directly verified. Use canonical IDs P14/P15001."
+  "stage_note": "Start approved batch D after verified A/B/C, five attached profile Contributions, static executor validation, and final read-only v1 snapshot inspection. Update head R2004571 only; never modify R2005107."
 }
