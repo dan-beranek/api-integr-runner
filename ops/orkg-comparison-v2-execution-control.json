@@ -22,7 +22,7 @@
     "published_v1_doi": "10.48366/R2005107",
     "do_not_modify_published_v1": true
   },
-  "retry": 4,
+  "retry": 5,
   "last_execution_issue": "Workflow YAML contained literal backslashes before GitHub secret expressions; fixed in commit 97c7b0630cc23791639119fa1e947015fa94986c.",
-  "stage_note": "Start Contribution creation only after batch A and B complete; stage C performs final exact predicate GET checks, validates all five Concepts and Paper anchors, builds five ready payloads offline, then creates/verifies exactly five Contributions."
+  "stage_note": "Retry C after executor-only NameError fix; prior run confirms no Contribution POSTs (writes_performed=false, zero Contribution IDs)."
 }
