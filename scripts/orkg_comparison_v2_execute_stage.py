@@ -427,12 +427,30 @@ def stage_c_contributions(token: str, results: dict) -> None:
 
     # Final exact-label GET checks immediately before any Contribution POST.
     fixed = {}
+    fixed_label_lookup_audit = {}
     for key, (predicate_id, label) in FIXED_PREDICATES.items():
         matches = predicate_lookup(token, label, exact=True)
-        if len(matches) != 1 or matches[0].get("id") != predicate_id:
-            raise common.SafeFailure(f"Final exact-label predicate check failed for {label!r}; expected only {predicate_id}.")
+        canonical_matches = [
+            item for item in matches
+            if item.get("id") == predicate_id and item.get("label") == label
+        ]
+        if len(canonical_matches) != 1:
+            raise common.SafeFailure(
+                f"Final exact-label lookup did not return canonical predicate {predicate_id} for {label!r}."
+            )
+        # ORKG may contain same-label Properties from distinct namespaces or
+        # historical imports. Reuse the canonical, already-approved ID rather
+        # than incorrectly requiring global label uniqueness.
         common.verify_entity(token, "predicates", predicate_id, label)
         fixed[key] = predicate_id
+        fixed_label_lookup_audit[key] = {
+            "canonical_predicate_id": predicate_id,
+            "canonical_label": label,
+            "same_label_candidate_ids": sorted({
+                item.get("id") for item in matches if item.get("id")
+            }),
+            "canonical_id_present": True,
+        }
 
     # Verify all five canonical Concept nodes and their exact expected classes.
     concept_ids = {}
@@ -530,7 +548,7 @@ def stage_c_contributions(token: str, results: dict) -> None:
         "payload_plan_sha256": hashlib.sha256(
             json.dumps(payload_plan, ensure_ascii=False, sort_keys=True).encode("utf-8")
         ).hexdigest(),
-        "fixed_predicates_final_exact_label_get": fixed,
+        "fixed_predicates_final_exact_label_get": fixed_label_lookup_audit,
     }
     write_json(RESULTS, results)
 
