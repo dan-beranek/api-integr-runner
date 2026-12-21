@@ -69,7 +69,7 @@ Zurmühlen & Weber's article was published on 6 November 2026, but its underlyin
 
 ### 4.4 DIO taxonomy is not a universal error classifier
 
-The four DIO reconstruction-failure branches and eight leaves are a conceptual diagnostic taxonomy. They do not establish prevalence, causal probabilities or validated detection performance. Do not treat generic RAG errors (hallucination, retrieval failure, factual error, provenance errors) as synonyms of DIO failure modes.
+The four DIO reconstruction-failure branches and eight leaves are a conceptual diagnostic taxonomy. They do not establish prevalence, causal probabilities or validated detection performance. Do not treat generic RAG errors (hallucination, retrieval failure, factual error, provenance errors) as synonyms of DIO failure modes. Leung et al. (EACL 2026, §§3–4) classify errors by RAG pipeline stage—chunking, retrieval, reranking and generation—and explicitly describe their own taxonomy as non-exclusive and non-exhaustive. That is a useful adjacent diagnostic model, not an equivalent identity-reconstruction taxonomy.
 
 ### 4.5 DIO-MF is not a composite index
 
@@ -111,3 +111,4 @@ This matrix is ready for editorial review but **not ready for ORKG import**. Bef
 - Moslemi, M. H., et al. (2026). Heterogeneity in Entity Matching: A Survey and Experimental Analysis. *Data & Knowledge Engineering*, 164, 102575. https://doi.org/10.1016/j.datak.2026.102575
 - Li, X., et al. (2023). Entity Alignment for Temporal Knowledge Graphs via Adaptive Graph Networks. *Knowledge-Based Systems*, 274, 110631. https://doi.org/10.1016/j.knosys.2023.110631
 - Noy, N. F., et al. (2019). Industry-Scale Knowledge Graphs: Lessons and Challenges. *Queue*, 17(2), 48–75. https://doi.org/10.1145/3329781.3332266
+- Leung, K. K., Belbahri, M., Sui, Y., Labach, A., Zhang, X., Rose, S. A., & Cresswell, J. C. (2026). Classifying and Addressing the Diversity of Errors in Retrieval-Augmented Generation Systems. *Proceedings of EACL 2026*, 3185–3207. https://doi.org/10.18653/v1/2026.eacl-long.147 (earlier preprint: https://doi.org/10.48550/arXiv.2510.13975)
